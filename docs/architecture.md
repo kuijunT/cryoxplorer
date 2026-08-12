@@ -47,15 +47,15 @@ Immutable Candidate Store
 
 ### 2.2 后端使用统一接口
 
-torch-sim、通用 ASE calculator 和 Symmetrix 的批处理方式不同，但应向上层返回相同的数据结构。后端特有的设备、批量和线程配置应封装在适配器内部。
+torch-sim、通用 ASE calculator 和 Symmetrix 的批处理方式不同，但应向上层返回相同的数据结构。后端特有的设备、批量和线程参数应封装在适配器内部。
 
 ### 2.3 计算与评价解耦
 
 结构匹配、去重、空间群分析和指标聚合只读取已保存的计算结果。修改匹配阈值或统计方法时，不应重新运行弛豫。
 
-### 2.4 配置驱动和完整溯源
+### 2.4 参数显式和完整溯源
 
-生成参数、势函数、弛豫阶段、后端配置和评价容差均由版本化配置描述。每次运行保存配置快照、软件版本、硬件环境和输入清单。
+项目不维护独立的 `configs/` 配置层。数据集信息保存在 manifest 中，生成、后端、弛豫和评价参数由 CLI 或 Python API 显式传入。每次实验保存实际生效的参数、软件版本、硬件环境和输入清单。
 
 ### 2.5 结果可恢复
 
@@ -95,7 +95,7 @@ class CandidateGenerator(Protocol):
     def generate(
         self,
         system: BenchmarkSystem,
-        config: GenerationConfig,
+        parameters: GenerationParameters,
     ) -> Iterable[Candidate]:
         ...
 ```
@@ -120,7 +120,7 @@ class CandidateGenerator(Protocol):
 class RelaxationBackend(Protocol):
     name: str
 
-    def initialize(self, config: BackendConfig) -> None:
+    def initialize(self, parameters: BackendParameters) -> None:
         ...
 
     def single_point(
@@ -132,7 +132,7 @@ class RelaxationBackend(Protocol):
     def relax(
         self,
         structures: list[Atoms],
-        config: RelaxationConfig,
+        parameters: RelaxationParameters,
     ) -> list[RelaxationResult]:
         ...
 
@@ -150,7 +150,7 @@ class RelaxationBackend(Protocol):
 
 ### 3.5 分阶段弛豫模块 `relaxation`
 
-弛豫由配置驱动的阶段状态机完成，典型阶段为粗弛豫、中等弛豫和精细弛豫。每一阶段定义：
+弛豫由简单的阶段状态机完成，典型阶段为粗弛豫、中等弛豫和精细弛豫。各阶段参数在创建实验时显式给出，包括：
 
 - 力收敛阈值；
 - 最大优化步数；
@@ -159,7 +159,7 @@ class RelaxationBackend(Protocol):
 - 候选保留规则；
 - 超时与重试策略。
 
-阶段之间只传递符合保留条件的低能或独特候选。保留规则必须保存到运行配置中，避免筛选过程成为隐含变量。
+阶段之间只传递符合保留条件的低能或独特候选。保留规则必须保存到实验快照中，避免筛选过程成为隐含变量。
 
 ### 3.6 后端验证模块 `validation`
 
@@ -171,7 +171,7 @@ class RelaxationBackend(Protocol):
 - 弛豫后结构匹配结果；
 - 不同数值精度、线程数和批量大小的影响。
 
-只有达到配置中规定的容差，后端才能进入正式 benchmark。
+只有达到实验参数规定的容差，后端才能进入正式 benchmark。
 
 ### 3.7 评价模块 `evaluation`
 
@@ -187,7 +187,7 @@ class RelaxationBackend(Protocol):
 
 ### 3.8 编排模块 `orchestration`
 
-负责把实验配置展开为可执行任务清单，并支持本地运行和 Slurm job array。
+负责把实验参数展开为可执行任务清单，并支持本地运行和 Slurm job array。
 
 推荐的任务粒度为：
 
@@ -195,11 +195,11 @@ class RelaxationBackend(Protocol):
 system_id x candidate_shard x backend x relaxation_stage
 ```
 
-Slurm job ID 仅作为调度记录，不能作为实验身份。实验和任务 ID 应由规范化配置及输入 ID 计算得到。
+Slurm job ID 仅作为调度记录，不能作为实验身份。实验和任务 ID 应由规范化参数及输入 ID 计算得到。
 
 ### 3.9 报告模块 `reporting`
 
-负责读取评价结果并生成机器可读和适合论文使用的产物，例如 CSV/Parquet、JSON、Markdown 表格和绘图文件。报告中应同时给出科学指标、计算成本、后端配置和失败统计。
+负责读取评价结果并生成机器可读和适合论文使用的产物，例如 CSV/Parquet、JSON、Markdown 表格和绘图文件。报告中应同时给出科学指标、计算成本、后端参数和失败统计。
 
 ## 4. 核心数据模型
 
@@ -232,12 +232,12 @@ structure_uri
 formula
 atom_count
 seed
-generation_config_hash
+generation_parameters_hash
 generator_versions
 created_at
 ```
 
-`candidate_id` 应与实际结构和生成配置绑定，而不是只由随机种子决定。
+`candidate_id` 应与实际结构和生成参数绑定，而不是只由随机种子决定。
 
 ### 4.3 `RelaxationRun`
 
@@ -250,7 +250,7 @@ candidate_id
 backend
 potential_id
 stage
-relaxation_config_hash
+relaxation_parameters_hash
 environment_hash
 attempt
 status
@@ -287,7 +287,7 @@ error_message
 ```text
 result_id
 reference_id
-matcher_config_hash
+matcher_parameters_hash
 is_match
 rms_displacement
 anonymous_rms_displacement
@@ -314,20 +314,9 @@ FAILED
 
 程序启动时可将没有有效锁且长时间停留在 `RUNNING` 的任务标记为可恢复状态。重试必须增加 `attempt`，不得覆盖原始失败记录。
 
-## 6. 配置组织
+## 6. 参数与实验快照
 
-建议采用 YAML 配置，并在加载后使用有类型的数据模型进行校验：
-
-```text
-configs/
-├── datasets/
-├── generation/
-├── backends/
-├── relaxation/
-└── experiments/
-```
-
-实验配置应通过引用组合其他配置，避免复制大量参数。程序执行前将解析后的完整配置保存为快照，并基于规范化后的内容生成 `experiment_id`。
+数据集的稳定信息保存在 `data/manifests/`。其余参数直接传给 CLI 或 Python API，不拆分为多层 YAML 配置。创建实验时，程序校验参数、展开默认值，并将唯一的完整快照写入 `reports/<experiment_id>/experiment.yaml`。`experiment_id` 由数据集、候选库和规范化后的实验参数生成。
 
 ## 7. 推荐目录结构
 
@@ -335,14 +324,12 @@ configs/
 airss-benchmark/
 ├── README.md
 ├── pyproject.toml
-├── configs/
 ├── docs/
 │   ├── architecture.md
 │   ├── workflow.md
 │   └── CHANGELOG.md
 ├── src/airss_benchmark/
 │   ├── cli.py
-│   ├── config.py
 │   ├── models.py
 │   ├── datasets/
 │   ├── generation/
@@ -374,7 +361,7 @@ airss-benchmark/
 建议保持以下单向依赖：
 
 ```text
-models/config
+models
       ^
       |
 datasets  generation  backends  store
@@ -392,7 +379,7 @@ datasets  generation  backends  store
 
 ## 9. 测试策略
 
-- 单元测试：配置校验、ID/哈希、状态转换、筛选规则和指标计算；
+- 单元测试：参数校验、ID/哈希、状态转换、筛选规则和指标计算；
 - 契约测试：所有后端对同一 fixture 满足统一接口和结果 Schema；
 - 集成测试：从候选生成到 ASE 小体系弛豫和结构匹配的最小闭环；
 - 数值回归测试：固定模型和结构上的能量、力及应力容差；
@@ -403,6 +390,6 @@ datasets  generation  backends  store
 
 ## 10. 扩展原则
 
-新增后端时实现 `RelaxationBackend` 契约，不修改评价逻辑；新增生成式 CSP 方法时，将其输出转换为 `Candidate` 或独立的候选来源类型，并复用同一弛豫与评价管线；更换机器学习势时新增势配置，不在业务代码中硬编码模型名称。
+新增后端时实现 `RelaxationBackend` 契约，不修改评价逻辑；新增生成式 CSP 方法时，将其输出转换为 `Candidate` 或独立的候选来源类型，并复用同一弛豫与评价管线；更换机器学习势时通过参数指定势函数，不在业务代码中硬编码模型名称。
 
 该边界设计确保未来可以增加新数据集、新势函数、新调度系统或新评价标准，而不需要重写已验证的候选库和计算结果。

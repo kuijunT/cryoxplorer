@@ -81,7 +81,7 @@
 4. 记录压力条件，正式主 benchmark 仅包含常压任务。
 5. 标注生成模型训练集或验证集的重叠风险。
 6. 将体系划分为 `smoke`、`pilot` 和 `benchmark` 等用途。
-7. 生成数据集 manifest 并运行 Schema 校验。
+7. 生成数据集 manifest 并运行 Schema 校验。manifest 只记录数据集，不承担通用运行配置的职责。
 
 ### 输出
 
@@ -98,13 +98,13 @@ data/references/<dataset>/<system_id>.*
 
 - 已验证的数据集 manifest；
 - 每个体系的候选数量；
-- AIRSS/buildcell 生成配置；
+- AIRSS/buildcell 生成参数；
 - `VARVOL`、`MINSEP`、`NFORM` 和对称性约束；
 - 随机种子策略。
 
 ### 操作
 
-1. 对每个体系解析完整生成配置。
+1. 对每个体系校验并展开完整生成参数。
 2. 调用 AIRSSpy/buildcell 生成随机初始结构。
 3. 验证元素计量、晶胞、坐标和最小原子间距。
 4. 计算规范化结构哈希并分配 `candidate_id`。
@@ -133,7 +133,7 @@ data/manifests/candidates/<candidate_set_id>.parquet
 
 - 从冻结候选库选出的固定验证子集；
 - 相同的 MACE-MPA-0 权重；
-- 三个后端配置；
+- 三个后端参数；
 - 能量、力和应力容差。
 
 ### 操作
@@ -143,33 +143,33 @@ data/manifests/candidates/<candidate_set_id>.parquet
 3. 比较每原子能量、力 RMSE、最大力误差和应力误差。
 4. 对少量结构执行短程及完整弛豫比较。
 5. 分别测试 dtype、设备、批量大小和 OpenMP 线程数。
-6. 输出容差通过/失败结论，记录所有配置。
+6. 输出容差通过/失败结论，记录所有实际参数。
 
 ### 退出条件
 
-三后端在预设容差内一致，或者差异已有明确解释并在实验设计中单独控制。未通过验证的配置不得进入正式运行。
+三后端在预设容差内一致，或者差异已有明确解释并在实验设计中单独控制。未通过验证的参数组合不得进入正式运行。
 
 ## 7. 阶段 4：创建实验
 
 ### 输入
 
 - `dataset_id` 和 `candidate_set_id`；
-- 后端与势函数配置；
-- 分阶段弛豫配置；
-- 资源、分片、超时和重试配置；
-- 评价配置。
+- 后端与势函数参数；
+- 分阶段弛豫参数；
+- 资源、分片、超时和重试参数；
+- 评价参数。
 
 ### 操作
 
-1. 加载并严格校验全部配置。
-2. 展开配置引用并保存完整快照。
+1. 严格校验 CLI 或 Python API 接收的全部参数。
+2. 展开默认值并保存唯一的完整实验快照。
 3. 计算稳定的 `experiment_id`。
 4. 将候选展开为阶段任务。
 5. 根据原子数和预计成本创建候选分片。
 6. 检查是否已有相同实验的有效结果。
 7. 生成本地任务或 Slurm job array manifest。
 
-实验身份必须来自输入和配置，不能来自时间戳或 Slurm job ID。
+实验身份必须来自输入和规范化参数，不能来自时间戳或 Slurm job ID。
 
 ## 8. 阶段 5：分阶段结构弛豫
 
@@ -187,7 +187,7 @@ data/manifests/candidates/<candidate_set_id>.parquet
 
 ### 8.2 粗筛选
 
-按配置执行以下一种或多种规则：
+按实验参数执行以下一种或多种规则：
 
 - 每个体系保留 Top-k；
 - 保留距离最低能一定窗口内的候选；
@@ -202,7 +202,7 @@ data/manifests/candidates/<candidate_set_id>.parquet
 
 ### 8.4 中等筛选
 
-重新排序和去重，只保留低能且独特的候选进入精细阶段。去重参数必须作为实验配置保存。
+重新排序和去重，只保留低能且独特的候选进入精细阶段。去重参数必须写入实验快照。
 
 ### 8.5 精细弛豫
 
@@ -243,7 +243,7 @@ ENVIRONMENT_ERROR
 UNKNOWN_ERROR
 ```
 
-只对预先定义为可恢复的错误自动重试。重试时若改变批量大小、精度或优化器参数，必须记录实际生效配置。
+只对预先定义为可恢复的错误自动重试。重试时若改变批量大小、精度或优化器参数，必须记录实际生效参数。
 
 ## 10. 阶段 6：结果收集与质量检查
 
@@ -268,11 +268,11 @@ UNKNOWN_ERROR
 
 1. 对最终结构执行统一规范化。
 2. 在每个体系内部按能量排序。
-3. 使用固定的 `StructureMatcher` 配置进行去重。
+3. 使用固定的 `StructureMatcher` 参数进行去重。
 4. 将独特候选与参考结构匹配。
-5. 使用多个容差配置执行敏感性检查。
+5. 使用多组容差执行敏感性检查。
 6. 使用多个 `symprec` 分析空间群和对称性稳定性。
-7. 保存每次匹配的配置哈希和详细结果。
+7. 保存每次匹配的参数哈希和详细结果。
 
 空间群编号仅作为辅助信息，不作为唯一成功判据。
 
@@ -317,18 +317,18 @@ reports/<experiment_id>/
 └── figures/
 ```
 
-报告必须能够追溯到候选库、参考结构、完整配置、势函数校验和、软件版本和原始运行结果。
+报告必须能够追溯到候选库、参考结构、完整实验快照、势函数校验和、软件版本和原始运行结果。
 
 ## 14. 计划中的 CLI 流程
 
-CLI 实现后，预期使用方式如下：
+CLI 实现后，预期使用方式如下。数据集 manifest 是唯一直接传入的 YAML 文件，其他参数使用 CLI 选项并写入实验快照：
 
 ```bash
 airss-bench env check
-airss-bench dataset validate configs/datasets/<dataset>.yaml
-airss-bench generate configs/experiments/<experiment>.yaml
-airss-bench validate-backends configs/experiments/<validation>.yaml
-airss-bench create configs/experiments/<experiment>.yaml
+airss-bench dataset validate data/manifests/<dataset>.yaml
+airss-bench generate --dataset <dataset-id> --count <n>
+airss-bench validate-backends --candidate-set <candidate-set-id>
+airss-bench create --dataset <dataset-id> --candidate-set <candidate-set-id> --backend <backend>
 airss-bench submit <experiment-id> --backend <backend>
 airss-bench status <experiment-id>
 airss-bench collect <experiment-id>

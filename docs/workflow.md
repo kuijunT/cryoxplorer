@@ -86,8 +86,8 @@
 ### 输出
 
 ```text
-data/manifests/<dataset>.yaml
-data/references/<dataset>/<system_id>.*
+data/benchmark/<dataset>/csv/<level>.csv
+data/benchmark/<dataset>/references/<level>/<system_id>.cif
 ```
 
 只有通过验证的体系才能进入候选生成阶段。
@@ -116,9 +116,11 @@ data/references/<dataset>/<system_id>.*
 ### 输出
 
 ```text
-data/candidates/<dataset>/<system_id>/<candidate_id>.extxyz
-data/manifests/candidates/<candidate_set_id>.parquet
+data/airss_structures/<formula>/<formula>.cell
+data/airss_structures/<formula>/generation/<candidate_id>.cell
 ```
+
+候选库按规范化化学式组织，而不是按参考结构组织。同一化学式对应多个参考多晶型时，只生成一次候选库，评价阶段再与多个参考 CIF 分别匹配。
 
 ### 冻结规则
 
@@ -184,6 +186,12 @@ data/manifests/candidates/<candidate_set_id>.parquet
 - 优化步数和收敛状态；
 - 墙钟时间、CPU/GPU 资源信息；
 - 错误分类和日志位置。
+
+弛豫结果按化学式、后端和阶段保存：
+
+```text
+data/airss_structures/<formula>/relax/<backend>/<stage>/
+```
 
 ### 8.2 粗筛选
 
@@ -321,11 +329,11 @@ reports/<experiment_id>/
 
 ## 14. 计划中的 CLI 流程
 
-CLI 实现后，预期使用方式如下。数据集 manifest 是唯一直接传入的 YAML 文件，其他参数使用 CLI 选项并写入实验快照：
+CLI 实现后，预期使用方式如下。Benchmark 分级 CSV 是数据集入口，其他参数使用 CLI 选项并写入实验快照：
 
 ```bash
 airss-bench env check
-airss-bench dataset validate data/manifests/<dataset>.yaml
+airss-bench dataset validate data/benchmark/<dataset>/csv/<level>.csv
 airss-bench generate --dataset <dataset-id> --count <n>
 airss-bench validate-backends --candidate-set <candidate-set-id>
 airss-bench create --dataset <dataset-id> --candidate-set <candidate-set-id> --backend <backend>

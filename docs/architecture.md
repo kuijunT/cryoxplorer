@@ -316,7 +316,8 @@ FAILED
 
 ## 6. 参数与实验快照
 
-数据集的稳定信息保存在 `data/manifests/`。其余参数直接传给 CLI 或 Python API，不拆分为多层 YAML 配置。创建实验时，程序校验参数、展开默认值，并将唯一的完整快照写入 `reports/<experiment_id>/experiment.yaml`。`experiment_id` 由数据集、候选库和规范化后的实验参数生成。
+数据集定义和参考结构保存在 `data/benchmark/<dataset>/`。AIRSS 生成与弛豫数据按规范化化学式保存在
+`data/airss_structures/<formula>/`。其余参数直接传给 CLI 或 Python API，不拆分为多层 YAML 配置。创建实验时，程序校验参数、展开默认值，并将唯一的完整快照写入 `reports/<experiment_id>/experiment.yaml`。`experiment_id` 由数据集、候选库和规范化后的实验参数生成。
 
 ## 7. 推荐目录结构
 
@@ -346,15 +347,32 @@ airss-benchmark/
 │   ├── integration/
 │   └── fixtures/
 ├── data/
-│   ├── manifests/
-│   ├── references/
-│   ├── candidates/
-│   ├── trajectories/
-│   └── results/
+│   ├── benchmark/
+│   │   └── <dataset>/
+│   │       ├── csv/
+│   │       │   ├── L1.csv
+│   │       │   └── ...
+│   │       └── references/
+│   │           ├── L1/
+│   │           │   └── <system_id>.cif
+│   │           ├── L3/
+│   │           ├── L5/
+│   │           └── L8/
+│   └── airss_structures/
+│       └── <formula>/
+│           ├── <formula>.cell
+│           ├── generation/
+│           │   └── <candidate_id>.cell
+│           └── relax/
+│               ├── ase/
+│               ├── torch_sim/
+│               └── symmetrix/
 └── reports/
 ```
 
-大型结构库、模型权重、轨迹和结果数据不应直接提交到 Git。仓库中只保存小型测试 fixture、manifest、Schema 和获取数据的脚本。
+`benchmark` 保存测试集定义和参考答案；`csv/<level>.csv` 对应 `references/<level>/` 中的参考 CIF，不额外维护重复的总清单。
+`airss_structures` 保存生成及弛豫数据。同一化学式存在多个参考多晶型时，它们使用不同 `system_id`，但共享同一个
+`<formula>/generation/` 候选库。大型候选库、模型权重、轨迹和弛豫结果不应直接提交到 Git；仓库中只保存小型测试 fixture、manifest、Schema 和获取数据的脚本。
 
 ## 8. 依赖方向
 

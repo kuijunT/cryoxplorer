@@ -1,5 +1,22 @@
 # AIRSSpy 随机结构搜索基线研究工作指引
 
+## Benchmark 构建命令
+
+安装当前项目后可使用 `bbm` 从 Materials Project 或本地 CSV 构建结构 benchmark：
+
+```bash
+source /home/taokuijun/.mlp/bin/activate
+python -m pip install -e .
+
+export MP_API_KEY="<your-api-key>"
+bbm --source mp --dataset crystal_bench_v1 --levels L1 L3 L5 L8 --per-level 200
+
+bbm --source csv --input structures.csv --dataset local_bench --levels L1 L3 L5 L8 --per-level 200
+```
+
+参考 CIF 按难度写入 `data/benchmark/<dataset>/references/<level>/`，对应的分级 CSV 写入
+`data/benchmark/<dataset>/csv/`。使用 `bbm --help` 查看全部参数。
+
 ## 1. 背景与目标
 
 基于 AIRSSpy 建立一个仅以元素组成或化学式为输入的随机晶体结构搜索基线，并与代表性的生成式晶体结构预测方法进行公平比较。

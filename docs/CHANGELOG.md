@@ -12,13 +12,19 @@
 - 新增程序架构文档，定义项目目标、架构原则、模块边界、核心数据模型、任务状态、参数溯源、测试策略和扩展方式。
 - 新增运行流程文档，描述从环境准备、数据集登记和候选冻结，到三后端弛豫、结构评价、报告归档的完整流程。
 - 新增变更日志，作为后续代码、配置、数据 Schema 和实验流程变更的统一记录入口。
-- 新增 CSV 数据准备脚本：提取参考 CIF，调用 AIRSSpy 按化学式生成候选，并输出体系与候选 manifest。
+- 新增 `bbm` 命令，支持从 Materials Project 或本地 CSV 构建采用相同评分与抽样方法的结构 benchmark。
+- 新增 AIRSS 最小候选生成流程：读取 CSV 中的唯一化学式、复制参考 seed，并通过 `ap --build-only` 按化学式生成结构。
 
 ### Changed
 
 - 精简架构，移除独立的 `configs/` 分层与空配置模块；运行参数改为由 CLI 或 Python API 显式传入，并在创建实验时保存完整快照。
 - 精简 Materials Project benchmark CSV 输出字段为材料 ID、约简化学式、CIF 字符串和数据来源，并移除 Robocrys 描述的二次下载及额外元数据 CSV。
 - Materials Project benchmark 的候选池改为 Summary API 中全部未弃用材料，不再限定为具有 Robocrys 描述的材料。
+- 将 benchmark 获取、分析、抽样和导出逻辑从 `scripts/` 迁移至 `airss_benchmark.datasets`；原脚本保留为兼容入口。
+- Materials Project API Key 改为读取 `MP_API_KEY` 环境变量，不再硬编码在源码中。
+- 重组 `data/`：benchmark CSV 与参考结构集中到 `data/benchmark/<dataset>/`，AIRSS 搜索和弛豫数据按化学式集中到 `data/airss_structures/<formula>/`。
+- `bbm` 默认输出调整为 `data/benchmark/<dataset>/{csv/,references/}`，不再生成重复的 `systems.csv` 总清单。
+- Benchmark 参考 CIF 按难度等级写入 `references/<level>/`，与 `csv/<level>.csv` 一一对应。
 
 ## 变更记录规范
 

@@ -1,1 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
 
+[project]
+name = "airss-benchmark"
+version = "0.1.0"
+description = "Reproducible AIRSS baseline and crystal structure benchmark tools"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["mp-api", "pandas", "pymatgen"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+bbm = "airss_benchmark.datasets.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

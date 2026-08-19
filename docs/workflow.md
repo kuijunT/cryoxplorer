@@ -118,9 +118,14 @@ data/benchmark/<dataset>/references/<level>/<system_id>.cif
 ```text
 data/airss_structures/<formula>/<formula>.cell
 data/airss_structures/<formula>/generation/<candidate_id>.cell
+data/airss_structures/<formula>/generation-orig/<candidate_id>-orig.cell
 ```
 
 候选库按规范化化学式组织，而不是按参考结构组织。同一化学式对应多个参考多晶型时，只生成一次候选库，评价阶段再与多个参考 CIF 分别匹配。
+`generation/` 保存供后端读取的生成结构，`generation-orig/` 保存 AIRSSpy/buildcell 产生的原始结构副本。
+
+多个不同化学式可通过 `generate_from_csv(..., max_workers=<n>)` 并行生成。每个任务使用独立的化学式目录；同一
+化学式只提交一次，不能让多个生成任务并发写入同一个 `generation/`。`max_workers=1` 保持串行行为。
 
 ### 冻结规则
 

@@ -363,6 +363,8 @@ airss-benchmark/
 │           ├── <formula>.cell
 │           ├── generation/
 │           │   └── <candidate_id>.cell
+│           ├── generation-orig/
+│           │   └── <candidate_id>-orig.cell
 │           └── relax/
 │               ├── ase/
 │               ├── torch_sim/
@@ -373,6 +375,7 @@ airss-benchmark/
 `benchmark` 保存测试集定义和参考答案；`csv/<level>.csv` 对应 `references/<level>/` 中的参考 CIF，不额外维护重复的总清单。
 `airss_structures` 保存生成及弛豫数据。同一化学式存在多个参考多晶型时，它们使用不同 `system_id`，但共享同一个
 `<formula>/generation/` 候选库。大型候选库、模型权重、轨迹和弛豫结果不应直接提交到 Git；仓库中只保存小型测试 fixture、manifest、Schema 和获取数据的脚本。
+`<formula>/generation-orig/` 保存与候选 ID 对应的 AIRSSpy/buildcell 原始 `.cell` 副本。
 
 ## 8. 依赖方向
 

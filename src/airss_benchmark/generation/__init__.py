@@ -6,6 +6,7 @@ from airss_benchmark.generation.generator import (
     generate_from_csv,
     prepare_formula_directory,
     read_formulas,
+    save_original_cells,
 )
 
 __all__ = [
@@ -14,4 +15,5 @@ __all__ = [
     "generate_from_csv",
     "prepare_formula_directory",
     "read_formulas",
+    "save_original_cells",
 ]

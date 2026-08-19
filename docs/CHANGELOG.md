@@ -25,6 +25,8 @@
 - 重组 `data/`：benchmark CSV 与参考结构集中到 `data/benchmark/<dataset>/`，AIRSS 搜索和弛豫数据按化学式集中到 `data/airss_structures/<formula>/`。
 - `bbm` 默认输出调整为 `data/benchmark/<dataset>/{csv/,references/}`，不再生成重复的 `systems.csv` 总清单。
 - Benchmark 参考 CIF 按难度等级写入 `references/<level>/`，与 `csv/<level>.csv` 一一对应。
+- AIRSS 候选生成不再删除 `*-orig.cell`，而是将其保存到对应化学式的 `generation-orig/` 目录。
+- AIRSS CSV 候选生成增加 `max_workers` 参数，可按唯一化学式并行生成，并保持结果的 CSV 顺序。
 
 ## 变更记录规范
 

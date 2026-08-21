@@ -1,11 +1,8 @@
 from __future__ import annotations
 
-import csv
 import shutil
 import subprocess
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from functools import partial
 from pathlib import Path
 
 
@@ -16,26 +13,6 @@ class GenerationResult:
     generation_dir: Path
     generated_count: int
     error: str = ""
-
-
-def read_formulas(csv_path: Path) -> list[str]:
-    """Read unique, non-empty formulas from a CSV while preserving order."""
-    csv_path = csv_path.resolve()
-    if not csv_path.is_file():
-        raise FileNotFoundError(f"CSV 文件不存在：{csv_path}")
-
-    with csv_path.open(newline="", encoding="utf-8-sig") as handle:
-        reader = csv.DictReader(handle)
-        if "formula" not in (reader.fieldnames or []):
-            raise ValueError(f"CSV 缺少 formula 列：{csv_path}")
-        formulas = []
-        seen = set()
-        for row in reader:
-            formula = (row.get("formula") or "").strip()
-            if formula and formula not in seen:
-                seen.add(formula)
-                formulas.append(formula)
-    return formulas
 
 
 def prepare_formula_directory(formula: str, ref_seed_path: Path, output_dir: Path) -> tuple[Path, Path]:
@@ -98,56 +75,6 @@ def generate_formula(
         error = f"计划生成 {n_structures} 个结构，实际生成 {generated_count} 个。"
         return GenerationResult(formula, False, generation_dir, generated_count, error)
     return GenerationResult(formula, True, generation_dir, generated_count)
-
-
-def generate_from_csv(
-    csv_path: Path,
-    ref_seed_path: Path,
-    output_dir: Path,
-    n_structures: int,
-    ap_executable: str = "ap",
-    max_workers: int = 1,
-) -> list[GenerationResult]:
-    """Generate AIRSS structures for every unique formula in a CSV."""
-    if n_structures < 1:
-        raise ValueError("n_structures 必须大于 0。")
-    if max_workers < 1:
-        raise ValueError("max_workers 必须大于 0。")
-    ref_seed_path = ref_seed_path.resolve()
-    if not ref_seed_path.is_file():
-        raise FileNotFoundError(f"参考 seed 文件不存在：{ref_seed_path}")
-
-    formulas = read_formulas(csv_path)
-    generate = partial(
-        _generate_formula_safely,
-        ref_seed_path=ref_seed_path,
-        output_dir=output_dir,
-        n_structures=n_structures,
-        ap_executable=ap_executable,
-    )
-    if max_workers == 1 or len(formulas) < 2:
-        results = [generate(formula) for formula in formulas]
-    else:
-        with ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="airss-generate") as executor:
-            results = list(executor.map(generate, formulas))
-
-    for result in results:
-        formula = result.formula
-        if result.success:
-            print(f"{formula}：生成 {result.generated_count} 个结构 → {result.generation_dir}")
-        else:
-            print(f"{formula}：生成失败：{result.error}")
-    return results
-
-
-def _generate_formula_safely(
-    formula: str, ref_seed_path: Path, output_dir: Path, n_structures: int, ap_executable: str
-) -> GenerationResult:
-    try:
-        return generate_formula(formula, ref_seed_path, output_dir, n_structures, ap_executable)
-    except Exception as error:
-        generation_dir = output_dir.resolve() / formula / "generation"
-        return GenerationResult(formula, False, generation_dir, 0, str(error))
 
 
 def save_original_cells(generation_dir: Path, original_dir: Path) -> list[Path]:

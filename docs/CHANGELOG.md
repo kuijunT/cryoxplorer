@@ -13,7 +13,11 @@
 - 新增运行流程文档，描述从环境准备、数据集登记和候选冻结，到三后端弛豫、结构评价、报告归档的完整流程。
 - 新增变更日志，作为后续代码、配置、数据 Schema 和实验流程变更的统一记录入口。
 - 新增 `bbm` 命令，支持从 Materials Project 或本地 CSV 构建采用相同评分与抽样方法的结构 benchmark。
-- 新增 AIRSS 最小候选生成流程：读取 CSV 中的唯一化学式、复制参考 seed，并通过 `ap --build-only` 按化学式生成结构。
+- 新增 AIRSS 最小候选生成流程：复制参考 seed，并通过 `ap --build-only` 按单个化学式生成结构。
+- 新增 `airss-relax` 命令和 Python API，通过 `ap run relax` 对冻结候选执行 torch-sim、ASE 或 Symmetrix 弛豫。
+- 新增确定性弛豫 `run_id`、输入结构哈希、运行参数与环境快照、AP 日志及输出完整性汇总。
+- 新增 `get_relaxation_config()`，为 Python API 和 CLI 统一提供 torch-sim、ASE 与 Symmetrix 内置预设。
+- 新增 `airss-generate` 单公式 CLI，供 Slurm array 生成冻结候选库，并保护已有完整或部分候选目录。
 
 ### Changed
 
@@ -26,7 +30,15 @@
 - `bbm` 默认输出调整为 `data/benchmark/<dataset>/{csv/,references/}`，不再生成重复的 `systems.csv` 总清单。
 - Benchmark 参考 CIF 按难度等级写入 `references/<level>/`，与 `csv/<level>.csv` 一一对应。
 - AIRSS 候选生成不再删除 `*-orig.cell`，而是将其保存到对应化学式的 `generation-orig/` 目录。
-- AIRSS CSV 候选生成增加 `max_workers` 参数，可按唯一化学式并行生成，并保持结果的 CSV 顺序。
+- 弛豫架构改为 AP 薄封装，移除空的 `backends`、`store` 和 `orchestration` 源码目录。
+- 弛豫并行区分 torch-sim 的进程内 `batch_size` 与公式级 AP 进程数 `max_workers`。
+- 移除不影响 AP 计算的 `stage` 参数，弛豫条件直接由 `fmax`、最大迭代数等参数确定。
+- `airss-relax` 默认使用 CPU torch-sim 预设，不再要求显式传入 `--backend` 和 `--calculator`；显式参数仍可覆盖预设。
+
+### Removed
+
+- 移除 generation 和 relaxation 的 CSV 批处理 API，并移除 `airss-relax --csv`；benchmark CSV 将由 Slurm
+  规划器读取和展开，底层生成与弛豫接口只执行显式任务。
 
 ## 变更记录规范
 

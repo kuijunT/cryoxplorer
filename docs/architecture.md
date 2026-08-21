@@ -17,26 +17,21 @@ Benchmark Dataset
 AIRSS Candidate Generator
         |
         v
-Immutable Candidate Store
+Frozen generation/*.cell
         |
-        +----------------+----------------+
-        |                |                |
-        v                v                v
-  torch-sim Backend   ASE Backend   Symmetrix Backend
-        |                |                |
-        +----------------+----------------+
-                         |
-                         v
-              Staged Relaxation Engine
-                         |
-                         v
-                Result/Checkpoint Store
-                         |
-                         v
-          Deduplication and Evaluation
-                         |
-                         v
-                Reports and Artifacts
+        v
+Project Relaxation Runner
+        |
+        v
+ap run relax
+        |
+        +-------- torch-sim / ASE / Symmetrix
+        |
+        v
+.res + run.json + summary.json + ap.log
+        |
+        v
+Validation / Evaluation / Reporting
 ```
 
 ## 2. 架构原则
@@ -45,9 +40,10 @@ Immutable Candidate Store
 
 正式实验中的随机结构必须预先生成并持久化。后端只能读取候选库，不能在运行时重新调用 `buildcell`。这可以避免随机采样差异被误认为后端差异。
 
-### 2.2 后端使用统一接口
+### 2.2 AP 作为统一后端接口
 
-torch-sim、通用 ASE calculator 和 Symmetrix 的批处理方式不同，但应向上层返回相同的数据结构。后端特有的设备、批量和线程参数应封装在适配器内部。
+项目不重复实现 torch-sim、通用 ASE calculator 和 Symmetrix 适配器，而是统一调用 `ap run relax`。项目层仅映射
+AP 已公开的参数、准备隔离工作目录、控制公式级并发并核验输出。AP 尚未公开的 calculator 参数不得静默接受。
 
 ### 2.3 计算与评价解耦
 
@@ -57,9 +53,10 @@ torch-sim、通用 ASE calculator 和 Symmetrix 的批处理方式不同，但�
 
 项目不维护独立的 `configs/` 配置层。数据集信息保存在 manifest 中，生成、后端、弛豫和评价参数由 CLI 或 Python API 显式传入。每次实验保存实际生效的参数、软件版本、硬件环境和输入清单。
 
-### 2.5 结果可恢复
+### 2.5 结果可识别和重入
 
-每个候选结构完成一个阶段后立即写入结果。任务重复提交时，根据稳定的运行标识跳过已完成工作，并保留失败原因和重试记录。
+运行标识由完整参数和实际输入文件哈希确定。相同运行已有完整输出时直接跳过；目录存在但结果不完整时停止并要求检查，
+第一阶段不自动覆盖或恢复不完整任务。
 
 ## 3. 逻辑模块
 
@@ -100,66 +97,50 @@ class CandidateGenerator(Protocol):
         ...
 ```
 
-### 3.3 存储模块 `store`
+### 3.3 文件系统结果布局
 
-初期采用“结构文件 + Parquet/SQLite 索引”的方式：结构文件便于使用 ASE 和 Pymatgen 读取，结构化索引用于查询状态、聚合指标和断点续算。
+第一阶段不建立独立 `store` 模块或数据库。每次运行使用
+`relax/<backend>/<run_id>/`，保存输入副本、AP 输出、日志、运行参数和汇总 JSON。
 
-存储层必须保证：
+文件布局保证：
 
 - 原始候选结构不可变；
-- 写入结果时使用临时文件和原子替换；
-- 同一运行标识不会产生含义冲突的重复记录；
-- 轨迹、最终结构、日志和性能数据能够通过 ID 关联；
-- Schema 变化时具有明确版本号。
+- JSON 快照通过临时文件原子替换；
+- `run_id` 与参数及输入内容绑定；
+- `.res`、`ap.log`、`run.json` 和 `summary.json` 可通过运行目录关联；
+- JSON 包含 `schema_version`。
 
-### 3.4 后端适配模块 `backends`
+### 3.4 AP 集成边界
 
-三个后端实现统一的弛豫接口：
+项目通过 calculator 字符串选择 AP 后端：
 
-```python
-class RelaxationBackend(Protocol):
-    name: str
-
-    def initialize(self, parameters: BackendParameters) -> None:
-        ...
-
-    def single_point(
-        self,
-        structures: list[Atoms],
-    ) -> list[SinglePointResult]:
-        ...
-
-    def relax(
-        self,
-        structures: list[Atoms],
-        parameters: RelaxationParameters,
-    ) -> list[RelaxationResult]:
-        ...
-
-    def capabilities(self) -> BackendCapabilities:
-        ...
+```text
+torch_sim  -> torch-sim:<model>
+ase        -> ase:<calculator>@<model>
+symmetrix  -> ase:symmetrix:<model>
 ```
 
-计划实现：
+`batch_size` 是 torch-sim 单个 AP 进程内的向量化批大小；`max_workers` 是项目层同时启动的公式级 AP 进程数。
+Symmetrix 的 OpenMP 线程由子进程环境变量控制。第一阶段不直接构造 calculator。
 
-- `TorchSimBackend`：面向 GPU 批处理和吞吐量测试；
-- `ASEBackend`：提供通用、易调试的参考执行路径；
-- `SymmetrixBackend`：测试 Sobek、Kokkos、OpenMP 和 CUDA 路径。
-
-统一结果至少包含能量、力、应力、最终结构、优化步数、收敛状态、墙钟时间、设备信息和错误分类。
+`get_relaxation_config()` 提供 torch-sim、ASE 和 Symmetrix 三个完整内置预设，Python API 和 CLI 共用该入口。
+CLI 默认选择 CPU torch-sim，用户显式传入的 calculator 或运行参数覆盖预设；最终生效值仍完整写入 `run.json`。
 
 ### 3.5 分阶段弛豫模块 `relaxation`
 
-弛豫由简单的阶段状态机完成，典型阶段为粗弛豫、中等弛豫和精细弛豫。各阶段参数在创建实验时显式给出，包括：
+`relaxation` 负责参数校验、输入复制、AP 命令构建、公式级并行和结果核验。不同弛豫精度直接通过 `fmax`、
+最大优化步数等参数表达，不设置额外的阶段标签。当前可传参数包括：
 
 - 力收敛阈值；
 - 最大优化步数；
-- 晶胞是否允许变化；
-- 优化器及其参数；
-- 候选保留规则；
-- 超时与重试策略。
+- FIRE 或 BFGS；
+- 压力；
+- torch-sim 设备和批大小；
+- OpenMP/MKL 线程数；
+- `keep`、`pack` 和单点模式。
 
-阶段之间只传递符合保留条件的低能或独特候选。保留规则必须保存到实验快照中，避免筛选过程成为隐含变量。
+当前 AP 对三个 ML 路径的晶胞自由度控制并不完全一致，因此第一阶段结果可用于功能和性能测试；正式后端公平比较前，
+需要在 AP 中统一开放 cell filter 等选项。
 
 ### 3.6 后端验证模块 `validation`
 
@@ -185,14 +166,15 @@ class RelaxationBackend(Protocol):
 
 主要指标包括 Top-1/Top-k 找回率、首次命中所需候选数、能量差、独特候选比例、失败率以及找回率随候选数、墙钟时间和算力消耗变化的曲线。
 
-### 3.8 编排模块 `orchestration`
+### 3.8 并行与外部调度
 
-负责把实验参数展开为可执行任务清单，并支持本地运行和 Slurm job array。
+第一阶段不建立独立 `orchestration` 模块。本地运行由 `relax_formulas(..., max_workers=n)` 按不同公式并行；
+Slurm 通过外部脚本调用同一个 CLI，每个任务使用独立公式或分片。
 
 推荐的任务粒度为：
 
 ```text
-system_id x candidate_shard x backend x relaxation_stage
+system_id x candidate_shard x backend
 ```
 
 Slurm job ID 仅作为调度记录，不能作为实验身份。实验和任务 ID 应由规范化参数及输入 ID 计算得到。
@@ -249,7 +231,6 @@ experiment_id
 candidate_id
 backend
 potential_id
-stage
 relaxation_parameters_hash
 environment_hash
 attempt
@@ -334,12 +315,12 @@ airss-benchmark/
 │   ├── models.py
 │   ├── datasets/
 │   ├── generation/
-│   ├── store/
-│   ├── backends/
 │   ├── relaxation/
+│   │   ├── config.py
+│   │   ├── runner.py
+│   │   └── cli.py
 │   ├── validation/
 │   ├── evaluation/
-│   ├── orchestration/
 │   └── reporting/
 ├── workflows/slurm/
 ├── tests/
@@ -365,10 +346,12 @@ airss-benchmark/
 │           │   └── <candidate_id>.cell
 │           ├── generation-orig/
 │           │   └── <candidate_id>-orig.cell
-│           └── relax/
-│               ├── ase/
-│               ├── torch_sim/
-│               └── symmetrix/
+│           └── relax/<backend>/<run_id>/
+│               ├── inputs/
+│               ├── run.json
+│               ├── summary.json
+│               ├── ap.log
+│               └── <candidate_id>.res
 └── reports/
 ```
 
@@ -382,26 +365,24 @@ airss-benchmark/
 建议保持以下单向依赖：
 
 ```text
-models
-      ^
-      |
-datasets  generation  backends  store
-      ^         ^         ^       ^
-      +---------+---------+-------+
-                    |
-              relaxation
-                    |
-         validation/evaluation
-                    |
-               reporting
+datasets     generation
+                 |
+                 v
+            relaxation -> AP executable
+                 |
+                 v
+       validation / evaluation
+                 |
+                 v
+             reporting
 ```
 
-编排层可以调用各业务模块，但业务模块不应依赖 Slurm。评价模块不应导入具体后端实现，后端也不应包含 benchmark 指标逻辑。
+业务模块不依赖 Slurm。评价模块只读取保存的 `.res` 和 JSON，不导入 AP 或 calculator 实现。
 
 ## 9. 测试策略
 
 - 单元测试：参数校验、ID/哈希、状态转换、筛选规则和指标计算；
-- 契约测试：所有后端对同一 fixture 满足统一接口和结果 Schema；
+- 命令映射测试：三个 calculator 类型只接收各自受支持的参数；
 - 集成测试：从候选生成到 ASE 小体系弛豫和结构匹配的最小闭环；
 - 数值回归测试：固定模型和结构上的能量、力及应力容差；
 - 恢复测试：模拟中断、重复提交、超时和损坏的部分结果；
@@ -411,6 +392,7 @@ datasets  generation  backends  store
 
 ## 10. 扩展原则
 
-新增后端时实现 `RelaxationBackend` 契约，不修改评价逻辑；新增生成式 CSP 方法时，将其输出转换为 `Candidate` 或独立的候选来源类型，并复用同一弛豫与评价管线；更换机器学习势时通过参数指定势函数，不在业务代码中硬编码模型名称。
+新增 AP 支持的后端时扩展 calculator 校验和参数映射，不在项目内重新实现后端；新增生成式 CSP 方法时，将其输出转换为
+相同的候选文件布局，并复用弛豫与评价管线；更换机器学习势时通过参数指定，不在业务代码中硬编码模型路径。
 
 该边界设计确保未来可以增加新数据集、新势函数、新调度系统或新评价标准，而不需要重写已验证的候选库和计算结果。

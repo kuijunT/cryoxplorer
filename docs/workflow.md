@@ -124,8 +124,17 @@ data/airss_structures/<formula>/generation-orig/<candidate_id>-orig.cell
 候选库按规范化化学式组织，而不是按参考结构组织。同一化学式对应多个参考多晶型时，只生成一次候选库，评价阶段再与多个参考 CIF 分别匹配。
 `generation/` 保存供后端读取的生成结构，`generation-orig/` 保存 AIRSSpy/buildcell 产生的原始结构副本。
 
-多个不同化学式可通过 `generate_from_csv(..., max_workers=<n>)` 并行生成。每个任务使用独立的化学式目录；同一
-化学式只提交一次，不能让多个生成任务并发写入同一个 `generation/`。`max_workers=1` 保持串行行为。
+生成 API 和 CLI 每次接收一个明确的化学式。批量 CSV 的读取、去重和任务分配由 Slurm 规划器负责；同一化学式
+只提交一次，不能让多个生成任务并发写入同一个 `generation/`。
+
+超算单公式任务可使用：
+
+```bash
+source ~/.mlp/bin/activate
+airss-generate --formula <formula> --count 1000 --seed-cell ref_seed.cell
+```
+
+该命令把 `--count` 解释为候选库目标总数：完整候选库会跳过，已有但不足的候选库会停止并要求人工检查。
 
 ### 冻结规则
 
@@ -195,8 +204,21 @@ data/airss_structures/<formula>/generation-orig/<candidate_id>-orig.cell
 弛豫结果按化学式、后端和阶段保存：
 
 ```text
-data/airss_structures/<formula>/relax/<backend>/<stage>/
+data/airss_structures/<formula>/relax/<backend>/<run_id>/
 ```
+
+实际运行目录按确定性运行标识隔离：
+
+```text
+data/airss_structures/<formula>/relax/<backend>/<run_id>/
+├── inputs/
+├── run.json
+├── summary.json
+├── ap.log
+└── <candidate_id>.res
+```
+
+`run_id` 由弛豫参数和实际输入结构哈希生成。AP 只读取运行目录中的输入副本，不直接读写冻结的 `generation/`。
 
 ### 8.2 粗筛选
 
@@ -228,10 +250,13 @@ data/airss_structures/<formula>/relax/<backend>/<stage>/
 推荐按以下维度组织 job array：
 
 ```text
-system_id x candidate_shard x backend x relaxation_stage
+system_id x candidate_shard x backend
 ```
 
 同一个任务分片内可以包含多个规模相近的结构。torch-sim 后端可以进一步按原子数分桶，减少批处理 padding 和显存浪费。
+
+当前本地实现按不同公式使用 `max_workers` 启动独立 AP 进程；torch-sim 的 `batch_size` 表示单个 AP 进程内的向量化
+结构数，两者不能互换。Slurm 自动提交和候选分片尚未在第一阶段实现。
 
 ### 断点续算
 
@@ -332,24 +357,24 @@ reports/<experiment_id>/
 
 报告必须能够追溯到候选库、参考结构、完整实验快照、势函数校验和、软件版本和原始运行结果。
 
-## 14. 计划中的 CLI 流程
+## 14. 当前弛豫 CLI
 
-CLI 实现后，预期使用方式如下。Benchmark 分级 CSV 是数据集入口，其他参数使用 CLI 选项并写入实验快照：
+安装当前项目后可使用 `airss-relax` 调用 AP。运行前必须激活包含 AP 和计算后端的环境：
 
 ```bash
-airss-bench env check
-airss-bench dataset validate data/benchmark/<dataset>/csv/<level>.csv
-airss-bench generate --dataset <dataset-id> --count <n>
-airss-bench validate-backends --candidate-set <candidate-set-id>
-airss-bench create --dataset <dataset-id> --candidate-set <candidate-set-id> --backend <backend>
-airss-bench submit <experiment-id> --backend <backend>
-airss-bench status <experiment-id>
-airss-bench collect <experiment-id>
-airss-bench evaluate <experiment-id>
-airss-bench report <experiment-id>
+source ~/.mlp/bin/activate
+python -m pip install -e .
+
+airss-relax \
+  --formula Si
 ```
 
-这些命令是目标接口，不表示当前仓库已经实现。实际实现时应保持各阶段可单独执行、验证和重入。
+默认使用 CPU torch-sim 内置预设。使用 `--backend ase` 或 `--backend symmetrix` 可选择另外两个预设，显式传入的
+calculator 和弛豫参数优先于预设。
+
+`airss-relax` 不直接读取 benchmark CSV；批量任务由 Slurm 规划器展开后，通过 `--formula` 逐项调用。
+`--max-workers` 仍可用于一次命令中的公式级并发，但 Slurm job array 应让每个任务只负责自己的公式或结构分片。
+第一阶段仅映射 AP 已公开参数；Symmetrix 的 `streamed_edges`、`sobek_jit` 等高级 calculator 参数尚不能通过该 CLI 设置。
 
 ## 15. 最小实现路径
 

@@ -17,6 +17,45 @@ bbm --source csv --input structures.csv --dataset local_bench --levels L1 L3 L5 
 参考 CIF 按难度写入 `data/benchmark/<dataset>/references/<level>/`，对应的分级 CSV 写入
 `data/benchmark/<dataset>/csv/`。使用 `bbm --help` 查看全部参数。
 
+## AIRSS 候选生成
+
+`airss-generate` 为一个化学式创建冻结候选库，适合在 Slurm array 的每个任务中调用：
+
+```bash
+source ~/.mlp/bin/activate
+
+airss-generate \
+  --formula Ag3Rh \
+  --count 1000 \
+  --seed-cell ref_seed.cell \
+  --output-dir data/airss_structures
+```
+
+`--count` 表示要求的候选总数。已有候选数达到该值时命令成功跳过；已有但不足时命令报错，不会自动追加，避免重提
+Slurm 任务时静默改变已经开始使用的候选库。生成结构和原始结构分别保存在 `generation/` 和 `generation-orig/`。
+
+## AP 结构弛豫
+
+`airss-relax` 读取已经冻结在 `data/airss_structures/<formula>/generation/` 中的候选，并通过 `ap run relax`
+调用 torch-sim、普通 ASE calculator 或 Symmetrix。运行前先激活安装了 AP 和对应后端的环境：
+
+```bash
+source ~/.mlp/bin/activate
+python -m pip install -e .
+
+airss-relax \
+  --formula Ag3Rh
+```
+
+该最短命令使用内置的 CPU torch-sim 预设。选择其他内置预设时增加 `--backend ase` 或
+`--backend symmetrix`；`--calculator`、`--fmax`、`--batch-size` 等显式参数会覆盖预设。Python API 可通过
+`get_relaxation_config("torch_sim")`、`get_relaxation_config("ase")` 或 `get_relaxation_config("symmetrix")`
+取得同一份预设。
+
+`airss-relax` 只执行显式给出的化学式；未来由 Slurm 规划器读取 benchmark CSV 并把化学式分配给 job array。
+`--batch-size` 是 torch-sim 进程内部的向量化批大小，`--max-workers` 是一次命令中同时运行的公式级 AP 进程数。
+每次运行的参数、输入哈希、日志和结果摘要保存在 `data/airss_structures/<formula>/relax/<backend>/<run_id>/`。
+
 ## 1. 背景与目标
 
 基于 AIRSSpy 建立一个仅以元素组成或化学式为输入的随机晶体结构搜索基线，并与代表性的生成式晶体结构预测方法进行公平比较。

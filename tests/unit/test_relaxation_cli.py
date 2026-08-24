@@ -6,9 +6,10 @@ import airss_benchmark.relaxation.cli as cli_module
 def test_cli_uses_torch_sim_preset_without_calculator(monkeypatch) -> None:
     captured = {}
 
-    def fake_relax_formulas(formulas, structures_root, config, max_workers, ap_executable):
+    def fake_relax_formulas(formulas, structures_root, config, max_workers, ap_executable, retry_incomplete=False):
         captured["formulas"] = formulas
         captured["config"] = config
+        captured["retry_incomplete"] = retry_incomplete
         return [SimpleNamespace(success=True)]
 
     monkeypatch.setattr(cli_module, "relax_formulas", fake_relax_formulas)
@@ -21,13 +22,15 @@ def test_cli_uses_torch_sim_preset_without_calculator(monkeypatch) -> None:
     assert captured["config"].calculator == "torch-sim:mace:medium-mpa-0"
     assert captured["config"].device == "cpu"
     assert captured["config"].batch_size == 8
+    assert not captured["retry_incomplete"]
 
 
 def test_cli_explicit_options_override_backend_preset(monkeypatch) -> None:
     captured = {}
 
-    def fake_relax_formulas(formulas, structures_root, config, max_workers, ap_executable):
+    def fake_relax_formulas(formulas, structures_root, config, max_workers, ap_executable, retry_incomplete=False):
         captured["config"] = config
+        captured["retry_incomplete"] = retry_incomplete
         return [SimpleNamespace(success=True)]
 
     monkeypatch.setattr(cli_module, "relax_formulas", fake_relax_formulas)
@@ -44,3 +47,16 @@ def test_cli_explicit_options_override_backend_preset(monkeypatch) -> None:
     assert captured["config"].fmax == 0.02
     assert captured["config"].batch_size == 4
     assert not captured["config"].pack
+
+
+def test_cli_forwards_explicit_retry_incomplete(monkeypatch) -> None:
+    captured = {}
+
+    def fake_relax_formulas(formulas, structures_root, config, max_workers, ap_executable, retry_incomplete=False):
+        captured["retry_incomplete"] = retry_incomplete
+        return [SimpleNamespace(success=True)]
+
+    monkeypatch.setattr(cli_module, "relax_formulas", fake_relax_formulas)
+
+    assert cli_module.main(["--formula", "Si", "--retry-incomplete"]) == 0
+    assert captured["retry_incomplete"]

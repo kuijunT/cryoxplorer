@@ -1,0 +1,85 @@
+import csv
+import json
+from pathlib import Path
+
+from airss_benchmark.relaxation.config import RelaxationConfig
+from airss_benchmark.relaxation.runner import collect_candidate_cells, create_run_id
+from airss_benchmark.slurm.plan import create_plan
+from airss_benchmark.slurm.scheduler import SchedulerQuery, save_submission
+from airss_benchmark.slurm.status import inspect_plan, watch_plan
+import airss_benchmark.slurm.status as status_module
+
+
+def make_plan(tmp_path: Path) -> Path:
+    source = tmp_path / "input.csv"
+    seed = tmp_path / "seed.cell"
+    seed.write_text("seed\n", encoding="utf-8")
+    with source.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=("system_id", "formula"))
+        writer.writeheader()
+        writer.writerows([{"system_id": "c", "formula": "C"}, {"system_id": "si", "formula": "Si"}])
+    return create_plan([source], 2, seed, ["torch_sim"], tmp_path / "plans", tmp_path / "structures")
+
+
+def test_inspect_plan_detects_planned_blocked_and_complete_outputs(tmp_path: Path) -> None:
+    plan_dir = make_plan(tmp_path)
+    structures_root = tmp_path / "structures"
+    carbon_generation = structures_root / "C" / "generation"
+    silicon_generation = structures_root / "Si" / "generation"
+    carbon_generation.mkdir(parents=True)
+    silicon_generation.mkdir(parents=True)
+    (carbon_generation / "C-one.cell").write_text("one\n", encoding="utf-8")
+    for name in ("Si-one.cell", "Si-two.cell"):
+        (silicon_generation / name).write_text(name, encoding="utf-8")
+
+    state = inspect_plan(plan_dir)
+    by_formula = {task["formula"]: task for task in state["tasks"]}
+
+    assert by_formula["C"]["generation"]["status"] == "BLOCKED"
+    assert by_formula["Si"]["generation"]["status"] == "SUCCEEDED"
+    assert by_formula["Si"]["relaxation"]["torch_sim"]["status"] == "PLANNED"
+
+    config_dict = json.loads((plan_dir / "plan.json").read_text())["identity"]["relaxation_configs"]["torch_sim"]
+    config = RelaxationConfig(**config_dict)
+    inputs = collect_candidate_cells(structures_root / "Si")
+    run_id = create_run_id(config, inputs)
+    run_dir = structures_root / "Si" / "relax" / "torch_sim" / run_id
+    run_dir.mkdir(parents=True)
+    for item in inputs:
+        (run_dir / f"{item.stem}.res").write_text("result\n", encoding="utf-8")
+    (run_dir / "summary.json").write_text(json.dumps({
+        "status": "COMPLETE", "input_count": 2, "output_count": 2
+    }), encoding="utf-8")
+
+    refreshed = inspect_plan(plan_dir)
+    by_formula = {task["formula"]: task for task in refreshed["tasks"]}
+    assert by_formula["Si"]["relaxation"]["torch_sim"]["status"] == "SUCCEEDED"
+    assert (plan_dir / "state.json").is_file()
+
+
+def test_inspect_plan_merges_array_states_and_preserves_complete_output(tmp_path: Path, monkeypatch) -> None:
+    plan_dir = make_plan(tmp_path)
+    structures_root = tmp_path / "structures"
+    carbon_generation = structures_root / "C" / "generation"
+    silicon_generation = structures_root / "Si" / "generation"
+    carbon_generation.mkdir(parents=True)
+    silicon_generation.mkdir(parents=True)
+    (carbon_generation / "C-partial.cell").write_text("partial\n", encoding="utf-8")
+    for index in range(2):
+        (silicon_generation / f"Si-{index}.cell").write_text("complete\n", encoding="utf-8")
+    save_submission(plan_dir, "generation", None, "42", [0, 1], ["sbatch"])
+    monkeypatch.setattr(
+        status_module, "query_jobs", lambda *args: SchedulerQuery({"42_0": "RUNNING", "42_1": "PENDING"})
+    )
+
+    state = inspect_plan(plan_dir)
+    by_formula = {task["formula"]: task for task in state["tasks"]}
+
+    assert by_formula["C"]["generation"]["status"] == "RUNNING"
+    assert by_formula["C"]["generation"]["job_id"] == "42"
+    assert by_formula["Si"]["generation"]["status"] == "SUCCEEDED"
+
+    updates = []
+    watched = watch_plan(plan_dir, interval=0.001, max_polls=1, on_update=updates.append)
+    assert len(updates) == 1
+    assert watched["tasks"][0]["generation"]["status"] == "RUNNING"

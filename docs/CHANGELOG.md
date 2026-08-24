@@ -18,6 +18,14 @@
 - 新增确定性弛豫 `run_id`、输入结构哈希、运行参数与环境快照、AP 日志及输出完整性汇总。
 - 新增 `get_relaxation_config()`，为 Python API 和 CLI 统一提供 torch-sim、ASE 与 Symmetrix 内置预设。
 - 新增 `airss-generate` 单公式 CLI，供 Slurm array 生成冻结候选库，并保护已有完整或部分候选目录。
+- 新增 `airss-slurm plan/status/submit/watch/worker`，支持 CSV 去重计划、job array 脚本、
+  `sbatch --parsable` 提交、submission 快照以及 `squeue`/`sacct` 状态监控。
+- Slurm 任务状态同时校验本地科学输出；对缺少预期产物的 `COMPLETED` 作业不误报为成功。
+- 新增 `airss-slurm retry`，仅对 Slurm 可恢复状态生成有次数上限的稀疏 retry array，
+  OOM、超时和普通程序失败不自动重提。
+- generation worker 新增同文件系统 staging 和原子发布；重试前保留失败 staging。
+- relaxation 新增显式 `--retry-incomplete`，在相同参数重跑前归档不完整 `run_id` 目录。
+- Slurm 提交、状态写入和公式级 worker 新增文件锁，防止重复提交和并发写入。
 
 ### Changed
 

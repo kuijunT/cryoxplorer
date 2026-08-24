@@ -17,6 +17,7 @@ test = ["pytest"]
 bbm = "airss_benchmark.datasets.cli:main"
 airss-generate = "airss_benchmark.generation.cli:main"
 airss-relax = "airss_benchmark.relaxation.cli:main"
+airss-slurm = "airss_benchmark.slurm.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

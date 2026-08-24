@@ -2,6 +2,8 @@ import json
 import os
 from pathlib import Path
 
+import pytest
+
 from airss_benchmark.relaxation import (
     RelaxationConfig,
     build_ap_relax_command,
@@ -139,6 +141,27 @@ def test_relax_formula_detects_missing_output_even_when_ap_returns_zero(tmp_path
     assert result.output_count == 1
     assert summary["status"] == "PARTIAL"
     assert summary["missing_candidate_ids"] == ["Si-missing"]
+
+
+def test_relax_formula_archives_incomplete_run_only_when_retry_is_explicit(tmp_path: Path) -> None:
+    structures_root = tmp_path / "structures"
+    write_candidates(structures_root, "Si", ["Si-001", "Si-missing"])
+    fake_ap = tmp_path / "ap"
+    write_fake_ap(fake_ap)
+    config = RelaxationConfig(backend="ase", calculator="ase:mace.calculators:MACECalculator@model")
+    first = relax_formula("Si", structures_root, config, str(fake_ap))
+
+    with pytest.raises(FileExistsError, match="结果不完整"):
+        relax_formula("Si", structures_root, config, str(fake_ap))
+
+    retried = relax_formula("Si", structures_root, config, str(fake_ap), retry_incomplete=True)
+    archives = list((first.run_dir.parent / "failed").glob(f"{first.run_id}-attempt-*"))
+
+    assert not retried.success
+    assert retried.run_dir == first.run_dir
+    assert len(archives) == 1
+    assert json.loads((archives[0] / "summary.json").read_text())["status"] == "PARTIAL"
+    assert (retried.run_dir / "summary.json").is_file()
 
 
 def test_relax_formulas_preserves_unique_formula_order(tmp_path: Path) -> None:

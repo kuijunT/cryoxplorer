@@ -1,0 +1,208 @@
+from __future__ import annotations
+
+import json
+import time
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+from airss_benchmark.locking import file_lock
+from airss_benchmark.relaxation.config import RelaxationConfig
+from airss_benchmark.relaxation.runner import collect_candidate_cells, create_run_id
+from airss_benchmark.slurm.plan import load_plan, load_tasks
+from airss_benchmark.slurm.scheduler import SchedulerQuery, load_submissions, query_jobs
+
+STATE_SCHEMA_VERSION = 1
+ACTIVE_STATES = {"PENDING", "RUNNING", "UNKNOWN"}
+SLURM_STATE_MAP = {
+    "PENDING": "PENDING", "CONFIGURING": "PENDING", "RESV_DEL_HOLD": "PENDING",
+    "REQUEUED": "PENDING", "REQUEUE_FED": "PENDING", "RESIZING": "PENDING",
+    "RUNNING": "RUNNING", "COMPLETING": "RUNNING", "STAGE_OUT": "RUNNING",
+    "PREEMPTED": "RETRYABLE", "NODE_FAIL": "RETRYABLE", "BOOT_FAIL": "RETRYABLE",
+    "SPECIAL_EXIT": "RETRYABLE",
+    "CANCELLED": "CANCELLED", "DEADLINE": "CANCELLED",
+    "COMPLETED": "FAILED", "FAILED": "FAILED", "TIMEOUT": "FAILED", "OUT_OF_MEMORY": "FAILED"
+}
+
+
+def inspect_plan(
+    plan_dir: Path, squeue_executable: str = "squeue", sacct_executable: str = "sacct"
+) -> dict[str, Any]:
+    """Merge local output completeness with recorded Slurm submissions."""
+    plan_dir = plan_dir.expanduser().resolve()
+    plan = load_plan(plan_dir)
+    identity = plan["identity"]
+    tasks = load_tasks(plan_dir)
+    submissions = load_submissions(plan_dir)
+    scheduler = query_jobs((item["job_id"] for item in submissions), squeue_executable, sacct_executable)
+    latest = _latest_submissions(submissions)
+    structures_root = Path(identity["structures_root"])
+    candidate_count = int(identity["candidate_count"])
+    configs = identity["relaxation_configs"]
+    task_states = []
+    for task in tasks:
+        formula = task["formula"]
+        generation = _generation_status(structures_root, plan["plan_id"], formula, candidate_count)
+        generation = _merge_scheduler(
+            generation, latest.get(("generation", None, task["task_index"])), scheduler, task["task_index"]
+        )
+        relaxation = {}
+        for backend, config in configs.items():
+            local = _relaxation_status(structures_root, formula, generation["status"], config)
+            relaxation[backend] = _merge_scheduler(
+                local, latest.get(("relaxation", backend, task["task_index"])), scheduler, task["task_index"]
+            )
+        task_states.append({
+            "task_index": task["task_index"], "task_id": task["task_id"], "formula": formula,
+            "generation": generation, "relaxation": relaxation
+        })
+    state = {
+        "schema_version": STATE_SCHEMA_VERSION, "plan_id": plan["plan_id"], "updated_at": _utc_now(),
+        "scheduler_errors": list(scheduler.errors), "tasks": task_states
+    }
+    with file_lock(plan_dir / ".locks" / "state.lock"):
+        _write_json(plan_dir / "state.json", state)
+    return state
+
+
+def watch_plan(
+    plan_dir: Path, interval: float = 10, squeue_executable: str = "squeue", sacct_executable: str = "sacct",
+    max_polls: int | None = None, on_update: Callable[[dict[str, Any]], None] | None = None
+) -> dict[str, Any]:
+    if interval <= 0:
+        raise ValueError("--interval 必须大于 0。")
+    if max_polls is not None and max_polls < 1:
+        raise ValueError("--max-polls 必须大于 0。")
+    polls = 0
+    while True:
+        state = inspect_plan(plan_dir, squeue_executable, sacct_executable)
+        polls += 1
+        if on_update is not None:
+            on_update(state)
+        submitted_states = _submitted_statuses(state)
+        if not submitted_states or not any(status in ACTIVE_STATES for status in submitted_states):
+            return state
+        if max_polls is not None and polls >= max_polls:
+            return state
+        time.sleep(interval)
+
+
+def summarize_state(state: dict[str, Any]) -> dict[str, Counter[str]]:
+    generation = Counter(task["generation"]["status"] for task in state["tasks"])
+    backends = sorted({backend for task in state["tasks"] for backend in task["relaxation"]})
+    summary = {"generation": generation}
+    for backend in backends:
+        summary[f"relaxation:{backend}"] = Counter(task["relaxation"][backend]["status"] for task in state["tasks"])
+    return summary
+
+
+def _latest_submissions(submissions: list[dict[str, Any]]) -> dict[tuple[str, str | None, int], dict[str, Any]]:
+    latest = {}
+    for submission in sorted(submissions, key=lambda item: item["submitted_at"]):
+        for task_index in submission["task_indices"]:
+            latest[(submission["phase"], submission.get("backend"), int(task_index))] = submission
+    return latest
+
+
+def _merge_scheduler(
+    local: dict[str, Any], submission: dict[str, Any] | None, scheduler: SchedulerQuery, task_index: int
+) -> dict[str, Any]:
+    if submission is None or local["status"] == "SUCCEEDED":
+        return local
+    result = dict(local)
+    array_id = f"{submission['job_id']}_{task_index}"
+    slurm_state = scheduler.states.get(array_id) or scheduler.states.get(submission["job_id"])
+    result.update({
+        "submission_id": submission["submission_id"], "job_id": submission["job_id"],
+        "slurm_state": slurm_state, "attempt": submission.get("attempts", {}).get(str(task_index), 1),
+        "is_retry": bool(submission.get("is_retry"))
+    })
+    if slurm_state is None:
+        result["status"] = "UNKNOWN"
+        result["reason"] = "; ".join(scheduler.errors) or "job is not yet visible in squeue or sacct"
+        return result
+    result["status"] = SLURM_STATE_MAP.get(slurm_state, "UNKNOWN")
+    result["reason"] = (
+        f"Slurm state is {slurm_state}" if slurm_state != "COMPLETED"
+        else "Slurm completed but expected output is incomplete"
+    )
+    return result
+
+
+def _generation_status(structures_root: Path, plan_id: str, formula: str, candidate_count: int) -> dict[str, Any]:
+    generation_dir = structures_root / formula / "generation"
+    candidates = sorted(
+        path for path in generation_dir.glob("*.cell")
+        if path.is_file() and path.name.startswith(f"{formula}-") and not path.name.endswith("-orig.cell")
+    ) if generation_dir.is_dir() else []
+    readable = all(_is_readable(path) for path in candidates)
+    staging_root = structures_root / ".staging" / plan_id
+    has_staging = (staging_root / formula).exists() or any(staging_root.glob(f"{formula}-*"))
+    if len(candidates) >= candidate_count and readable:
+        status, reason = "SUCCEEDED", "candidate library is complete"
+    elif has_staging:
+        status, reason = "BLOCKED", "staging output requires inspection"
+    elif candidates:
+        status, reason = "BLOCKED", "candidate library is incomplete"
+    else:
+        status, reason = "PLANNED", "no candidate output"
+    return {"status": status, "candidate_count": len(candidates), "reason": reason}
+
+
+def _relaxation_status(
+    structures_root: Path, formula: str, generation_status: str, config_dict: dict[str, Any]
+) -> dict[str, Any]:
+    if generation_status != "SUCCEEDED":
+        return {"status": "BLOCKED", "reason": "generation is not complete", "run_id": None}
+    try:
+        input_files = collect_candidate_cells(structures_root / formula)
+        config = RelaxationConfig(**config_dict)
+        run_id = create_run_id(config, input_files)
+    except (OSError, ValueError) as error:
+        return {"status": "BLOCKED", "reason": str(error), "run_id": None}
+    run_dir = structures_root / formula / "relax" / config.backend / run_id
+    summary_path = run_dir / "summary.json"
+    if not run_dir.exists():
+        return {"status": "PLANNED", "reason": "no relaxation output", "run_id": run_id}
+    try:
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"status": "BLOCKED", "reason": "run directory is incomplete", "run_id": run_id}
+    expected_ids = [path.stem for path in input_files]
+    complete = (
+        summary.get("status") == "COMPLETE" and summary.get("input_count") == len(expected_ids)
+        and summary.get("output_count") == len(expected_ids)
+        and all((run_dir / f"{candidate_id}.res").is_file() for candidate_id in expected_ids)
+    )
+    status = "SUCCEEDED" if complete else "BLOCKED"
+    reason = "relaxation output is complete" if complete else "relaxation output is incomplete"
+    return {"status": status, "reason": reason, "run_id": run_id}
+
+
+def _submitted_statuses(state: dict[str, Any]) -> list[str]:
+    statuses = []
+    for task in state["tasks"]:
+        for result in (task["generation"], *task["relaxation"].values()):
+            if result.get("submission_id"):
+                statuses.append(result["status"])
+    return statuses
+
+
+def _is_readable(path: Path) -> bool:
+    try:
+        with path.open("rb") as handle:
+            handle.read(1)
+    except OSError:
+        return False
+    return True
+
+
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()

@@ -256,7 +256,7 @@ system_id x candidate_shard x backend
 同一个任务分片内可以包含多个规模相近的结构。torch-sim 后端可以进一步按原子数分桶，减少批处理 padding 和显存浪费。
 
 当前本地实现按不同公式使用 `max_workers` 启动独立 AP 进程；torch-sim 的 `batch_size` 表示单个 AP 进程内的向量化
-结构数，两者不能互换。Slurm 自动提交和候选分片尚未在第一阶段实现。
+结构数，两者不能互换。`airss-slurm` 已实现公式级 job array 提交和监控；单个公式内的候选分片尚未实现。
 
 ### 断点续算
 
@@ -281,7 +281,7 @@ ENVIRONMENT_ERROR
 UNKNOWN_ERROR
 ```
 
-只对预先定义为可恢复的错误自动重试。重试时若改变批量大小、精度或优化器参数，必须记录实际生效参数。
+只对预先定义为可恢复的错误允许 `airss-slurm retry` 重提。重试不改变批量大小、精度、优化器或其他科学参数；需要改参时创建新计划。
 
 ## 10. 阶段 6：结果收集与质量检查
 

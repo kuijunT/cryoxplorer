@@ -30,6 +30,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--keep", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--pack", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--singlepoint", action="store_true")
+    parser.add_argument(
+        "--retry-incomplete", action="store_true",
+        help="Archive an incomplete deterministic run directory before rerunning with identical parameters."
+    )
     parser.add_argument("--ap-executable", default="ap")
     return parser.parse_args(argv)
 
@@ -52,7 +56,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.singlepoint:
             overrides["singlepoint"] = True
         config = replace(config, **overrides)
-        results = relax_formulas(args.formula, args.structures_root, config, args.max_workers, args.ap_executable)
+        results = relax_formulas(
+            args.formula, args.structures_root, config, args.max_workers, args.ap_executable,
+            retry_incomplete=args.retry_incomplete
+        )
     except (OSError, RuntimeError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

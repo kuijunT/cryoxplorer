@@ -14,6 +14,7 @@ from functools import partial
 from pathlib import Path
 from typing import Iterable
 
+from airss_benchmark.locking import file_lock
 from airss_benchmark.relaxation.config import RelaxationConfig
 
 
@@ -113,6 +114,7 @@ def relax_formula(
     structures_root: Path,
     config: RelaxationConfig,
     ap_executable: str = "ap",
+    retry_incomplete: bool = False,
 ) -> RelaxationResult:
     """Relax the frozen candidate library for one formula with AP."""
     _validate_path_component(formula, "formula")
@@ -121,11 +123,25 @@ def relax_formula(
     input_files = collect_candidate_cells(formula_dir)
     run_id = create_run_id(config, input_files)
     run_dir = formula_dir / "relax" / config.backend / run_id
+    lock_path = run_dir.parent / ".locks" / f"{run_id}.lock"
+    with file_lock(lock_path, blocking=False):
+        return _relax_formula_locked(
+            formula, config, executable, input_files, run_id, run_dir, retry_incomplete
+        )
+
+
+def _relax_formula_locked(
+    formula: str, config: RelaxationConfig, executable: str, input_files: list[Path], run_id: str,
+    run_dir: Path, retry_incomplete: bool
+) -> RelaxationResult:
     existing = _completed_result(formula, config, run_id, run_dir, input_files)
     if existing is not None:
         return existing
     if run_dir.exists():
-        raise FileExistsError(f"弛豫目录已存在但结果不完整，请检查后再处理：{run_dir}")
+        if not retry_incomplete:
+            raise FileExistsError(f"弛豫目录已存在但结果不完整，请检查后再处理：{run_dir}")
+        archive_dir = _archive_incomplete_run(run_dir)
+        print(f"{formula}：已归档不完整弛豫运行 → {archive_dir}")
 
     inputs_dir = run_dir / "inputs"
     inputs_dir.mkdir(parents=True)
@@ -219,6 +235,7 @@ def relax_formulas(
     config: RelaxationConfig,
     max_workers: int = 1,
     ap_executable: str = "ap",
+    retry_incomplete: bool = False,
 ) -> list[RelaxationResult]:
     """Relax unique formulas, optionally using independent AP subprocesses."""
     if max_workers < 1:
@@ -229,7 +246,10 @@ def relax_formulas(
     unique_formulas = list(dict.fromkeys(formula.strip() for formula in formulas if formula.strip()))
     if not unique_formulas:
         raise ValueError("没有可执行的化学式。")
-    relax = partial(_relax_formula_safely, structures_root=structures_root, config=config, ap_executable=executable)
+    relax = partial(
+        _relax_formula_safely, structures_root=structures_root, config=config, ap_executable=executable,
+        retry_incomplete=retry_incomplete
+    )
     if max_workers == 1 or len(unique_formulas) < 2:
         results = [relax(formula) for formula in unique_formulas]
     else:
@@ -245,14 +265,25 @@ def relax_formulas(
 
 
 def _relax_formula_safely(
-    formula: str, structures_root: Path, config: RelaxationConfig, ap_executable: str
+    formula: str, structures_root: Path, config: RelaxationConfig, ap_executable: str,
+    retry_incomplete: bool = False
 ) -> RelaxationResult:
     try:
-        return relax_formula(formula, structures_root, config, ap_executable)
+        return relax_formula(formula, structures_root, config, ap_executable, retry_incomplete)
     except Exception as error:
         return RelaxationResult(
             formula, config.backend, "", structures_root / formula / "relax", 0, 0, -1, False, error=str(error)
         )
+
+
+def _archive_incomplete_run(run_dir: Path) -> Path:
+    failed_root = run_dir.parent / "failed"
+    failed_root.mkdir(parents=True, exist_ok=True)
+    attempt = len(list(failed_root.glob(f"{run_dir.name}-attempt-*"))) + 1
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    destination = failed_root / f"{run_dir.name}-attempt-{attempt:04d}-{timestamp}"
+    run_dir.replace(destination)
+    return destination
 
 
 def _completed_result(

@@ -14,6 +14,7 @@ from airss_benchmark.slurm.plan import load_plan, load_tasks
 from airss_benchmark.slurm.scheduler import SchedulerQuery, load_submissions, query_jobs
 
 STATE_SCHEMA_VERSION = 1
+OUTPUT_VISIBILITY_GRACE_SECONDS = 30
 ACTIVE_STATES = {"PENDING", "RUNNING", "UNKNOWN"}
 SLURM_STATE_MAP = {
     "PENDING": "PENDING", "CONFIGURING": "PENDING", "RESV_DEL_HOLD": "PENDING",
@@ -37,6 +38,7 @@ def inspect_plan(
     submissions = load_submissions(plan_dir)
     scheduler = query_jobs((item["job_id"] for item in submissions), squeue_executable, sacct_executable)
     latest = _latest_submissions(submissions)
+    previous = _load_previous_results(plan_dir)
     structures_root = Path(identity["structures_root"])
     candidate_count = int(identity["candidate_count"])
     configs = identity["relaxation_configs"]
@@ -45,13 +47,15 @@ def inspect_plan(
         formula = task["formula"]
         generation = _generation_status(structures_root, plan["plan_id"], formula, candidate_count)
         generation = _merge_scheduler(
-            generation, latest.get(("generation", None, task["task_index"])), scheduler, task["task_index"]
+            generation, latest.get(("generation", None, task["task_index"])), scheduler, task["task_index"],
+            previous.get((task["task_index"], "generation", None))
         )
         relaxation = {}
         for backend, config in configs.items():
             local = _relaxation_status(structures_root, formula, generation["status"], config)
             relaxation[backend] = _merge_scheduler(
-                local, latest.get(("relaxation", backend, task["task_index"])), scheduler, task["task_index"]
+                local, latest.get(("relaxation", backend, task["task_index"])), scheduler, task["task_index"],
+                previous.get((task["task_index"], "relaxation", backend))
             )
         task_states.append({
             "task_index": task["task_index"], "task_id": task["task_id"], "formula": formula,
@@ -106,7 +110,8 @@ def _latest_submissions(submissions: list[dict[str, Any]]) -> dict[tuple[str, st
 
 
 def _merge_scheduler(
-    local: dict[str, Any], submission: dict[str, Any] | None, scheduler: SchedulerQuery, task_index: int
+    local: dict[str, Any], submission: dict[str, Any] | None, scheduler: SchedulerQuery, task_index: int,
+    previous: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     if submission is None or local["status"] == "SUCCEEDED":
         return local
@@ -122,12 +127,55 @@ def _merge_scheduler(
         result["status"] = "UNKNOWN"
         result["reason"] = "; ".join(scheduler.errors) or "job is not yet visible in squeue or sacct"
         return result
+    if slurm_state == "COMPLETED":
+        first_seen = _completed_without_output_at(previous, submission["job_id"])
+        result["completed_without_output_at"] = first_seen
+        elapsed = (datetime.now(timezone.utc) - datetime.fromisoformat(first_seen)).total_seconds()
+        if elapsed < OUTPUT_VISIBILITY_GRACE_SECONDS:
+            result["status"] = "UNKNOWN"
+            result["reason"] = "Slurm completed; waiting for output visibility"
+            return result
+    if local["status"] == "RETRYABLE" and slurm_state not in {"PENDING", "RUNNING", "CONFIGURING", "COMPLETING"}:
+        result["status"] = "RETRYABLE"
+        result["reason"] = f"{local['reason']}; previous Slurm state is {slurm_state}"
+        return result
     result["status"] = SLURM_STATE_MAP.get(slurm_state, "UNKNOWN")
     result["reason"] = (
         f"Slurm state is {slurm_state}" if slurm_state != "COMPLETED"
         else "Slurm completed but expected output is incomplete"
     )
     return result
+
+
+def _completed_without_output_at(previous: dict[str, Any] | None, job_id: str) -> str:
+    if previous and previous.get("job_id") == job_id and previous.get("slurm_state") == "COMPLETED":
+        value = previous.get("completed_without_output_at")
+        if isinstance(value, str):
+            try:
+                datetime.fromisoformat(value)
+            except ValueError:
+                pass
+            else:
+                return value
+    return _utc_now()
+
+
+def _load_previous_results(plan_dir: Path) -> dict[tuple[int, str, str | None], dict[str, Any]]:
+    try:
+        state = json.loads((plan_dir / "state.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    results = {}
+    for task in state.get("tasks", []):
+        task_index = task.get("task_index")
+        if not isinstance(task_index, int):
+            continue
+        if isinstance(task.get("generation"), dict):
+            results[(task_index, "generation", None)] = task["generation"]
+        for backend, result in task.get("relaxation", {}).items():
+            if isinstance(result, dict):
+                results[(task_index, "relaxation", backend)] = result
+    return results
 
 
 def _generation_status(structures_root: Path, plan_id: str, formula: str, candidate_count: int) -> dict[str, Any]:
@@ -175,8 +223,13 @@ def _relaxation_status(
         and summary.get("output_count") == len(expected_ids)
         and all((run_dir / f"{candidate_id}.res").is_file() for candidate_id in expected_ids)
     )
-    status = "SUCCEEDED" if complete else "BLOCKED"
-    reason = "relaxation output is complete" if complete else "relaxation output is incomplete"
+    output_count = sum((run_dir / f"{candidate_id}.res").is_file() for candidate_id in expected_ids)
+    status = "SUCCEEDED" if complete else "RETRYABLE" if output_count else "BLOCKED"
+    reason = (
+        "relaxation output is complete" if complete
+        else f"relaxation output is partial: {output_count}/{len(expected_ids)}" if output_count
+        else "relaxation output is incomplete"
+    )
     return {"status": status, "reason": reason, "run_id": run_id}
 
 

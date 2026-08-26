@@ -49,14 +49,28 @@ def test_get_relaxation_config_returns_ready_to_use_presets() -> None:
 
     assert torch_config.backend == "torch_sim"
     assert torch_config.device == "cpu"
-    assert torch_config.batch_size == 8
+    assert torch_config.batch_size == 1
+    assert torch_config.omp_num_threads == 4
+    assert torch_config.mkl_num_threads == 1
+    assert torch_config.calculator.endswith("/data/model/2023-12-03-mace-128-L1_epoch-199.model")
     assert ase_config.calculator.startswith("ase:mace.calculators:MACECalculator@")
     assert ase_config.omp_num_threads == 4
+    assert ase_config.mkl_num_threads == 1
     assert symmetrix_config.calculator.startswith("ase:symmetrix:")
-    assert symmetrix_config.omp_num_threads == 8
+    assert symmetrix_config.omp_num_threads == 4
+    assert symmetrix_config.mkl_num_threads == 1
     assert symmetrix_config.symmetrix_cache is not None
 
 
 def test_get_relaxation_config_rejects_unknown_backend() -> None:
     with pytest.raises(ValueError, match="backend"):
         get_relaxation_config("unknown")
+
+
+def test_config_rejects_missing_explicit_local_model(tmp_path) -> None:
+    config = RelaxationConfig(
+        backend="torch_sim", calculator=f"torch-sim:mace:{tmp_path / 'missing.model'}", device="cpu"
+    )
+
+    with pytest.raises(FileNotFoundError, match="本地模型文件不存在"):
+        config.validate_local_assets()

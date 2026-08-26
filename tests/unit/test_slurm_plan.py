@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from airss_benchmark.slurm.plan import create_plan, load_tasks
+from airss_benchmark.slurm.plan import create_plan, load_plan, load_tasks
 
 
 def write_csv(path: Path, rows: list[dict[str, str]]) -> None:
@@ -37,6 +37,8 @@ def test_create_plan_deduplicates_formulas_and_is_idempotent(tmp_path: Path) -> 
     assert tasks[0]["difficulties"] == ["L1", "L3"]
     assert len(list((plan_dir / "inputs").glob("*.csv"))) == 2
     assert json.loads((plan_dir / "plan.json").read_text())["plan_id"] == plan_dir.name
+    activation_script = load_plan(plan_dir)["identity"]["activation_script"]
+    assert activation_script == "/home/taokuijun/.Structure-search/bin/activate"
 
 
 def test_create_plan_rejects_conflicting_system_id(tmp_path: Path) -> None:

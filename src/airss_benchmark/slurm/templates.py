@@ -11,7 +11,7 @@ def write_job_scripts(plan_dir: Path) -> dict[str, Path]:
     plan_dir = plan_dir.expanduser().resolve()
     plan = load_plan(plan_dir)
     identity = plan["identity"]
-    activation_script = identity.get("activation_script", str(Path.home() / ".mlp" / "bin" / "activate"))
+    activation_script = identity.get("activation_script", "/home/taokuijun/.Structure-search/bin/activate")
     scripts_dir = plan_dir / "scripts"
     scripts_dir.mkdir(exist_ok=True)
     scripts = {"generation": scripts_dir / "generation.sbatch"}
@@ -36,8 +36,16 @@ def _script_content(activation_script: str, phase: str, backend: str | None) -> 
         "set -euo pipefail\n"
         "plan_dir=$1\n"
         f"source {shlex.quote(activation_script)}\n"
+        'airss_cpus="${SLURM_CPUS_PER_TASK:-1}"\n'
+        'export OMP_NUM_THREADS="$airss_cpus"\n'
+        "export MKL_NUM_THREADS=1\n"
+        "export OPENBLAS_NUM_THREADS=1\n"
+        "export NUMEXPR_NUM_THREADS=1\n"
         f'echo "AIRSS task start: job=${{SLURM_JOB_ID:-unknown}} array=${{SLURM_ARRAY_TASK_ID:-unknown}} '
         f'host=$(hostname) phase={phase}{backend_text}"\n'
+        'echo "AIRSS CPU limits: cpus_per_task=${SLURM_CPUS_PER_TASK:-unset} '
+        'omp=$OMP_NUM_THREADS mkl=$MKL_NUM_THREADS openblas=$OPENBLAS_NUM_THREADS numexpr=$NUMEXPR_NUM_THREADS"\n'
+        'grep "^Cpus_allowed_list:" /proc/self/status || true\n'
         f"worker_args=(--phase {phase}{backend_argument} --index \"${{SLURM_ARRAY_TASK_ID}}\")\n"
         "[[ \"${2:-}\" == retry ]] && worker_args+=(--retry-incomplete)\n"
         "python -m airss_benchmark.slurm.cli worker \"$plan_dir\" \"${worker_args[@]}\"\n"

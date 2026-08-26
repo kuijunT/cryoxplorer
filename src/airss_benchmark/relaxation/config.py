@@ -7,6 +7,7 @@ from typing import Literal
 
 BackendName = Literal["torch_sim", "ase", "symmetrix"]
 OptimizerName = Literal["FIRE", "BFGS"]
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[3] / "data" / "model" / "2023-12-03-mace-128-L1_epoch-199.model"
 
 
 @dataclass(frozen=True)
@@ -64,13 +65,33 @@ class RelaxationConfig:
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
 
+    def validate_local_assets(self) -> None:
+        model_path = self._local_model_path()
+        if model_path is not None and not model_path.is_file():
+            raise FileNotFoundError(
+                f"本地模型文件不存在：{model_path}。请在可联网的登录节点预先下载，再提交计算任务。"
+            )
+
+    def _local_model_path(self) -> Path | None:
+        model = None
+        if self.backend == "torch_sim" and self.calculator.startswith("torch-sim:mace:"):
+            model = self.calculator.removeprefix("torch-sim:mace:")
+        elif self.backend == "ase" and "@" in self.calculator:
+            model = self.calculator.rsplit("@", maxsplit=1)[1]
+        elif self.backend == "symmetrix":
+            model = self.calculator.removeprefix("ase:symmetrix:")
+        if model and Path(model).expanduser().is_absolute():
+            return Path(model).expanduser().resolve()
+        return None
+
 
 def get_relaxation_config(backend: BackendName = "torch_sim") -> RelaxationConfig:
     """Return a ready-to-use local preset for one supported ML backend."""
-    model_path = Path.home() / ".cache" / "mace" / "macempa0mediummodel"
+    model_path = DEFAULT_MODEL_PATH
     if backend == "torch_sim":
         return RelaxationConfig(
-            backend="torch_sim", calculator="torch-sim:mace:medium-mpa-0", device="cpu", batch_size=8
+            backend="torch_sim", calculator=f"torch-sim:mace:{model_path}", device="cpu", batch_size=1,
+            omp_num_threads=4, mkl_num_threads=1
         )
     if backend == "ase":
         return RelaxationConfig(
@@ -79,7 +100,7 @@ def get_relaxation_config(backend: BackendName = "torch_sim") -> RelaxationConfi
         )
     if backend == "symmetrix":
         return RelaxationConfig(
-            backend="symmetrix", calculator=f"ase:symmetrix:{model_path}", omp_num_threads=8,
+            backend="symmetrix", calculator=f"ase:symmetrix:{model_path}", omp_num_threads=4,
             mkl_num_threads=1, symmetrix_cache=str(Path.home() / ".cache" / "airsspy" / "symmetrix")
         )
     raise ValueError(f"不支持的 backend：{backend}")

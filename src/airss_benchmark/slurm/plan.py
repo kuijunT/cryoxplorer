@@ -37,7 +37,7 @@ def create_plan(
     relaxation_configs = {name: get_relaxation_config(name).to_dict() for name in backend_names}
     tasks = _read_tasks(sources)
     structures_root = structures_root.expanduser().resolve()
-    activation_script = (activation_script or Path.home() / ".mlp" / "bin" / "activate").expanduser().resolve()
+    activation_script = (activation_script or Path("/home/taokuijun/.Structure-search/bin/activate")).expanduser().resolve()
     identity = {
         "schema_version": PLAN_SCHEMA_VERSION,
         "sources": sources,

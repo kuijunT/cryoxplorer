@@ -33,6 +33,13 @@ def test_write_job_scripts_uses_worker_and_activation_script(tmp_path: Path) -> 
     assert "--phase generation" in generation
     assert "--phase relaxation --backend torch_sim" in relaxation
     assert "SLURM_ARRAY_TASK_ID" in generation
+    for script in (generation, relaxation):
+        assert 'airss_cpus="${SLURM_CPUS_PER_TASK:-1}"' in script
+        assert 'export OMP_NUM_THREADS="$airss_cpus"' in script
+        assert "export MKL_NUM_THREADS=1" in script
+        assert "export OPENBLAS_NUM_THREADS=1" in script
+        assert "export NUMEXPR_NUM_THREADS=1" in script
+        assert 'grep "^Cpus_allowed_list:" /proc/self/status || true' in script
 
 
 def test_worker_dispatches_generation_by_stable_index(tmp_path: Path, monkeypatch) -> None:

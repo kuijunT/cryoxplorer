@@ -55,6 +55,32 @@ exit 0
     path.chmod(0o755)
 
 
+def write_resume_fake_ap(path: Path, calls_path: Path) -> None:
+    path.write_text(
+        f"""#!/bin/sh
+if [ "$1" = "--version" ]; then printf 'resume-fake-ap 1.0\n'; exit 0; fi
+workdir=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in --workdir) workdir="$2"; shift 2 ;; *) shift ;; esac
+done
+call=1
+[ -f "{calls_path}" ] && call=2
+for cell in "$workdir"/inputs/*.cell; do
+    name=$(basename "$cell" .cell)
+    printf '%s:%s\n' "$call" "$name" >> "{calls_path}"
+    if [ "$call" -eq 2 ]; then
+        printf 'result %s\n' "$name" > "$workdir/$name.res"
+    elif [ "$name" != "Si-004" ] && [ "$name" != "Si-005" ]; then
+        printf 'result %s\n' "$name" > "$workdir/$name.res"
+    fi
+done
+exit 0
+""",
+        encoding="utf-8",
+    )
+    path.chmod(0o755)
+
+
 def test_collect_candidate_cells_excludes_originals(tmp_path: Path) -> None:
     formula_dir = write_candidates(tmp_path, "Si", ["Si-001", "Si-002"])
 
@@ -90,6 +116,9 @@ def test_build_command_maps_only_supported_torch_options(tmp_path: Path) -> None
 
 def test_build_environment_does_not_modify_parent(monkeypatch) -> None:
     monkeypatch.setenv("OMP_NUM_THREADS", "2")
+    monkeypatch.setenv("SLURM_JOB_ID", "549260")
+    monkeypatch.setenv("SLURM_ARRAY_JOB_ID", "549259")
+    monkeypatch.setenv("SLURM_ARRAY_TASK_ID", "2")
     config = RelaxationConfig(
         backend="symmetrix", calculator="ase:symmetrix:model", omp_num_threads=8, mkl_num_threads=4,
         symmetrix_cache="cache"
@@ -100,7 +129,9 @@ def test_build_environment_does_not_modify_parent(monkeypatch) -> None:
     assert environment["OMP_NUM_THREADS"] == "8"
     assert environment["MKL_NUM_THREADS"] == "4"
     assert environment["AIRSSPY_SYMMETRIX_CACHE"].endswith("/cache")
+    assert environment["SLURM_JOB_ID"] == "549259_2"
     assert os.environ["OMP_NUM_THREADS"] == "2"
+    assert os.environ["SLURM_JOB_ID"] == "549260"
 
 
 def test_relax_formula_copies_inputs_writes_snapshot_and_skips_complete_run(tmp_path: Path) -> None:
@@ -131,7 +162,7 @@ def test_relax_formula_detects_missing_output_even_when_ap_returns_zero(tmp_path
     write_candidates(structures_root, "Si", ["Si-001", "Si-missing"])
     fake_ap = tmp_path / "ap"
     write_fake_ap(fake_ap)
-    config = RelaxationConfig(backend="ase", calculator="ase:mace.calculators:MACECalculator@model")
+    config = RelaxationConfig(backend="symmetrix", calculator="ase:symmetrix:model")
 
     result = relax_formula("Si", structures_root, config, str(fake_ap))
     summary = json.loads((result.run_dir / "summary.json").read_text(encoding="utf-8"))
@@ -143,7 +174,7 @@ def test_relax_formula_detects_missing_output_even_when_ap_returns_zero(tmp_path
     assert summary["missing_candidate_ids"] == ["Si-missing"]
 
 
-def test_relax_formula_archives_incomplete_run_only_when_retry_is_explicit(tmp_path: Path) -> None:
+def test_relax_formula_preserves_partial_results_only_when_retry_is_explicit(tmp_path: Path) -> None:
     structures_root = tmp_path / "structures"
     write_candidates(structures_root, "Si", ["Si-001", "Si-missing"])
     fake_ap = tmp_path / "ap"
@@ -155,13 +186,38 @@ def test_relax_formula_archives_incomplete_run_only_when_retry_is_explicit(tmp_p
         relax_formula("Si", structures_root, config, str(fake_ap))
 
     retried = relax_formula("Si", structures_root, config, str(fake_ap), retry_incomplete=True)
-    archives = list((first.run_dir.parent / "failed").glob(f"{first.run_id}-attempt-*"))
+    attempts = list((first.run_dir / "attempts").glob("attempt-*"))
 
     assert not retried.success
     assert retried.run_dir == first.run_dir
-    assert len(archives) == 1
-    assert json.loads((archives[0] / "summary.json").read_text())["status"] == "PARTIAL"
+    assert len(attempts) == 1
+    assert json.loads((attempts[0] / "summary.json").read_text())["status"] == "PARTIAL"
     assert (retried.run_dir / "summary.json").is_file()
+    assert [path.name for path in (retried.run_dir / "inputs").glob("*.cell")] == ["Si-missing.cell"]
+
+
+def test_relax_formula_resume_runs_only_two_missing_candidates(tmp_path: Path) -> None:
+    structures_root = tmp_path / "structures"
+    names = [f"Si-{index:03d}" for index in range(1, 6)]
+    write_candidates(structures_root, "Si", names)
+    fake_ap = tmp_path / "ap"
+    calls_path = tmp_path / "calls.log"
+    write_resume_fake_ap(fake_ap, calls_path)
+    config = RelaxationConfig(backend="ase", calculator="ase:mace.calculators:MACECalculator@model")
+
+    first = relax_formula("Si", structures_root, config, str(fake_ap))
+    preserved = {name: (first.run_dir / f"{name}.res").read_bytes() for name in names[:3]}
+    second = relax_formula("Si", structures_root, config, str(fake_ap), retry_incomplete=True)
+    third = relax_formula("Si", structures_root, config, str(fake_ap))
+
+    calls = calls_path.read_text().splitlines()
+    assert not first.success and first.output_count == 3
+    assert second.success and second.output_count == 5
+    assert third.success and third.skipped
+    assert calls == [*(f"1:{name}" for name in names), "2:Si-004", "2:Si-005"]
+    assert {name: (second.run_dir / f"{name}.res").read_bytes() for name in names[:3]} == preserved
+    assert sorted(path.name for path in (second.run_dir / "inputs").glob("*.cell")) == ["Si-004.cell", "Si-005.cell"]
+    assert len((second.run_dir / "packed.res").read_text().splitlines()) == 5
 
 
 def test_relax_formulas_preserves_unique_formula_order(tmp_path: Path) -> None:
@@ -170,7 +226,7 @@ def test_relax_formulas_preserves_unique_formula_order(tmp_path: Path) -> None:
     write_candidates(structures_root, "Ge", ["Ge-001"])
     fake_ap = tmp_path / "ap"
     write_fake_ap(fake_ap)
-    config = RelaxationConfig(backend="symmetrix", calculator="ase:symmetrix:model")
+    config = RelaxationConfig(backend="ase", calculator="ase:mace.calculators:MACECalculator@model")
 
     results = relax_formulas(["Si", "Ge", "Si"], structures_root, config, max_workers=2, ap_executable=str(fake_ap))
 

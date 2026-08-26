@@ -6,6 +6,27 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- relaxation 新增 candidate 级断点续算：部分运行重提时只计算缺失结构，保留已有 `.res` 和历次元数据；
+  相同 `airss-slurm submit` 命令会识别 `RETRYABLE` 部分结果并自动提交续算，完整运行继续直接跳过。
+- 三后端对比预设统一使用 `data/model/2023-12-03-mace-128-L1_epoch-199.model`、4 个 OpenMP
+  线程和单线程 MKL；torch-sim 使用 `batch_size=1`，确保小批量基准的模型、并行资源与工作量一致。
+- Symmetrix 恢复直接调用 `ap`，删除将普通 `ScaleShiftMACE` 临时伪装为 `MACEField` 的兼容入口；
+  当前环境改用 mdi-group/mace-field 提供真实的 `MACEField`，并已验证普通 `.model` 可自动转换。
+- relaxation 在 Slurm job array 的主 ID 元素上会向 AP 传递精确的 `<array_job_id>_<task_id>`，
+  避免 AP 将 array 主记录误当作当前任务、以成功退出码提前结束且不生成任何弛豫结果。
+- Slurm 为 generation 和所有 relaxation 脚本统一限制 CPU 线程：OpenMP 不超过
+  `SLURM_CPUS_PER_TASK`，MKL、OpenBLAS 与 NumExpr 固定为单线程；任务日志同时记录线程设置和
+  Linux CPU 允许列表，降低底层数值库线程超额占用计算节点的风险。
+- generation 在 Slurm job array 的主 ID 元素上会将精确的 array element ID 传给 AP，避免 AIRSSpy
+  误读已结束任务的 `EndTime` 后以成功退出码生成零个候选。
+- 候选数不足时在错误中保留非空 AP 标准输出，便于诊断底层生成失败。
+- torch-sim 内置预设改为显式的本地 MACE-MPA-0 模型路径，并在启动 AP 前检查模型文件，
+  避免无外网的计算节点在运行时尝试下载。
+- Slurm 已 `COMPLETED` 但共享文件系统尚未显示完整输出时，状态监控先等待30秒，
+  避免将紧接着完成的科学输出瞬时误报为失败。
+
 ### Added
 
 - 按推荐架构创建源码包、工作流、测试、数据和报告目录骨架，暂不包含程序实现。

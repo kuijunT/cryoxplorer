@@ -200,7 +200,7 @@ generation 和每个 relaxation backend 可使用独立资源组。集群特有�
 计划必须显式记录环境激活脚本或 Python/AP 可执行路径。默认 sbatch 脚本可执行：
 
 ```bash
-source ~/.mlp/bin/activate
+source /home/taokuijun/.Structure-search/bin/activate
 ```
 
 并在 worker 开始时检查 `airss-generate`、`airss-relax`、`ap` 和所需模型。环境检查失败应立即退出，不进入自动重试循环。

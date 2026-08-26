@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -56,13 +57,16 @@ def generate_formula(
         "--formula",
         formula,
         "--build-only",
+        "--walltime-buffer",
+        "0",
         "--nmax",
         str(n_structures),
         "--workdir",
         str(generation_dir),
     ]
     result = subprocess.run(
-        command, cwd=formula_dir, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False
+        command, cwd=formula_dir, env=_generation_environment(), text=True, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, check=False
     )
     (generation_dir / f"{formula}.cell").unlink(missing_ok=True)
     save_original_cells(generation_dir, formula_dir / "generation-orig")
@@ -73,6 +77,9 @@ def generate_formula(
         return GenerationResult(formula, False, generation_dir, generated_count, error)
     if generated_count < n_structures:
         error = f"计划生成 {n_structures} 个结构，实际生成 {generated_count} 个。"
+        output = (result.stdout or "").strip()
+        if output:
+            error = f"{error} AP 输出：{output}"
         return GenerationResult(formula, False, generation_dir, generated_count, error)
     return GenerationResult(formula, True, generation_dir, generated_count)
 
@@ -105,3 +112,12 @@ def _generated_structures(generation_dir: Path, formula: str) -> list[Path]:
 def _validate_formula_path(formula: str) -> None:
     if not formula or formula in {".", ".."} or "/" in formula or "\\" in formula or "\0" in formula:
         raise ValueError(f"formula 不能用作目录名：{formula!r}")
+
+
+def _generation_environment() -> dict[str, str]:
+    environment = os.environ.copy()
+    array_job_id = environment.get("SLURM_ARRAY_JOB_ID")
+    array_task_id = environment.get("SLURM_ARRAY_TASK_ID")
+    if array_job_id and array_task_id is not None:
+        environment["SLURM_JOB_ID"] = f"{array_job_id}_{array_task_id}"
+    return environment

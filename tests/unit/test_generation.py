@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from airss_benchmark.generation import generate_formula, save_original_cells
+from airss_benchmark.generation.generator import _generation_environment
 
 
 def write_fake_ap(path: Path) -> None:
@@ -12,17 +13,19 @@ seed=""
 formula=""
 nmax=""
 workdir=""
+walltime_buffer=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --seed) seed="$2"; shift 2 ;;
         --formula) formula="$2"; shift 2 ;;
         --nmax) nmax="$2"; shift 2 ;;
         --workdir) workdir="$2"; shift 2 ;;
+        --walltime-buffer) walltime_buffer="$2"; shift 2 ;;
         --build-only) shift ;;
         *) shift ;;
     esac
 done
-printf '%s|%s|%s\n' "$seed" "$formula" "$nmax" > "$workdir/command.log"
+printf '%s|%s|%s|%s\n' "$seed" "$formula" "$nmax" "$walltime_buffer" > "$workdir/command.log"
 [ "$formula" = "Fail" ] && exit 2
 i=1
 while [ "$i" -le "$nmax" ]; do
@@ -49,7 +52,7 @@ def test_generate_formula_uses_formula_seed_and_saves_originals(tmp_path: Path) 
 
     assert result.success
     assert (output_dir / "Li3PS4" / "Li3PS4.cell").read_text() == "#NFORM=1\n"
-    assert (output_dir / "Li3PS4" / "generation" / "command.log").read_text() == "Li3PS4|Li3PS4|2\n"
+    assert (output_dir / "Li3PS4" / "generation" / "command.log").read_text() == "Li3PS4|Li3PS4|2|0\n"
     assert len(list((output_dir / "Li3PS4" / "generation").glob("Li3PS4-test-*.cell"))) == 2
     assert not list((output_dir / "Li3PS4" / "generation").glob("*-orig.cell"))
     originals = sorted((output_dir / "Li3PS4" / "generation-orig").glob("*-orig.cell"))
@@ -70,6 +73,16 @@ def test_generate_formula_saves_originals_when_ap_fails_after_generation(tmp_pat
     assert result.generated_count == 2
     assert not list((output_dir / "Partial" / "generation").glob("*-orig.cell"))
     assert len(list((output_dir / "Partial" / "generation-orig").glob("*-orig.cell"))) == 2
+
+
+def test_generation_environment_uses_exact_slurm_array_element(monkeypatch) -> None:
+    monkeypatch.setenv("SLURM_JOB_ID", "547874")
+    monkeypatch.setenv("SLURM_ARRAY_JOB_ID", "547874")
+    monkeypatch.setenv("SLURM_ARRAY_TASK_ID", "2")
+
+    environment = _generation_environment()
+
+    assert environment["SLURM_JOB_ID"] == "547874_2"
 
 
 def test_save_original_cells_rejects_different_existing_content(tmp_path: Path) -> None:

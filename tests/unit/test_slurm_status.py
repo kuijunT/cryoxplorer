@@ -45,8 +45,15 @@ def test_inspect_plan_detects_planned_blocked_and_complete_outputs(tmp_path: Pat
     run_id = create_run_id(config, inputs)
     run_dir = structures_root / "Si" / "relax" / "torch_sim" / run_id
     run_dir.mkdir(parents=True)
-    for item in inputs:
-        (run_dir / f"{item.stem}.res").write_text("result\n", encoding="utf-8")
+    (run_dir / f"{inputs[0].stem}.res").write_text("result\n", encoding="utf-8")
+    (run_dir / "summary.json").write_text(json.dumps({
+        "status": "PARTIAL", "input_count": 2, "output_count": 1
+    }), encoding="utf-8")
+    partial = inspect_plan(plan_dir)
+    by_formula = {task["formula"]: task for task in partial["tasks"]}
+    assert by_formula["Si"]["relaxation"]["torch_sim"]["status"] == "RETRYABLE"
+
+    (run_dir / f"{inputs[1].stem}.res").write_text("result\n", encoding="utf-8")
     (run_dir / "summary.json").write_text(json.dumps({
         "status": "COMPLETE", "input_count": 2, "output_count": 2
     }), encoding="utf-8")
@@ -83,3 +90,16 @@ def test_inspect_plan_merges_array_states_and_preserves_complete_output(tmp_path
     watched = watch_plan(plan_dir, interval=0.001, max_polls=1, on_update=updates.append)
     assert len(updates) == 1
     assert watched["tasks"][0]["generation"]["status"] == "RUNNING"
+
+
+def test_completed_job_waits_for_output_visibility(tmp_path: Path, monkeypatch) -> None:
+    plan_dir = make_plan(tmp_path)
+    save_submission(plan_dir, "generation", None, "42", [0], ["sbatch"])
+    monkeypatch.setattr(status_module, "query_jobs", lambda *args: SchedulerQuery({"42_0": "COMPLETED"}))
+
+    state = inspect_plan(plan_dir)
+    generation = state["tasks"][0]["generation"]
+
+    assert generation["status"] == "UNKNOWN"
+    assert generation["completed_without_output_at"]
+    assert "waiting for output visibility" in generation["reason"]

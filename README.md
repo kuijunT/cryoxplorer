@@ -5,7 +5,7 @@
 安装当前项目后可使用 `bbm` 从 Materials Project 或本地 CSV 构建结构 benchmark：
 
 ```bash
-source /home/taokuijun/.mlp/bin/activate
+source /home/taokuijun/.Structure-search/bin/activate
 python -m pip install -e .
 
 export MP_API_KEY="<your-api-key>"
@@ -22,7 +22,7 @@ bbm --source csv --input structures.csv --dataset local_bench --levels L1 L3 L5 
 `airss-generate` 为一个化学式创建冻结候选库，适合在 Slurm array 的每个任务中调用：
 
 ```bash
-source ~/.mlp/bin/activate
+source /home/taokuijun/.Structure-search/bin/activate
 
 airss-generate \
   --formula Ag3Rh \
@@ -40,7 +40,7 @@ Slurm 任务时静默改变已经开始使用的候选库。生成结构和原�
 调用 torch-sim、普通 ASE calculator 或 Symmetrix。运行前先激活安装了 AP 和对应后端的环境：
 
 ```bash
-source ~/.mlp/bin/activate
+source /home/taokuijun/.Structure-search/bin/activate
 python -m pip install -e .
 
 airss-relax \

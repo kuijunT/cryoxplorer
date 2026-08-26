@@ -19,9 +19,9 @@ def test_cli_uses_torch_sim_preset_without_calculator(monkeypatch) -> None:
     assert returncode == 0
     assert captured["formulas"] == ["Si"]
     assert captured["config"].backend == "torch_sim"
-    assert captured["config"].calculator == "torch-sim:mace:medium-mpa-0"
+    assert captured["config"].calculator.endswith("/data/model/2023-12-03-mace-128-L1_epoch-199.model")
     assert captured["config"].device == "cpu"
-    assert captured["config"].batch_size == 8
+    assert captured["config"].batch_size == 1
     assert not captured["retry_incomplete"]
 
 

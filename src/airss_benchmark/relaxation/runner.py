@@ -100,6 +100,10 @@ def build_ap_relax_command(
 def build_relaxation_environment(config: RelaxationConfig) -> dict[str, str]:
     """Return a child-process environment without mutating the parent process."""
     environment = os.environ.copy()
+    array_job_id = environment.get("SLURM_ARRAY_JOB_ID")
+    array_task_id = environment.get("SLURM_ARRAY_TASK_ID")
+    if array_job_id and array_task_id is not None:
+        environment["SLURM_JOB_ID"] = f"{array_job_id}_{array_task_id}"
     if config.omp_num_threads is not None:
         environment["OMP_NUM_THREADS"] = str(config.omp_num_threads)
     if config.mkl_num_threads is not None:
@@ -137,15 +141,20 @@ def _relax_formula_locked(
     existing = _completed_result(formula, config, run_id, run_dir, input_files)
     if existing is not None:
         return existing
+    config.validate_local_assets()
+    completed_ids = {path.stem for path in run_dir.glob("*.res") if path.is_file()} if run_dir.exists() else set()
+    pending_files = [path for path in input_files if path.stem not in completed_ids]
     if run_dir.exists():
         if not retry_incomplete:
             raise FileExistsError(f"弛豫目录已存在但结果不完整，请检查后再处理：{run_dir}")
-        archive_dir = _archive_incomplete_run(run_dir)
-        print(f"{formula}：已归档不完整弛豫运行 → {archive_dir}")
+        attempt_dir = _archive_attempt_metadata(run_dir)
+        print(f"{formula}：保留 {len(completed_ids)} 个已有结果，归档上次记录 → {attempt_dir}")
 
     inputs_dir = run_dir / "inputs"
+    if inputs_dir.exists():
+        shutil.rmtree(inputs_dir)
     inputs_dir.mkdir(parents=True)
-    for source in input_files:
+    for source in pending_files:
         shutil.copy2(source, inputs_dir / source.name)
 
     command = build_ap_relax_command(config, run_dir, executable)
@@ -161,6 +170,8 @@ def _relax_formula_locked(
         "inputs": [
             {"candidate_id": path.stem, "source": str(path.resolve()), "sha256": _sha256(path)} for path in input_files
         ],
+        "completed_before_attempt": sorted(completed_ids),
+        "attempt_candidate_ids": [path.stem for path in pending_files],
         "environment": {
             "python_executable": sys.executable,
             "python_version": platform.python_version(),
@@ -198,6 +209,8 @@ def _relax_formula_locked(
     produced_ids = [candidate_id for candidate_id in expected_ids if (run_dir / f"{candidate_id}.res").is_file()]
     missing_ids = [candidate_id for candidate_id in expected_ids if candidate_id not in produced_ids]
     success = returncode == 0 and not missing_ids
+    if success and config.pack:
+        _write_packed_results(run_dir, expected_ids)
     status = "COMPLETE" if success else "PARTIAL" if produced_ids else "FAILED"
     error = execution_error
     if not error and returncode:
@@ -276,14 +289,29 @@ def _relax_formula_safely(
         )
 
 
-def _archive_incomplete_run(run_dir: Path) -> Path:
-    failed_root = run_dir.parent / "failed"
-    failed_root.mkdir(parents=True, exist_ok=True)
-    attempt = len(list(failed_root.glob(f"{run_dir.name}-attempt-*"))) + 1
+def _archive_attempt_metadata(run_dir: Path) -> Path:
+    attempts_root = run_dir / "attempts"
+    attempts_root.mkdir(parents=True, exist_ok=True)
+    attempt = len(list(attempts_root.glob("attempt-*"))) + 1
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    destination = failed_root / f"{run_dir.name}-attempt-{attempt:04d}-{timestamp}"
-    run_dir.replace(destination)
+    destination = attempts_root / f"attempt-{attempt:04d}-{timestamp}"
+    destination.mkdir()
+    for name in ("run.json", "summary.json", "ap.log", "packed.res"):
+        source = run_dir / name
+        if source.exists():
+            source.replace(destination / name)
     return destination
+
+
+def _write_packed_results(run_dir: Path, candidate_ids: list[str]) -> None:
+    temporary = run_dir / "packed.res.tmp"
+    with temporary.open("wb") as output:
+        for candidate_id in candidate_ids:
+            data = (run_dir / f"{candidate_id}.res").read_bytes()
+            output.write(data)
+            if data and not data.endswith(b"\n"):
+                output.write(b"\n")
+    temporary.replace(run_dir / "packed.res")
 
 
 def _completed_result(
@@ -312,7 +340,9 @@ def _completed_result(
 def _resolve_executable(executable: str) -> str:
     resolved = shutil.which(executable)
     if resolved is None:
-        raise FileNotFoundError(f"找不到 ap 命令：{executable}。请先执行 source ~/.mlp/bin/activate。")
+        raise FileNotFoundError(
+            f"找不到 ap 命令：{executable}。请先执行 source /home/taokuijun/.Structure-search/bin/activate。"
+        )
     return str(Path(resolved).resolve())
 
 

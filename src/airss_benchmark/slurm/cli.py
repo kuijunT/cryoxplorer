@@ -83,15 +83,16 @@ def main(argv: list[str] | None = None) -> int:
                     message = "没有可安全重试的任务。" if is_retry else "没有符合条件的待提交任务。"
                     print(message)
                 else:
-                    command, indices, backend = prepared
+                    command, indices, backend, submission_is_retry = prepared
                     if args.dry_run:
                         print(shlex.join(command))
                     else:
                         job_id = submit_job(command)
                         snapshot = save_submission(
-                            args.plan_dir, args.phase, backend, job_id, indices, command, is_retry=is_retry
+                            args.plan_dir, args.phase, backend, job_id, indices, command,
+                            is_retry=submission_is_retry
                         )
-                        action = "重试已提交" if is_retry else "作业已提交"
+                        action = "重试已提交" if submission_is_retry else "作业已提交"
                         print(f"Slurm {action}：job_id={job_id}，tasks={len(indices)}，快照={snapshot}")
         elif args.command == "watch":
             watch_plan(
@@ -111,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def _prepare_submission(
     args: argparse.Namespace, is_retry: bool = False
-) -> tuple[list[str], list[int], str | None] | None:
+) -> tuple[list[str], list[int], str | None, bool] | None:
     plan = load_plan(args.plan_dir)
     write_job_scripts(args.plan_dir)
     state = inspect_plan(args.plan_dir, args.squeue_executable, args.sacct_executable)
@@ -124,22 +125,28 @@ def _prepare_submission(
             raise ValueError(f"backend 未在计划中配置：{backend!r}；可用值：{', '.join(configured)}")
     if is_retry and args.max_retries < 0:
         raise ValueError("--max-retries 不能小于 0。")
-    submissions = load_submissions(args.plan_dir) if is_retry else []
-    desired_status = "RETRYABLE" if is_retry else "PLANNED"
+    submissions = load_submissions(args.plan_dir)
+    statuses = ["RETRYABLE"] if is_retry else ["PLANNED", "RETRYABLE"]
     indices = []
-    for task in state["tasks"]:
-        task_state = task["generation"] if args.phase == "generation" else task["relaxation"][backend]
-        retries = retry_count(submissions, args.phase, backend, task["task_index"]) if is_retry else 0
-        if task_state["status"] == desired_status and (not is_retry or retries < args.max_retries):
-            indices.append(task["task_index"])
+    submission_is_retry = is_retry
+    for desired_status in statuses:
+        for task in state["tasks"]:
+            task_state = task["generation"] if args.phase == "generation" else task["relaxation"][backend]
+            retries = retry_count(submissions, args.phase, backend, task["task_index"])
+            max_retries = args.max_retries if is_retry else 2
+            if task_state["status"] == desired_status and (desired_status != "RETRYABLE" or retries < max_retries):
+                indices.append(task["task_index"])
+        if indices:
+            submission_is_retry = desired_status == "RETRYABLE"
+            break
     if not indices:
         return None
     command = build_sbatch_command(
         args.plan_dir, args.phase, indices, backend, args.array_concurrency, args.partition, args.account,
         args.qos, args.time_limit, args.cpus_per_task, args.memory, args.gres, args.sbatch_executable,
-        retry=is_retry
+        retry=submission_is_retry
     )
-    return command, indices, backend
+    return command, indices, backend, submission_is_retry
 
 
 def print_state(state: dict) -> None:

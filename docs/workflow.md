@@ -130,7 +130,7 @@ data/airss_structures/<formula>/generation-orig/<candidate_id>-orig.cell
 超算单公式任务可使用：
 
 ```bash
-source ~/.mlp/bin/activate
+source /home/taokuijun/.Structure-search/bin/activate
 airss-generate --formula <formula> --count 1000 --seed-cell ref_seed.cell
 ```
 
@@ -262,9 +262,13 @@ system_id x candidate_shard x backend
 
 1. 启动任务前查询对应 `run_id`。
 2. 若已有完整且校验通过的结果，则跳过。
-3. 若状态为可重试，创建新的 `attempt`。
-4. 若旧任务异常停留在 `RUNNING`，检查锁和调度状态后恢复。
-5. 不覆盖失败记录；新的尝试关联到同一逻辑任务。
+3. 若同一公式已有部分 `.res`，状态标记为 `RETRYABLE`；再次执行相同 `airss-slurm submit` 命令时，
+   提交器自动生成续算任务并携带 `retry-incomplete`。
+4. 续算任务按 candidate ID 检查结果，只把缺失的 `.cell` 放入本次 `inputs/`；已有结果不移动、不覆盖。
+5. 上一次的 `run.json`、`summary.json`、`ap.log` 和 `packed.res` 保存到运行目录的 `attempts/`，
+   全部补齐后按所有 candidate 重建 `packed.res`。
+6. 若旧任务异常停留在 `RUNNING`，检查锁和调度状态后恢复。
+7. 不覆盖失败记录；新的尝试关联到同一逻辑任务。
 
 ### 失败处理
 
@@ -362,7 +366,7 @@ reports/<experiment_id>/
 安装当前项目后可使用 `airss-relax` 调用 AP。运行前必须激活包含 AP 和计算后端的环境：
 
 ```bash
-source ~/.mlp/bin/activate
+source /home/taokuijun/.Structure-search/bin/activate
 python -m pip install -e .
 
 airss-relax \

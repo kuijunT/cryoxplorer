@@ -45,7 +45,8 @@ def test_inspect_plan_detects_planned_blocked_and_complete_outputs(tmp_path: Pat
     run_id = create_run_id(config, inputs)
     run_dir = structures_root / "Si" / "relax" / "torch_sim" / run_id
     run_dir.mkdir(parents=True)
-    (run_dir / f"{inputs[0].stem}.res").write_text("result\n", encoding="utf-8")
+    result_template = "TITL {name} 0 1 -1\nCELL 1 1 1 1 90 90 90\nSFAC Si\nSi 1 0 0 0 1\nEND\n"
+    (run_dir / f"{inputs[0].stem}.res").write_text(result_template.format(name=inputs[0].stem), encoding="utf-8")
     (run_dir / "summary.json").write_text(json.dumps({
         "status": "PARTIAL", "input_count": 2, "output_count": 1
     }), encoding="utf-8")
@@ -53,7 +54,7 @@ def test_inspect_plan_detects_planned_blocked_and_complete_outputs(tmp_path: Pat
     by_formula = {task["formula"]: task for task in partial["tasks"]}
     assert by_formula["Si"]["relaxation"]["torch_sim"]["status"] == "RETRYABLE"
 
-    (run_dir / f"{inputs[1].stem}.res").write_text("result\n", encoding="utf-8")
+    (run_dir / f"{inputs[1].stem}.res").write_text(result_template.format(name=inputs[1].stem), encoding="utf-8")
     (run_dir / "summary.json").write_text(json.dumps({
         "status": "COMPLETE", "input_count": 2, "output_count": 2
     }), encoding="utf-8")
@@ -103,3 +104,28 @@ def test_completed_job_waits_for_output_visibility(tmp_path: Path, monkeypatch) 
     assert generation["status"] == "UNKNOWN"
     assert generation["completed_without_output_at"]
     assert "waiting for output visibility" in generation["reason"]
+
+
+def test_interrupted_working_results_without_summary_are_retryable(tmp_path: Path) -> None:
+    plan_dir = make_plan(tmp_path)
+    structures_root = tmp_path / "structures"
+    generation = structures_root / "C" / "generation"
+    generation.mkdir(parents=True)
+    for index in range(2):
+        (generation / f"C-{index}.cell").write_text("cell\n", encoding="utf-8")
+    config_dict = json.loads((plan_dir / "plan.json").read_text())["identity"]["relaxation_configs"]["torch_sim"]
+    config = RelaxationConfig(**config_dict)
+    inputs = collect_candidate_cells(structures_root / "C")
+    run_dir = structures_root / "C" / "relax" / "torch_sim" / create_run_id(config, inputs)
+    working = run_dir / ".working"
+    working.mkdir(parents=True)
+    candidate_id = inputs[0].stem
+    result = f"TITL {candidate_id} 0 1 -1\nCELL 1 1 1 1 90 90 90\nSFAC C\nC 1 0 0 0 1\nEND\n"
+    (working / f"{candidate_id}.res").write_text(result, encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({"status": "RUNNING"}), encoding="utf-8")
+
+    state = inspect_plan(plan_dir)
+    carbon = next(task for task in state["tasks"] if task["formula"] == "C")
+
+    assert carbon["relaxation"]["torch_sim"]["status"] == "RETRYABLE"
+    assert "1/2 valid results" in carbon["relaxation"]["torch_sim"]["reason"]

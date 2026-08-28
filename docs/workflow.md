@@ -270,6 +270,17 @@ system_id x candidate_shard x backend
 6. 若旧任务异常停留在 `RUNNING`，检查锁和调度状态后恢复。
 7. 不覆盖失败记录；新的尝试关联到同一逻辑任务。
 
+突发中断时，AP 写入 `<run_id>/.working/`，项目只原子发布通过 `TITL` candidate ID、`CELL`、`SFAC` 和
+末尾 `END` 校验的 `.res`。relaxation sbatch 在时限前 60 秒请求 `SIGTERM` 预告，worker 将信号转发给 AP
+并写入 `INTERRUPTED` summary。对于来不及写 summary 的 SIGKILL、节点故障或掉电，下一次状态检查会扫描
+`.working/` 和正式结果；有效 candidate 继续复用，损坏或缺失 candidate 重新计算。详细设计和限制见
+`docs/interruption-recovery-design.md`。
+
+每次 attempt 的 summary 记录 `elapsed_seconds`；续算后的 summary 同时记录
+`cumulative_elapsed_seconds` 和 `attempt_count`。此外还记录单结构平均墙钟时间、子进程 CPU 时间与核时、
+分配核数、CPU 效率、峰值 RSS、批大小、OMP/MKL 线程、输出成功率、重试次数，以及从 AIRSSpy `.res` 的
+`REM ML Relax` 元数据提取的收敛率和优化步数统计。`sacct` 仍是 Slurm 作业级资源审计的权威来源。
+
 ### 失败处理
 
 至少区分以下类型：

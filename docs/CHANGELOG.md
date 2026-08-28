@@ -2,15 +2,28 @@
 
 本文档记录 AIRSS Benchmark 仓库中面向用户和研究流程的重要变更。
 
-格式参考 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)。项目尚未发布正式版本，开发阶段的修改先记录在 `Unreleased` 下；发布时再将相关内容移动到带日期的版本章节。
+格式参考 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)。项目尚未发布正式版本，开发阶段的修改先记录在
+`Unreleased` 下；发布时再将相关内容移动到带日期的版本章节。
 
 ## [Unreleased]
 
+### Changed
+
+- 根据 L1 Slurm 资源标定结果，将 `torch_sim`、ASE 和 Symmetrix 的默认 OMP 线程数由 4 调整为 1；三后端保持
+  相同 CPU 条件，通过增加数组并发提高总吞吐，避免单任务低效占用多核。
+
 ### Fixed
 
+- 完成修改后的实际 Slurm 冒烟验证：LaDy 生成 2/2，torch-sim、ASE、Symmetrix 均弛豫 2/2；正式结果
+  原子发布、耗时字段和完整任务重复提交跳过均符合预期。
+- relaxation 的 summary/run record 新增本次 attempt 墙钟时间、同一 `run_id` 的累计墙钟时间和 attempt
+  数量；旧 attempt 自动由起止时间回算，正常完成、中断和续算使用同一记录方式。
+- relaxation 支持突发中断恢复：AP attempt 先写 `.working/`，完整 `.res` 校验后原子发布；worker 捕获并转发
+  `SIGTERM`/`SIGINT`、写入 `INTERRUPTED` 快照，无 summary 时也能扫描恢复；Slurm 在时限前 60 秒预告
+  `SIGTERM`。损坏结果归档后重算，完整结果不重复计算。
 - relaxation 新增 candidate 级断点续算：部分运行重提时只计算缺失结构，保留已有 `.res` 和历次元数据；
   相同 `airss-slurm submit` 命令会识别 `RETRYABLE` 部分结果并自动提交续算，完整运行继续直接跳过。
-- 三后端对比预设统一使用 `data/model/2023-12-03-mace-128-L1_epoch-199.model`、4 个 OpenMP
+- 三后端对比预设统一使用 `data/model/2023-12-03-mace-128-L1_epoch-199.model`、1 个 OpenMP
   线程和单线程 MKL；torch-sim 使用 `batch_size=1`，确保小批量基准的模型、并行资源与工作量一致。
 - Symmetrix 恢复直接调用 `ap`，删除将普通 `ScaleShiftMACE` 临时伪装为 `MACEField` 的兼容入口；
   当前环境改用 mdi-group/mace-field 提供真实的 `MACEField`，并已验证普通 `.model` 可自动转换。
@@ -29,6 +42,8 @@
 
 ### Added
 
+- relaxation 的 `summary.json` 新增单结构平均墙钟时间、CPU 时间/核时/效率、峰值 RSS、批大小、线程数、
+  成功率、收敛率、优化步数统计和重试次数；GPU 指标暂不采集。
 - 按推荐架构创建源码包、工作流、测试、数据和报告目录骨架，暂不包含程序实现。
 - 新增程序架构文档，定义项目目标、架构原则、模块边界、核心数据模型、任务状态、参数溯源、测试策略和扩展方式。
 - 新增运行流程文档，描述从环境准备、数据集登记和候选冻结，到三后端弛豫、结构评价、报告归档的完整流程。

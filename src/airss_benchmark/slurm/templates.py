@@ -31,8 +31,10 @@ def write_job_scripts(plan_dir: Path) -> dict[str, Path]:
 def _script_content(activation_script: str, phase: str, backend: str | None) -> str:
     backend_argument = f" --backend {shlex.quote(backend)}" if backend else ""
     backend_text = f" backend={backend}" if backend else ""
+    signal_directive = "#SBATCH --signal=B:TERM@60\n" if phase == "relaxation" else ""
     return (
         "#!/usr/bin/env bash\n"
+        f"{signal_directive}"
         "set -euo pipefail\n"
         "plan_dir=$1\n"
         f"source {shlex.quote(activation_script)}\n"
@@ -48,5 +50,5 @@ def _script_content(activation_script: str, phase: str, backend: str | None) -> 
         'grep "^Cpus_allowed_list:" /proc/self/status || true\n'
         f"worker_args=(--phase {phase}{backend_argument} --index \"${{SLURM_ARRAY_TASK_ID}}\")\n"
         "[[ \"${2:-}\" == retry ]] && worker_args+=(--retry-incomplete)\n"
-        "python -m airss_benchmark.slurm.cli worker \"$plan_dir\" \"${worker_args[@]}\"\n"
+        "exec python -m airss_benchmark.slurm.cli worker \"$plan_dir\" \"${worker_args[@]}\"\n"
     )

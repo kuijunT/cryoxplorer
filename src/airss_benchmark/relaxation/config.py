@@ -91,16 +91,16 @@ def get_relaxation_config(backend: BackendName = "torch_sim") -> RelaxationConfi
     if backend == "torch_sim":
         return RelaxationConfig(
             backend="torch_sim", calculator=f"torch-sim:mace:{model_path}", device="cpu", batch_size=1,
-            omp_num_threads=4, mkl_num_threads=1
+            omp_num_threads=1, mkl_num_threads=1
         )
     if backend == "ase":
         return RelaxationConfig(
             backend="ase", calculator=f"ase:mace.calculators:MACECalculator@{model_path}",
-            omp_num_threads=4, mkl_num_threads=1
+            omp_num_threads=1, mkl_num_threads=1
         )
     if backend == "symmetrix":
         return RelaxationConfig(
-            backend="symmetrix", calculator=f"ase:symmetrix:{model_path}", omp_num_threads=4,
+            backend="symmetrix", calculator=f"ase:symmetrix:{model_path}", omp_num_threads=1,
             mkl_num_threads=1, symmetrix_cache=str(Path.home() / ".cache" / "airsspy" / "symmetrix")
         )
     raise ValueError(f"不支持的 backend：{backend}")

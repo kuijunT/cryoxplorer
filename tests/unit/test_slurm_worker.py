@@ -33,6 +33,9 @@ def test_write_job_scripts_uses_worker_and_activation_script(tmp_path: Path) -> 
     assert "--phase generation" in generation
     assert "--phase relaxation --backend torch_sim" in relaxation
     assert "SLURM_ARRAY_TASK_ID" in generation
+    assert "#SBATCH --signal=B:TERM@60" not in generation
+    assert "#SBATCH --signal=B:TERM@60" in relaxation
+    assert "exec python -m airss_benchmark.slurm.cli worker" in relaxation
     for script in (generation, relaxation):
         assert 'airss_cpus="${SLURM_CPUS_PER_TASK:-1}"' in script
         assert 'export OMP_NUM_THREADS="$airss_cpus"' in script

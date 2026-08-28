@@ -9,7 +9,7 @@ from typing import Any, Callable
 
 from airss_benchmark.locking import file_lock
 from airss_benchmark.relaxation.config import RelaxationConfig
-from airss_benchmark.relaxation.runner import collect_candidate_cells, create_run_id
+from airss_benchmark.relaxation.runner import collect_candidate_cells, create_run_id, valid_relaxation_result_ids
 from airss_benchmark.slurm.plan import load_plan, load_tasks
 from airss_benchmark.slurm.scheduler import SchedulerQuery, load_submissions, query_jobs
 
@@ -210,27 +210,42 @@ def _relaxation_status(
     except (OSError, ValueError) as error:
         return {"status": "BLOCKED", "reason": str(error), "run_id": None}
     run_dir = structures_root / formula / "relax" / config.backend / run_id
-    summary_path = run_dir / "summary.json"
     if not run_dir.exists():
         return {"status": "PLANNED", "reason": "no relaxation output", "run_id": run_id}
+    expected_ids = [path.stem for path in input_files]
+    valid_ids = valid_relaxation_result_ids(run_dir, expected_ids)
+    summary_path = run_dir / "summary.json"
     try:
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return {"status": "BLOCKED", "reason": "run directory is incomplete", "run_id": run_id}
-    expected_ids = [path.stem for path in input_files]
+        run_status = _read_run_status(run_dir)
+        recoverable = bool(valid_ids) or run_status in {"RUNNING", "INTERRUPTED"} or (run_dir / ".working").exists()
+        status = "RETRYABLE" if recoverable else "BLOCKED"
+        reason = f"interrupted run recoverable from {len(valid_ids)}/{len(expected_ids)} valid results"
+        return {"status": status, "reason": reason, "run_id": run_id}
     complete = (
         summary.get("status") == "COMPLETE" and summary.get("input_count") == len(expected_ids)
         and summary.get("output_count") == len(expected_ids)
-        and all((run_dir / f"{candidate_id}.res").is_file() for candidate_id in expected_ids)
+        and valid_ids == set(expected_ids)
     )
-    output_count = sum((run_dir / f"{candidate_id}.res").is_file() for candidate_id in expected_ids)
-    status = "SUCCEEDED" if complete else "RETRYABLE" if output_count else "BLOCKED"
+    output_count = len(valid_ids)
+    recoverable = summary.get("status") in {"PARTIAL", "INTERRUPTED", "RUNNING"} or output_count > 0
+    status = "SUCCEEDED" if complete else "RETRYABLE" if recoverable else "BLOCKED"
     reason = (
         "relaxation output is complete" if complete
         else f"relaxation output is partial: {output_count}/{len(expected_ids)}" if output_count
         else "relaxation output is incomplete"
     )
     return {"status": status, "reason": reason, "run_id": run_id}
+
+
+def _read_run_status(run_dir: Path) -> str | None:
+    try:
+        record = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    status = record.get("status")
+    return status if isinstance(status, str) else None
 
 
 def _submitted_statuses(state: dict[str, Any]) -> list[str]:

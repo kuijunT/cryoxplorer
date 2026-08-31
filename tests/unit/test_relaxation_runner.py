@@ -4,6 +4,7 @@ import signal
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -15,6 +16,7 @@ from airss_benchmark.relaxation import (
     collect_candidate_cells,
     create_run_id,
     relax_formula,
+    relax_formula_shard,
     relax_formulas,
 )
 from airss_benchmark.relaxation.runner import validate_relaxation_result
@@ -156,7 +158,7 @@ def test_build_environment_does_not_modify_parent(monkeypatch) -> None:
 
     assert environment["OMP_NUM_THREADS"] == "8"
     assert environment["MKL_NUM_THREADS"] == "4"
-    assert environment["AIRSSPY_SYMMETRIX_CACHE"].endswith("/cache")
+    assert environment["AIRSSPY_SYMMETRIX_CACHE"].endswith("/cache/549259_2")
     assert environment["SLURM_JOB_ID"] == "549259_2"
     assert os.environ["OMP_NUM_THREADS"] == "2"
     assert os.environ["SLURM_JOB_ID"] == "549260"
@@ -215,6 +217,54 @@ def test_relax_formula_detects_missing_output_even_when_ap_returns_zero(tmp_path
     assert result.output_count == 1
     assert summary["status"] == "PARTIAL"
     assert summary["missing_candidate_ids"] == ["Si-missing"]
+
+
+def test_relax_formula_shards_publish_disjoint_results_and_finalize_once(tmp_path: Path) -> None:
+    structures_root = tmp_path / "structures"
+    names = [f"Si-{index:03d}" for index in range(5)]
+    write_candidates(structures_root, "Si", names)
+    fake_ap = tmp_path / "ap"
+    write_fake_ap(fake_ap)
+    config = RelaxationConfig(
+        backend="torch_sim", calculator="torch-sim:mace:model", batch_size=2, shard_size=3
+    )
+
+    first = relax_formula_shard("Si", structures_root, config, 0, 2, 0, 3, str(fake_ap))
+    first_summary = json.loads((first.run_dir / "summary.json").read_text())
+    second = relax_formula_shard("Si", structures_root, config, 1, 2, 3, 5, str(fake_ap))
+    summary = json.loads((second.run_dir / "summary.json").read_text())
+
+    assert first.success and first.output_count == 3
+    assert first_summary["status"] == "PARTIAL"
+    assert second.success and second.output_count == 2
+    assert summary["status"] == "COMPLETE"
+    assert summary["completed_shard_count"] == 2
+    assert summary["output_count"] == 5
+    assert (second.run_dir / "packed.res").read_text().splitlines().count("END") == 5
+    assert sorted(path.name for path in (second.run_dir / "shards").iterdir() if path.is_dir()) == ["0000", "0001"]
+
+
+def test_concurrent_relaxation_shards_finalize_without_output_races(tmp_path: Path) -> None:
+    structures_root = tmp_path / "structures"
+    names = [f"Si-{index:03d}" for index in range(12)]
+    write_candidates(structures_root, "Si", names)
+    fake_ap = tmp_path / "ap"
+    write_fake_ap(fake_ap)
+    config = RelaxationConfig(backend="ase", calculator="ase:mace.calculators:MACECalculator@model", shard_size=3)
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = [
+            executor.submit(relax_formula_shard, "Si", structures_root, config, index, 4, index * 3,
+                            (index + 1) * 3, str(fake_ap))
+            for index in range(4)
+        ]
+        results = [future.result() for future in futures]
+
+    summary = json.loads((results[0].run_dir / "summary.json").read_text())
+    assert all(result.success and result.output_count == 3 for result in results)
+    assert summary["status"] == "COMPLETE"
+    assert summary["output_count"] == 12
+    assert not list(results[0].run_dir.glob(".*.tmp"))
 
 
 def test_relax_formula_preserves_partial_results_only_when_retry_is_explicit(tmp_path: Path) -> None:

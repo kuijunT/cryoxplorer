@@ -1,0 +1,5 @@
+AIRSS task start: job=554745 array=27 host=cn06 phase=relaxation backend=symmetrix
+AIRSS CPU limits: cpus_per_task=4 omp=4 mkl=1 openblas=1 numexpr=1
+Cpus_allowed_list:	176-179
+task_id=0be54681eb4d3992 formula=Li2CuSn phase=relaxation backend=symmetrix shard=8/10 range=35:40
+relaxation completed: outputs=5/5 run_id=4de959addd0c8574

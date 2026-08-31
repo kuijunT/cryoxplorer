@@ -128,4 +128,4 @@ def test_interrupted_working_results_without_summary_are_retryable(tmp_path: Pat
     carbon = next(task for task in state["tasks"] if task["formula"] == "C")
 
     assert carbon["relaxation"]["torch_sim"]["status"] == "RETRYABLE"
-    assert "1/2 valid results" in carbon["relaxation"]["torch_sim"]["reason"]
+    assert "outputs 1/2" in carbon["relaxation"]["torch_sim"]["reason"]

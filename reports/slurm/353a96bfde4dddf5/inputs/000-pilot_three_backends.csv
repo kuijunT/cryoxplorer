@@ -1,0 +1,4 @@
+system_id,source,material_id,formula,reference_cif,difficulty,complexity_score,n_atoms,n_elements,n_inequivalent_sites,crystal_system
+materials_project-mp-19006,Materials Project,mp-19006,MnO,data/benchmark/crystal_bench_v1/references/L1/materials_project-mp-19006.cif,L1,8.491853,4,2,2,cubic
+materials_project-mp-11361,Materials Project,mp-11361,MgCuSn,data/benchmark/crystal_bench_v1/references/L1/materials_project-mp-11361.cif,L1,10.5,3,3,3,cubic
+materials_project-mp-2241034,Materials Project,mp-2241034,MgNbTlO3,data/benchmark/crystal_bench_v1/references/L3/materials_project-mp-2241034.cif,L3,14.97728,6,4,5,tetragonal

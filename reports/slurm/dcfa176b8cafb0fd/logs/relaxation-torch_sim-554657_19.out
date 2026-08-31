@@ -1,0 +1,5 @@
+AIRSS task start: job=554657 array=19 host=cn05 phase=relaxation backend=torch_sim
+AIRSS CPU limits: cpus_per_task=3 omp=3 mkl=1 openblas=1 numexpr=1
+Cpus_allowed_list:	66-67,78
+task_id=e7e3bb64499db6af formula=LiGaSi phase=relaxation backend=torch_sim shard=5/5 range=40:50
+relaxation completed: outputs=10/10 run_id=c5dc280fa183d93d

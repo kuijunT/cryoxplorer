@@ -20,7 +20,7 @@ def build_sbatch_command(
     plan_dir: Path, phase: str, task_indices: list[int], backend: str | None = None, array_concurrency: int = 20,
     partition: str | None = None, account: str | None = None, qos: str | None = None,
     time_limit: str | None = None, cpus_per_task: int | None = None, memory: str | None = None,
-    gres: str | None = None, sbatch_executable: str = "sbatch", retry: bool = False
+    gres: str | None = None, exclude: str | None = None, sbatch_executable: str = "sbatch", retry: bool = False
 ) -> list[str]:
     """Build a Slurm array submission command."""
     if phase not in {"generation", "relaxation"}:
@@ -42,7 +42,7 @@ def build_sbatch_command(
     ]
     options = {
         "partition": partition, "account": account, "qos": qos, "time": time_limit,
-        "cpus-per-task": cpus_per_task, "mem": memory, "gres": gres
+        "cpus-per-task": cpus_per_task, "mem": memory, "gres": gres, "exclude": exclude
     }
     command.extend(f"--{name}={value}" for name, value in options.items() if value is not None)
     command.extend([str(plan_dir / "scripts" / f"{label}.sbatch"), str(plan_dir)])

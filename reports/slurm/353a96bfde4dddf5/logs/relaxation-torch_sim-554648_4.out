@@ -1,0 +1,6 @@
+AIRSS task start: job=554648 array=4 host=cn05 phase=relaxation backend=torch_sim
+AIRSS CPU limits: cpus_per_task=3 omp=3 mkl=1 openblas=1 numexpr=1
+Cpus_allowed_list:	180-182
+task_id=a3f35777411402fa formula=MgCuSn phase=relaxation backend=torch_sim shard=5/5 range=40:50
+MgCuSn：保留 0 个已有结果，归档上次记录 → /home/taokuijun/airss-benchmark/data/airss_structures/MgCuSn/relax/torch_sim/6004b0c0399bc298/shards/0004/attempts/attempt-0001-20260831T122232717816Z
+relaxation completed: outputs=10/10 run_id=6004b0c0399bc298

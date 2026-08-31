@@ -1,0 +1,4 @@
+AIRSS task start: job=554616 array=4 host=cn07 phase=relaxation backend=torch_sim
+AIRSS CPU limits: cpus_per_task=3 omp=3 mkl=1 openblas=1 numexpr=1
+Cpus_allowed_list:	169-171
+slurmstepd-cn07: error: *** JOB 554616 ON cn07 CANCELLED AT 2026-08-31T20:08:12 ***

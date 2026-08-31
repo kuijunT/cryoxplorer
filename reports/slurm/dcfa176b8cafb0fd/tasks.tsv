@@ -1,0 +1,5 @@
+task_index	task_id	formula	system_ids	difficulties
+0	655ca75116f1f5bc	BePd2	cspbenchmark-mp-13452	L1
+1	e65939235e5bc0d3	GaCo	cspbenchmark-mp-1121	L1
+2	c5d6b5e567cf8e0a	Li2CuSn	cspbenchmark-mp-30591	L1
+3	5d042803c7fe355b	LiGaSi	cspbenchmark-mp-11390	L1

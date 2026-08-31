@@ -1,0 +1,6 @@
+AIRSS task start: job=554761 array=20 host=cn05 phase=relaxation backend=symmetrix
+AIRSS CPU limits: cpus_per_task=4 omp=4 mkl=1 openblas=1 numexpr=1
+Cpus_allowed_list:	175-178
+task_id=6d63666097a3b9ed formula=Li2CuSn phase=relaxation backend=symmetrix shard=1/10 range=0:5
+Li2CuSn：保留 4 个已有结果，归档上次记录 → /home/taokuijun/airss-benchmark/data/airss_structures/Li2CuSn/relax/symmetrix/4de959addd0c8574/shards/0000/attempts/attempt-0001-20260831T131845936269Z
+relaxation completed: outputs=5/5 run_id=4de959addd0c8574

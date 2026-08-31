@@ -1,0 +1,133 @@
+{
+  "created_at": "2026-08-31T11:27:32.831526+00:00",
+  "identity": {
+    "activation_script": "/home/taokuijun/.Structure-search/bin/activate",
+    "candidate_count": 50,
+    "relaxation_configs": {
+      "ase": {
+        "backend": "ase",
+        "batch_size": 1,
+        "calculator": "ase:mace.calculators:MACECalculator@/home/taokuijun/airss-benchmark/data/model/2023-12-03-mace-128-L1_epoch-199.model",
+        "device": null,
+        "fmax": 0.1,
+        "keep": true,
+        "max_iterations": 200,
+        "mkl_num_threads": 1,
+        "omp_num_threads": 3,
+        "optimizer": "FIRE",
+        "pack": true,
+        "pressure_gpa": 0.0,
+        "shard_size": 5,
+        "singlepoint": false,
+        "symmetrix_cache": null
+      },
+      "symmetrix": {
+        "backend": "symmetrix",
+        "batch_size": 1,
+        "calculator": "ase:symmetrix:/home/taokuijun/airss-benchmark/data/model/2023-12-03-mace-128-L1_epoch-199.model",
+        "device": null,
+        "fmax": 0.1,
+        "keep": true,
+        "max_iterations": 200,
+        "mkl_num_threads": 1,
+        "omp_num_threads": 3,
+        "optimizer": "FIRE",
+        "pack": true,
+        "pressure_gpa": 0.0,
+        "shard_size": 5,
+        "singlepoint": false,
+        "symmetrix_cache": "/home/taokuijun/.cache/airsspy/symmetrix"
+      },
+      "torch_sim": {
+        "backend": "torch_sim",
+        "batch_size": 4,
+        "calculator": "torch-sim:mace:/home/taokuijun/airss-benchmark/data/model/2023-12-03-mace-128-L1_epoch-199.model",
+        "device": "cpu",
+        "fmax": 0.1,
+        "keep": true,
+        "max_iterations": 200,
+        "mkl_num_threads": 1,
+        "omp_num_threads": 3,
+        "optimizer": "FIRE",
+        "pack": true,
+        "pressure_gpa": 0.0,
+        "shard_size": 10,
+        "singlepoint": false,
+        "symmetrix_cache": null
+      }
+    },
+    "schema_version": 2,
+    "seed_cell": {
+      "path": "/home/taokuijun/airss-benchmark/ref_seed.cell",
+      "sha256": "4610d7b1173105b492ca43f2c9862e8909021697a765c8bf6cc7cb88a4ad4b0f"
+    },
+    "sources": [
+      {
+        "path": "/home/taokuijun/airss-benchmark/data/benchmark/crystal_bench_v1/csv/pilot_three_backends.csv",
+        "sha256": "4d9960844ee4828e4381b94384a7af04596b8deb9fd4d0068be30800071eb17d"
+      }
+    ],
+    "structures_root": "/home/taokuijun/airss-benchmark/data/airss_structures",
+    "tasks": [
+      {
+        "difficulties": [
+          "L1"
+        ],
+        "formula": "MgCuSn",
+        "records": [
+          {
+            "difficulty": "L1",
+            "material_id": "mp-11361",
+            "reference_cif": "data/benchmark/crystal_bench_v1/references/L1/materials_project-mp-11361.cif",
+            "system_id": "materials_project-mp-11361"
+          }
+        ],
+        "system_ids": [
+          "materials_project-mp-11361"
+        ],
+        "task_id": "d6c766e1cb719c86",
+        "task_index": 0
+      },
+      {
+        "difficulties": [
+          "L3"
+        ],
+        "formula": "MgNbTlO3",
+        "records": [
+          {
+            "difficulty": "L3",
+            "material_id": "mp-2241034",
+            "reference_cif": "data/benchmark/crystal_bench_v1/references/L3/materials_project-mp-2241034.cif",
+            "system_id": "materials_project-mp-2241034"
+          }
+        ],
+        "system_ids": [
+          "materials_project-mp-2241034"
+        ],
+        "task_id": "d2d0b8fdcde63189",
+        "task_index": 1
+      },
+      {
+        "difficulties": [
+          "L1"
+        ],
+        "formula": "MnO",
+        "records": [
+          {
+            "difficulty": "L1",
+            "material_id": "mp-19006",
+            "reference_cif": "data/benchmark/crystal_bench_v1/references/L1/materials_project-mp-19006.cif",
+            "system_id": "materials_project-mp-19006"
+          }
+        ],
+        "system_ids": [
+          "materials_project-mp-19006"
+        ],
+        "task_id": "68e21b86a37107be",
+        "task_index": 2
+      }
+    ]
+  },
+  "plan_id": "353a96bfde4dddf5",
+  "schema_version": 2
+}

@@ -8,6 +8,7 @@ from airss_benchmark.relaxation.runner import (
     collect_candidate_cells,
     create_run_id,
     relax_formula,
+    relax_formula_shard,
     relax_formulas,
 )
 
@@ -20,5 +21,6 @@ __all__ = [
     "collect_candidate_cells",
     "create_run_id",
     "relax_formula",
+    "relax_formula_shard",
     "relax_formulas",
 ]

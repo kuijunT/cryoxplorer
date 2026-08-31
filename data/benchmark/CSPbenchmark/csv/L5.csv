@@ -1,0 +1,46 @@
+﻿system_id,source,material_id,formula,reference_cif,difficulty,complexity_score,n_atoms,n_elements,n_inequivalent_sites,inequivalent_sites_is_proxy,crystal_system,original_primitive_formula,original_full_formula,original_pretty_formula,original_spacegroup,original_elements_list,original_category
+cspbenchmark-mp-16747,CSPbenchmark,mp-16747,LuAgPb,,L5,15.465784,9,3,9,True,hexagonal,Lu3Ag3Pb3,Lu3Ag3Pb3,LuAgPb,189,Ag Lu Pb,ternary_medium
+cspbenchmark-mp-30733,CSPbenchmark,mp-30733,HoSnPt,,L5,15.465784,9,3,9,True,hexagonal,Ho3Sn3Pt3,Ho3Sn3Pt3,HoSnPt,189,Ho Pt Sn,ternary_medium
+cspbenchmark-mp-5615,CSPbenchmark,mp-5615,CaAgAs,,L5,15.465784,9,3,9,True,hexagonal,Ca3Ag3As3,Ca3Ag3As3,CaAgAs,189,Ag As Ca,ternary_medium
+cspbenchmark-mp-1105001,CSPbenchmark,mp-1105001,Tm3Pt4,,L5,15.720672,14,2,14,True,trigonal,Tm6Pt8,Tm18Pt24,Tm3Pt4,148,Pt Tm,template-based_binary
+cspbenchmark-mp-19227,CSPbenchmark,mp-19227,YMnO3,,L5,15.878295,10,3,10,True,hexagonal,Y2Mn2O6,Y2Mn2O6,YMnO3,194,Mn O Y,polymorph_ternary
+cspbenchmark-mp-9812,CSPbenchmark,mp-9812,ZnCO3,,L5,15.878295,10,3,10,True,trigonal,Zn2C2O6,Zn6C6O18,ZnCO3,167,C O Zn,ternary_medium
+cspbenchmark-mp-12743,CSPbenchmark,mp-12743,CrTe4Au,,L5,15.922065,6,3,6,True,monoclinic,CrTe4Au,CrTe4Au,CrTe4Au,10,Au Cr Te,ternary_hard
+cspbenchmark-mp-29225,CSPbenchmark,mp-29225,Al4Cu2O7,,L5,15.922065,13,3,13,True,cubic,Al4Cu2O7,Al16Cu8O28,Al4Cu2O7,216,Al Cu O,ternary_hard
+cspbenchmark-mp-1104286,CSPbenchmark,mp-1104286,Ge4Rh,,L5,16.0,15,2,15,True,trigonal,Ge12Rh3,Ge12Rh3,Ge4Rh,152,Ge Rh,template-based_binary
+cspbenchmark-mp-1104457,CSPbenchmark,mp-1104457,Eu3Au2,,L5,16.0,15,2,15,True,trigonal,Eu9Au6,Eu27Au18,Eu3Au2,148,Au Eu,template-based_binary
+cspbenchmark-mp-545788,CSPbenchmark,mp-545788,Ba3ZnN2O,,L5,16.0,7,4,7,True,tetragonal,Ba3ZnN2O,Ba3ZnN2O,Ba3ZnN2O,123,Ba N O Zn,quartenary_hard
+cspbenchmark-mp-11396,CSPbenchmark,mp-11396,NdGa2Ni,,L5,16.009775,8,3,8,True,orthorhombic,Nd2Ga4Ni2,Nd4Ga8Ni4,NdGa2Ni,65,Ga Nd Ni,ternary_hard
+cspbenchmark-mp-7095,CSPbenchmark,mp-7095,CeCoSi2,,L5,16.009775,8,3,8,True,orthorhombic,Ce2Co2Si4,Ce4Co4Si8,CeCoSi2,63,Ce Co Si,ternary_hard
+cspbenchmark-mp-10731,CSPbenchmark,mp-10731,Ba2PrSbO6,,L5,16.378295,10,4,10,True,cubic,Ba2PrSbO6,Ba8Pr4Sb4O24,Ba2PrSbO6,225,Ba O Pr Sb,polymorph_quartenary
+cspbenchmark-mp-1080753,CSPbenchmark,mp-1080753,NaPb2IO6,,L5,16.378295,10,4,10,True,cubic,NaPb2IO6,Na4Pb8I4O24,NaPb2IO6,225,I Na O Pb,polymorph_quartenary
+cspbenchmark-mp-1111671,CSPbenchmark,mp-1111671,K2LiInF6,,L5,16.378295,10,4,10,True,cubic,K2LiInF6,K8Li4In4F24,K2LiInF6,225,F In K Li,quaternary_easy
+cspbenchmark-mp-1111927,CSPbenchmark,mp-1111927,K2LiCrF6,,L5,16.378295,10,4,10,True,cubic,K2LiCrF6,K8Li4Cr4F24,K2LiCrF6,225,Cr F K Li,template-based_quartenary
+cspbenchmark-mp-15888,CSPbenchmark,mp-15888,Ba2YIrO6,,L5,16.378295,10,4,10,True,cubic,Ba2YIrO6,Ba8Y4Ir4O24,Ba2YIrO6,225,Ba Ir O Y,quartenary_medium
+cspbenchmark-mp-16307,CSPbenchmark,mp-16307,Sr2MgIrO6,,L5,16.378295,10,4,10,True,cubic,Sr2MgIrO6,Sr8Mg4Ir4O24,Sr2MgIrO6,225,Ir Mg O Sr,quaternary_easy
+cspbenchmark-mp-19093,CSPbenchmark,mp-19093,Ba2UNiO6,,L5,16.378295,10,4,10,True,cubic,Ba2UNiO6,Ba8U4Ni4O24,Ba2UNiO6,225,Ba Ni O U,quaternary_easy
+cspbenchmark-mp-19751,CSPbenchmark,mp-19751,Ba2YbNbO6,,L5,16.378295,10,4,10,True,cubic,Ba2YbNbO6,Ba8Yb4Nb4O24,Ba2YbNbO6,225,Ba Nb O Yb,quartenary_medium
+cspbenchmark-mp-24412,CSPbenchmark,mp-24412,K2NaAlH6,,L5,16.378295,10,4,10,True,cubic,K2NaAlH6,K8Na4Al4H24,K2NaAlH6,225,Al H K Na,quartenary_medium
+cspbenchmark-mp-6231,CSPbenchmark,mp-6231,Ba2ErSbO6,,L5,16.378295,10,4,10,True,cubic,Ba2ErSbO6,Ba8Er4Sb4O24,Ba2ErSbO6,225,Ba Er O Sb,quartenary_medium
+cspbenchmark-mp-6428,CSPbenchmark,mp-6428,Ba2YRuO6,,L5,16.378295,10,4,10,True,cubic,Ba2YRuO6,Ba8Y4Ru4O24,Ba2YRuO6,225,Ba O Ru Y,quartenary_medium
+cspbenchmark-mp-6586,CSPbenchmark,mp-6586,K2NaAlF6,,L5,16.378295,10,4,10,True,cubic,K2NaAlF6,K8Na4Al4F24,K2NaAlF6,225,Al F K Na,quartenary_medium
+cspbenchmark-mp-6686,CSPbenchmark,mp-6686,K2NaInF6,,L5,16.378295,10,4,10,True,cubic,K2NaInF6,K8Na4In4F24,K2NaInF6,225,F In K Na,quaternary_easy
+cspbenchmark-mp-9349,CSPbenchmark,mp-9349,KRb2ScF6,,L5,16.378295,10,4,10,True,cubic,KRb2ScF6,K4Rb8Sc4F24,KRb2ScF6,225,F K Rb Sc,polymorph_quartenary
+cspbenchmark-mp-12444,CSPbenchmark,mp-12444,SrCuSF,,L5,16.509775,8,4,8,True,tetragonal,Sr2Cu2S2F2,Sr2Cu2S2F2,SrCuSF,129,Cu F S Sr,quaternary_easy
+cspbenchmark-mp-12515,CSPbenchmark,mp-12515,LaZnSbO,,L5,16.509775,8,4,8,True,tetragonal,La2Zn2Sb2O2,La2Zn2Sb2O2,LaZnSbO,129,La O Sb Zn,quartenary_hard
+cspbenchmark-mp-13287,CSPbenchmark,mp-13287,BaCuTeF,,L5,16.509775,8,4,8,True,tetragonal,Ba2Cu2Te2F2,Ba2Cu2Te2F2,BaCuTeF,129,Ba Cu F Te,quaternary_easy
+cspbenchmark-mp-18745,CSPbenchmark,mp-18745,LaMnSbO,,L5,16.509775,8,4,8,True,tetragonal,La2Mn2Sb2O2,La2Mn2Sb2O2,LaMnSbO,129,La Mn O Sb,quartenary_hard
+cspbenchmark-mp-20349,CSPbenchmark,mp-20349,SmFeAsO,,L5,16.509775,8,4,8,True,tetragonal,Sm2Fe2As2O2,Sm2Fe2As2O2,SmFeAsO,129,As Fe O Sm,quartenary_hard
+cspbenchmark-mp-20807,CSPbenchmark,mp-20807,SrFeAsF,,L5,16.509775,8,4,8,True,tetragonal,Sr2Fe2As2F2,Sr2Fe2As2F2,SrFeAsF,129,As F Fe Sr,quartenary_medium
+cspbenchmark-mp-546790,CSPbenchmark,mp-546790,LaCuTeO,,L5,16.509775,8,4,8,True,tetragonal,La2Cu2Te2O2,La2Cu2Te2O2,LaCuTeO,129,Cu La O Te,quartenary_medium
+cspbenchmark-mp-23550,CSPbenchmark,mp-23550,KBrF4,,L5,16.601319,12,3,12,True,tetragonal,K2Br2F8,K4Br4F16,KBrF4,140,Br F K,polymorph_ternary
+cspbenchmark-mp-1106349,CSPbenchmark,mp-1106349,SmPd3S4,,L5,16.762389,16,3,16,True,cubic,Sm2Pd6S8,Sm2Pd6S8,SmPd3S4,223,Pd S Sm,template-based_ternary
+cspbenchmark-mp-1106064,CSPbenchmark,mp-1106064,Ho4Ga12Ni,,L5,17.009775,17,3,17,True,cubic,Ho4Ga12Ni,Ho8Ga24Ni2,Ho4Ga12Ni,229,Ga Ho Ni,template-based_ternary
+cspbenchmark-mp-1106196,CSPbenchmark,mp-1106196,Lu4Ga12Ni,,L5,17.009775,17,3,17,True,cubic,Lu4Ga12Ni,Lu8Ga24Ni2,Lu4Ga12Ni,229,Ga Lu Ni,template-based_ternary
+cspbenchmark-mp-1106327,CSPbenchmark,mp-1106327,Co4NiSb12,,L5,17.009775,17,3,17,True,cubic,Co4NiSb12,Co8Ni2Sb24,Co4NiSb12,204,Co Ni Sb,template-based_ternary
+cspbenchmark-mp-1095641,CSPbenchmark,mp-1095641,Tb5S7,,L5,17.101319,12,2,12,True,monoclinic,Tb5S7,Tb10S14,Tb5S7,12,S Tb,template-based_binary
+cspbenchmark-mp-1190213,CSPbenchmark,mp-1190213,ReB4,,L5,17.176952,20,2,20,True,hexagonal,Re4B16,Re4B16,ReB4,194,B Re,template-based_binary
+cspbenchmark-mp-1105958,CSPbenchmark,mp-1105958,Yb3Co,,L5,17.262389,16,2,16,True,orthorhombic,Yb12Co4,Yb12Co4,Yb3Co,62,Co Yb,template-based_binary
+cspbenchmark-mp-1106395,CSPbenchmark,mp-1106395,Pr3Ir,,L5,17.262389,16,2,16,True,orthorhombic,Pr12Ir4,Pr12Ir4,Pr3Ir,62,Ir Pr,template-based_binary
+cspbenchmark-mp-13356,CSPbenchmark,mp-13356,Ba2SrTeO6,,L5,17.378295,10,4,10,True,trigonal,Ba2SrTeO6,Ba6Sr3Te3O18,Ba2SrTeO6,148,Ba O Sr Te,quartenary_hard
+cspbenchmark-mp-19274,CSPbenchmark,mp-19274,BaPrMn2O6,,L5,17.378295,10,4,10,True,tetragonal,BaPrMn2O6,BaPrMn2O6,BaPrMn2O6,123,Ba Mn O Pr,quartenary_medium

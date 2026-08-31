@@ -1,5 +1,148 @@
 # AIRSS Benchmark 错误定位与解决记录
 
+## Symmetrix 并行 shard 共用缓存导致单候选静默缺失
+
+### 1. 错误摘要
+
+L1 三后端测试计划 `dcfa176b8cafb0fd` 的 Symmetrix array 作业 `554717` 共 40 个 shard。作业结束后，
+6 个 shard 各缺少 1 个结果，涉及 BePd2 的 array index 2、6、7，以及 Li2CuSn 的 index 20、25、29。
+这些任务中的 AP 返回码为 0，因此不是普通进程失败；其余 34 个 shard 均完整完成。
+
+### 2. 原因与修复
+
+并行 worker 原先共用：
+
+```text
+/home/taokuijun/.cache/airsspy/symmetrix
+```
+
+现场存在并发缓存写入及 `.nfs*` 残留。Symmetrix/AP 会在该目录生成和替换中间缓存，多任务同时操作时会发生
+竞争，导致个别候选未发布结果而 AP 仍正常退出。
+
+`build_relaxation_environment()` 现为每个 Slurm array element 设置独立缓存：
+
+```text
+AIRSSPY_SYMMETRIX_CACHE=<base>/<array_job_id>_<task_id>
+```
+
+非 array 环境仍使用原基础目录，不改变本地串行行为。
+
+### 3. 验证结果
+
+- runner 单元测试覆盖 array 独立缓存路径；全套单元测试 `61 passed`；
+- 只重试上述 6 个缺失 task，作业 `554757` 全部成功；
+- 重试实际使用 `554757_2`、`554757_6`、`554757_7`、`554757_20`、`554757_25`、`554757_29`
+  六个隔离缓存目录；
+- 最终 Symmetrix 200/200，torch-sim 200/200，ASE 200/200；提交均排除 cn07。
+
+---
+
+## cn07 上 torch-sim relaxation 长时间卡滞
+
+### 1. 错误摘要
+
+三后端 pilot 计划 `353a96bfde4dddf5` 的 torch-sim array 作业 `554611` 使用 3 CPU、
+`OMP_NUM_THREADS=3`、`batch_size=4` 和 `shard_size=10`。14/15 个 shard 正常完成，但 array index 4
+在 `cn07` 上运行约 38 分钟仍未产生结果：
+
+```text
+formula=MgCuSn shard=5/5 range=40:50
+outputs=0/10
+```
+
+该任务墙钟时间超过 30 分钟时，累计 CPU 只有约 1 分 26 秒，内存约 820 MB，没有 OOM、超时或 AP 错误输出。
+
+### 2. 隔离诊断
+
+将原 shard 的 10 个候选复制到隔离结构库，以 `shard_size=1`、`batch_size=1` 提交 10 个独立任务：
+
+| 节点 | Array index | 结果 |
+|---|---|---|
+| cn05 | 0–3 | 26–45 秒内完成 |
+| cn07 | 4–9 | 全部卡滞，无结果 |
+
+取消 cn07 上的 6 个任务后，使用完全相同的候选和参数、仅增加 `--exclude=cn07` 重试：
+
+| 节点 | 任务数 | 耗时 | 结果 |
+|---|---:|---:|---|
+| cn05 | 4 | 23–32 秒 | 4/4 成功 |
+| cn06 | 2 | 28–42 秒 | 2/2 成功 |
+
+这排除了候选结构、MACE 模型、batch 组合和项目 runner 作为直接原因。
+
+### 3. 节点探针
+
+在 `cn05`、`cn06`、`cn07` 上运行相同的只读探针。三个节点均为 AMD EPYC 9654、192 CPU、同一内核，
+均无 NVIDIA 设备，并能读取同一模型文件及 SHA-256：
+
+```text
+01bfe22100139f424713cf921144e5509cbe353d67aa9fa1be9c6e1e0ed35845
+```
+
+关键差异为：
+
+| 节点 | import torch | import torch_sim |
+|---|---:|---:|
+| cn05 | 1.410 秒 | 4.448 秒 |
+| cn06 | 1.527 秒 | 4.778 秒 |
+| cn07 | 超过 15 秒，timeout 124 | 超过 20 秒，timeout 124 |
+
+独立诊断作业 `554649` 固定在 cn07，结果相同：任务本身正常结束，但两个 import 均被探针 timeout 终止。
+因此异常发生在 PyTorch/动态库/节点运行时初始化层，早于 AIRSS、候选读取、模型加载和 FIRE 优化。
+项目侧不能进一步区分 cn07 的动态链接器、共享文件系统、线程运行时或系统状态；这部分需要集群管理员检查。
+
+### 4. 项目修复
+
+`airss-slurm submit` 和 `airss-slurm retry` 新增：
+
+```text
+--exclude NODELIST
+```
+
+该值传递为：
+
+```text
+sbatch --exclude=<nodes>
+```
+
+这是提交级资源约束，不进入不可变 `plan.json`；完整命令保存在：
+
+```text
+reports/slurm/<plan_id>/submissions/*.json
+```
+
+任务 stdout 继续记录实际执行节点，例如：
+
+```text
+AIRSS task start: ... host=cn05 phase=relaxation backend=torch_sim
+```
+
+同时新增 `--omp-threads BACKEND=N`，确保计划中的线程数与 Slurm CPU 分配一致。本次主计划使用 3 CPU 和
+`OMP_NUM_THREADS=3`，避免之前分配 3 CPU、实际只使用 1 个 OpenMP 线程的问题。
+
+### 5. 修复验证
+
+- 新增 scheduler 回归测试，验证 `--exclude=cn07,cn09` 被写入 `sbatch` 命令；
+- CLI dry-run 测试验证 `--exclude=cn07` 可见；
+- OMP backend override 新增 plan/CLI 回归测试；
+- 全套单元测试：`61 passed`；
+- 诊断计划 `2a04b4dedfe65a1e`：10/10 单结构成功；
+- 主计划恢复作业 `554648` 明确记录 `--exclude=cn07`，在 cn05 完成缺失 shard，输出 10/10。
+
+### 6. 运维结论
+
+在管理员确认 cn07 恢复前，相关任务应显式使用：
+
+```bash
+airss-slurm submit <plan_dir> ... --exclude cn07
+airss-slurm retry <plan_dir> ... --exclude cn07
+```
+
+该参数不是全局永久黑名单；节点修复后可停止传入。submission JSON 与任务 stdout 共同提供“提交时排除列表”
+和“实际运行节点”的可追溯证据。
+
+---
+
 ## Slurm job array 的 generation 任务返回成功但生成零个候选
 
 ### 1. 错误摘要

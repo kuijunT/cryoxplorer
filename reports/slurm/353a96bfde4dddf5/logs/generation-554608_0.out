@@ -1,0 +1,6 @@
+AIRSS task start: job=554609 array=0 host=cn05 phase=generation
+AIRSS CPU limits: cpus_per_task=3 omp=3 mkl=1 openblas=1 numexpr=1
+Cpus_allowed_list:	180-182
+task_id=d6c766e1cb719c86 formula=MgCuSn phase=generation backend=-
+MgCuSn：生成完成，候选总数 50 → /home/taokuijun/airss-benchmark/data/airss_structures/.staging/353a96bfde4dddf5/MgCuSn-job-554609/MgCuSn/generation
+MgCuSn：候选库已原子发布，候选数 50 → /home/taokuijun/airss-benchmark/data/airss_structures/MgCuSn

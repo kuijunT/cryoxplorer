@@ -21,7 +21,7 @@ def test_cli_uses_torch_sim_preset_without_calculator(monkeypatch) -> None:
     assert captured["config"].backend == "torch_sim"
     assert captured["config"].calculator.endswith("/data/model/2023-12-03-mace-128-L1_epoch-199.model")
     assert captured["config"].device == "cpu"
-    assert captured["config"].batch_size == 1
+    assert captured["config"].batch_size == 4
     assert not captured["retry_incomplete"]
 
 
@@ -38,7 +38,7 @@ def test_cli_explicit_options_override_backend_preset(monkeypatch) -> None:
     returncode = cli_module.main(
         [
             "--formula", "Si", "--backend", "torch_sim", "--calculator", "torch-sim:mace:custom",
-            "--fmax", "0.02", "--batch-size", "4", "--no-pack"
+            "--fmax", "0.02", "--batch-size", "4", "--shard-size", "25", "--no-pack"
         ]
     )
 
@@ -46,6 +46,7 @@ def test_cli_explicit_options_override_backend_preset(monkeypatch) -> None:
     assert captured["config"].calculator == "torch-sim:mace:custom"
     assert captured["config"].fmax == 0.02
     assert captured["config"].batch_size == 4
+    assert captured["config"].shard_size == 25
     assert not captured["config"].pack
 
 

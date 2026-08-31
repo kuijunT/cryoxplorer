@@ -22,6 +22,7 @@ class RelaxationConfig:
     pressure_gpa: float = 0.0
     device: str | None = None
     batch_size: int = 1
+    shard_size: int = 100
     omp_num_threads: int | None = None
     mkl_num_threads: int | None = None
     symmetrix_cache: str | None = None
@@ -42,6 +43,8 @@ class RelaxationConfig:
             raise ValueError("max_iterations 必须大于 0。")
         if self.batch_size < 1:
             raise ValueError("batch_size 必须大于 0。")
+        if self.shard_size < 1:
+            raise ValueError("shard_size 必须大于 0。")
         if self.omp_num_threads is not None and self.omp_num_threads < 1:
             raise ValueError("omp_num_threads 必须大于 0。")
         if self.mkl_num_threads is not None and self.mkl_num_threads < 1:
@@ -90,7 +93,7 @@ def get_relaxation_config(backend: BackendName = "torch_sim") -> RelaxationConfi
     model_path = DEFAULT_MODEL_PATH
     if backend == "torch_sim":
         return RelaxationConfig(
-            backend="torch_sim", calculator=f"torch-sim:mace:{model_path}", device="cpu", batch_size=1,
+            backend="torch_sim", calculator=f"torch-sim:mace:{model_path}", device="cpu", batch_size=4,
             omp_num_threads=1, mkl_num_threads=1
         )
     if backend == "ase":

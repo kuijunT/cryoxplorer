@@ -5,6 +5,7 @@ import hashlib
 import json
 import shutil
 from collections import defaultdict
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
@@ -13,14 +14,19 @@ from pymatgen.core import Composition
 
 from airss_benchmark.relaxation.config import get_relaxation_config
 
-PLAN_SCHEMA_VERSION = 1
+PLAN_SCHEMA_VERSION = 2
 TASK_COLUMNS = ("task_index", "task_id", "formula", "system_ids", "difficulties")
+RELAXATION_TASK_COLUMNS = (
+    "task_index", "formula_task_index", "task_id", "formula", "shard_index", "shard_count", "start", "stop"
+)
 OPTIONAL_COLUMNS = ("system_id", "difficulty", "material_id", "reference_cif")
 
 
 def create_plan(
     csv_paths: Iterable[Path], candidate_count: int, seed_cell: Path, backends: Iterable[str], plan_root: Path,
-    structures_root: Path = Path("data/airss_structures"), activation_script: Path | None = None
+    structures_root: Path = Path("data/airss_structures"), activation_script: Path | None = None,
+    shard_sizes: dict[str, int] | None = None, batch_sizes: dict[str, int] | None = None,
+    omp_threads: dict[str, int] | None = None
 ) -> Path:
     """Create or reuse an immutable plan from benchmark CSV files."""
     sources = [_source_record(path) for path in csv_paths]
@@ -34,7 +40,22 @@ def create_plan(
     backend_names = sorted(set(backends))
     if not backend_names:
         backend_names = ["torch_sim"]
-    relaxation_configs = {name: get_relaxation_config(name).to_dict() for name in backend_names}
+    shard_sizes = shard_sizes or {}
+    batch_sizes = batch_sizes or {}
+    omp_threads = omp_threads or {}
+    unknown_overrides = (set(shard_sizes) | set(batch_sizes) | set(omp_threads)) - set(backend_names)
+    if unknown_overrides:
+        raise ValueError(f"参数覆盖包含未配置 backend：{', '.join(sorted(unknown_overrides))}")
+    relaxation_configs = {}
+    for name in backend_names:
+        overrides = {}
+        if name in shard_sizes:
+            overrides["shard_size"] = shard_sizes[name]
+        if name in batch_sizes:
+            overrides["batch_size"] = batch_sizes[name]
+        if name in omp_threads:
+            overrides["omp_num_threads"] = omp_threads[name]
+        relaxation_configs[name] = replace(get_relaxation_config(name), **overrides).to_dict()
     tasks = _read_tasks(sources)
     structures_root = structures_root.expanduser().resolve()
     activation_script = (activation_script or Path("/home/taokuijun/.Structure-search/bin/activate")).expanduser().resolve()
@@ -66,6 +87,10 @@ def create_plan(
         snapshot_name = f"{index:03d}-{source_path.name}"
         shutil.copy2(source_path, plan_dir / "inputs" / snapshot_name)
     _write_tasks(plan_dir / "tasks.tsv", tasks)
+    for backend, config in relaxation_configs.items():
+        _write_relaxation_tasks(
+            plan_dir / f"relaxation-tasks-{backend}.tsv", tasks, candidate_count, int(config["shard_size"])
+        )
     _write_json(plan_dir / "plan.json", plan)
     return plan_dir
 
@@ -104,6 +129,46 @@ def load_tasks(plan_dir: Path) -> list[dict[str, Any]]:
             "task_index": expected_index, "task_id": row["task_id"], "formula": row["formula"],
             "system_ids": _split_values(row["system_ids"]), "difficulties": _split_values(row["difficulties"])
         })
+    return tasks
+
+
+def load_relaxation_tasks(plan_dir: Path, backend: str) -> list[dict[str, Any]]:
+    """Load the immutable structure-shard mapping for one relaxation backend."""
+    plan_dir = plan_dir.expanduser().resolve()
+    plan = load_plan(plan_dir)
+    if backend not in plan["identity"]["relaxation_configs"]:
+        raise ValueError(f"backend 未在计划中配置：{backend!r}")
+    path = plan_dir / f"relaxation-tasks-{backend}.tsv"
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.DictReader(handle, delimiter="\t"))
+    except FileNotFoundError as error:
+        raise FileNotFoundError(f"找不到弛豫分片任务文件：{path}") from error
+    if not rows or tuple(rows[0]) != RELAXATION_TASK_COLUMNS:
+        raise ValueError(f"弛豫分片任务文件表头无效：{path}")
+    candidate_count = int(plan["identity"]["candidate_count"])
+    shard_size = int(plan["identity"]["relaxation_configs"][backend]["shard_size"])
+    shard_count = (candidate_count + shard_size - 1) // shard_size
+    formula_tasks = plan["identity"]["tasks"]
+    if len(rows) != len(formula_tasks) * shard_count:
+        raise ValueError(f"弛豫分片任务数量无效：{path}")
+    tasks = []
+    for expected_index, row in enumerate(rows):
+        task = {name: int(row[name]) for name in (
+            "task_index", "formula_task_index", "shard_index", "shard_count", "start", "stop"
+        )}
+        formula_task_index, shard_index = divmod(expected_index, shard_count)
+        expected_start = shard_index * shard_size
+        expected_stop = min(expected_start + shard_size, candidate_count)
+        valid_mapping = (
+            task["formula_task_index"] == formula_task_index and task["shard_index"] == shard_index
+            and task["shard_count"] == shard_count and task["start"] == expected_start
+            and task["stop"] == expected_stop and row["formula"] == formula_tasks[formula_task_index]["formula"]
+        )
+        if task["task_index"] != expected_index or not valid_mapping:
+            raise ValueError(f"弛豫分片任务无效：{path}:{expected_index + 2}")
+        task.update({"task_id": row["task_id"], "formula": row["formula"]})
+        tasks.append(task)
     return tasks
 
 
@@ -187,6 +252,34 @@ def _write_tasks(path: Path, tasks: list[dict[str, Any]]) -> None:
     temporary.replace(path)
 
 
+def _write_relaxation_tasks(
+    path: Path, formula_tasks: list[dict[str, Any]], candidate_count: int, shard_size: int
+) -> None:
+    rows = []
+    shard_count = (candidate_count + shard_size - 1) // shard_size
+    for formula_task in formula_tasks:
+        for shard_index in range(shard_count):
+            start = shard_index * shard_size
+            stop = min(start + shard_size, candidate_count)
+            payload = {
+                "formula_task_id": formula_task["task_id"], "shard_index": shard_index,
+                "shard_count": shard_count, "start": start, "stop": stop
+            }
+            canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            rows.append({
+                "task_index": len(rows), "formula_task_index": formula_task["task_index"],
+                "task_id": hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16],
+                "formula": formula_task["formula"], "shard_index": shard_index, "shard_count": shard_count,
+                "start": start, "stop": stop
+            })
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    with temporary.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=RELAXATION_TASK_COLUMNS, delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    temporary.replace(path)
+
+
 def _validate_existing_plan(plan_dir: Path, identity: dict[str, Any], tasks: list[dict[str, Any]]) -> None:
     existing = load_plan(plan_dir)
     if existing["identity"] != identity:
@@ -196,6 +289,8 @@ def _validate_existing_plan(plan_dir: Path, identity: dict[str, Any], tasks: lis
     expected = [{key: task[key] for key in visible_keys} for task in tasks]
     if loaded_tasks != expected:
         raise ValueError(f"已有任务快照与计划不一致：{plan_dir / 'tasks.tsv'}")
+    for backend in identity["relaxation_configs"]:
+        load_relaxation_tasks(plan_dir, backend)
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:

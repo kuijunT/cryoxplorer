@@ -1,0 +1,32 @@
+{
+  "attempts": {
+    "0": 1,
+    "1": 1,
+    "2": 1
+  },
+  "backend": null,
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--array=0,1,2%3",
+    "--job-name=airss-generation-353a96bf",
+    "--output=/home/taokuijun/airss-benchmark/reports/slurm/353a96bfde4dddf5/logs/generation-%A_%a.out",
+    "--time=02:00:00",
+    "--cpus-per-task=3",
+    "--mem=4G",
+    "/home/taokuijun/airss-benchmark/reports/slurm/353a96bfde4dddf5/scripts/generation.sbatch",
+    "/home/taokuijun/airss-benchmark/reports/slurm/353a96bfde4dddf5"
+  ],
+  "is_retry": false,
+  "job_id": "554608",
+  "phase": "generation",
+  "plan_id": "353a96bfde4dddf5",
+  "schema_version": 1,
+  "submission_id": "generation-554608-20260831T112822716974Z",
+  "submitted_at": "2026-08-31T11:28:22.716974+00:00",
+  "task_indices": [
+    0,
+    1,
+    2
+  ]
+}

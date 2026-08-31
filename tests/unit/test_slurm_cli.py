@@ -27,12 +27,13 @@ def test_cli_plans_reports_status_and_prints_dry_run(tmp_path: Path, capsys) -> 
     assert main(["status", str(plan_dir)]) == 0
     assert main([
         "submit", str(plan_dir), "--phase", "generation", "--array-concurrency", "3",
-        "--partition", "cpu", "--dry-run"
+        "--partition", "cpu", "--exclude", "cn07", "--dry-run"
     ]) == 0
     output = capsys.readouterr().out
     assert "generation: PLANNED=2" in output
     assert "sbatch --parsable --array=0,1%3" in output
     assert "--partition=cpu" in output
+    assert "--exclude=cn07" in output
 
     for formula in ("C", "Si"):
         generation_dir = structures / formula / "generation"
@@ -152,3 +153,40 @@ def test_cli_retries_only_retryable_indices_and_honors_limit(tmp_path: Path, cap
     ]) == 0
     assert len(list((plan_dir / "submissions").glob("*.json"))) == 2
     assert "没有可安全重试" in capsys.readouterr().out
+
+
+def test_cli_plans_and_previews_all_backends_with_independent_concurrency(tmp_path: Path, capsys) -> None:
+    source = tmp_path / "input.csv"
+    seed = tmp_path / "seed.cell"
+    structures = tmp_path / "structures"
+    source.write_text("system_id,formula\nsi,Si\n", encoding="utf-8")
+    seed.write_text("seed\n", encoding="utf-8")
+    assert main([
+        "plan", "--csv", str(source), "--candidate-count", "201", "--seed-cell", str(seed),
+        "--plan-root", str(tmp_path / "plans"), "--structures-root", str(structures),
+        "--backend", "torch_sim", "--backend", "ase", "--backend", "symmetrix",
+        "--batch-size", "torch_sim=8", "--shard-size", "torch_sim=50",
+        "--omp-threads", "torch_sim=3", "--omp-threads", "ase=3", "--omp-threads", "symmetrix=3"
+    ]) == 0
+    plan_dir = next((tmp_path / "plans").iterdir())
+    configs = json.loads((plan_dir / "plan.json").read_text())["identity"]["relaxation_configs"]
+    assert {backend: config["omp_num_threads"] for backend, config in configs.items()} == {
+        "ase": 3, "symmetrix": 3, "torch_sim": 3
+    }
+    generation = structures / "Si" / "generation"
+    generation.mkdir(parents=True)
+    for index in range(201):
+        (generation / f"Si-{index:03d}.cell").write_text("cell\n", encoding="utf-8")
+
+    assert main([
+        "submit", str(plan_dir), "--phase", "relaxation", "--all-backends", "--dry-run",
+        "--backend-concurrency", "torch_sim=40", "--backend-concurrency", "ase=30",
+        "--backend-concurrency", "symmetrix=20"
+    ]) == 0
+    commands = [line for line in capsys.readouterr().out.splitlines() if line.startswith("sbatch ")]
+
+    assert len(commands) == 3
+    assert any("relaxation-torch_sim" in command and "%40" in command for command in commands)
+    assert any("relaxation-ase" in command and "%30" in command for command in commands)
+    assert any("relaxation-symmetrix" in command and "%20" in command for command in commands)
+    assert any("--array=0,1,2,3,4%40" in command for command in commands)

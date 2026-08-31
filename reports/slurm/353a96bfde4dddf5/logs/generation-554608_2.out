@@ -1,0 +1,6 @@
+AIRSS task start: job=554608 array=2 host=cn05 phase=generation
+AIRSS CPU limits: cpus_per_task=3 omp=3 mkl=1 openblas=1 numexpr=1
+Cpus_allowed_list:	186-188
+task_id=68e21b86a37107be formula=MnO phase=generation backend=-
+MnO：生成完成，候选总数 50 → /home/taokuijun/airss-benchmark/data/airss_structures/.staging/353a96bfde4dddf5/MnO-job-554608/MnO/generation
+MnO：候选库已原子发布，候选数 50 → /home/taokuijun/airss-benchmark/data/airss_structures/MnO

@@ -49,7 +49,8 @@ def test_get_relaxation_config_returns_ready_to_use_presets() -> None:
 
     assert torch_config.backend == "torch_sim"
     assert torch_config.device == "cpu"
-    assert torch_config.batch_size == 1
+    assert torch_config.batch_size == 4
+    assert torch_config.shard_size == 100
     assert torch_config.omp_num_threads == 1
     assert torch_config.mkl_num_threads == 1
     assert torch_config.calculator.endswith("/data/model/2023-12-03-mace-128-L1_epoch-199.model")
@@ -65,6 +66,12 @@ def test_get_relaxation_config_returns_ready_to_use_presets() -> None:
 def test_get_relaxation_config_rejects_unknown_backend() -> None:
     with pytest.raises(ValueError, match="backend"):
         get_relaxation_config("unknown")
+
+
+@pytest.mark.parametrize("field_value", [0, -1])
+def test_config_rejects_invalid_shard_size(field_value: int) -> None:
+    with pytest.raises(ValueError, match="shard_size"):
+        RelaxationConfig(backend="torch_sim", calculator="torch-sim:mace:model", shard_size=field_value)
 
 
 def test_config_rejects_missing_explicit_local_model(tmp_path) -> None:

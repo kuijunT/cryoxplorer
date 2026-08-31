@@ -72,19 +72,24 @@ def test_worker_dispatches_relaxation_with_snapshotted_config(tmp_path: Path, mo
     plan_dir = make_plan(tmp_path)
     captured = {}
 
-    def fake_relax_formula(formula, structures_root, config, retry_incomplete=False):
+    def fake_relax_formula_shard(
+        formula, structures_root, config, shard_index, shard_count, start, stop, retry_incomplete=False
+    ):
         captured.update({"formula": formula, "structures_root": structures_root, "config": config})
+        captured.update({"shard_index": shard_index, "shard_count": shard_count, "start": start, "stop": stop})
         captured["retry_incomplete"] = retry_incomplete
         return SimpleNamespace(
             success=True, skipped=False, output_count=2, input_count=2, run_id="run-test", error=""
         )
 
-    monkeypatch.setattr(worker_module, "relax_formula", fake_relax_formula)
+    monkeypatch.setattr(worker_module, "relax_formula_shard", fake_relax_formula_shard)
 
     assert worker_module.run_worker(plan_dir, "relaxation", 0, "torch_sim") == 0
     assert captured["formula"] == "Si"
     assert captured["structures_root"] == tmp_path / "structures"
     assert captured["config"].backend == "torch_sim"
+    assert (captured["shard_index"], captured["shard_count"]) == (0, 1)
+    assert (captured["start"], captured["stop"]) == (0, 2)
     assert not captured["retry_incomplete"]
 
 

@@ -1,0 +1,6 @@
+AIRSS task start: job=554655 array=1 host=cn05 phase=generation
+AIRSS CPU limits: cpus_per_task=3 omp=3 mkl=1 openblas=1 numexpr=1
+Cpus_allowed_list:	183-185
+task_id=e65939235e5bc0d3 formula=GaCo phase=generation backend=-
+GaCo：生成完成，候选总数 50 → /home/taokuijun/airss-benchmark/data/airss_structures/.staging/dcfa176b8cafb0fd/GaCo-job-554655/GaCo/generation
+GaCo：候选库已原子发布，候选数 50 → /home/taokuijun/airss-benchmark/data/airss_structures/GaCo

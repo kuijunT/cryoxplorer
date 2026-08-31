@@ -1,0 +1,5 @@
+AIRSS task start: job=554664 array=6 host=cn05 phase=relaxation backend=torch_sim
+AIRSS CPU limits: cpus_per_task=3 omp=3 mkl=1 openblas=1 numexpr=1
+Cpus_allowed_list:	66-67,78
+task_id=ff33ba1a618918aa formula=GaCo phase=relaxation backend=torch_sim shard=2/5 range=10:20
+relaxation completed: outputs=10/10 run_id=5c12235b84e57bce

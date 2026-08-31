@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from airss_benchmark.slurm.scheduler import query_jobs, submit_job
+from airss_benchmark.slurm.scheduler import build_sbatch_command, query_jobs, submit_job
 
 
 def write_executable(path: Path, body: str) -> None:
@@ -23,6 +23,14 @@ def test_submit_job_rejects_invalid_output(tmp_path: Path) -> None:
 
     with pytest.raises(RuntimeError, match="job ID"):
         submit_job([str(sbatch), "--parsable", "job.sbatch"])
+
+
+def test_build_sbatch_command_can_exclude_unhealthy_nodes(tmp_path: Path) -> None:
+    command = build_sbatch_command(
+        tmp_path / "plan", "relaxation", [0, 1], "torch_sim", exclude="cn07,cn09"
+    )
+
+    assert "--exclude=cn07,cn09" in command
 
 
 def test_query_jobs_combines_squeue_and_sacct_with_active_state_priority(tmp_path: Path) -> None:

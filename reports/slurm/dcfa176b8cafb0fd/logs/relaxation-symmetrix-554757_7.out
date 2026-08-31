@@ -1,0 +1,6 @@
+AIRSS task start: job=554760 array=7 host=cn05 phase=relaxation backend=symmetrix
+AIRSS CPU limits: cpus_per_task=4 omp=4 mkl=1 openblas=1 numexpr=1
+Cpus_allowed_list:	84-87
+task_id=d5b79e6a1ac81bd7 formula=BePd2 phase=relaxation backend=symmetrix shard=8/10 range=35:40
+BePd2：保留 4 个已有结果，归档上次记录 → /home/taokuijun/airss-benchmark/data/airss_structures/BePd2/relax/symmetrix/7f4d8fee61bd086a/shards/0007/attempts/attempt-0001-20260831T131851202729Z
+relaxation completed: outputs=5/5 run_id=7f4d8fee61bd086a

@@ -54,6 +54,8 @@ airss-relax \
 
 `airss-relax` 只执行显式给出的化学式；`airss-slurm` 可读取 benchmark CSV 并把去重后的化学式分配给 job array。
 `--batch-size` 是 torch-sim 进程内部的向量化批大小，`--max-workers` 是一次命令中同时运行的公式级 AP 进程数。
+CPU torch-sim 当前默认 `batch_size=4`。Slurm 还会按 `shard_size=100` 把单个 formula 的候选拆成独立 array task；
+ASE 和 Symmetrix 通过 shard 间多进程并行。
 每次运行的参数、输入哈希、日志和结果摘要保存在 `data/airss_structures/<formula>/relax/<backend>/<run_id>/`。
 
 ## CSV 驱动的 Slurm 任务
@@ -66,7 +68,10 @@ airss-slurm plan \
   --csv data/benchmark/crystal_bench_v1/csv/L1.csv \
   --candidate-count 1000 \
   --seed-cell ref_seed.cell \
-  --backend torch_sim
+  --backend torch_sim \
+  --backend ase \
+  --backend symmetrix \
+  --batch-size torch_sim=4
 
 airss-slurm submit reports/slurm/<plan_id> --phase generation --array-concurrency 20 --dry-run
 airss-slurm submit reports/slurm/<plan_id> --phase generation --array-concurrency 20
@@ -74,10 +79,14 @@ airss-slurm status reports/slurm/<plan_id>
 airss-slurm watch reports/slurm/<plan_id> --interval 10
 airss-slurm retry reports/slurm/<plan_id> --phase generation --max-retries 2 --dry-run
 airss-slurm retry reports/slurm/<plan_id> --phase generation --max-retries 2
+airss-slurm submit reports/slurm/<plan_id> --phase relaxation --all-backends \
+  --backend-concurrency torch_sim=40 --backend-concurrency ase=40 \
+  --backend-concurrency symmetrix=20 --cpus-per-task 1 --mem 8G --time 12:00:00 --dry-run
 ```
 
 建议先检查 `submit --dry-run` 输出和计划目录中的 `scripts/*.sbatch`，再真实提交。
 `retry` 只选择 `PREEMPTED`、`NODE_FAIL`、`BOOT_FAIL` 等可安全重试的任务；OOM、超时和普通程序失败不会被盲目重提。generation 先写入 `.staging/` 并在完整后原子发布；显式重试会保留失败 staging 或不完整 relaxation 目录。
+三后端正式提交、分片目录和恢复命令见 [三后端 Slurm 分片弛豫示例](docs/slurm-sharded-relaxation.md)。
 
 ## 1. 背景与目标
 

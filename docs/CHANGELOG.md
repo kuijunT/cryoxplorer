@@ -9,11 +9,22 @@
 
 ### Changed
 
+- Slurm plan Schema 升级到版本 2；relaxation 从公式级 array task 改为
+  `(formula, backend, candidate shard)`，旧 Schema 1 计划需要重新执行 `airss-slurm plan`，已有候选和结果无需删除。
+- CPU torch-sim 默认 `batch_size` 从 1 调整为 4，默认每个后端 `shard_size=100`；ASE 和 Symmetrix
+  保持 `batch_size=1`，通过多个 shard task 并行。
 - 根据 L1 Slurm 资源标定结果，将 `torch_sim`、ASE 和 Symmetrix 的默认 OMP 线程数由 4 调整为 1；三后端保持
   相同 CPU 条件，通过增加数组并发提高总吞吐，避免单任务低效占用多核。
 
 ### Fixed
 
+- 修复 Symmetrix 多个 Slurm shard 共用 `AIRSSPY_SYMMETRIX_CACHE` 时的缓存竞争：array worker 现在使用
+  `<array_job_id>_<task_id>` 独立缓存目录，避免 AP 返回 0 但单个候选结果缺失；计划 `dcfa176b8cafb0fd`
+  的 6 个缺失任务经定向重试后全部完成，三后端最终均为 200/200。
+- Slurm relaxation pilot 定位到 `cn07` 的节点级 PyTorch 初始化异常：同一环境在 `cn05`/`cn06` 上
+  `import torch` 约需 1.4–1.5 秒，在 `cn07` 上超过 15 秒未完成；新增提交参数 `--exclude`，将其原样写入
+  submission JSON 并传递为 `sbatch --exclude=<nodes>`。排除 `cn07` 后，原卡滞的 6 个单结构诊断任务均在
+  23–42 秒内完成，主计划缺失的 10 结构 shard 也恢复为 10/10。
 - 完成修改后的实际 Slurm 冒烟验证：LaDy 生成 2/2，torch-sim、ASE、Symmetrix 均弛豫 2/2；正式结果
   原子发布、耗时字段和完整任务重复提交跳过均符合预期。
 - relaxation 的 summary/run record 新增本次 attempt 墙钟时间、同一 `run_id` 的累计墙钟时间和 attempt
@@ -42,6 +53,15 @@
 
 ### Added
 
+- `airss-slurm plan` 新增 `--omp-threads BACKEND=N`，可把每个后端的 OpenMP 线程数固化到计划和
+  relaxation `run_id`；Slurm submit/retry 新增 `--exclude NODELIST`，用于临时避开已确认异常的计算节点。
+- 新增三节点 torch/torch-sim 初始化探针和单候选隔离诊断流程；相关提交参数、节点、array index、重试次数
+  和完整 `sbatch` 命令均保存在 `reports/slurm/<plan_id>/submissions/*.json`。
+- 新增 per-backend relaxation task TSV、shard 级文件锁、独立工作目录、原子结果发布和公式级最终汇总；失败重试
+  只重提缺失 shard，完整 shard 不重复计算。
+- `airss-slurm plan` 新增重复参数 `--shard-size BACKEND=N` 和 `--batch-size BACKEND=N`；relaxation
+  submit/retry 新增 `--all-backends` 与 `--backend-concurrency BACKEND=N`，可一次提交三个独立后端 array。
+- 新增 `docs/slurm-sharded-relaxation.md`，提供 20 formula、三后端分片并行的完整命令、目录和恢复示例。
 - relaxation 的 `summary.json` 新增单结构平均墙钟时间、CPU 时间/核时/效率、峰值 RSS、批大小、线程数、
   成功率、收敛率、优化步数统计和重试次数；GPU 指标暂不采集。
 - 按推荐架构创建源码包、工作流、测试、数据和报告目录骨架，暂不包含程序实现。

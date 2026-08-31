@@ -23,6 +23,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--pressure", type=float, help="External pressure in GPa.")
     parser.add_argument("--device", help="Torch device; only valid for torch_sim.")
     parser.add_argument("--batch-size", type=int, help="Torch-sim vectorized batch size.")
+    parser.add_argument("--shard-size", type=int, help="Candidates per Slurm shard; recorded for reproducibility.")
     parser.add_argument("--max-workers", type=int, default=1, help="Concurrent formula-level AP processes.")
     parser.add_argument("--omp-threads", type=int)
     parser.add_argument("--mkl-threads", type=int)
@@ -45,7 +46,8 @@ def main(argv: list[str] | None = None) -> int:
         option_names = {
             "calculator": "calculator", "optimizer": "optimizer", "fmax": "fmax",
             "max_iterations": "max_iterations", "pressure": "pressure_gpa", "device": "device",
-            "batch_size": "batch_size", "omp_threads": "omp_num_threads", "mkl_threads": "mkl_num_threads",
+            "batch_size": "batch_size", "shard_size": "shard_size", "omp_threads": "omp_num_threads",
+            "mkl_threads": "mkl_num_threads",
             "symmetrix_cache": "symmetrix_cache", "keep": "keep", "pack": "pack"
         }
         overrides = {

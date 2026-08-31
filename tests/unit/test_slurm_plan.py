@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from airss_benchmark.slurm.plan import create_plan, load_plan, load_tasks
+from airss_benchmark.slurm.plan import create_plan, load_plan, load_relaxation_tasks, load_tasks
 
 
 def write_csv(path: Path, rows: list[dict[str, str]]) -> None:
@@ -39,6 +39,39 @@ def test_create_plan_deduplicates_formulas_and_is_idempotent(tmp_path: Path) -> 
     assert json.loads((plan_dir / "plan.json").read_text())["plan_id"] == plan_dir.name
     activation_script = load_plan(plan_dir)["identity"]["activation_script"]
     assert activation_script == "/home/taokuijun/.Structure-search/bin/activate"
+    relaxation_tasks = load_relaxation_tasks(plan_dir, "torch_sim")
+    assert len(relaxation_tasks) == 2
+    assert relaxation_tasks[0]["formula"] == "Si"
+    assert (relaxation_tasks[0]["start"], relaxation_tasks[0]["stop"]) == (0, 10)
+
+
+def test_plan_splits_each_formula_into_deterministic_relaxation_shards(tmp_path: Path) -> None:
+    source = tmp_path / "input.csv"
+    seed = tmp_path / "seed.cell"
+    seed.write_text("seed\n", encoding="utf-8")
+    write_csv(source, [{"system_id": "si", "formula": "Si", "difficulty": "L1", "material_id": "mp-1"}])
+
+    plan_dir = create_plan([source], 250, seed, ["torch_sim", "ase"], tmp_path / "plans")
+
+    for backend in ("torch_sim", "ase"):
+        tasks = load_relaxation_tasks(plan_dir, backend)
+        assert [(task["start"], task["stop"]) for task in tasks] == [(0, 100), (100, 200), (200, 250)]
+        assert [task["shard_index"] for task in tasks] == [0, 1, 2]
+
+
+def test_create_plan_applies_backend_omp_thread_overrides(tmp_path: Path) -> None:
+    source = tmp_path / "input.csv"
+    seed = tmp_path / "seed.cell"
+    seed.write_text("seed\n", encoding="utf-8")
+    write_csv(source, [{"system_id": "si", "formula": "Si", "difficulty": "L1", "material_id": "mp-1"}])
+
+    plan_dir = create_plan(
+        [source], 10, seed, ["torch_sim", "ase"], tmp_path / "plans", omp_threads={"torch_sim": 3, "ase": 4}
+    )
+    configs = load_plan(plan_dir)["identity"]["relaxation_configs"]
+
+    assert configs["torch_sim"]["omp_num_threads"] == 3
+    assert configs["ase"]["omp_num_threads"] == 4
 
 
 def test_create_plan_rejects_conflicting_system_id(tmp_path: Path) -> None:

@@ -150,14 +150,19 @@ def build_relaxation_environment(config: RelaxationConfig) -> dict[str, str]:
     environment = os.environ.copy()
     array_job_id = environment.get("SLURM_ARRAY_JOB_ID")
     array_task_id = environment.get("SLURM_ARRAY_TASK_ID")
+    precise_job_id = None
     if array_job_id and array_task_id is not None:
-        environment["SLURM_JOB_ID"] = f"{array_job_id}_{array_task_id}"
+        precise_job_id = f"{array_job_id}_{array_task_id}"
+        environment["SLURM_JOB_ID"] = precise_job_id
     if config.omp_num_threads is not None:
         environment["OMP_NUM_THREADS"] = str(config.omp_num_threads)
     if config.mkl_num_threads is not None:
         environment["MKL_NUM_THREADS"] = str(config.mkl_num_threads)
     if config.symmetrix_cache is not None:
-        environment["AIRSSPY_SYMMETRIX_CACHE"] = str(Path(config.symmetrix_cache).expanduser().resolve())
+        cache_path = Path(config.symmetrix_cache).expanduser().resolve()
+        if precise_job_id is not None:
+            cache_path /= precise_job_id
+        environment["AIRSSPY_SYMMETRIX_CACHE"] = str(cache_path)
     return environment
 
 
@@ -180,6 +185,44 @@ def relax_formula(
         return _relax_formula_locked(
             formula, config, executable, input_files, run_id, run_dir, retry_incomplete
         )
+
+
+def relax_formula_shard(
+    formula: str,
+    structures_root: Path,
+    config: RelaxationConfig,
+    shard_index: int,
+    shard_count: int,
+    start: int,
+    stop: int,
+    ap_executable: str = "ap",
+    retry_incomplete: bool = False,
+) -> RelaxationResult:
+    """Relax one deterministic slice and publish its outputs into the formula run."""
+    _validate_path_component(formula, "formula")
+    executable = _resolve_executable(ap_executable)
+    formula_dir = structures_root.resolve() / formula
+    all_inputs = collect_candidate_cells(formula_dir)
+    if shard_index < 0 or shard_count < 1 or shard_index >= shard_count:
+        raise ValueError(f"分片索引无效：{shard_index}/{shard_count}")
+    if start < 0 or stop <= start or stop > len(all_inputs):
+        raise ValueError(f"分片范围无效：{start}:{stop}，候选数 {len(all_inputs)}")
+    shard_inputs = all_inputs[start:stop]
+    run_id = create_run_id(config, all_inputs)
+    run_dir = formula_dir / "relax" / config.backend / run_id
+    shard_dir = run_dir / "shards" / f"{shard_index:04d}"
+    lock_path = run_dir / ".locks" / f"shard-{shard_index:04d}.lock"
+    with file_lock(lock_path, blocking=False):
+        result = _relax_formula_locked(
+            formula, config, executable, shard_inputs, run_id, shard_dir, retry_incomplete
+        )
+        _publish_shard_results(shard_dir, run_dir, [path.stem for path in shard_inputs], shard_index)
+    _refresh_sharded_summary(formula, config, run_id, run_dir, all_inputs, shard_count)
+    return RelaxationResult(
+        formula, config.backend, run_id, run_dir, len(shard_inputs),
+        len(valid_relaxation_result_ids(run_dir, [path.stem for path in shard_inputs])),
+        result.returncode, result.success, result.skipped, result.error
+    )
 
 
 def _relax_formula_locked(
@@ -432,6 +475,67 @@ def _write_packed_results(run_dir: Path, candidate_ids: list[str]) -> None:
             if data and not data.endswith(b"\n"):
                 output.write(b"\n")
     temporary.replace(run_dir / "packed.res")
+
+
+def _publish_shard_results(shard_dir: Path, run_dir: Path, candidate_ids: list[str], shard_index: int) -> None:
+    run_dir.mkdir(parents=True, exist_ok=True)
+    for candidate_id in candidate_ids:
+        result = shard_dir / f"{candidate_id}.res"
+        if not result.is_file() or not validate_relaxation_result(result, candidate_id)[0]:
+            continue
+        for source in shard_dir.glob(f"{candidate_id}.*"):
+            if not source.is_file():
+                continue
+            destination = run_dir / source.name
+            temporary = run_dir / f".{source.name}.shard-{shard_index:04d}.tmp"
+            shutil.copy2(source, temporary)
+            temporary.replace(destination)
+
+
+def _refresh_sharded_summary(
+    formula: str, config: RelaxationConfig, run_id: str, run_dir: Path,
+    input_files: list[Path], shard_count: int
+) -> None:
+    expected_ids = [path.stem for path in input_files]
+    with file_lock(run_dir / ".locks" / "finalize.lock", blocking=True):
+        valid_ids = valid_relaxation_result_ids(run_dir, expected_ids)
+        shard_summaries = []
+        for path in sorted((run_dir / "shards").glob("*/summary.json")):
+            try:
+                shard_summaries.append(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, json.JSONDecodeError):
+                continue
+        complete = valid_ids == set(expected_ids)
+        if complete and config.pack:
+            _write_packed_results(run_dir, expected_ids)
+        elapsed_values = [item.get("elapsed_seconds") for item in shard_summaries]
+        cpu_values = [item.get("cumulative_cpu_seconds") for item in shard_summaries]
+        rss_values = [item.get("peak_rss_mb") for item in shard_summaries]
+        elapsed = sum(float(value) for value in elapsed_values if isinstance(value, (int, float)))
+        cpu_seconds = sum(float(value) for value in cpu_values if isinstance(value, (int, float)))
+        peak_rss = max((float(value) for value in rss_values if isinstance(value, (int, float))), default=None)
+        missing_ids = [candidate_id for candidate_id in expected_ids if candidate_id not in valid_ids]
+        summary = {
+            "schema_version": 2, "status": "COMPLETE" if complete else "PARTIAL", "run_id": run_id,
+            "formula": formula, "backend": config.backend, "input_count": len(expected_ids),
+            "output_count": len(valid_ids), "missing_candidate_ids": missing_ids,
+            "shard_count": shard_count, "completed_shard_count": sum(
+                item.get("status") == "COMPLETE" for item in shard_summaries
+            ),
+            "batch_size": config.batch_size, "shard_size": config.shard_size,
+            "omp_num_threads": config.omp_num_threads, "mkl_num_threads": config.mkl_num_threads,
+            "cumulative_elapsed_seconds": round(elapsed, 6), "cumulative_cpu_seconds": round(cpu_seconds, 6),
+            "cpu_core_hours": round(cpu_seconds / 3600, 6), "peak_rss_mb": peak_rss,
+            "success_rate": round(len(valid_ids) / len(expected_ids), 6),
+            "packed_res": str(run_dir / "packed.res") if (run_dir / "packed.res").is_file() else None,
+            "updated_at": _utc_now(), "error": "" if complete else f"缺少 {len(missing_ids)} 个结果"
+        }
+        _write_json(run_dir / "summary.json", summary)
+        _write_json(run_dir / "run.json", {
+            "schema_version": 2, "status": summary["status"], "run_id": run_id, "formula": formula,
+            "backend": config.backend, "config": config.to_dict(), "shard_count": shard_count,
+            "updated_at": summary["updated_at"]
+        })
 
 
 def validate_relaxation_result(path: Path, candidate_id: str) -> tuple[bool, str]:

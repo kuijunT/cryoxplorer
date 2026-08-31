@@ -211,10 +211,13 @@ data/airss_structures/<formula>/relax/<backend>/<run_id>/
 
 ```text
 data/airss_structures/<formula>/relax/<backend>/<run_id>/
-├── inputs/
+├── shards/<shard_index>/.working/inputs/
+├── shards/<shard_index>/run.json
+├── shards/<shard_index>/summary.json
+├── .locks/
 ├── run.json
 ├── summary.json
-├── ap.log
+├── packed.res
 └── <candidate_id>.res
 ```
 
@@ -256,14 +259,16 @@ system_id x candidate_shard x backend
 同一个任务分片内可以包含多个规模相近的结构。torch-sim 后端可以进一步按原子数分桶，减少批处理 padding 和显存浪费。
 
 当前本地实现按不同公式使用 `max_workers` 启动独立 AP 进程；torch-sim 的 `batch_size` 表示单个 AP 进程内的向量化
-结构数，两者不能互换。`airss-slurm` 已实现公式级 job array 提交和监控；单个公式内的候选分片尚未实现。
+结构数，两者不能互换。Slurm relaxation 任务按 `(formula, backend, candidate_shard)` 展开；ASE 和 Symmetrix
+通过 shard 间多进程并行，torch-sim 同时使用 shard 并行和进程内 batch。完整示例见
+`docs/slurm-sharded-relaxation.md`。
 
 ### 断点续算
 
 1. 启动任务前查询对应 `run_id`。
 2. 若已有完整且校验通过的结果，则跳过。
-3. 若同一公式已有部分 `.res`，状态标记为 `RETRYABLE`；再次执行相同 `airss-slurm submit` 命令时，
-   提交器自动生成续算任务并携带 `retry-incomplete`。
+3. 若同一 shard 已有部分 `.res`，状态标记为 `RETRYABLE`；再次执行相同 `airss-slurm submit` 命令时，
+   提交器只选择未运行及可恢复的 shard，并携带 `retry-incomplete`。
 4. 续算任务按 candidate ID 检查结果，只把缺失的 `.cell` 放入本次 `inputs/`；已有结果不移动、不覆盖。
 5. 上一次的 `run.json`、`summary.json`、`ap.log` 和 `packed.res` 保存到运行目录的 `attempts/`，
    全部补齐后按所有 candidate 重建 `packed.res`。

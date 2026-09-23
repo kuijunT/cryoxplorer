@@ -1,5 +1,0 @@
-system_id,source,material_id,formula,reference_cif,difficulty,complexity_score,n_atoms,n_elements,n_inequivalent_sites,inequivalent_sites_is_proxy,crystal_system,original_primitive_formula,original_full_formula,original_pretty_formula,original_spacegroup,original_elements_list,original_category
-cspbenchmark-mp-1121,CSPbenchmark,mp-1121,GaCo,,L1,7.754888,2,2,2,True,cubic,GaCo,GaCo,GaCo,221,Co Ga,binary_easy
-cspbenchmark-mp-13452,CSPbenchmark,mp-13452,BePd2,,L1,10.0,3,2,3,True,tetragonal,BePd2,Be2Pd4,BePd2,139,Be Pd,binary_hard
-cspbenchmark-mp-11390,CSPbenchmark,mp-11390,LiGaSi,,L1,10.5,3,3,3,True,cubic,LiGaSi,Li4Ga4Si4,LiGaSi,216,Ga Li Si,ternary_easy
-cspbenchmark-mp-30591,CSPbenchmark,mp-30591,Li2CuSn,,L1,11.465784,4,3,4,True,cubic,Li2CuSn,Li8Cu4Sn4,Li2CuSn,216,Cu Li Sn,ternary_easy

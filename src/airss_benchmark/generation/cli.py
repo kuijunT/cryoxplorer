@@ -1,3 +1,5 @@
+"""Command-line interface for generating AIRSS candidate structures."""
+
 from __future__ import annotations
 
 import argparse

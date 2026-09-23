@@ -1,3 +1,5 @@
+"""Command-line interface for benchmark dataset preparation and export."""
+
 from __future__ import annotations
 
 import argparse

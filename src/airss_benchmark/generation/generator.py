@@ -1,3 +1,5 @@
+"""Generate and organize immutable candidate libraries for one chemical formula."""
+
 from __future__ import annotations
 
 import os
@@ -17,7 +19,7 @@ class GenerationResult:
 
 
 def prepare_formula_directory(formula: str, ref_seed_path: Path, output_dir: Path) -> tuple[Path, Path]:
-    """Create a formula workspace and copy the reference seed into it."""
+    """Create a formula workspace and inject a buildcell-compatible formula directive."""
     _validate_formula_path(formula)
     ref_seed_path = ref_seed_path.resolve()
     if not ref_seed_path.is_file():
@@ -27,7 +29,11 @@ def prepare_formula_directory(formula: str, ref_seed_path: Path, output_dir: Pat
     generation_dir = formula_dir / "generation"
     generation_dir.mkdir(parents=True, exist_ok=True)
     (formula_dir / "generation-orig").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ref_seed_path, formula_dir / f"{formula}.cell")
+    seed_lines = [
+        line for line in ref_seed_path.read_text(encoding="utf-8").splitlines()
+        if not line.lstrip().upper().startswith("#FORMULA=")
+    ]
+    (formula_dir / f"{formula}.cell").write_text(f"#FORMULA={formula}\n" + "\n".join(seed_lines) + "\n", encoding="utf-8")
     return formula_dir, generation_dir
 
 
@@ -53,8 +59,6 @@ def generate_formula(
         "run",
         "search",
         "--seed",
-        formula,
-        "--formula",
         formula,
         "--build-only",
         "--walltime-buffer",
@@ -101,11 +105,12 @@ def save_original_cells(generation_dir: Path, original_dir: Path) -> list[Path]:
 
 
 def _generated_structures(generation_dir: Path, formula: str) -> list[Path]:
+    """Return generated candidates while excluding AIRSS original-cell snapshots."""
     prefix = f"{formula}-"
     return sorted(
         path
         for path in generation_dir.glob("*.cell")
-        if path.name.startswith(prefix) and not path.name.endswith("-orig.cell")
+        if path.name.startswith(prefix) and not path.name.endswith("-orig.cell") and path.stat().st_size > 0
     )
 
 
@@ -115,6 +120,7 @@ def _validate_formula_path(formula: str) -> None:
 
 
 def _generation_environment() -> dict[str, str]:
+    """Give each Slurm array element a distinct AIRSS working identity."""
     environment = os.environ.copy()
     array_job_id = environment.get("SLURM_ARRAY_JOB_ID")
     array_task_id = environment.get("SLURM_ARRAY_TASK_ID")

@@ -1,3 +1,5 @@
+"""Submit Slurm arrays and reconcile scheduler state from squeue and sacct."""
+
 from __future__ import annotations
 
 import json
@@ -20,7 +22,8 @@ def build_sbatch_command(
     plan_dir: Path, phase: str, task_indices: list[int], backend: str | None = None, array_concurrency: int = 20,
     partition: str | None = None, account: str | None = None, qos: str | None = None,
     time_limit: str | None = None, cpus_per_task: int | None = None, memory: str | None = None,
-    gres: str | None = None, exclude: str | None = None, sbatch_executable: str = "sbatch", retry: bool = False
+    gres: str | None = None, exclude: str | None = None, sbatch_executable: str = "sbatch", retry: bool = False,
+    task_offset: int = 0
 ) -> list[str]:
     """Build a Slurm array submission command."""
     if phase not in {"generation", "relaxation"}:
@@ -33,9 +36,11 @@ def build_sbatch_command(
         raise ValueError("--array-concurrency 必须大于 0。")
     if cpus_per_task is not None and cpus_per_task < 1:
         raise ValueError("--cpus-per-task 必须大于 0。")
+    if task_offset < 0 or any(index < task_offset for index in task_indices):
+        raise ValueError("task_offset 必须是不大于所有任务索引的非负整数。")
     plan_dir = plan_dir.expanduser().resolve()
     label = "generation" if phase == "generation" else f"relaxation-{backend}"
-    array = ",".join(str(index) for index in sorted(set(task_indices))) + f"%{array_concurrency}"
+    array = _format_array_indices(index - task_offset for index in task_indices) + f"%{array_concurrency}"
     command = [
         sbatch_executable, "--parsable", f"--array={array}", f"--job-name=airss-{label}-{plan_dir.name[:8]}",
         f"--output={plan_dir / 'logs' / f'{label}-%A_%a.out'}"
@@ -45,13 +50,29 @@ def build_sbatch_command(
         "cpus-per-task": cpus_per_task, "mem": memory, "gres": gres, "exclude": exclude
     }
     command.extend(f"--{name}={value}" for name, value in options.items() if value is not None)
-    command.extend([str(plan_dir / "scripts" / f"{label}.sbatch"), str(plan_dir)])
+    command.extend([str(plan_dir / "scripts" / f"{label}.sbatch"), str(plan_dir), str(task_offset)])
     if retry:
         command.append("retry")
     return command
 
 
+def _format_array_indices(task_indices: Iterable[int]) -> str:
+    """Compress sorted task indices into Slurm's range syntax."""
+    indices = sorted(set(task_indices))
+    ranges = []
+    start = previous = indices[0]
+    for index in indices[1:]:
+        if index == previous + 1:
+            previous = index
+            continue
+        ranges.append(str(start) if start == previous else f"{start}-{previous}")
+        start = previous = index
+    ranges.append(str(start) if start == previous else f"{start}-{previous}")
+    return ",".join(ranges)
+
+
 def submit_job(command: list[str]) -> str:
+    """Submit an array and return the numeric job ID emitted by sbatch."""
     completed = _run(command)
     job_id = completed.stdout.strip().split(";", maxsplit=1)[0]
     if not re.fullmatch(r"[0-9]+", job_id):
@@ -63,6 +84,7 @@ def save_submission(
     plan_dir: Path, phase: str, backend: str | None, job_id: str, task_indices: list[int], command: list[str],
     is_retry: bool = False
 ) -> Path:
+    """Persist an immutable submission record with per-task attempt numbers."""
     timestamp = datetime.now(timezone.utc)
     label = phase if backend is None else f"{phase}-{backend}"
     submission_id = f"{label}-{job_id}-{timestamp.strftime('%Y%m%dT%H%M%S%fZ')}"
@@ -85,6 +107,7 @@ def save_submission(
 
 
 def load_submissions(plan_dir: Path) -> list[dict[str, Any]]:
+    """Load and validate all submission snapshots for a plan."""
     plan_dir = plan_dir.expanduser().resolve()
     submissions_dir = plan_dir / "submissions"
     submissions = []
@@ -127,6 +150,7 @@ def retry_count(
 def query_jobs(
     job_ids: Iterable[str], squeue_executable: str = "squeue", sacct_executable: str = "sacct"
 ) -> SchedulerQuery:
+    """Combine live squeue state with sacct history, preferring live records."""
     unique_ids = sorted(set(job_ids), key=int)
     if not unique_ids:
         return SchedulerQuery({})
@@ -145,6 +169,7 @@ def query_jobs(
             sacct_executable, "--noheader", "--parsable2", "--format=JobIDRaw,State", f"--jobs={job_argument}"
         ])
         accounting_states = _parse_state_lines(sacct.stdout)
+        # squeue is fresher for active jobs; sacct fills in tasks that already left the queue.
         states = {**accounting_states, **states}
     except (OSError, RuntimeError) as error:
         errors.append(f"sacct: {error}")
@@ -152,6 +177,7 @@ def query_jobs(
 
 
 def _parse_state_lines(output: str) -> dict[str, str]:
+    """Normalize Slurm's array IDs and decorated state names."""
     states = {}
     for line in output.splitlines():
         fields = line.strip().split("|", maxsplit=2)

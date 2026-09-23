@@ -4,7 +4,7 @@ from pathlib import Path
 
 from airss_benchmark.relaxation.config import RelaxationConfig
 from airss_benchmark.relaxation.runner import collect_candidate_cells, create_run_id
-from airss_benchmark.slurm.cli import main
+from airss_benchmark.slurm.cli import _array_batches, main
 from airss_benchmark.slurm.scheduler import save_submission
 
 
@@ -31,7 +31,7 @@ def test_cli_plans_reports_status_and_prints_dry_run(tmp_path: Path, capsys) -> 
     ]) == 0
     output = capsys.readouterr().out
     assert "generation: PLANNED=2" in output
-    assert "sbatch --parsable --array=0,1%3" in output
+    assert "sbatch --parsable --array=0-1%3" in output
     assert "--partition=cpu" in output
     assert "--exclude=cn07" in output
 
@@ -42,8 +42,31 @@ def test_cli_plans_reports_status_and_prints_dry_run(tmp_path: Path, capsys) -> 
             (generation_dir / f"{formula}-{index}.cell").write_text("cell\n", encoding="utf-8")
     assert main(["submit", str(plan_dir), "--phase", "relaxation", "--dry-run"]) == 0
     relaxation_output = capsys.readouterr().out
-    assert "--array=0,1%20" in relaxation_output
+    assert "--array=0-1%20" in relaxation_output
     assert "relaxation-torch_sim.sbatch" in relaxation_output
+
+
+def test_array_batches_keep_global_indices_with_local_ids_below_slurm_limit() -> None:
+    assert _array_batches([0, 1000, 1001, 2001, 2249]) == [
+        (0, [0, 1000]), (1001, [1001, 2001]), (2002, [2249])
+    ]
+
+
+def test_submission_batch_options_must_be_positive(tmp_path: Path, capsys) -> None:
+    source = tmp_path / "input.csv"
+    seed = tmp_path / "seed.cell"
+    source.write_text("system_id,formula\nsi,Si\n", encoding="utf-8")
+    seed.write_text("seed\n", encoding="utf-8")
+    assert main([
+        "plan", "--csv", str(source), "--candidate-count", "1", "--seed-cell", str(seed),
+        "--plan-root", str(tmp_path / "plans"), "--structures-root", str(tmp_path / "structures")
+    ]) == 0
+    plan_dir = next((tmp_path / "plans").iterdir())
+
+    assert main([
+        "submit", str(plan_dir), "--phase", "generation", "--array-batch-size", "0", "--dry-run"
+    ]) == 1
+    assert "--array-batch-size" in capsys.readouterr().err
 
 
 def test_cli_submits_with_sbatch_and_does_not_submit_twice(tmp_path: Path, capsys) -> None:
@@ -166,13 +189,17 @@ def test_cli_plans_and_previews_all_backends_with_independent_concurrency(tmp_pa
         "--plan-root", str(tmp_path / "plans"), "--structures-root", str(structures),
         "--backend", "torch_sim", "--backend", "ase", "--backend", "symmetrix",
         "--batch-size", "torch_sim=8", "--shard-size", "torch_sim=50",
-        "--omp-threads", "torch_sim=3", "--omp-threads", "ase=3", "--omp-threads", "symmetrix=3"
+        "--process-chunk-size", "symmetrix=2",
+        "--omp-threads", "torch_sim=3", "--omp-threads", "ase=3", "--omp-threads", "symmetrix=3",
+        "--pressure-gpa", "symmetrix=0.001"
     ]) == 0
     plan_dir = next((tmp_path / "plans").iterdir())
     configs = json.loads((plan_dir / "plan.json").read_text())["identity"]["relaxation_configs"]
     assert {backend: config["omp_num_threads"] for backend, config in configs.items()} == {
         "ase": 3, "symmetrix": 3, "torch_sim": 3
     }
+    assert configs["symmetrix"]["pressure_gpa"] == 0.001
+    assert configs["symmetrix"]["process_chunk_size"] == 2
     generation = structures / "Si" / "generation"
     generation.mkdir(parents=True)
     for index in range(201):
@@ -189,4 +216,4 @@ def test_cli_plans_and_previews_all_backends_with_independent_concurrency(tmp_pa
     assert any("relaxation-torch_sim" in command and "%40" in command for command in commands)
     assert any("relaxation-ase" in command and "%30" in command for command in commands)
     assert any("relaxation-symmetrix" in command and "%20" in command for command in commands)
-    assert any("--array=0,1,2,3,4%40" in command for command in commands)
+    assert any("--array=0-4%40" in command for command in commands)

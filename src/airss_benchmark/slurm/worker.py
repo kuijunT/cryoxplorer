@@ -1,3 +1,5 @@
+"""Execute one immutable generation or relaxation task inside a Slurm array."""
+
 from __future__ import annotations
 
 import os
@@ -52,6 +54,7 @@ def run_worker(
 
 
 def _task_at_index(tasks: list[dict], task_index: int) -> dict:
+    """Resolve an array index without allowing Python's negative indexing."""
     if task_index < 0 or task_index >= len(tasks):
         raise ValueError(f"array task index 越界：{task_index}，有效范围为 0..{len(tasks) - 1}。")
     return tasks[task_index]
@@ -60,6 +63,7 @@ def _task_at_index(tasks: list[dict], task_index: int) -> dict:
 def _run_generation(
     plan_dir: Path, plan_id: str, formula: str, identity: dict, retry_incomplete: bool
 ) -> int:
+    """Build candidates in staging and atomically publish a complete library."""
     structures_root = Path(identity["structures_root"])
     candidate_count = int(identity["candidate_count"])
     lock_path = structures_root / ".locks" / f"generation-{formula}.lock"
@@ -100,6 +104,7 @@ def _run_generation(
             raise RuntimeError(f"{formula}：staging 候选数与计划不一致：{staged_count}/{candidate_count}")
         if final_dir.exists():
             raise FileExistsError(f"{formula}：发布前发现目标目录已存在：{final_dir}")
+        # Readers see either no library or the complete library, never a partial build.
         stage_formula_dir.replace(final_dir)
         attempt_root.rmdir()
         print(f"{formula}：候选库已原子发布，候选数 {staged_count} → {final_dir}")
@@ -109,6 +114,7 @@ def _run_generation(
 def _archive_generation_staging(
     structures_root: Path, plan_id: str, formula: str, paths: list[Path]
 ) -> None:
+    """Move failed staging attempts aside before an explicit retry."""
     archive_root = structures_root / ".failed" / plan_id / "generation" / formula
     archive_root.mkdir(parents=True, exist_ok=True)
     for path in paths:

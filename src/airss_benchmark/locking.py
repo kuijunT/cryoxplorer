@@ -1,3 +1,5 @@
+"""Small advisory-lock helper shared by local and Slurm workflows."""
+
 from __future__ import annotations
 
 import fcntl

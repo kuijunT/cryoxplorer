@@ -1,1 +1,18 @@
+#calc data
 data/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Runtime files
+.locks/
+heartbeat
+
+# Generated reports
+reports/slurm/
+reports/matching/
+
+# Test and temporary output
+.pytest_cache/
+.coverage

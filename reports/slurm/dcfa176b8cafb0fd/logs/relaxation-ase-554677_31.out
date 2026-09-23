@@ -1,5 +1,0 @@
-AIRSS task start: job=554709 array=31 host=cn06 phase=relaxation backend=ase
-AIRSS CPU limits: cpus_per_task=3 omp=3 mkl=1 openblas=1 numexpr=1
-Cpus_allowed_list:	164-166
-task_id=c416fda76acf2ec9 formula=LiGaSi phase=relaxation backend=ase shard=2/10 range=5:10
-relaxation completed: outputs=5/5 run_id=02878abcfe65b3c9

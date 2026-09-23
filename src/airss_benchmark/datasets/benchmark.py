@@ -1,3 +1,5 @@
+"""Build reproducible benchmark subsets from Materials Project or CSV structures."""
+
 from __future__ import annotations
 
 import math

@@ -1,6 +1,0 @@
-AIRSS task start: job=554610 array=1 host=cn05 phase=generation
-AIRSS CPU limits: cpus_per_task=3 omp=3 mkl=1 openblas=1 numexpr=1
-Cpus_allowed_list:	183-185
-task_id=d2d0b8fdcde63189 formula=MgNbTlO3 phase=generation backend=-
-MgNbTlO3：生成完成，候选总数 50 → /home/taokuijun/airss-benchmark/data/airss_structures/.staging/353a96bfde4dddf5/MgNbTlO3-job-554610/MgNbTlO3/generation
-MgNbTlO3：候选库已原子发布，候选数 50 → /home/taokuijun/airss-benchmark/data/airss_structures/MgNbTlO3

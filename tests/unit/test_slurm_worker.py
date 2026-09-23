@@ -37,7 +37,10 @@ def test_write_job_scripts_uses_worker_and_activation_script(tmp_path: Path) -> 
     assert "#SBATCH --signal=B:TERM@60" in relaxation
     assert "exec python -m airss_benchmark.slurm.cli worker" in relaxation
     for script in (generation, relaxation):
-        assert 'airss_cpus="${SLURM_CPUS_PER_TASK:-1}"' in script
+        if script == generation:
+            assert 'airss_cpus="${SLURM_CPUS_PER_TASK:-1}"' in script
+        else:
+            assert 'airss_cpus="1"' in script
         assert 'export OMP_NUM_THREADS="$airss_cpus"' in script
         assert "export MKL_NUM_THREADS=1" in script
         assert "export OPENBLAS_NUM_THREADS=1" in script

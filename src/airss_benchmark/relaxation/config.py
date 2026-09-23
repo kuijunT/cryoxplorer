@@ -1,3 +1,5 @@
+"""Validated relaxation settings and local presets for supported ML backends."""
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
@@ -23,10 +25,11 @@ class RelaxationConfig:
     device: str | None = None
     batch_size: int = 1
     shard_size: int = 100
+    process_chunk_size: int = 1
     omp_num_threads: int | None = None
     mkl_num_threads: int | None = None
     symmetrix_cache: str | None = None
-    keep: bool = True
+    keep: bool = False
     pack: bool = True
     singlepoint: bool = False
 
@@ -45,6 +48,8 @@ class RelaxationConfig:
             raise ValueError("batch_size 必须大于 0。")
         if self.shard_size < 1:
             raise ValueError("shard_size 必须大于 0。")
+        if self.process_chunk_size < 1:
+            raise ValueError("process_chunk_size 必须大于 0。")
         if self.omp_num_threads is not None and self.omp_num_threads < 1:
             raise ValueError("omp_num_threads 必须大于 0。")
         if self.mkl_num_threads is not None and self.mkl_num_threads < 1:

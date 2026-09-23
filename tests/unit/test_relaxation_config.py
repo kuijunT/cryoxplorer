@@ -51,15 +51,18 @@ def test_get_relaxation_config_returns_ready_to_use_presets() -> None:
     assert torch_config.device == "cpu"
     assert torch_config.batch_size == 4
     assert torch_config.shard_size == 100
+    assert not torch_config.keep
     assert torch_config.omp_num_threads == 1
     assert torch_config.mkl_num_threads == 1
     assert torch_config.calculator.endswith("/data/model/2023-12-03-mace-128-L1_epoch-199.model")
     assert ase_config.calculator.startswith("ase:mace.calculators:MACECalculator@")
     assert ase_config.omp_num_threads == 1
     assert ase_config.mkl_num_threads == 1
+    assert not ase_config.keep
     assert symmetrix_config.calculator.startswith("ase:symmetrix:")
     assert symmetrix_config.omp_num_threads == 1
     assert symmetrix_config.mkl_num_threads == 1
+    assert not symmetrix_config.keep
     assert symmetrix_config.symmetrix_cache is not None
 
 
@@ -72,6 +75,12 @@ def test_get_relaxation_config_rejects_unknown_backend() -> None:
 def test_config_rejects_invalid_shard_size(field_value: int) -> None:
     with pytest.raises(ValueError, match="shard_size"):
         RelaxationConfig(backend="torch_sim", calculator="torch-sim:mace:model", shard_size=field_value)
+
+
+@pytest.mark.parametrize("field_value", [0, -1])
+def test_config_rejects_invalid_process_chunk_size(field_value: int) -> None:
+    with pytest.raises(ValueError, match="process_chunk_size"):
+        RelaxationConfig(backend="symmetrix", calculator="ase:symmetrix:model", process_chunk_size=field_value)
 
 
 def test_config_rejects_missing_explicit_local_model(tmp_path) -> None:

@@ -1,5 +1,0 @@
-AIRSS task start: job=554728 array=10 host=cn06 phase=relaxation backend=symmetrix
-AIRSS CPU limits: cpus_per_task=4 omp=4 mkl=1 openblas=1 numexpr=1
-Cpus_allowed_list:	184-187
-task_id=d0b5f0be294b94ab formula=GaCo phase=relaxation backend=symmetrix shard=1/10 range=0:5
-relaxation completed: outputs=5/5 run_id=b2f9df85d97dd508

@@ -1,5 +1,0 @@
-AIRSS task start: job=554659 array=1 host=cn05 phase=relaxation backend=torch_sim
-AIRSS CPU limits: cpus_per_task=3 omp=3 mkl=1 openblas=1 numexpr=1
-Cpus_allowed_list:	79-81
-task_id=50792d58c75b1aa7 formula=BePd2 phase=relaxation backend=torch_sim shard=2/5 range=10:20
-relaxation completed: outputs=10/10 run_id=e35ecb1657433ad2

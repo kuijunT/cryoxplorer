@@ -1,3 +1,5 @@
+"""Command-line interface for local AIRSSpy relaxation runs."""
+
 from __future__ import annotations
 
 import argparse
@@ -28,7 +30,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--omp-threads", type=int)
     parser.add_argument("--mkl-threads", type=int)
     parser.add_argument("--symmetrix-cache", help="AIRSSpy Symmetrix model-conversion cache directory.")
-    parser.add_argument("--keep", action=argparse.BooleanOptionalAction, default=None)
+    parser.add_argument(
+        "--keep", action=argparse.BooleanOptionalAction, default=None,
+        help="Keep all per-structure artifacts such as .extxyz and .traj; default keeps only .res."
+    )
     parser.add_argument("--pack", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--singlepoint", action="store_true")
     parser.add_argument(

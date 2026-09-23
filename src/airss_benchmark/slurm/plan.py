@@ -1,3 +1,5 @@
+"""Create immutable Slurm plans and deterministic formula/shard task mappings."""
+
 from __future__ import annotations
 
 import csv
@@ -26,7 +28,8 @@ def create_plan(
     csv_paths: Iterable[Path], candidate_count: int, seed_cell: Path, backends: Iterable[str], plan_root: Path,
     structures_root: Path = Path("data/airss_structures"), activation_script: Path | None = None,
     shard_sizes: dict[str, int] | None = None, batch_sizes: dict[str, int] | None = None,
-    omp_threads: dict[str, int] | None = None
+    omp_threads: dict[str, int] | None = None, pressures_gpa: dict[str, float] | None = None,
+    process_chunk_sizes: dict[str, int] | None = None
 ) -> Path:
     """Create or reuse an immutable plan from benchmark CSV files."""
     sources = [_source_record(path) for path in csv_paths]
@@ -42,8 +45,12 @@ def create_plan(
         backend_names = ["torch_sim"]
     shard_sizes = shard_sizes or {}
     batch_sizes = batch_sizes or {}
+    process_chunk_sizes = process_chunk_sizes or {}
     omp_threads = omp_threads or {}
-    unknown_overrides = (set(shard_sizes) | set(batch_sizes) | set(omp_threads)) - set(backend_names)
+    pressures_gpa = pressures_gpa or {}
+    unknown_overrides = (
+        set(shard_sizes) | set(batch_sizes) | set(process_chunk_sizes) | set(omp_threads) | set(pressures_gpa)
+    ) - set(backend_names)
     if unknown_overrides:
         raise ValueError(f"参数覆盖包含未配置 backend：{', '.join(sorted(unknown_overrides))}")
     relaxation_configs = {}
@@ -53,12 +60,18 @@ def create_plan(
             overrides["shard_size"] = shard_sizes[name]
         if name in batch_sizes:
             overrides["batch_size"] = batch_sizes[name]
+        if name in process_chunk_sizes:
+            overrides["process_chunk_size"] = process_chunk_sizes[name]
         if name in omp_threads:
             overrides["omp_num_threads"] = omp_threads[name]
+        if name in pressures_gpa:
+            overrides["pressure_gpa"] = pressures_gpa[name]
         relaxation_configs[name] = replace(get_relaxation_config(name), **overrides).to_dict()
     tasks = _read_tasks(sources)
     structures_root = structures_root.expanduser().resolve()
-    activation_script = (activation_script or Path("/home/taokuijun/.Structure-search/bin/activate")).expanduser().resolve()
+    activation_script = (
+        activation_script or Path("/home/taokuijun/.Structure-search/bin/activate")
+    ).expanduser().resolve()
     identity = {
         "schema_version": PLAN_SCHEMA_VERSION,
         "sources": sources,
@@ -96,6 +109,7 @@ def create_plan(
 
 
 def load_plan(plan_dir: Path) -> dict[str, Any]:
+    """Load a plan only after validating its schema and directory identity."""
     plan_path = plan_dir.expanduser().resolve() / "plan.json"
     try:
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
@@ -111,6 +125,7 @@ def load_plan(plan_dir: Path) -> dict[str, Any]:
 
 
 def load_tasks(plan_dir: Path) -> list[dict[str, Any]]:
+    """Load formula tasks and reject reordered or non-contiguous indices."""
     plan_dir = plan_dir.expanduser().resolve()
     load_plan(plan_dir)
     path = plan_dir / "tasks.tsv"
@@ -173,6 +188,7 @@ def load_relaxation_tasks(plan_dir: Path, backend: str) -> list[dict[str, Any]]:
 
 
 def sha256_file(path: Path) -> str:
+    """Hash a file incrementally so large inputs do not need to fit in memory."""
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
@@ -188,6 +204,7 @@ def _source_record(path: Path) -> dict[str, str]:
 
 
 def _read_tasks(sources: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Merge CSV records into unique, formula-keyed tasks with stable IDs."""
     records_by_formula: dict[str, list[dict[str, str]]] = defaultdict(list)
     seen_records: set[tuple[str, ...]] = set()
     system_records: dict[str, tuple[str, ...]] = {}
@@ -234,12 +251,15 @@ def _normalize_formula(value: str, path: Path, row_number: int) -> str:
         formula = Composition(value).reduced_formula
     except Exception as error:
         raise ValueError(f"{path}:{row_number} 的 formula 无效：{value!r}") from error
+    if "(" in formula or ")" in formula:
+        formula = Composition(value).alphabetical_formula.replace(" ", "").replace("1", "")
     if not formula or formula in {".", ".."} or any(character in formula for character in "/\\\0\t\n"):
         raise ValueError(f"{path}:{row_number} 的规范化 formula 不能用作目录名：{formula!r}")
     return formula
 
 
 def _write_tasks(path: Path, tasks: list[dict[str, Any]]) -> None:
+    """Atomically write the formula-level array mapping."""
     temporary = path.with_suffix(path.suffix + ".tmp")
     with temporary.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=TASK_COLUMNS, delimiter="\t", lineterminator="\n")
@@ -255,6 +275,7 @@ def _write_tasks(path: Path, tasks: list[dict[str, Any]]) -> None:
 def _write_relaxation_tasks(
     path: Path, formula_tasks: list[dict[str, Any]], candidate_count: int, shard_size: int
 ) -> None:
+    """Expand formula tasks into a stable contiguous mapping of candidate shards."""
     rows = []
     shard_count = (candidate_count + shard_size - 1) // shard_size
     for formula_task in formula_tasks:
@@ -281,6 +302,7 @@ def _write_relaxation_tasks(
 
 
 def _validate_existing_plan(plan_dir: Path, identity: dict[str, Any], tasks: list[dict[str, Any]]) -> None:
+    """Ensure a content-addressed plan directory still matches its immutable inputs."""
     existing = load_plan(plan_dir)
     if existing["identity"] != identity:
         raise FileExistsError(f"计划目录已存在且内容不匹配：{plan_dir}")

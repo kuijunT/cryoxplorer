@@ -17,6 +17,26 @@ bbm --source csv --input structures.csv --dataset local_bench --levels L1 L3 L5 
 参考 CIF 按难度写入 `data/benchmark/<dataset>/references/<level>/`，对应的分级 CSV 写入
 `data/benchmark/<dataset>/csv/`。使用 `bbm --help` 查看全部参数。
 
+已有包含 `formula` 的 benchmark CSV 时，可单独从 Materials Project 下载参考 CIF。CSV 中存在 MP
+`material_id` 时优先精确下载，否则选择该 formula 最低 `energy_above_hull` 的有序结构：
+
+```bash
+export MP_API_KEY="<your-api-key>"
+python scripts/download_mp_references.py \
+  --csv data/benchmark/CSPbenchmark/csv/L1.csv
+```
+
+默认原地更新输入 CSV 并新增 `reference_cif` 列；找不到有效 MP 结构的行写入 `无`。使用
+`--output-csv PATH` 可以把结果写到另一个 CSV。增加 `--output-dir PATH` 后才会下载参考 CIF，并把实际
+CIF 路径写入该列；增加 `--missing-csv PATH` 后才会额外输出缺失记录。用于匹配时可执行：
+
+```bash
+python scripts/download_mp_references.py \
+  --csv data/benchmark/CSPbenchmark/csv/L1.csv \
+  --output-dir data/airss_structures_L1_1000/REF_STRUCTURE \
+  --missing-csv data/airss_structures_L1_1000/REF_STRUCTURE/missing.csv
+```
+
 ## AIRSS 候选生成
 
 `airss-generate` 为一个化学式创建冻结候选库，适合在 Slurm array 的每个任务中调用：
@@ -57,6 +77,62 @@ airss-relax \
 CPU torch-sim 当前默认 `batch_size=4`。Slurm 还会按 `shard_size=100` 把单个 formula 的候选拆成独立 array task；
 ASE 和 Symmetrix 通过 shard 间多进程并行。
 每次运行的参数、输入哈希、日志和结果摘要保存在 `data/airss_structures/<formula>/relax/<backend>/<run_id>/`。
+默认只保留每个候选的 `.res` 结果；需要同时保留 `.extxyz`、`.traj` 和工作输入时增加 `--keep`。
+
+完成弛豫后，可按 AIRSS `TITL` 中的每原子焓选取同一 formula 最低的 `n` 个收敛结构：
+
+```python
+from pathlib import Path
+
+from airss_benchmark.evaluation import select_lowest_energy_structures
+
+selected = select_lowest_energy_structures(
+    "DyCu", 10, Path("data/airss_structures_L1_1000"), backend="symmetrix"
+)
+```
+
+返回的 `RankedStructure` 包含候选 ID、`.res` 路径、总焓、原子数和每原子焓。函数排除 `fail/` 和明确未收敛结果；
+有效结果不足 `n` 时会报错，不会静默缩减数量。
+
+也可以使用 `airss-select` 输出同样的筛选结果。`--formula` 同时是 `structures-root` 下的目录名；未指定
+`--run-id` 时选择 `summary.json` 状态为 `COMPLETE` 且最近更新的 run：
+
+```bash
+airss-select \
+  --formula DyCu \
+  --structures-root data/airss_structures_L1_1000 \
+  --backend symmetrix \
+  --top-n 10 \
+  --cp reports/selection/DyCu_symmetrix_top10/structures \
+  --output reports/selection/DyCu_symmetrix_top10.csv
+```
+
+省略 `--output` 时，CSV 写到标准输出。输出包含排名、候选 ID、`.res` 绝对路径、总焓、原子数和每原子焓。
+`--cp` 会把筛选出的 `.res` 复制到指定目录并保留原文件；同名同内容可以重复执行，同名不同内容会报错。
+使用 `airss-select --help` 查看目录约定、run 选择规则和全部参数。
+
+## 结构匹配
+
+`airss-match` 使用 Pymatgen `StructureMatcher` 将已弛豫的低焓候选与 benchmark 的参考 CIF 比较。它会先检查
+约化组成，再允许原胞、晶胞尺度和等价超胞变换，并报告 RMS/最大归一化位移。AIRSS `.res` 的扩展 CELL/SFAC 格式
+会被兼容解析。
+
+```bash
+airss-match \
+  --csv data/benchmark/CSPbenchmark/csv/L1.csv \
+  --structures-root data/airss_structures_L1_1000 \
+  --backend symmetrix \
+  --top-n 10 \
+  --output reports/matching/L1_symmetrix_top10.csv
+```
+
+可用 `--ltol`、`--stol` 和 `--angle-tolerance` 调整匹配阈值；CSV 中每个候选保留是否匹配、位移指标及不可匹配原因。
+默认会把匹配成功的候选 `.res` 复制到 `L1_symmetrix_top10_structures/<formula>/`，并在 CSV 的
+`saved_candidate_path` 列记录复制后的路径。可用 `--structures-output-dir PATH` 指定保存目录，或用
+`--no-save-structures` 关闭保存。输入 CSV 的 `reference_cif` 列必须指向实际参考 CIF；空值或 `无`
+会以一条明确的失败记录写入报告。结果 CSV 同目录还会生成 `success.csv` 和 `fail.csv`：按
+`(formula, reference_path)` 汇总 Top-N 候选，只要组内有一条 `is_match=True` 就写入 `success.csv`，否则写入
+`fail.csv`；两个文件都新增 `status` 列。可用 `--success-output` 和 `--fail-output` 自定义路径。
 
 ## CSV 驱动的 Slurm 任务
 
@@ -71,7 +147,9 @@ airss-slurm plan \
   --backend torch_sim \
   --backend ase \
   --backend symmetrix \
-  --batch-size torch_sim=4
+  --batch-size torch_sim=4 \
+  --pressure-gpa symmetrix=0.001 \
+  --process-chunk-size symmetrix=10
 
 airss-slurm submit reports/slurm/<plan_id> --phase generation --array-concurrency 20 --dry-run
 airss-slurm submit reports/slurm/<plan_id> --phase generation --array-concurrency 20

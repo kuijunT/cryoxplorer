@@ -22,6 +22,7 @@ def test_cli_uses_torch_sim_preset_without_calculator(monkeypatch) -> None:
     assert captured["config"].calculator.endswith("/data/model/2023-12-03-mace-128-L1_epoch-199.model")
     assert captured["config"].device == "cpu"
     assert captured["config"].batch_size == 4
+    assert not captured["config"].keep
     assert not captured["retry_incomplete"]
 
 
@@ -61,3 +62,16 @@ def test_cli_forwards_explicit_retry_incomplete(monkeypatch) -> None:
 
     assert cli_module.main(["--formula", "Si", "--retry-incomplete"]) == 0
     assert captured["retry_incomplete"]
+
+
+def test_cli_keep_preserves_all_per_structure_artifacts(monkeypatch) -> None:
+    captured = {}
+
+    def fake_relax_formulas(formulas, structures_root, config, max_workers, ap_executable, retry_incomplete=False):
+        captured["config"] = config
+        return [SimpleNamespace(success=True)]
+
+    monkeypatch.setattr(cli_module, "relax_formulas", fake_relax_formulas)
+
+    assert cli_module.main(["--formula", "Si", "--keep"]) == 0
+    assert captured["config"].keep

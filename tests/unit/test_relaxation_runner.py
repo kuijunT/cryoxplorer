@@ -52,10 +52,34 @@ for cell in "$workdir"/inputs/*.cell; do
     case "$name" in
         *-missing) ;;
         *) printf 'TITL %s 0 1 -1\nREM ML Relax status converged\nREM ML Relax converged True\nREM ML Relax steps 7\nCELL 1 1 1 1 90 90 90\nSFAC Si\nSi 1 0 0 0 1\nEND\n' \
-            "$name" > "$workdir/$name.res" ;;
+            "$name" > "$workdir/$name.res"; printf 'trajectory\n' > "$workdir/$name.traj"; \
+            printf 'structure\n' > "$workdir/$name.extxyz" ;;
     esac
 done
 [ "$pack" -eq 1 ] && printf 'packed\n' > "$workdir/packed.res"
+exit 0
+""",
+        encoding="utf-8",
+    )
+    path.chmod(0o755)
+
+
+def write_fail_fake_ap(path: Path) -> None:
+    path.write_text(
+        """#!/bin/sh
+if [ "$1" = "--version" ]; then printf 'fail-fake-ap 1.0\\n'; exit 0; fi
+workdir=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in --workdir) workdir="$2"; shift 2 ;; *) shift ;; esac
+done
+for cell in "$workdir"/inputs/*.cell; do
+    name=$(basename "$cell" .cell)
+    case "$name" in
+        *-diverge) printf 'FIRE: 1 00:00:00 1.0e20 1.0e20\\nComplexWarning\\n'; exit 9 ;;
+        *) printf 'TITL %s 0 1 -1\\nREM ML Relax converged False\\nCELL 1 1 1 1 90 90 90\\nSFAC Si\\nSi 1 0 0 0 1\\nEND\\n' \\
+            "$name" > "$workdir/$name.res" ;;
+    esac
+done
 exit 0
 """,
         encoding="utf-8",
@@ -159,6 +183,7 @@ def test_build_environment_does_not_modify_parent(monkeypatch) -> None:
     assert environment["OMP_NUM_THREADS"] == "8"
     assert environment["MKL_NUM_THREADS"] == "4"
     assert environment["AIRSSPY_SYMMETRIX_CACHE"].endswith("/cache/549259_2")
+    assert environment["SYMMETRIX_JIT_CACHE"] == "/tmp/taokuijun-airss-symmetrix-cache/execution-jit"
     assert environment["SLURM_JOB_ID"] == "549259_2"
     assert os.environ["OMP_NUM_THREADS"] == "2"
     assert os.environ["SLURM_JOB_ID"] == "549260"
@@ -178,7 +203,9 @@ def test_relax_formula_copies_inputs_writes_snapshot_and_skips_complete_run(tmp_
     assert result.output_count == 2
     assert repeated.success and repeated.skipped
     assert result.run_dir.parent == formula_dir / "relax" / "torch_sim"
-    assert len(list((result.run_dir / ".working" / "inputs").glob("*.cell"))) == 2
+    assert not (result.run_dir / ".working").exists()
+    assert not list(result.run_dir.glob("*.extxyz"))
+    assert not list(result.run_dir.glob("*.traj"))
     assert (formula_dir / "generation" / "Si-001.cell").read_text() == "structure Si-001\n"
     assert (result.run_dir / "packed.res").is_file()
     run_record = json.loads((result.run_dir / "run.json").read_text(encoding="utf-8"))
@@ -202,6 +229,55 @@ def test_relax_formula_copies_inputs_writes_snapshot_and_skips_complete_run(tmp_
     assert summary["convergence_rate"] == 1.0
 
 
+def test_relax_formula_keep_preserves_all_per_structure_artifacts(tmp_path: Path) -> None:
+    structures_root = tmp_path / "structures"
+    write_candidates(structures_root, "Si", ["Si-001"])
+    fake_ap = tmp_path / "ap"
+    write_fake_ap(fake_ap)
+    config = RelaxationConfig(backend="ase", calculator="ase:mace.calculators:MACECalculator@model", keep=True)
+
+    result = relax_formula("Si", structures_root, config, str(fake_ap))
+
+    assert result.success
+    assert (result.run_dir / "Si-001.res").is_file()
+    assert (result.run_dir / "Si-001.extxyz").is_file()
+    assert (result.run_dir / "Si-001.traj").is_file()
+    assert (result.run_dir / ".working" / "inputs" / "Si-001.cell").is_file()
+
+
+def test_relax_formula_shard_recycles_ap_in_short_chunks(tmp_path: Path) -> None:
+    structures_root = tmp_path / "structures"
+    write_candidates(structures_root, "Si", ["Si-001", "Si-002", "Si-003"])
+    fake_ap = tmp_path / "ap"
+    write_fake_ap(fake_ap)
+    config = RelaxationConfig(
+        backend="symmetrix", calculator="ase:symmetrix:model", shard_size=3, process_chunk_size=2
+    )
+
+    result = relax_formula_shard("Si", structures_root, config, 0, 1, 0, 3, str(fake_ap))
+
+    assert result.success
+    assert result.output_count == 3
+    assert len(list((result.run_dir / "shards" / "0000" / "chunks").glob("*/summary.json"))) == 2
+    assert not list(result.run_dir.glob("*.extxyz"))
+    assert not list(result.run_dir.glob("*.traj"))
+
+
+def test_relax_formula_shard_uses_one_structure_chunks_when_configured(tmp_path: Path) -> None:
+    structures_root = tmp_path / "structures"
+    write_candidates(structures_root, "Si", ["Si-001", "Si-002"])
+    fake_ap = tmp_path / "ap"
+    write_fake_ap(fake_ap)
+    config = RelaxationConfig(
+        backend="symmetrix", calculator="ase:symmetrix:model", shard_size=2, process_chunk_size=1
+    )
+
+    result = relax_formula_shard("Si", structures_root, config, 0, 1, 0, 2, str(fake_ap))
+
+    assert result.success and result.output_count == 2
+    assert len(list((result.run_dir / "shards" / "0000" / "chunks").glob("*/summary.json"))) == 2
+
+
 def test_relax_formula_detects_missing_output_even_when_ap_returns_zero(tmp_path: Path) -> None:
     structures_root = tmp_path / "structures"
     write_candidates(structures_root, "Si", ["Si-001", "Si-missing"])
@@ -217,6 +293,26 @@ def test_relax_formula_detects_missing_output_even_when_ap_returns_zero(tmp_path
     assert result.output_count == 1
     assert summary["status"] == "PARTIAL"
     assert summary["missing_candidate_ids"] == ["Si-missing"]
+
+
+def test_relax_formula_moves_nonconverged_and_diverged_candidates_to_fail(tmp_path: Path) -> None:
+    structures_root = tmp_path / "structures"
+    write_candidates(structures_root, "Si", ["Si-001-diverge", "Si-002-false"])
+    fake_ap = tmp_path / "ap"
+    write_fail_fake_ap(fake_ap)
+    config = RelaxationConfig(backend="symmetrix", calculator="ase:symmetrix:model", process_chunk_size=1)
+
+    result = relax_formula_shard("Si", structures_root, config, 0, 1, 0, 2, str(fake_ap))
+
+    fail_dir = result.run_dir / "fail"
+    summary = json.loads((result.run_dir / "summary.json").read_text(encoding="utf-8"))
+    assert result.success and result.output_count == 0
+    assert sorted(path.name for path in fail_dir.glob("*.cell")) == ["Si-001-diverge.cell", "Si-002-false.cell"]
+    assert (fail_dir / "Si-002-false.res").is_file()
+    assert summary["status"] == "COMPLETE"
+    assert summary["failed_count"] == 2
+    assert summary["missing_candidate_ids"] == []
+    assert not (result.run_dir / "Si-002-false.res").exists()
 
 
 def test_relax_formula_shards_publish_disjoint_results_and_finalize_once(tmp_path: Path) -> None:
@@ -286,7 +382,7 @@ def test_relax_formula_preserves_partial_results_only_when_retry_is_explicit(tmp
     assert len(attempts) == 1
     assert json.loads((attempts[0] / "summary.json").read_text())["status"] == "PARTIAL"
     assert (retried.run_dir / "summary.json").is_file()
-    assert [path.name for path in (retried.run_dir / ".working" / "inputs").glob("*.cell")] == ["Si-missing.cell"]
+    assert not (retried.run_dir / ".working").exists()
 
 
 def test_relax_formula_resume_runs_only_two_missing_candidates(tmp_path: Path) -> None:
@@ -309,9 +405,7 @@ def test_relax_formula_resume_runs_only_two_missing_candidates(tmp_path: Path) -
     assert third.success and third.skipped
     assert calls == [*(f"1:{name}" for name in names), "2:Si-004", "2:Si-005"]
     assert {name: (second.run_dir / f"{name}.res").read_bytes() for name in names[:3]} == preserved
-    assert sorted(path.name for path in (second.run_dir / ".working" / "inputs").glob("*.cell")) == [
-        "Si-004.cell", "Si-005.cell"
-    ]
+    assert not (second.run_dir / ".working").exists()
     assert (second.run_dir / "packed.res").read_text().splitlines().count("END") == 5
     resumed_summary = json.loads((second.run_dir / "summary.json").read_text())
     assert resumed_summary["attempt_count"] == 2

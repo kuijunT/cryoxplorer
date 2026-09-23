@@ -1,3 +1,5 @@
+"""Combine filesystem evidence and Slurm records into benchmark task status."""
+
 from __future__ import annotations
 
 import json
@@ -97,6 +99,7 @@ def watch_plan(
     plan_dir: Path, interval: float = 10, squeue_executable: str = "squeue", sacct_executable: str = "sacct",
     max_polls: int | None = None, on_update: Callable[[dict[str, Any]], None] | None = None
 ) -> dict[str, Any]:
+    """Poll a plan until submitted work becomes terminal or the poll limit is reached."""
     if interval <= 0:
         raise ValueError("--interval 必须大于 0。")
     if max_polls is not None and max_polls < 1:
@@ -116,6 +119,7 @@ def watch_plan(
 
 
 def summarize_state(state: dict[str, Any]) -> dict[str, Counter[str]]:
+    """Count formula-level statuses for generation and each relaxation backend."""
     generation = Counter(task["generation"]["status"] for task in state["tasks"])
     backends = sorted({backend for task in state["tasks"] for backend in task["relaxation"]})
     summary = {"generation": generation}
@@ -125,6 +129,7 @@ def summarize_state(state: dict[str, Any]) -> dict[str, Counter[str]]:
 
 
 def _latest_submissions(submissions: list[dict[str, Any]]) -> dict[tuple[str, str | None, int], dict[str, Any]]:
+    """Select the newest submission record for every logical array task."""
     latest = {}
     for submission in sorted(submissions, key=lambda item: item["submitted_at"]):
         for task_index in submission["task_indices"]:
@@ -136,6 +141,7 @@ def _merge_scheduler(
     local: dict[str, Any], submission: dict[str, Any] | None, scheduler: SchedulerQuery, task_index: int,
     previous: dict[str, Any] | None = None
 ) -> dict[str, Any]:
+    """Overlay scheduler state while treating verified local output as authoritative."""
     if submission is None or local["status"] == "SUCCEEDED":
         return local
     result = dict(local)
@@ -151,6 +157,7 @@ def _merge_scheduler(
         result["reason"] = "; ".join(scheduler.errors) or "job is not yet visible in squeue or sacct"
         return result
     if slurm_state == "COMPLETED":
+        # A completed job can precede output visibility on network filesystems.
         first_seen = _completed_without_output_at(previous, submission["job_id"])
         result["completed_without_output_at"] = first_seen
         elapsed = (datetime.now(timezone.utc) - datetime.fromisoformat(first_seen)).total_seconds()
@@ -184,6 +191,7 @@ def _completed_without_output_at(previous: dict[str, Any] | None, job_id: str) -
 
 
 def _load_previous_results(plan_dir: Path) -> dict[tuple[int, str, str | None], dict[str, Any]]:
+    """Index the previous snapshot so transient scheduler states remain stable across polls."""
     try:
         state = json.loads((plan_dir / "state.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
@@ -206,10 +214,12 @@ def _load_previous_results(plan_dir: Path) -> dict[tuple[int, str, str | None], 
 
 
 def _generation_status(structures_root: Path, plan_id: str, formula: str, candidate_count: int) -> dict[str, Any]:
+    """Infer generation status from complete, readable output and staging evidence."""
     generation_dir = structures_root / formula / "generation"
     candidates = sorted(
         path for path in generation_dir.glob("*.cell")
         if path.is_file() and path.name.startswith(f"{formula}-") and not path.name.endswith("-orig.cell")
+        and path.stat().st_size > 0
     ) if generation_dir.is_dir() else []
     readable = all(_is_readable(path) for path in candidates)
     staging_root = structures_root / ".staging" / plan_id
@@ -228,6 +238,7 @@ def _generation_status(structures_root: Path, plan_id: str, formula: str, candid
 def _relaxation_status(
     structures_root: Path, formula: str, generation_status: str, config_dict: dict[str, Any]
 ) -> dict[str, Any]:
+    """Evaluate formula-level relaxation completeness from validated RES files."""
     if generation_status != "SUCCEEDED":
         return {"status": "BLOCKED", "reason": "generation is not complete", "run_id": None}
     try:
@@ -270,6 +281,7 @@ def _relaxation_shard_status(
     structures_root: Path, formula: str, generation_status: str, config_dict: dict[str, Any], task: dict[str, Any],
     inputs: list[Path], run_id: str | None
 ) -> dict[str, Any]:
+    """Evaluate one shard, including compatibility with legacy unsharded output."""
     result = {
         "task_index": task["task_index"], "task_id": task["task_id"], "shard_index": task["shard_index"],
         "shard_count": task["shard_count"], "start": task["start"], "stop": task["stop"]
@@ -308,6 +320,7 @@ def _relaxation_shard_status(
 
 
 def _aggregate_relaxation_status(local: dict[str, Any], shards: list[dict[str, Any]]) -> dict[str, Any]:
+    """Reduce shard states to the highest-priority actionable formula state."""
     result = dict(local)
     result["shards"] = shards
     counts = Counter(shard["status"] for shard in shards)

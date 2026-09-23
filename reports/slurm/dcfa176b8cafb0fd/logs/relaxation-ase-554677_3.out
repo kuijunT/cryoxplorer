@@ -1,5 +1,0 @@
-AIRSS task start: job=554681 array=3 host=cn05 phase=relaxation backend=ase
-AIRSS CPU limits: cpus_per_task=3 omp=3 mkl=1 openblas=1 numexpr=1
-Cpus_allowed_list:	85-87
-task_id=e8257fc2259809f5 formula=BePd2 phase=relaxation backend=ase shard=4/10 range=15:20
-relaxation completed: outputs=5/5 run_id=62f9f1b7415b7ec7

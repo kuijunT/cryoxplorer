@@ -1,3 +1,5 @@
+"""Command-line interface for planning, submitting, monitoring, and retrying Slurm jobs."""
+
 from __future__ import annotations
 
 import argparse
@@ -42,8 +44,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Torch-sim structures per vectorized batch."
     )
     plan_parser.add_argument(
+        "--process-chunk-size", action="append", default=[], metavar="BACKEND=N",
+        help="Structures handled by one short AP process inside each shard."
+    )
+    plan_parser.add_argument(
         "--omp-threads", action="append", default=[], metavar="BACKEND=N",
         help="OpenMP threads used by one task; repeat for multiple backends."
+    )
+    plan_parser.add_argument(
+        "--pressure-gpa", action="append", default=[], metavar="BACKEND=GPA",
+        help="External pressure in GPa for one backend; repeat for multiple backends."
     )
 
     status_parser = subparsers.add_parser("status", help="Inspect local and Slurm task states.")
@@ -83,7 +93,9 @@ def main(argv: list[str] | None = None) -> int:
                 args.plan_root, args.structures_root, args.activate_script,
                 _parse_backend_values(args.shard_size, "--shard-size"),
                 _parse_backend_values(args.batch_size, "--batch-size"),
-                _parse_backend_values(args.omp_threads, "--omp-threads")
+                _parse_backend_values(args.omp_threads, "--omp-threads"),
+                _parse_backend_floats(args.pressure_gpa, "--pressure-gpa"),
+                _parse_backend_values(args.process_chunk_size, "--process-chunk-size")
             )
             plan = load_plan(plan_dir)
             print(f"计划已就绪：{plan['plan_id']}，任务数 {len(plan['identity']['tasks'])} → {plan_dir}")
@@ -112,21 +124,21 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 submitted = 0
                 for requested_backend in backends:
-                    prepared = _prepare_submission(args, is_retry, requested_backend)
-                    if prepared is None:
+                    prepared_batches = _prepare_submissions(args, is_retry, requested_backend)
+                    if not prepared_batches:
                         continue
-                    command, indices, backend, submission_is_retry = prepared
-                    if args.dry_run:
-                        print(shlex.join(command))
-                    else:
-                        job_id = submit_job(command)
-                        snapshot = save_submission(
-                            args.plan_dir, args.phase, backend, job_id, indices, command,
-                            is_retry=submission_is_retry
-                        )
-                        action = "重试已提交" if submission_is_retry else "作业已提交"
-                        print(f"Slurm {action}：job_id={job_id}，tasks={len(indices)}，快照={snapshot}")
-                    submitted += 1
+                    for command, indices, backend, submission_is_retry in prepared_batches:
+                        if args.dry_run:
+                            print(shlex.join(command))
+                        else:
+                            job_id = submit_job(command)
+                            snapshot = save_submission(
+                                args.plan_dir, args.phase, backend, job_id, indices, command,
+                                is_retry=submission_is_retry
+                            )
+                            action = "重试已提交" if submission_is_retry else "作业已提交"
+                            print(f"Slurm {action}：job_id={job_id}，tasks={len(indices)}，快照={snapshot}")
+                        submitted += 1
                 if not submitted:
                     message = "没有可安全重试的任务。" if is_retry else "没有符合条件的待提交任务。"
                     print(message)
@@ -146,9 +158,9 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _prepare_submission(
+def _prepare_submissions(
     args: argparse.Namespace, is_retry: bool = False, requested_backend: str | None = None
-) -> tuple[list[str], list[int], str | None, bool] | None:
+) -> list[tuple[list[str], list[int], str | None, bool]]:
     plan = load_plan(args.plan_dir)
     write_job_scripts(args.plan_dir)
     state = inspect_plan(args.plan_dir, args.squeue_executable, args.sacct_executable)
@@ -182,15 +194,38 @@ def _prepare_submission(
         contains_retry = contains_retry or status == "RETRYABLE"
     submission_is_retry = is_retry or contains_retry
     if not indices:
-        return None
-    command = build_sbatch_command(
-        args.plan_dir, args.phase, indices, backend,
-        _parse_backend_values(args.backend_concurrency, "--backend-concurrency").get(backend, args.array_concurrency),
-        args.partition, args.account,
-        args.qos, args.time_limit, args.cpus_per_task, args.memory, args.gres, args.exclude,
-        args.sbatch_executable, retry=submission_is_retry
-    )
-    return command, indices, backend, submission_is_retry
+        return []
+    concurrency = _parse_backend_values(
+        args.backend_concurrency, "--backend-concurrency"
+    ).get(backend, args.array_concurrency)
+    if args.array_batch_size < 1:
+        raise ValueError("--array-batch-size 必须大于 0。")
+    if args.max_array_submissions is not None and args.max_array_submissions < 1:
+        raise ValueError("--max-array-submissions 必须大于 0。")
+    array_batches = _array_batches(indices, args.array_batch_size)
+    if args.max_array_submissions is not None:
+        array_batches = array_batches[:args.max_array_submissions]
+    batch_concurrency = max(1, concurrency // len(array_batches))
+    prepared = []
+    for task_offset, batch_indices in array_batches:
+        command = build_sbatch_command(
+            args.plan_dir, args.phase, batch_indices, backend, batch_concurrency, args.partition, args.account,
+            args.qos, args.time_limit, args.cpus_per_task, args.memory, args.gres, args.exclude,
+            args.sbatch_executable, retry=submission_is_retry, task_offset=task_offset
+        )
+        prepared.append((command, batch_indices, backend, submission_is_retry))
+    return prepared
+
+
+def _array_batches(indices: list[int], max_array_size: int = 1001) -> list[tuple[int, list[int]]]:
+    """Group global task indices into Slurm arrays whose local IDs fit MaxArraySize."""
+    if max_array_size < 1:
+        raise ValueError("max_array_size 必须大于 0。")
+    batches: dict[int, list[int]] = {}
+    for index in sorted(set(indices)):
+        offset = index // max_array_size * max_array_size
+        batches.setdefault(offset, []).append(index)
+    return sorted(batches.items())
 
 
 def print_state(state: dict) -> None:
@@ -221,6 +256,14 @@ def _add_submission_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--all-backends", action="store_true", help="Submit every configured relaxation backend.")
     parser.add_argument("--array-concurrency", type=int, default=20)
     parser.add_argument(
+        "--array-batch-size", type=int, default=1001,
+        help="Maximum number of local array IDs in one submission."
+    )
+    parser.add_argument(
+        "--max-array-submissions", type=int,
+        help="Submit at most this many array batches in one invocation."
+    )
+    parser.add_argument(
         "--backend-concurrency", action="append", default=[], metavar="BACKEND=N",
         help="Per-backend array throttle used with --all-backends."
     )
@@ -249,6 +292,25 @@ def _parse_backend_values(values: list[str], option: str) -> dict[str, int]:
             raise ValueError(f"{option} 必须使用整数：{value!r}") from error
         if parsed_value < 1:
             raise ValueError(f"{option} 必须大于 0：{value!r}")
+        if backend in parsed:
+            raise ValueError(f"{option} 重复指定 backend：{backend}")
+        parsed[backend] = parsed_value
+    return parsed
+
+
+def _parse_backend_floats(values: list[str], option: str) -> dict[str, float]:
+    parsed = {}
+    valid_backends = {"torch_sim", "ase", "symmetrix"}
+    for value in values:
+        backend, separator, number = value.partition("=")
+        if not separator or backend not in valid_backends:
+            raise ValueError(f"{option} 格式必须为 BACKEND=VALUE：{value!r}")
+        try:
+            parsed_value = float(number)
+        except ValueError as error:
+            raise ValueError(f"{option} 必须使用数字：{value!r}") from error
+        if parsed_value < 0:
+            raise ValueError(f"{option} 不能小于 0：{value!r}")
         if backend in parsed:
             raise ValueError(f"{option} 重复指定 backend：{backend}")
         parsed[backend] = parsed_value

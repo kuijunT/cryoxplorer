@@ -45,6 +45,17 @@ def test_create_plan_deduplicates_formulas_and_is_idempotent(tmp_path: Path) -> 
     assert (relaxation_tasks[0]["start"], relaxation_tasks[0]["stop"]) == (0, 10)
 
 
+def test_create_plan_flattens_parenthesized_formula_for_airss(tmp_path: Path) -> None:
+    source = tmp_path / "input.csv"
+    seed = tmp_path / "seed.cell"
+    seed.write_text("seed\n", encoding="utf-8")
+    write_csv(source, [{"system_id": "ca", "formula": "Ca(CdP)2", "difficulty": "L3", "material_id": "mp-1"}])
+
+    plan_dir = create_plan([source], 2, seed, ["torch_sim"], tmp_path / "plans")
+
+    assert load_tasks(plan_dir)[0]["formula"] == "CaCd2P2"
+
+
 def test_plan_splits_each_formula_into_deterministic_relaxation_shards(tmp_path: Path) -> None:
     source = tmp_path / "input.csv"
     seed = tmp_path / "seed.cell"
@@ -72,6 +83,34 @@ def test_create_plan_applies_backend_omp_thread_overrides(tmp_path: Path) -> Non
 
     assert configs["torch_sim"]["omp_num_threads"] == 3
     assert configs["ase"]["omp_num_threads"] == 4
+
+
+def test_create_plan_applies_backend_pressure_override(tmp_path: Path) -> None:
+    source = tmp_path / "input.csv"
+    seed = tmp_path / "seed.cell"
+    seed.write_text("seed\n", encoding="utf-8")
+    write_csv(source, [{"system_id": "si", "formula": "Si", "difficulty": "L1", "material_id": "mp-1"}])
+
+    plan_dir = create_plan(
+        [source], 10, seed, ["symmetrix"], tmp_path / "plans", pressures_gpa={"symmetrix": 0.001}
+    )
+
+    config = load_plan(plan_dir)["identity"]["relaxation_configs"]["symmetrix"]
+    assert config["pressure_gpa"] == 0.001
+
+
+def test_create_plan_applies_backend_process_chunk_override(tmp_path: Path) -> None:
+    source = tmp_path / "input.csv"
+    seed = tmp_path / "seed.cell"
+    seed.write_text("seed\n", encoding="utf-8")
+    write_csv(source, [{"system_id": "si", "formula": "Si", "difficulty": "L1", "material_id": "mp-1"}])
+
+    plan_dir = create_plan(
+        [source], 10, seed, ["symmetrix"], tmp_path / "plans", process_chunk_sizes={"symmetrix": 2}
+    )
+
+    config = load_plan(plan_dir)["identity"]["relaxation_configs"]["symmetrix"]
+    assert config["process_chunk_size"] == 2
 
 
 def test_create_plan_rejects_conflicting_system_id(tmp_path: Path) -> None:

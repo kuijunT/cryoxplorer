@@ -14,6 +14,10 @@ src/airss_benchmark/datasets/__init__.py
 src/airss_benchmark/datasets/benchmark.py
 src/airss_benchmark/datasets/cli.py
 src/airss_benchmark/evaluation/__init__.py
+src/airss_benchmark/evaluation/matching.py
+src/airss_benchmark/evaluation/matching_cli.py
+src/airss_benchmark/evaluation/selection.py
+src/airss_benchmark/evaluation/selection_cli.py
 src/airss_benchmark/generation/__init__.py
 src/airss_benchmark/generation/cli.py
 src/airss_benchmark/generation/generator.py

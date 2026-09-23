@@ -1,9 +1,13 @@
+"""Run resumable AIRSSpy relaxations and publish validated result artifacts."""
+
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import platform
+import re
 import resource
 import signal
 import shutil
@@ -28,6 +32,9 @@ _METRIC_KEYS = (
     "min_optimization_steps", "max_optimization_steps", "convergence_record_count", "converged_count",
     "convergence_rate"
 )
+_FIRE_LINE = re.compile(r"^FIRE:\s+\d+\s+\S+\s+(\S+)\s+(\S+)")
+_ENERGY_PER_ATOM_LIMIT = 1.0e6
+_FORCE_LIMIT = 1.0e6
 
 
 @dataclass(frozen=True)
@@ -53,6 +60,7 @@ def _allocated_cpus(config: RelaxationConfig) -> int:
 
 
 def _relaxation_metrics(run_dir: Path, candidate_ids: Iterable[str]) -> dict[str, int | float | None]:
+    """Extract convergence statistics embedded by AIRSSpy in completed RES files."""
     steps = []
     convergence = []
     for candidate_id in candidate_ids:
@@ -86,7 +94,8 @@ def collect_candidate_cells(formula_dir: Path) -> list[Path]:
     if not generation_dir.is_dir():
         raise FileNotFoundError(f"候选结构目录不存在：{generation_dir}")
     candidates = sorted(
-        path for path in generation_dir.glob("*.cell") if path.is_file() and not path.name.endswith("-orig.cell")
+        path for path in generation_dir.glob("*.cell")
+        if path.is_file() and not path.name.endswith("-orig.cell") and path.stat().st_size > 0
     )
     if not candidates:
         raise FileNotFoundError(f"候选结构目录中没有 .cell 文件：{generation_dir}")
@@ -152,6 +161,7 @@ def build_relaxation_environment(config: RelaxationConfig) -> dict[str, str]:
     array_task_id = environment.get("SLURM_ARRAY_TASK_ID")
     precise_job_id = None
     if array_job_id and array_task_id is not None:
+        # AIRSSpy keys temporary files by job ID, so array elements need distinct identities.
         precise_job_id = f"{array_job_id}_{array_task_id}"
         environment["SLURM_JOB_ID"] = precise_job_id
     if config.omp_num_threads is not None:
@@ -163,6 +173,8 @@ def build_relaxation_environment(config: RelaxationConfig) -> dict[str, str]:
         if precise_job_id is not None:
             cache_path /= precise_job_id
         environment["AIRSSPY_SYMMETRIX_CACHE"] = str(cache_path)
+    if config.backend == "symmetrix" and precise_job_id is not None:
+        environment["SYMMETRIX_JIT_CACHE"] = "/tmp/taokuijun-airss-symmetrix-cache/execution-jit"
     return environment
 
 
@@ -213,8 +225,8 @@ def relax_formula_shard(
     shard_dir = run_dir / "shards" / f"{shard_index:04d}"
     lock_path = run_dir / ".locks" / f"shard-{shard_index:04d}.lock"
     with file_lock(lock_path, blocking=False):
-        result = _relax_formula_locked(
-            formula, config, executable, shard_inputs, run_id, shard_dir, retry_incomplete
+        result = _relax_formula_in_chunks(
+            formula, config, executable, shard_inputs, run_id, shard_dir, shard_index, retry_incomplete
         )
         _publish_shard_results(shard_dir, run_dir, [path.stem for path in shard_inputs], shard_index)
     _refresh_sharded_summary(formula, config, run_id, run_dir, all_inputs, shard_count)
@@ -225,22 +237,83 @@ def relax_formula_shard(
     )
 
 
+def _relax_formula_in_chunks(
+    formula: str, config: RelaxationConfig, executable: str, input_files: list[Path], run_id: str,
+    shard_dir: Path, shard_index: int, retry_incomplete: bool
+) -> RelaxationResult:
+    """Recycle AP after short chunks while keeping one Slurm task per formula."""
+    candidate_ids = [path.stem for path in input_files]
+    chunk_size = config.process_chunk_size
+    results: list[RelaxationResult] = []
+    for chunk_index, start in enumerate(range(0, len(input_files), chunk_size)):
+        chunk_inputs = input_files[start:start + chunk_size]
+        chunk_dir = shard_dir / "chunks" / f"{chunk_index:04d}"
+        result = _relax_formula_locked(
+            formula, config, executable, chunk_inputs, run_id, chunk_dir, retry_incomplete
+        )
+        results.append(result)
+        _publish_shard_results(chunk_dir, shard_dir, [path.stem for path in chunk_inputs], chunk_index)
+        if not result.success:
+            break
+    valid_ids = valid_relaxation_result_ids(shard_dir, candidate_ids)
+    failed_ids = failed_relaxation_result_ids(shard_dir, candidate_ids)
+    complete = (valid_ids | failed_ids) == set(candidate_ids)
+    errors = [result.error for result in results if result.error]
+    summary = {
+        "schema_version": 2, "status": "COMPLETE" if complete else "PARTIAL", "run_id": run_id,
+        "formula": formula, "backend": config.backend, "input_count": len(candidate_ids),
+        "output_count": len(valid_ids),
+        "failed_count": len(failed_ids), "failed_candidate_ids": sorted(failed_ids),
+        "missing_candidate_ids": [item for item in candidate_ids if item not in (valid_ids | failed_ids)],
+        "shard_index": shard_index, "process_chunk_size": chunk_size,
+        "chunk_count": (len(input_files) + chunk_size - 1) // chunk_size,
+        "completed_chunk_count": sum(result.success for result in results),
+        "elapsed_seconds": round(sum(
+            _summary_number(result.run_dir / "summary.json", "elapsed_seconds") for result in results
+        ), 6),
+        "cumulative_cpu_seconds": round(sum(
+            _summary_number(result.run_dir / "summary.json", "cumulative_cpu_seconds") for result in results
+        ), 6),
+        "peak_rss_mb": max(
+            (_summary_number(result.run_dir / "summary.json", "peak_rss_mb") for result in results), default=None
+        ),
+        "error": "; ".join(errors), "updated_at": _utc_now()
+    }
+    _write_json(shard_dir / "summary.json", summary)
+    _write_json(shard_dir / "run.json", {
+        "schema_version": 2, "status": summary["status"], "run_id": run_id, "formula": formula,
+        "backend": config.backend, "config": config.to_dict(), "shard_index": shard_index,
+        "updated_at": summary["updated_at"]
+    })
+    return RelaxationResult(
+        formula, config.backend, run_id, shard_dir, len(candidate_ids), len(valid_ids),
+        results[-1].returncode if results else -1, complete,
+        skipped=bool(results) and all(result.skipped for result in results),
+        error=summary["error"]
+    )
+
+
 def _relax_formula_locked(
     formula: str, config: RelaxationConfig, executable: str, input_files: list[Path], run_id: str,
     run_dir: Path, retry_incomplete: bool
 ) -> RelaxationResult:
+    """Run one relaxation attempt while the caller holds the run-directory lock."""
     expected_ids = [path.stem for path in input_files]
     if run_dir.exists():
-        _promote_valid_working_results(run_dir, expected_ids)
+        # A killed AP process may leave valid results in .working before publication.
+        _promote_valid_working_results(run_dir, expected_ids, config.keep)
+        _classify_failed_relaxations(run_dir, input_files, True)
     existing = _completed_result(formula, config, run_id, run_dir, input_files)
     if existing is not None:
         return existing
     config.validate_local_assets()
     completed_ids = valid_relaxation_result_ids(run_dir, expected_ids) if run_dir.exists() else set()
-    pending_files = [path for path in input_files if path.stem not in completed_ids]
+    failed_ids = failed_relaxation_result_ids(run_dir, expected_ids) if run_dir.exists() else set()
+    pending_files = [path for path in input_files if path.stem not in (completed_ids | failed_ids)]
     if run_dir.exists():
         if not retry_incomplete:
             raise FileExistsError(f"弛豫目录已存在但结果不完整，请检查后再处理：{run_dir}")
+        # Preserve provenance for every attempt while reusing already validated structures.
         attempt_dir = _archive_attempt_metadata(run_dir)
         print(f"{formula}：保留 {len(completed_ids)} 个已有结果，归档上次记录 → {attempt_dir}")
     if not pending_files:
@@ -293,6 +366,7 @@ def _relax_formula_locked(
     previous_handlers = {}
 
     def handle_signal(signum, _frame) -> None:
+        """Forward termination to AP's process group and allow normal result promotion."""
         nonlocal interrupted_signal
         interrupted_signal = signum
         if process is not None and process.poll() is None:
@@ -324,12 +398,15 @@ def _relax_formula_locked(
         for signum, handler in previous_handlers.items():
             signal.signal(signum, handler)
 
-    _promote_valid_working_results(run_dir, expected_ids)
+    _promote_valid_working_results(run_dir, expected_ids, config.keep)
+    _classify_failed_relaxations(run_dir, pending_files, interrupted_signal is None)
     produced_ids = sorted(valid_relaxation_result_ids(run_dir, expected_ids))
-    missing_ids = [candidate_id for candidate_id in expected_ids if candidate_id not in produced_ids]
-    success = returncode == 0 and interrupted_signal is None and not missing_ids
+    failed_ids = sorted(failed_relaxation_result_ids(run_dir, expected_ids))
+    resolved_ids = set(produced_ids) | set(failed_ids)
+    missing_ids = [candidate_id for candidate_id in expected_ids if candidate_id not in resolved_ids]
+    success = interrupted_signal is None and not missing_ids and (returncode == 0 or bool(failed_ids))
     if success and config.pack:
-        _write_packed_results(run_dir, expected_ids)
+        _write_packed_results(run_dir, produced_ids)
     status = "COMPLETE" if success else "INTERRUPTED" if interrupted_signal is not None else "PARTIAL"
     if not success and interrupted_signal is None and not produced_ids:
         status = "FAILED"
@@ -361,6 +438,8 @@ def _relax_formula_locked(
         "backend": config.backend,
         "input_count": len(input_files),
         "output_count": len(produced_ids),
+        "failed_count": len(failed_ids),
+        "failed_candidate_ids": failed_ids,
         "missing_candidate_ids": missing_ids,
         "ap_returncode": returncode,
         "signal": signal.Signals(interrupted_signal).name if interrupted_signal is not None else None,
@@ -447,6 +526,7 @@ def _relax_formula_safely(
 
 
 def _archive_attempt_metadata(run_dir: Path) -> Path:
+    """Move transient metadata aside without touching reusable valid RES files."""
     attempts_root = run_dir / "attempts"
     attempts_root.mkdir(parents=True, exist_ok=True)
     attempt = len(list(attempts_root.glob("attempt-*"))) + 1
@@ -467,6 +547,7 @@ def _archive_attempt_metadata(run_dir: Path) -> Path:
 
 
 def _write_packed_results(run_dir: Path, candidate_ids: list[str]) -> None:
+    """Atomically concatenate validated results in deterministic candidate order."""
     temporary = run_dir / "packed.res.tmp"
     with temporary.open("wb") as output:
         for candidate_id in candidate_ids:
@@ -478,6 +559,7 @@ def _write_packed_results(run_dir: Path, candidate_ids: list[str]) -> None:
 
 
 def _publish_shard_results(shard_dir: Path, run_dir: Path, candidate_ids: list[str], shard_index: int) -> None:
+    """Copy one shard's validated artifacts into the shared formula-level run."""
     run_dir.mkdir(parents=True, exist_ok=True)
     for candidate_id in candidate_ids:
         result = shard_dir / f"{candidate_id}.res"
@@ -490,12 +572,22 @@ def _publish_shard_results(shard_dir: Path, run_dir: Path, candidate_ids: list[s
             temporary = run_dir / f".{source.name}.shard-{shard_index:04d}.tmp"
             shutil.copy2(source, temporary)
             temporary.replace(destination)
+    source_fail = shard_dir / "fail"
+    destination_fail = run_dir / "fail"
+    for candidate_id in candidate_ids:
+        for source in source_fail.glob(f"{candidate_id}.*"):
+            destination_fail.mkdir(parents=True, exist_ok=True)
+            destination = destination_fail / source.name
+            temporary = destination_fail / f".{source.name}.shard-{shard_index:04d}.tmp"
+            shutil.copy2(source, temporary)
+            temporary.replace(destination)
 
 
 def _refresh_sharded_summary(
     formula: str, config: RelaxationConfig, run_id: str, run_dir: Path,
     input_files: list[Path], shard_count: int
 ) -> None:
+    """Recompute aggregate progress after a shard publishes its output."""
     expected_ids = [path.stem for path in input_files]
     with file_lock(run_dir / ".locks" / "finalize.lock", blocking=True):
         valid_ids = valid_relaxation_result_ids(run_dir, expected_ids)
@@ -505,23 +597,32 @@ def _refresh_sharded_summary(
                 shard_summaries.append(json.loads(path.read_text(encoding="utf-8")))
             except (OSError, json.JSONDecodeError):
                 continue
-        complete = valid_ids == set(expected_ids)
+        completed_shards = sum(item.get("status") == "COMPLETE" for item in shard_summaries)
+        failed_ids = failed_relaxation_result_ids(run_dir, expected_ids)
+        if completed_shards == shard_count and (valid_ids | failed_ids) != set(expected_ids):
+            # NFS metadata can lag behind shard summaries even after atomic publication.
+            for _ in range(5):
+                time.sleep(1)
+                valid_ids = valid_relaxation_result_ids(run_dir, expected_ids)
+                failed_ids = failed_relaxation_result_ids(run_dir, expected_ids)
+                if (valid_ids | failed_ids) == set(expected_ids):
+                    break
+        complete = (valid_ids | failed_ids) == set(expected_ids)
         if complete and config.pack:
-            _write_packed_results(run_dir, expected_ids)
+            _write_packed_results(run_dir, [candidate_id for candidate_id in expected_ids if candidate_id in valid_ids])
         elapsed_values = [item.get("elapsed_seconds") for item in shard_summaries]
         cpu_values = [item.get("cumulative_cpu_seconds") for item in shard_summaries]
         rss_values = [item.get("peak_rss_mb") for item in shard_summaries]
         elapsed = sum(float(value) for value in elapsed_values if isinstance(value, (int, float)))
         cpu_seconds = sum(float(value) for value in cpu_values if isinstance(value, (int, float)))
         peak_rss = max((float(value) for value in rss_values if isinstance(value, (int, float))), default=None)
-        missing_ids = [candidate_id for candidate_id in expected_ids if candidate_id not in valid_ids]
+        missing_ids = [candidate_id for candidate_id in expected_ids if candidate_id not in (valid_ids | failed_ids)]
         summary = {
             "schema_version": 2, "status": "COMPLETE" if complete else "PARTIAL", "run_id": run_id,
             "formula": formula, "backend": config.backend, "input_count": len(expected_ids),
             "output_count": len(valid_ids), "missing_candidate_ids": missing_ids,
-            "shard_count": shard_count, "completed_shard_count": sum(
-                item.get("status") == "COMPLETE" for item in shard_summaries
-            ),
+            "failed_count": len(failed_ids), "failed_candidate_ids": sorted(failed_ids),
+            "shard_count": shard_count, "completed_shard_count": completed_shards,
             "batch_size": config.batch_size, "shard_size": config.shard_size,
             "omp_num_threads": config.omp_num_threads, "mkl_num_threads": config.mkl_num_threads,
             "cumulative_elapsed_seconds": round(elapsed, 6), "cumulative_cpu_seconds": round(cpu_seconds, 6),
@@ -557,6 +658,7 @@ def validate_relaxation_result(path: Path, candidate_id: str) -> tuple[bool, str
 
 
 def valid_relaxation_result_ids(run_dir: Path, candidate_ids: list[str]) -> set[str]:
+    """Return candidate IDs with a valid result in the published or working directory."""
     valid = set()
     for candidate_id in candidate_ids:
         for root in (run_dir, run_dir / ".working"):
@@ -567,7 +669,94 @@ def valid_relaxation_result_ids(run_dir: Path, candidate_ids: list[str]) -> set[
     return valid
 
 
-def _promote_valid_working_results(run_dir: Path, candidate_ids: list[str]) -> None:
+def failed_relaxation_result_ids(run_dir: Path, candidate_ids: list[str]) -> set[str]:
+    """Return candidate IDs already classified into the fail directory."""
+    fail_dir = run_dir / "fail"
+    return {candidate_id for candidate_id in candidate_ids if (fail_dir / f"{candidate_id}.cell").is_file()}
+
+
+def _classify_failed_relaxations(run_dir: Path, input_files: list[Path], inspect_log: bool) -> None:
+    """Move explicit non-converged outputs and single-input numerical divergence into fail."""
+    for input_file in input_files:
+        result = run_dir / f"{input_file.stem}.res"
+        if result.is_file() and _relaxation_converged(result) is False:
+            _move_candidate_to_fail(run_dir, input_file)
+    if not inspect_log or len(input_files) != 1:
+        return
+    input_file = input_files[0]
+    if not _log_indicates_divergence(run_dir / "ap.log", _count_cell_atoms(input_file)):
+        return
+    if input_file.stem not in valid_relaxation_result_ids(run_dir, [input_file.stem]):
+        _move_candidate_to_fail(run_dir, input_file)
+
+
+def _relaxation_converged(result: Path) -> bool | None:
+    try:
+        lines = result.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return None
+    for line in lines:
+        tokens = line.split()
+        if tokens[:4] == ["REM", "ML", "Relax", "converged"] and len(tokens) == 5:
+            return tokens[4].lower() == "true"
+    return None
+
+
+def _log_indicates_divergence(log_path: Path, atom_count: int | None) -> bool:
+    try:
+        lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return False
+    for line in lines:
+        if "ComplexWarning" in line:
+            return True
+        match = _FIRE_LINE.match(line.strip())
+        if match is None:
+            continue
+        try:
+            energy, fmax = (float(value) for value in match.groups())
+        except ValueError:
+            continue
+        if not math.isfinite(energy) or not math.isfinite(fmax):
+            return True
+        if abs(fmax) > _FORCE_LIMIT:
+            return True
+        if atom_count and abs(energy) / atom_count > _ENERGY_PER_ATOM_LIMIT:
+            return True
+    return False
+
+
+def _count_cell_atoms(cell_path: Path) -> int | None:
+    """Count atoms in a generated CELL file without importing a structure parser."""
+    try:
+        lines = cell_path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return None
+    inside = False
+    count = 0
+    for line in lines:
+        token = line.strip().upper()
+        if token in {"%BLOCK POSITIONS_FRAC", "%BLOCK POSITIONS_ABS"}:
+            inside = True
+            continue
+        if inside and token.startswith("%ENDBLOCK"):
+            break
+        if inside and line.strip() and not line.lstrip().startswith("#"):
+            count += 1
+    return count or None
+
+
+def _move_candidate_to_fail(run_dir: Path, input_file: Path) -> None:
+    fail_dir = run_dir / "fail"
+    fail_dir.mkdir(parents=True, exist_ok=True)
+    for artifact in run_dir.glob(f"{input_file.stem}.*"):
+        if artifact.is_file():
+            artifact.replace(fail_dir / artifact.name)
+    shutil.copy2(input_file, fail_dir / input_file.name)
+
+
+def _promote_valid_working_results(run_dir: Path, candidate_ids: list[str], keep_all: bool) -> None:
+    """Publish valid outputs and discard optional AP artifacts unless explicitly requested."""
     working_dir = run_dir / ".working"
     if not working_dir.is_dir():
         return
@@ -575,24 +764,31 @@ def _promote_valid_working_results(run_dir: Path, candidate_ids: list[str]) -> N
         result = working_dir / f"{candidate_id}.res"
         if not result.is_file() or not validate_relaxation_result(result, candidate_id)[0]:
             continue
-        for source in working_dir.glob(f"{candidate_id}.*"):
+        sources = working_dir.glob(f"{candidate_id}.*") if keep_all else (result,)
+        for source in sources:
             if source.is_file():
                 source.replace(run_dir / source.name)
+    if not keep_all:
+        shutil.rmtree(working_dir)
 
 
 def _finalize_recovered_run(
     formula: str, config: RelaxationConfig, run_id: str, run_dir: Path, input_files: list[Path]
 ) -> RelaxationResult:
+    """Write complete metadata when all results survived an interrupted attempt."""
     expected_ids = [path.stem for path in input_files]
+    valid_ids = valid_relaxation_result_ids(run_dir, expected_ids)
+    failed_ids = failed_relaxation_result_ids(run_dir, expected_ids)
     if config.pack:
-        _write_packed_results(run_dir, expected_ids)
+        _write_packed_results(run_dir, [candidate_id for candidate_id in expected_ids if candidate_id in valid_ids])
     timestamp = _utc_now()
     prior_elapsed, prior_attempts = _archived_attempt_metrics(run_dir)
     cumulative_cpu = round(_archived_metric_total(run_dir, "cpu_seconds"), 6)
     metrics = _relaxation_metrics(run_dir, expected_ids)
     summary = {
         "schema_version": 1, "status": "COMPLETE", "run_id": run_id, "formula": formula,
-        "backend": config.backend, "input_count": len(input_files), "output_count": len(input_files),
+        "backend": config.backend, "input_count": len(input_files), "output_count": len(valid_ids),
+        "failed_count": len(failed_ids), "failed_candidate_ids": sorted(failed_ids),
         "missing_candidate_ids": [], "ap_returncode": 0,
         "packed_res": str(run_dir / "packed.res") if config.pack else None,
         "error": "", "started_at": timestamp, "finished_at": timestamp, "elapsed_seconds": 0.0,
@@ -601,7 +797,8 @@ def _finalize_recovered_run(
         "cumulative_cpu_seconds": cumulative_cpu, "cpu_core_hours": round(cumulative_cpu / 3600, 6),
         "allocated_cpus": _allocated_cpus(config), "cpu_efficiency_percent": None, "peak_rss_mb": None,
         "batch_size": config.batch_size, "omp_num_threads": config.omp_num_threads,
-        "mkl_num_threads": config.mkl_num_threads, "success_rate": 1.0, "retry_count": prior_attempts,
+        "mkl_num_threads": config.mkl_num_threads, "success_rate": round(len(valid_ids) / len(input_files), 6),
+        "retry_count": prior_attempts,
         "recovered_without_ap": True, **metrics,
     }
     _write_json(run_dir / "summary.json", summary)
@@ -658,10 +855,12 @@ def _completed_result(
     except (json.JSONDecodeError, OSError):
         return None
     expected_ids = [path.stem for path in input_files]
-    if summary.get("status") != "COMPLETE" or valid_relaxation_result_ids(run_dir, expected_ids) != set(expected_ids):
+    valid_ids = valid_relaxation_result_ids(run_dir, expected_ids)
+    failed_ids = failed_relaxation_result_ids(run_dir, expected_ids)
+    if summary.get("status") != "COMPLETE" or (valid_ids | failed_ids) != set(expected_ids):
         return None
     return RelaxationResult(
-        formula, config.backend, run_id, run_dir, len(input_files), len(input_files),
+        formula, config.backend, run_id, run_dir, len(input_files), len(valid_ids),
         int(summary.get("ap_returncode", 0)), True, skipped=True
     )
 
@@ -698,6 +897,15 @@ def _write_json(path: Path, payload: dict[str, object]) -> None:
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     temporary.replace(path)
+
+
+def _summary_number(path: Path, field: str) -> float:
+    """Read one numeric chunk metric without letting missing metadata break aggregation."""
+    try:
+        value = json.loads(path.read_text(encoding="utf-8")).get(field)
+    except (OSError, json.JSONDecodeError):
+        return 0.0
+    return float(value) if isinstance(value, (int, float)) else 0.0
 
 
 def _utc_now() -> str:

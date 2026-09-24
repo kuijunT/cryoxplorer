@@ -176,6 +176,26 @@
 - 新增测试验证组内部分成功进入 `success.csv`、组内全部失败进入 `fail.csv`，并确认两个文件字段一致且包含 `status`。
 - matching 和 matching CLI 测试共 `15 passed`。
 
+## 2026-09-24：CryoXplorer 不兼容命名迁移
+
+### 项目入口、Python 包、Slurm 模板和当前文档
+
+- 项目发行名由 `airss-benchmark` 改为 `cryoxplorer`，Python 包由 `airss_benchmark` 改为 `cryoxplorer`。
+- 公共 CLI 统一为 `cryox benchmark/generate/relax/select/match/slurm`，顶层分发器复用各模块现有 `main(argv)`。
+- 新增 `python -m cryoxplorer` 入口；Slurm 脚本通过 `cryox slurm worker` 执行 array worker。
+- Slurm job 名称、脚本日志前缀和 relaxation 线程前缀改用 `cryox`/`CryoXplorer`。
+
+### 影响与迁移
+
+- 本次为有意的不兼容迁移，不再注册 `bbm` 和 `airss-*` 命令，也不再提供 `airss_benchmark` 导入包。
+- 数据目录、AIRSS 文件格式、计算参数、筛选算法和匹配逻辑不变。
+- 调用方需要重新执行 `python -m pip install -e .`，并更新 CLI 命令与 Python import。
+
+### 验证
+
+- 顶层分发测试覆盖根帮助、无子命令帮助、参数转发和模块级帮助。
+- 运行完整单元测试，并对 `cryox` 六个子命令和 `python -m cryoxplorer` 执行帮助冒烟测试。
+
 ## 记录新变更的模板
 
 ```markdown

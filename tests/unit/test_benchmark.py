@@ -4,7 +4,7 @@ import pandas as pd
 from pymatgen.core import Lattice, Structure
 from pymatgen.io.cif import CifWriter
 
-from airss_benchmark.datasets.benchmark import export_benchmark, read_from_csv, select_structures
+from cryoxplorer.datasets.benchmark import export_benchmark, read_from_csv, select_structures
 
 
 def test_read_from_csv(tmp_path: Path) -> None:

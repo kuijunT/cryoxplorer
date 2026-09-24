@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from airss_benchmark.generation.cli import main
+from cryoxplorer.generation.cli import main
 
 
 def write_fake_ap(path: Path) -> None:
@@ -11,7 +11,7 @@ nmax=""
 workdir=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
-        --formula) formula="$2"; shift 2 ;;
+        --seed) formula="$2"; shift 2 ;;
         --nmax) nmax="$2"; shift 2 ;;
         --workdir) workdir="$2"; shift 2 ;;
         *) shift ;;

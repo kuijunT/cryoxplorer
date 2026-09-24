@@ -4,7 +4,7 @@
 
 ## 当前架构基线
 
-项目目标是建立可复现的 AIRSS 随机结构搜索基线：候选只生成一次，冻结后由多个后端在相同输入上弛豫，再由统一评价管线比较。主数据流为：
+CryoXplorer 当前建立可复现的 AIRSS 随机结构搜索基线：候选只生成一次，冻结后由多个后端在相同输入上弛豫，再由统一评价管线比较。主数据流为：
 
 ```text
 benchmark CSV/manifest
@@ -33,6 +33,9 @@ datasets -> generation -> relaxation -> validation/evaluation -> reporting
                                        -> AP executable
 Slurm 只调用 CLI，不被业务模块反向依赖。
 ```
+
+公共命令统一为 `cryox benchmark/generate/relax/select/match/slurm`，Python 包名为 `cryoxplorer`。各模块保留
+独立的 `cli.py` 参数解析器，顶层 `cryoxplorer.cli` 只分发子命令，不复制业务参数或工作流逻辑。
 
 | 模块 | 稳定职责 | 不应承担的职责 |
 | --- | --- | --- |
@@ -99,8 +102,9 @@ Slurm 计划从一个或多个 CSV 规范化去重，计划生成后不再重读
 | 后端运行时适配 | Symmetrix 使用真实 `MACEField`、节点本地 JIT/缓存；torch-sim 使用显式本地 MACE 模型路径 | 计算节点无外网且共享 NFS 不支持原子 rename 时仍可复现运行 |
 | 长 shard 内存隔离 | 新增后端级 `process_chunk_size`；一个 formula task 可按短 AP chunk 逐步发布结果 | 保留 formula 级并发和小 array 数量，同时限制 Symmetrix 长进程的驻留内存；默认值1为单结构短进程 |
 | 低能结构筛选 | `evaluation` 从完整 run 的收敛 `.res` 中按每原子焓排序 | 不同公式单元数的候选可公平比较；失败结构和未完成运行不能进入后续评价 |
-| 匹配结构归档 | `airss-match` 在生成匹配 CSV 后按 formula 复制命中候选，并写入 `saved_candidate_path` | 归档分析工件而不改写原始弛豫结果；可用 `--no-save-structures` 关闭 |
-| 匹配结果分组 | `airss-match` 按 `(formula, reference_path)` 聚合 Top-N 结果，写入 `success.csv` 或 `fail.csv` | 保留候选级原始报告，同时提供 reference structure 级成功率统计；分组文件增加 `status` |
+| 匹配结构归档 | `cryox match` 在生成匹配 CSV 后按 formula 复制命中候选，并写入 `saved_candidate_path` | 归档分析工件而不改写原始弛豫结果；可用 `--no-save-structures` 关闭 |
+| 匹配结果分组 | `cryox match` 按 `(formula, reference_path)` 聚合 Top-N 结果，写入 `success.csv` 或 `fail.csv` | 保留候选级原始报告，同时提供 reference structure 级成功率统计；分组文件增加 `status` |
+| CryoXplorer 命名迁移 | 发行名和 Python 包名统一为 `cryoxplorer`，公共 CLI 收敛为 `cryox` 子命令 | 旧包名与六个旧 CLI 不再注册；业务模块和数据布局保持不变 |
 
 ## 设计边界和未来扩展
 

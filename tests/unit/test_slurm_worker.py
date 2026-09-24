@@ -2,9 +2,9 @@ import csv
 from pathlib import Path
 from types import SimpleNamespace
 
-import airss_benchmark.slurm.worker as worker_module
-from airss_benchmark.slurm.plan import create_plan
-from airss_benchmark.slurm.templates import write_job_scripts
+import cryoxplorer.slurm.worker as worker_module
+from cryoxplorer.slurm.plan import create_plan
+from cryoxplorer.slurm.templates import write_job_scripts
 
 
 def make_plan(tmp_path: Path) -> Path:
@@ -35,13 +35,13 @@ def test_write_job_scripts_uses_worker_and_activation_script(tmp_path: Path) -> 
     assert "SLURM_ARRAY_TASK_ID" in generation
     assert "#SBATCH --signal=B:TERM@60" not in generation
     assert "#SBATCH --signal=B:TERM@60" in relaxation
-    assert "exec python -m airss_benchmark.slurm.cli worker" in relaxation
+    assert "exec cryox slurm worker" in relaxation
     for script in (generation, relaxation):
         if script == generation:
-            assert 'airss_cpus="${SLURM_CPUS_PER_TASK:-1}"' in script
+            assert 'cryox_cpus="${SLURM_CPUS_PER_TASK:-1}"' in script
         else:
-            assert 'airss_cpus="1"' in script
-        assert 'export OMP_NUM_THREADS="$airss_cpus"' in script
+            assert 'cryox_cpus="1"' in script
+        assert 'export OMP_NUM_THREADS="$cryox_cpus"' in script
         assert "export MKL_NUM_THREADS=1" in script
         assert "export OPENBLAS_NUM_THREADS=1" in script
         assert "export NUMEXPR_NUM_THREADS=1" in script

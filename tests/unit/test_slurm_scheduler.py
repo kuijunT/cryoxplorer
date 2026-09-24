@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from airss_benchmark.slurm.scheduler import build_sbatch_command, query_jobs, submit_job
+from cryoxplorer.slurm.scheduler import build_sbatch_command, query_jobs, submit_job
 
 
 def write_executable(path: Path, body: str) -> None:

@@ -1,6 +1,0 @@
-mp-api
-pandas
-pymatgen
-
-[test]
-pytest

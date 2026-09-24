@@ -1,21 +1,29 @@
-# AIRSSpy 随机结构搜索基线研究工作指引
+# CryoXplorer
+
+CryoXplorer 提供晶体结构 benchmark 构建、AIRSS 候选生成、结构弛豫、低能筛选、参考结构匹配和 Slurm
+任务管理。安装后统一使用 `cryox` 命令：
+
+```bash
+python -m pip install -e .
+cryox --help
+```
 
 ## Benchmark 构建命令
 
-安装当前项目后可使用 `bbm` 从 Materials Project 或本地 CSV 构建结构 benchmark：
+使用 `cryox benchmark` 从 Materials Project 或本地 CSV 构建结构 benchmark：
 
 ```bash
 source /home/taokuijun/.Structure-search/bin/activate
 python -m pip install -e .
 
 export MP_API_KEY="<your-api-key>"
-bbm --source mp --dataset crystal_bench_v1 --levels L1 L3 L5 L8 --per-level 200
+cryox benchmark --source mp --dataset crystal_bench_v1 --levels L1 L3 L5 L8 --per-level 200
 
-bbm --source csv --input structures.csv --dataset local_bench --levels L1 L3 L5 L8 --per-level 200
+cryox benchmark --source csv --input structures.csv --dataset local_bench --levels L1 L3 L5 L8 --per-level 200
 ```
 
 参考 CIF 按难度写入 `data/benchmark/<dataset>/references/<level>/`，对应的分级 CSV 写入
-`data/benchmark/<dataset>/csv/`。使用 `bbm --help` 查看全部参数。
+`data/benchmark/<dataset>/csv/`。使用 `cryox benchmark --help` 查看全部参数。
 
 已有包含 `formula` 的 benchmark CSV 时，可单独从 Materials Project 下载参考 CIF。CSV 中存在 MP
 `material_id` 时优先精确下载，否则选择该 formula 最低 `energy_above_hull` 的有序结构：
@@ -39,12 +47,12 @@ python scripts/download_mp_references.py \
 
 ## AIRSS 候选生成
 
-`airss-generate` 为一个化学式创建冻结候选库，适合在 Slurm array 的每个任务中调用：
+`cryox generate` 为一个化学式创建冻结候选库，适合在 Slurm array 的每个任务中调用：
 
 ```bash
 source /home/taokuijun/.Structure-search/bin/activate
 
-airss-generate \
+cryox generate \
   --formula Ag3Rh \
   --count 1000 \
   --seed-cell ref_seed.cell \
@@ -56,14 +64,14 @@ Slurm 任务时静默改变已经开始使用的候选库。生成结构和原�
 
 ## AP 结构弛豫
 
-`airss-relax` 读取已经冻结在 `data/airss_structures/<formula>/generation/` 中的候选，并通过 `ap run relax`
+`cryox relax` 读取已经冻结在 `data/airss_structures/<formula>/generation/` 中的候选，并通过 `ap run relax`
 调用 torch-sim、普通 ASE calculator 或 Symmetrix。运行前先激活安装了 AP 和对应后端的环境：
 
 ```bash
 source /home/taokuijun/.Structure-search/bin/activate
 python -m pip install -e .
 
-airss-relax \
+cryox relax \
   --formula Ag3Rh
 ```
 
@@ -72,7 +80,7 @@ airss-relax \
 `get_relaxation_config("torch_sim")`、`get_relaxation_config("ase")` 或 `get_relaxation_config("symmetrix")`
 取得同一份预设。
 
-`airss-relax` 只执行显式给出的化学式；`airss-slurm` 可读取 benchmark CSV 并把去重后的化学式分配给 job array。
+`cryox relax` 只执行显式给出的化学式；`cryox slurm` 可读取 benchmark CSV 并把去重后的化学式分配给 job array。
 `--batch-size` 是 torch-sim 进程内部的向量化批大小，`--max-workers` 是一次命令中同时运行的公式级 AP 进程数。
 CPU torch-sim 当前默认 `batch_size=4`。Slurm 还会按 `shard_size=100` 把单个 formula 的候选拆成独立 array task；
 ASE 和 Symmetrix 通过 shard 间多进程并行。
@@ -84,7 +92,7 @@ ASE 和 Symmetrix 通过 shard 间多进程并行。
 ```python
 from pathlib import Path
 
-from airss_benchmark.evaluation import select_lowest_energy_structures
+from cryoxplorer.evaluation import select_lowest_energy_structures
 
 selected = select_lowest_energy_structures(
     "DyCu", 10, Path("data/airss_structures_L1_1000"), backend="symmetrix"
@@ -94,11 +102,11 @@ selected = select_lowest_energy_structures(
 返回的 `RankedStructure` 包含候选 ID、`.res` 路径、总焓、原子数和每原子焓。函数排除 `fail/` 和明确未收敛结果；
 有效结果不足 `n` 时会报错，不会静默缩减数量。
 
-也可以使用 `airss-select` 输出同样的筛选结果。`--formula` 同时是 `structures-root` 下的目录名；未指定
+也可以使用 `cryox select` 输出同样的筛选结果。`--formula` 同时是 `structures-root` 下的目录名；未指定
 `--run-id` 时选择 `summary.json` 状态为 `COMPLETE` 且最近更新的 run：
 
 ```bash
-airss-select \
+cryox select \
   --formula DyCu \
   --structures-root data/airss_structures_L1_1000 \
   --backend symmetrix \
@@ -109,16 +117,16 @@ airss-select \
 
 省略 `--output` 时，CSV 写到标准输出。输出包含排名、候选 ID、`.res` 绝对路径、总焓、原子数和每原子焓。
 `--cp` 会把筛选出的 `.res` 复制到指定目录并保留原文件；同名同内容可以重复执行，同名不同内容会报错。
-使用 `airss-select --help` 查看目录约定、run 选择规则和全部参数。
+使用 `cryox select --help` 查看目录约定、run 选择规则和全部参数。
 
 ## 结构匹配
 
-`airss-match` 使用 Pymatgen `StructureMatcher` 将已弛豫的低焓候选与 benchmark 的参考 CIF 比较。它会先检查
+`cryox match` 使用 Pymatgen `StructureMatcher` 将已弛豫的低焓候选与 benchmark 的参考 CIF 比较。它会先检查
 约化组成，再允许原胞、晶胞尺度和等价超胞变换，并报告 RMS/最大归一化位移。AIRSS `.res` 的扩展 CELL/SFAC 格式
 会被兼容解析。
 
 ```bash
-airss-match \
+cryox match \
   --csv data/benchmark/CSPbenchmark/csv/L1.csv \
   --structures-root data/airss_structures_L1_1000 \
   --backend symmetrix \
@@ -136,11 +144,11 @@ airss-match \
 
 ## CSV 驱动的 Slurm 任务
 
-`airss-slurm` 将一个或多个 benchmark CSV 固化为计划，使用 job array 提交任务，并合并
+`cryox slurm` 将一个或多个 benchmark CSV 固化为计划，使用 job array 提交任务，并合并
 `squeue`、`sacct` 和本地结果完整性：
 
 ```bash
-airss-slurm plan \
+cryox slurm plan \
   --csv data/benchmark/crystal_bench_v1/csv/L1.csv \
   --candidate-count 1000 \
   --seed-cell ref_seed.cell \
@@ -151,13 +159,13 @@ airss-slurm plan \
   --pressure-gpa symmetrix=0.001 \
   --process-chunk-size symmetrix=10
 
-airss-slurm submit reports/slurm/<plan_id> --phase generation --array-concurrency 20 --dry-run
-airss-slurm submit reports/slurm/<plan_id> --phase generation --array-concurrency 20
-airss-slurm status reports/slurm/<plan_id>
-airss-slurm watch reports/slurm/<plan_id> --interval 10
-airss-slurm retry reports/slurm/<plan_id> --phase generation --max-retries 2 --dry-run
-airss-slurm retry reports/slurm/<plan_id> --phase generation --max-retries 2
-airss-slurm submit reports/slurm/<plan_id> --phase relaxation --all-backends \
+cryox slurm submit reports/slurm/<plan_id> --phase generation --array-concurrency 20 --dry-run
+cryox slurm submit reports/slurm/<plan_id> --phase generation --array-concurrency 20
+cryox slurm status reports/slurm/<plan_id>
+cryox slurm watch reports/slurm/<plan_id> --interval 10
+cryox slurm retry reports/slurm/<plan_id> --phase generation --max-retries 2 --dry-run
+cryox slurm retry reports/slurm/<plan_id> --phase generation --max-retries 2
+cryox slurm submit reports/slurm/<plan_id> --phase relaxation --all-backends \
   --backend-concurrency torch_sim=40 --backend-concurrency ase=40 \
   --backend-concurrency symmetrix=20 --cpus-per-task 1 --mem 8G --time 12:00:00 --dry-run
 ```

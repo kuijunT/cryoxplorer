@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-import airss_benchmark.relaxation.cli as cli_module
+import cryoxplorer.relaxation.cli as cli_module
 
 
 def test_cli_uses_torch_sim_preset_without_calculator(monkeypatch) -> None:

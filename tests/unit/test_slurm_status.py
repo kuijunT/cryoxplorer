@@ -2,12 +2,12 @@ import csv
 import json
 from pathlib import Path
 
-from airss_benchmark.relaxation.config import RelaxationConfig
-from airss_benchmark.relaxation.runner import collect_candidate_cells, create_run_id
-from airss_benchmark.slurm.plan import create_plan
-from airss_benchmark.slurm.scheduler import SchedulerQuery, save_submission
-from airss_benchmark.slurm.status import inspect_plan, watch_plan
-import airss_benchmark.slurm.status as status_module
+from cryoxplorer.relaxation.config import RelaxationConfig
+from cryoxplorer.relaxation.runner import collect_candidate_cells, create_run_id
+from cryoxplorer.slurm.plan import create_plan
+from cryoxplorer.slurm.scheduler import SchedulerQuery, save_submission
+from cryoxplorer.slurm.status import inspect_plan, watch_plan
+import cryoxplorer.slurm.status as status_module
 
 
 def make_plan(tmp_path: Path) -> Path:

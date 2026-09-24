@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from airss_benchmark.relaxation import (
+from cryoxplorer.relaxation import (
     RelaxationConfig,
     build_ap_relax_command,
     build_relaxation_environment,
@@ -19,7 +19,7 @@ from airss_benchmark.relaxation import (
     relax_formula_shard,
     relax_formulas,
 )
-from airss_benchmark.relaxation.runner import validate_relaxation_result
+from cryoxplorer.relaxation.runner import validate_relaxation_result
 
 
 def write_candidates(root: Path, formula: str, names: list[str]) -> Path:
@@ -421,7 +421,7 @@ def test_sigterm_preserves_three_results_and_resume_runs_two(tmp_path: Path) -> 
     write_interrupt_fake_ap(fake_ap, marker)
     code = f"""
 from pathlib import Path
-from airss_benchmark.relaxation import RelaxationConfig, relax_formula
+from cryoxplorer.relaxation import RelaxationConfig, relax_formula
 config = RelaxationConfig(backend='ase', calculator='ase:mace.calculators:MACECalculator@model')
 result = relax_formula('Si', Path({str(structures_root)!r}), config, {str(fake_ap)!r})
 print(result.returncode, result.output_count, result.success)

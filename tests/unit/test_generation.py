@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from airss_benchmark.generation import generate_formula, save_original_cells
-from airss_benchmark.generation.generator import _generation_environment
+from cryoxplorer.generation import generate_formula, save_original_cells
+from cryoxplorer.generation.generator import _generation_environment
 
 
 def write_fake_ap(path: Path) -> None:

@@ -8,8 +8,8 @@ import pytest
 from pymatgen.core import Lattice, Structure
 from pymatgen.io.cif import CifWriter
 
-import airss_benchmark.evaluation.matching as matching_module
-from airss_benchmark.evaluation import (
+import cryoxplorer.evaluation.matching as matching_module
+from cryoxplorer.evaluation import (
     RankedStructure, StructureMatch, StructureMatchConfig, load_structure, match_benchmark_csv, match_structures,
     save_matched_structures, write_match_csv, write_match_split_csv,
 )

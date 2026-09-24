@@ -2,10 +2,10 @@ import csv
 import json
 from pathlib import Path
 
-from airss_benchmark.relaxation.config import RelaxationConfig
-from airss_benchmark.relaxation.runner import collect_candidate_cells, create_run_id
-from airss_benchmark.slurm.cli import _array_batches, main
-from airss_benchmark.slurm.scheduler import save_submission
+from cryoxplorer.relaxation.config import RelaxationConfig
+from cryoxplorer.relaxation.runner import collect_candidate_cells, create_run_id
+from cryoxplorer.slurm.cli import _array_batches, main
+from cryoxplorer.slurm.scheduler import save_submission
 
 
 def test_cli_plans_reports_status_and_prints_dry_run(tmp_path: Path, capsys) -> None:

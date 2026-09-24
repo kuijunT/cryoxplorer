@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-import airss_benchmark.evaluation.selection_cli as cli_module
-from airss_benchmark.evaluation.selection import RankedStructure
+import cryoxplorer.evaluation.selection_cli as cli_module
+from cryoxplorer.evaluation.selection import RankedStructure
 
 
 def ranked(candidate_id: str, enthalpy: float, atom_count: int, root: Path) -> RankedStructure:

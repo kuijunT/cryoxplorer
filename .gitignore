@@ -4,6 +4,7 @@ data/
 # Python cache
 __pycache__/
 *.py[cod]
+*.egg-info/
 
 # Runtime files
 .locks/

@@ -13,7 +13,7 @@ from typing import Any
 from pymatgen.core import Composition, Structure
 from pymatgen.io.cif import CifWriter
 
-from airss_benchmark.datasets.benchmark import normalize_material_id, normalize_structure, safe_name
+from cryoxplorer.datasets.benchmark import normalize_material_id, normalize_structure, safe_name
 
 
 def download_mp_references(

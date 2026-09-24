@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import airss_benchmark.evaluation.matching_cli as cli_module
+import cryoxplorer.evaluation.matching_cli as cli_module
 
 
 def test_cli_uses_path_arguments_and_writes_report(monkeypatch, tmp_path: Path, capsys) -> None:

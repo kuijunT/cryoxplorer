@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "airss-benchmark"
+name = "cryoxplorer"
 version = "0.1.0"
-description = "Reproducible AIRSS baseline and crystal structure benchmark tools"
+description = "Crystal structure generation, relaxation, screening, and matching toolkit"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = ["mp-api", "pandas", "pymatgen"]
@@ -14,12 +14,7 @@ dependencies = ["mp-api", "pandas", "pymatgen"]
 test = ["pytest"]
 
 [project.scripts]
-bbm = "airss_benchmark.datasets.cli:main"
-airss-generate = "airss_benchmark.generation.cli:main"
-airss-relax = "airss_benchmark.relaxation.cli:main"
-airss-slurm = "airss_benchmark.slurm.cli:main"
-airss-select = "airss_benchmark.evaluation.selection_cli:main"
-airss-match = "airss_benchmark.evaluation.matching_cli:main"
+cryox = "cryoxplorer.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

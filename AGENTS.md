@@ -1,81 +1,37 @@
-## Code formatting
+# Repository instructions
 
-- Prefer compact code formatting.
-- Avoid unnecessary line breaks.
-- Target a maximum line length of 120 characters.
-- Keep function calls on a single line when they fit within 120 characters.
-- Keep short lists, dictionaries, tuples, and function arguments on a single line.
-- Do not place every function argument on a separate line unless necessary for readability or line length.
-- Do not aggressively wrap boolean expressions or chained method calls.
-- Preserve the existing formatting style of surrounding code.
-- Do not reformat unrelated code while making changes.
+## Scope and completion
 
-## Function Design Rules
+- Keep project changes inside `/home/taokuijun/airss-benchmark/` unless the user explicitly names another target.
+- Preserve unrelated work in the existing worktree.
+- For an implementation request, continue through the requested change, affected validation, and required documentation
+  updates before handing off.
+- Ask only when a missing choice would materially change the result or an irreversible action needs authorization.
 
-- Functions shorter than 20 lines do not need splitting.
-- Use private functions (_) only for parsing, conversion, and validation helpers.
-- Public workflow functions should have clear names:
-  - generate_structure()
-  - optimize_structure()
-  - evaluate_structure()
-- Avoid excessive abstraction.
-- Modify code only inside:
-  `/home/taokuijun/airss-benchmark/`
+## Code style
 
-## Documentation Rules
+- Follow the surrounding style and keep lines within 120 characters where practical.
+- Keep short calls and collections on one line when readable; avoid unnecessary wrapping.
+- Prefer direct code over extra abstractions. Small, cohesive functions do not need splitting.
+- Do not reformat unrelated code.
 
-When a change introduces persistent project knowledge, update the related documentation in:
+## Project documentation
 
-`/home/taokuijun/airss-benchmark/docs/`
+Read and update only the documentation relevant to the task:
 
-Update:
+- `docs/architecture-evolution.md` for architecture, module boundaries, data flow, workflow, and major design decisions.
+- `docs/troubleshooting-fixes.md` for reproducible runtime, configuration, or environment problems. Record the symptom,
+  evidence, root cause, fix, verification, and remaining risk.
+- `docs/module-change-history.md` for API, schema, CLI, default behavior, output format, or module responsibility
+  changes.
+  Record the date or task ID, affected files, change summary, and compatibility impact.
 
-- `architecture-evolution.md`
-  - architecture
-  - module boundaries
-  - data flow
-  - workflow design
-  - major design decisions
+Do not document formatting-only edits, comments, or temporary debugging. Keep durable records concise.
 
-- `troubleshooting-fixes.md`
-  - reproducible bugs
-  - runtime/configuration issues
-  - environment problems
+## Verification
 
-  Record:
-  - symptom
-  - evidence
-  - root cause
-  - fix
-  - verification
-  - remaining risks
-
-- `module-change-history.md`
-  - API/schema changes
-  - CLI arguments
-  - default behavior
-  - output format
-  - module responsibilities
-
-  Record:
-  - date/task ID
-  - affected files
-  - change summary
-  - compatibility impact
-
-Do not document:
-- formatting-only changes
-- comments
-- temporary debugging
-
-Keep records concise and reusable.
-
-## Task Completion Checklist
-
-Before finishing:
-
-1. Verify the code change.
-2. Run relevant tests or validation.
-3. Check whether docs need updates.
-4. Update docs if required.
-5. Summarize modified files and documentation changes.
+- Run the smallest meaningful checks for the affected behavior.
+- Local unit tests use disposable fixtures and have no production access. Run affected tests, fix failures caused by the
+  requested change, and rerun them without asking for approval at each step.
+- Broaden testing only when failures, cross-module impact, or unresolved uncertainty justify it.
+- Report changed files, validation performed, documentation updates, and any remaining risk.

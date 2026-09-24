@@ -1,6 +1,6 @@
 import pytest
 
-from airss_benchmark.relaxation import RelaxationConfig, get_relaxation_config
+from cryoxplorer.relaxation import RelaxationConfig, get_relaxation_config
 
 
 def test_torch_sim_config_accepts_device_and_batch_size() -> None:

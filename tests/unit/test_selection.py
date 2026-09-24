@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from airss_benchmark.evaluation import copy_selected_structures, select_lowest_energy_structures
+from cryoxplorer.evaluation import copy_selected_structures, select_lowest_energy_structures
 
 
 def write_result(run_dir: Path, candidate_id: str, enthalpy: float, atom_count: int, converged: bool = True) -> None:

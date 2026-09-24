@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from airss_benchmark.slurm.plan import create_plan, load_plan, load_relaxation_tasks, load_tasks
+from cryoxplorer.slurm.plan import create_plan, load_plan, load_relaxation_tasks, load_tasks
 
 
 def write_csv(path: Path, rows: list[dict[str, str]]) -> None:

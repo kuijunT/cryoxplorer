@@ -1,6 +1,6 @@
 # Datasets Input Data Layer 设计方案
 
-> 状态：架构提案，尚未实施  
+> 状态：第一阶段已实施；后续扩展仍按本文档约束推进
 > 日期：2026-09-24  
 > 依据：`datasets_architecture_prompt.md` 及当前 `src/cryoxplorer/` 实现  
 > 原则：以最小代码改动建立清晰的数据边界，不改动生成、弛豫和结构匹配算法。
@@ -45,6 +45,7 @@ cryox benchmark
   -> datasets.cli.main()
        -> parse_args()
        -> validate_args()
+       -> datasets.mp（MP 查询和文档归一化）
        -> fetch_from_mp() 或 read_from_csv()
        -> build_benchmark()
             -> analyze_structures()
@@ -54,10 +55,20 @@ cryox benchmark
 
 - `fetch_from_mp()` 先枚举 MP 中未弃用的 `material_id`，再分批请求结构，返回包含
   `source/material_id/formula/structure` 的 DataFrame。
-- `read_from_csv()` 当前强制要求 `formula+cif_string`，不能读取只有 formula 的简单 CSV。
+- `read_from_csv()` 仅接受含 `material_id` 或 formula 类字段的元数据 CSV，并通过 `MP_API_KEY` 查询缺失结构；不再接受
+  `formula+cif_string` 内嵌结构 CSV。
+- benchmark 在复杂度分析前按 reduced formula 去重；同一 formula 的多个 MP 候选优先保留
+  `energy_above_hull` 最低的结构，因此每个输出 CSV 中每个 formula 只有一个参考结构。
+- 当一行包含有效 `material_id` 时，benchmark 优先精确查询；只有没有有效 MP ID 时才按 formula 查询。
 - `analyze_structures()` 过滤无序或无法进行空间群分析的结构，计算结构复杂度。
 - `select_structures()` 按复杂度百分位划分 L1-L8 并进行确定性抽样。
 - `export_benchmark()` 写入分级 CSV 和 reference CIF。
+- 未指定 `--levels` 时，CLI 走 `build_balanced_levels()`：复用同一套结构分析，将全部有效结构按 `complexity_score`
+  升序尽可能平均分为 `L1/L3/L5/L8` 四组；该默认路径同时适用于 MP 和 CSV 输入。显式指定 `--levels` 时仍使用
+  `build_benchmark()` 的原有 L1-L8 百分位分级与 `--per-level` 抽样逻辑。
+
+通用的 MP 超时默认值、查询调用、material ID/能量归一化集中在 `mp.py`；CSV、结构转换、安全文件名和 schema 校验
+集中在 `schema.py`。`benchmark.py` 与 `reference.py` 复用这些基础能力，不再互相承担工具模块职责。
 
 ### 1.2 当前 matching 函数级调用关系
 
@@ -102,7 +113,7 @@ Slurm 只强制读取 `formula`，可选保留 `system_id/difficulty/material_id
 ### 2.1 Benchmark 构建路径
 
 ```text
-Materials Project 或含 cif_string 的 CSV
+Materials Project 或含 material_id/formula 的元数据 CSV
   -> datasets.fetch_from_mp()/read_from_csv()
   -> 结构复杂度分析
   -> L1-L8 分级和抽样
@@ -144,13 +155,13 @@ benchmark CSV
 
 - MP Summary API 访问和批量请求；
 - `material_id`、Pymatgen `Structure` 的规范化；
-- `formula+cif_string` CSV 解析和组成一致性检查；
+- material_id/formula 元数据 CSV 解析、MP 结构补全和组成一致性检查；
 - 有序结构、空间群和复杂度分析；
 - L1-L8 分级及确定性抽样；
 - CIF 写入及同名异内容保护；
 - benchmark CSV 和 reference 目录导出。
 
-现有 `benchmark.py` 已形成稳定的分级 benchmark 工作流，不应为了建立 Input Data Layer 而整体重写。
+现有 `benchmark.py` 已形成稳定的分级 benchmark 工作流，本次只扩展元数据 CSV 入口和输出字段，不改变复杂度计算、分级或抽样算法。
 
 ### 3.2 当前不符合 Input Data Layer 定位的部分
 
@@ -235,13 +246,15 @@ datasets 不负责：
 - MP 网络/鉴权错误与“单个 formula 不存在”没有明确分层；
 - 不支持用户 reference 目录、composition、structure 和 metadata。
 
-脚本业务逻辑应迁入正式 datasets 模块，迁移完成后删除脚本，不能让包内代码反向 import `scripts`。
+脚本业务逻辑已迁入正式 datasets 模块，不能让包内代码反向 import `scripts`。为保证既有调用不受影响，
+当前 `scripts/download_mp_references.py` 暂保留为兼容入口；新代码和新文档应优先使用 `cryox getref` 或
+`get_mp_references_structure()`。待外部调用方迁移后，再单独移除该脚本。
 
 ## 5. 当前实现与目标差异
 
 | 功能 | 当前实现 | 目标需求 | 缺失/风险 | 最小改动建议 |
 | --- | --- | --- | --- | --- |
-| MP 查询 | benchmark 全库查询；脚本定向查询 | formula/ID 定向补全和直接 MP 构建 | 两套实现分散 | 保留 benchmark；迁移定向查询到 `reference.py` |
+| MP 查询 | benchmark 全库查询；脚本定向查询 | formula/ID 定向补全和直接 MP 构建 | 两套实现分散 | 全库工作流留在 benchmark；共享定向查询迁入 `mp.py` |
 | dataset 生成 | 输出分级 CSV | 简单 CSV 或 MP 生成标准 `dataset.csv` | formula-only 不支持 | 新增薄 `builder.py`，复用现有解析和 MP 逻辑 |
 | reference CIF 管理 | benchmark 写 CIF；脚本可选写 CIF | 用户 CIF 优先，缺失时 MP 补齐 | 无目录扫描和统一命名 | 在 `reference.py` 集中处理 |
 | CIF 匹配 | matching 读取 CSV 路径 | datasets 按 formula/ID 绑定 CIF | 输入层绑定缺失 | builder 发布前完成绑定，matching 不变 |
@@ -254,20 +267,26 @@ datasets 不负责：
 ## 6. datasets 重新设计方案
 
 为减少改动，不采用六个“一文件一个薄函数”的模块，也不引入 Pydantic、ORM、数据库或 provider/plugin 框架。
-目标结构只新增四个模块：
+目标结构保持少量高内聚模块；定向 MP 查询同时被 benchmark 和 reference 使用后，独立为一个共享模块：
 
 ```text
 src/cryoxplorer/datasets/
 ├── __init__.py          # 公共 API
 ├── benchmark.py         # 保留现有分级、抽样和 benchmark 导出
 ├── cli.py               # 保留现有 cryox benchmark
+├── mp.py                # MP 默认配置、定向查询和返回文档归一化
 ├── schema.py            # schema、CSV I/O、规范化、路径和最终验证
 ├── reference.py         # 用户 CIF + 定向 MP 查询 + CIF 发布
 ├── builder.py           # 标准 dataset 工作流编排
 └── dataset_cli.py       # cryox dataset build 与薄 cryox getref 入口
 ```
 
-### 6.1 `schema.py`
+### 6.1 `mp.py`
+
+只承载两个工作流确实共享的 MP 基础能力：timeout 默认值、material ID/formula 定向查询、MP 文档字段读取以及
+material ID/能量/结构归一化。全库枚举、批次失败后继续等 benchmark 特有策略仍保留在 `benchmark.py`。
+
+### 6.2 `schema.py`
 
 合并 prompt 示例中的 `schema.py + loader.py + validator.py`，避免三层薄包装。职责：
 
@@ -279,7 +298,7 @@ src/cryoxplorer/datasets/
 - dataset 行和整体约束验证；
 - 原子写入 `dataset.csv`。
 
-### 6.2 `reference.py`
+### 6.3 `reference.py`
 
 合并 prompt 示例中的 `mp_client.py + reference.py`。职责：
 
@@ -291,9 +310,9 @@ src/cryoxplorer/datasets/
 - 返回补全后的逐行记录和诊断信息；
 - 提供已约定的 `get_mp_references_structure()` API。
 
-当出现第二个远程数据源或 MP 客户端被多个模块独立复用时，再拆出 `mp_client.py`。
+MP 客户端共享部分由 `mp.py` 提供；reference 保留逐行选择、问题汇总和 CIF 发布，不把这些工作流策略下沉到客户端层。
 
-### 6.3 `builder.py`
+### 6.4 `builder.py`
 
 只负责编排，不实现 MP 细节或 CIF 解析：
 
@@ -306,17 +325,19 @@ load input
   -> atomically publish dataset.csv
 ```
 
-### 6.4 `dataset_cli.py`
+### 6.5 `dataset_cli.py`
 
 只负责参数解析、读取 `MP_API_KEY`、调用 `build_dataset()`、打印结果和转换退出码。
 
-### 6.5 保留 `benchmark.py`
+### 6.6 保留 `benchmark.py`
 
-现有复杂度分析、L1-L8 分级和抽样逻辑保持不变。只进行与标准 schema 直接相关的小改动：
+现有复杂度分析、L1-L8 分级和抽样逻辑保持不变。benchmark 导出仅统一为目标列，并将参考 CIF 命名为
+`ref_{formula}.cif`：
 
 - 输出共享的标准列；
 - 将 reference 路径改为相对 CSV 的路径；
-- 可选写出合并的 `dataset.csv`，同时保留分级 CSV。
+- 分级 CSV 输出 `source/material_id/formula/reference_cif/difficulty/complexity_score/n_atoms/n_elements/`
+  `n_inequivalent_sites/crystal_system`；标准 `dataset.csv` 仍由 `builder.py` 负责生成。
 
 ## 7. 模块结构和调用关系
 
@@ -329,14 +350,17 @@ cryox dataset build
        -> datasets.reference.prepare_reference_cifs()
             -> 复用已有 reference_cif
             -> 扫描用户 reference-dir
-            -> get_mp_references_structure()（仅未解决行）
+            -> datasets.mp.query_mp_documents()（仅未解决行）
        -> datasets.schema.validate_dataset()
        -> datasets.schema.write_dataset_csv()
 
 cryox benchmark
   -> 现有 datasets.cli.main()
-  -> 现有 build_benchmark()
-  -> 使用相同标准 schema 导出
+  -> 未指定 levels 时 build_balanced_levels()；否则 build_benchmark()
+  -> formula/material_id 定向查询复用 datasets.mp
+  -> 读取 MP 全量数据或按 material_id/formula 补全元数据 CSV
+  -> 保持复杂度分析和分级逻辑
+  -> 输出标准分级 CSV 和 ref_{formula}.cif
 
 cryox match
   -> 现有 match_benchmark_csv()
@@ -415,6 +439,9 @@ references/ref_Li3PS4__mp-123.cif
 
 这与 matching 当前的相对路径解析规则一致，也能在移动整个 dataset 目录后继续工作。
 
+`cryox benchmark` 的分级 CSV 采用独立的 level reference 目录，并按用户可见的 formula 命名为
+`ref_{formula}.cif`；标准 dataset builder 仍允许 material ID 后缀，以区分同 formula 的多晶型。
+
 ### 8.5 标准 CSV schema
 
 必需列：
@@ -463,6 +490,8 @@ cryox dataset build formulas.csv \
 ### 9.2 与现有命令的关系
 
 - 保留 `cryox benchmark`，避免重写已稳定的分级 benchmark 工作流；
+- `--source csv` 仅接受含 `material_id`/formula 的元数据 CSV，并通过 `MP_API_KEY` 补齐结构后进入同一分析流程；
+  不再兼容 `formula,cif_string` 内嵌结构 CSV；
 - 保留 `cryox match` 名称和参数；
 - 不在 `cryox match` 中加入默认联网行为或 `--auto-get-mpstructure`；
 - 按此前约定增加 `cryox getref`，但它只是同一 reference API 的薄快捷入口，不能保留第二套 MP/CSV 实现。
@@ -515,6 +544,7 @@ def get_mp_references_structure(
     output_dir: str | Path | None = None,
     *,
     output_csv: str | Path | None = None,
+    missing_csv: str | Path | None = None,
     api_key: str | None = None,
     timeout: int = 180,
 ) -> Path:
@@ -721,7 +751,7 @@ schema 错误，可以只读调用 `validate_dataset()`，但这不是第一阶�
 2. 改为逐行/system_id 处理；
 3. 加入已有 reference 复用和用户 CIF 目录扫描；
 4. 将原有 fake MP 测试迁到正式模块并补齐异常测试；
-5. 验证后删除旧脚本，不保留第二套业务实现。
+5. 为保证已有批处理可继续运行，旧脚本暂保留；外部调用迁移完成后再删除或改成纯兼容包装器。
 
 ### 阶段 3：增加标准 builder 和 CLI
 
@@ -731,7 +761,7 @@ schema 错误，可以只读调用 `validate_dataset()`，但这不是第一阶�
 4. 在 `datasets.__init__` 导出最小公共 API；
 5. 不增加新的第三方依赖。
 
-### 阶段 4：小范围对齐现有 benchmark
+### 阶段 4：小范围对齐现有 benchmark（后续）
 
 1. 保持分析、分级和抽样算法不变；
 2. 修正 reference 相对路径；
@@ -758,13 +788,14 @@ schema 错误，可以只读调用 `validate_dataset()`，但这不是第一阶�
 
 ## 16. 预计修改范围
 
-第一阶段目标实现预计：
+第一阶段实际实现：
 
-- 新增 4 个小模块：`schema.py/reference.py/builder.py/dataset_cli.py`；
+- 新增 5 个小模块：`mp.py/schema.py/reference.py/builder.py/dataset_cli.py`；
 - 修改 `datasets/__init__.py` 和顶层 `cli.py`；
-- 小范围修改 `benchmark.py` 的导出字段和路径；
-- 迁移并扩展 datasets 测试；
-- 删除 `scripts/download_mp_references.py`；
+- 小范围扩展 `benchmark.py`，兼容元数据 CSV，并输出目标字段及 `ref_{formula}.cif`；
+- 保持 `scripts/download_mp_references.py` 的旧输出兼容；
+- 新增并扩展 datasets 测试；
+- 暂不删除旧脚本，待调用方迁移后再处理兼容层；
 - 不修改 generation、relaxation、StructureMatcher 和 Slurm 调度算法；
 - 不新增依赖。
 
@@ -778,3 +809,21 @@ schema 错误，可以只读调用 `validate_dataset()`，但这不是第一阶�
 - `architecture-evolution.md`：Input Data Layer 边界、数据流、schema 和目录；
 - `module-change-history.md`：新增 API、CLI、默认值和兼容性影响；
 - `troubleshooting-fixes.md`：仅记录实施或运行中实际复现并验证的问题。
+
+## 18. 低风险结构复核结论
+
+当前八个文件的边界继续保留：`benchmark.py` 是完整的分级 benchmark 流程，`builder.py` 是标准 dataset 的单一编排入口，
+`reference.py` 管理逐行 reference 决策和 CIF 发布，`mp.py` 只封装两个流程共享的 MP 查询与候选选择，`schema.py` 集中
+CSV/路径/序列化/最终校验，两个 CLI 文件分别对应 benchmark 与 dataset/getref 两组命令。把这些文件进一步合并会混合
+工作流策略与数据契约；把 `schema.py` 再拆成 loader/validator/writer 则只会增加文件跳转。
+
+本轮收敛以下真实重复，不增加新文件或 service/registry 层：
+
+- MP 文档过滤、按 material ID/formula 建索引和确定性选取统一在 `mp.py`；benchmark、reference 与旧下载脚本共享；
+- 旧下载脚本复用 `schema.py` 的 CSV 读写和 formula 规范化，但保留旧函数返回值、CLI 与 CIF 命名格式；
+- 删除仅调用一次的 `chunked()`、`_query_mp_for_rows()` 和 `iter_mp_structure_records()`，将简单循环放回其唯一调用流程；
+- reference 只在真正发布 CIF 时创建目录，builder 由 CSV writer 创建输出目录，失败不再留下空 dataset 目录；
+- `system_id` 只在输入为空时生成一次，能量归一化和 reference 缺失/路径处理复用已有 helper。
+
+调用检索未发现可安全删除的公开 API 或其余 dead code。`scripts/download_mp_references.py` 仍被 README 和单元测试直接调用，
+且具有旧文件名与返回字典契约，因此暂时不能删除或简单转发给 `get_mp_references_structure()`。

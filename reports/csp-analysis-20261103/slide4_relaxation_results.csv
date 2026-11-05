@@ -1,0 +1,5 @@
+﻿level,formula_total,generation_success,relaxation_success,generation_rate_pct,relaxation_rate_pct,increase_percentage_points,newly_successful,lost_success,relaxation_unknown,relaxation_fail
+L1,45,24,42,53.333333333333336,93.33333333333333,40.0,18,0,0,3
+L3,45,10,25,22.22222222222222,55.55555555555556,33.333333333333336,15,0,0,20
+L5,44,1,7,2.272727272727273,15.909090909090908,13.636363636363637,6,0,0,37
+L8,44,0,1,0.0,2.272727272727273,2.272727272727273,1,0,1,42

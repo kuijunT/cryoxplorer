@@ -8,39 +8,48 @@ from pathlib import Path
 
 from cryoxplorer.evaluation.matching import (
     StructureMatchConfig, match_benchmark_csv, save_matched_structures, write_match_csv, write_match_split_csv,
+    match_summary, write_formula_summary_csv,
 )
-from cryoxplorer.evaluation.selection import DEFAULT_BACKEND, DEFAULT_STRUCTURES_ROOT
+
+
+def top_n(value: str) -> int | None:
+    if value.lower() == "all":
+        return None
+    try:
+        number = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("--top-n 必须是正整数或 all") from error
+    if number < 1:
+        raise argparse.ArgumentTypeError("--top-n 必须是正整数或 all")
+    return number
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Match relaxed AIRSS structures to benchmark reference structures.")
+    parser = argparse.ArgumentParser(description="Match committed generation/relaxation structures to references.")
     parser.add_argument("--csv", type=Path, required=True, help="Benchmark CSV containing formula and reference_cif.")
-    parser.add_argument(
-        "--structures-root", type=Path, default=DEFAULT_STRUCTURES_ROOT,
-        help=f"AIRSS structure output root (default: {DEFAULT_STRUCTURES_ROOT})."
-    )
+    parser.add_argument("--run", type=Path, required=True, help="Explicit workflow run directory.")
     parser.add_argument("--output", type=Path, required=True, help="Path for the matching-result CSV.")
     parser.add_argument(
         "--success-output", type=Path, help="Success-group CSV (default: OUTPUT directory/success.csv)."
     )
     parser.add_argument("--fail-output", type=Path, help="Fail-group CSV (default: OUTPUT directory/fail.csv).")
     parser.add_argument(
-        "--save-structures", action=argparse.BooleanOptionalAction, default=True,
-        help="Save successfully matched candidate structures (default: enabled).",
-    )
-    parser.add_argument(
         "--structures-output-dir", type=Path,
-        help="Directory for saved matched structures (default: OUTPUT_stem_structures).",
+        help="Copy matched structures into this directory; omit to save reports only.",
     )
-    parser.add_argument("--top-n", type=int, default=1, help="Lowest-enthalpy candidates matched per formula.")
-    parser.add_argument("--backend", default=DEFAULT_BACKEND, help=f"Relaxation backend (default: {DEFAULT_BACKEND}).")
-    parser.add_argument("--run-id", help="Exact relaxation run ID; defaults to the newest complete run.")
+    parser.add_argument("--stage", choices=("generation", "relax", "both"), default="relax",
+                        help="Stage to match; relax uses converged results only (default: relax).")
+    parser.add_argument("--top-n", type=top_n, default=None, metavar="N|all",
+                        help="Default: all. Positive N selects lowest-enthalpy candidates for --stage relax only.")
     parser.add_argument("--ltol", type=float, default=0.2, help="Relative lattice tolerance (default: 0.2).")
     parser.add_argument("--stol", type=float, default=0.3, help="Site tolerance (default: 0.3).")
     parser.add_argument(
         "--angle-tolerance", type=float, default=5.0, help="Angular tolerance in degrees (default: 5.0)."
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.stage != "relax" and args.top_n is not None:
+        parser.error("数值 --top-n 仅用于 --stage relax；generation/both 必须使用 all。")
+    return args
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -49,31 +58,33 @@ def main(argv: list[str] | None = None) -> int:
         config = StructureMatchConfig(
             ltol=args.ltol, stol=args.stol, angle_tolerance=args.angle_tolerance
         )
-        results = match_benchmark_csv(
-            csv_path=args.csv, structures_root=args.structures_root, n=args.top_n,
-            backend=args.backend, run_id=args.run_id, config=config
-        )
         output_path = args.output.expanduser().resolve()
-        if args.save_structures:
-            structures_output_dir = args.structures_output_dir or output_path.with_name(
-                f"{output_path.stem}_structures"
-            )
-            results = save_matched_structures(results, structures_output_dir)
-        output_path = write_match_csv(results, output_path)
         success_path = args.success_output or output_path.with_name("success.csv")
         fail_path = args.fail_output or output_path.with_name("fail.csv")
+        summary_path = output_path.with_name("formula_summary.csv")
+        paths = [path.expanduser().resolve() for path in (output_path, success_path, fail_path, summary_path)]
+        if len(set(paths)) != len(paths):
+            raise ValueError("主报告、success、fail 和 formula_summary 的路径必须不同。")
+        results = match_benchmark_csv(
+            csv_path=args.csv, run=args.run, n=args.top_n, config=config, stage=args.stage
+        )
+        if args.structures_output_dir is not None:
+            results = save_matched_structures(results, args.structures_output_dir)
+        output_path = write_match_csv(results, output_path)
         success_path, fail_path = write_match_split_csv(results, success_path, fail_path)
+        summary_path = write_formula_summary_csv(results, summary_path)
     except (OSError, RuntimeError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    matched = sum(item.is_match for item in results)
+    matched = sum(item.is_match is True for item in results)
     print(f"已写入 {len(results)} 条匹配结果到 {output_path}；匹配成功 {matched} 条。")
-    if args.save_structures:
+    if args.structures_output_dir is not None:
         saved = sum(item.saved_candidate_path is not None for item in results)
         print(f"已保存 {saved} 个匹配结构。")
-    success_formulas = len({(item.formula, item.reference_path) for item in results if item.is_match})
-    fail_formulas = len({(item.formula, item.reference_path) for item in results}) - success_formulas
-    print(f"已写入 success.csv：{success_path}（{success_formulas} 组）；fail.csv：{fail_path}（{fail_formulas} 组）。")
+    summaries = match_summary(results)
+    counts = {status: sum(row["status"] == status for row in summaries) for status in ("success", "fail", "unknown")}
+    print(f"formula/阶段组：成功 {counts['success']}，失败 {counts['fail']}，未知 {counts['unknown']}。")
+    print(f"成功/失败分组：{success_path}；{fail_path}；阶段汇总：{summary_path}。")
     return 0
 
 

@@ -3,17 +3,15 @@
 from __future__ import annotations
 
 import argparse
-import csv
-import math
 import os
 import sys
 from pathlib import Path
-from typing import Any
 
-from pymatgen.core import Composition, Structure
+from pymatgen.core import Structure
 from pymatgen.io.cif import CifWriter
 
-from cryoxplorer.datasets.benchmark import normalize_material_id, normalize_structure, safe_name
+from cryoxplorer.datasets.mp import index_mp_structures, query_mp_documents, select_mp_structure
+from cryoxplorer.datasets.schema import load_rows, normalize_formula, safe_name, write_rows
 
 
 def download_mp_references(
@@ -21,8 +19,6 @@ def download_mp_references(
     missing_csv: Path | None = None, output_csv: Path | None = None
 ) -> dict[str, Path]:
     """Annotate a benchmark CSV with local MP reference paths and optionally download CIFs."""
-    from mp_api.client import MPRester
-
     csv_path = csv_path.expanduser().resolve()
     output_dir = output_dir.expanduser().resolve() if output_dir else None
     output_csv = (output_csv or csv_path).expanduser().resolve()
@@ -30,16 +26,9 @@ def download_mp_references(
         raise ValueError("Materials Project API key 不能为空。")
     if output_dir is not None and output_dir.exists() and not output_dir.is_dir():
         raise NotADirectoryError(f"输出目标不是目录：{output_dir}")
-    try:
-        with csv_path.open(encoding="utf-8-sig", newline="") as handle:
-            reader = csv.DictReader(handle)
-            if "formula" not in (reader.fieldnames or []):
-                raise ValueError(f"{csv_path} 缺少 formula 列。")
-            rows = list(reader)
-    except OSError as error:
-        raise FileNotFoundError(f"无法读取 CSV：{csv_path}") from error
-    if not rows:
-        raise ValueError(f"{csv_path} 没有数据行。")
+    fields, rows = load_rows(csv_path)
+    if "formula" not in fields:
+        raise ValueError(f"{csv_path} 缺少 formula 列。")
 
     requests: dict[str, str] = {}
     missing: list[dict[str, str]] = []
@@ -51,8 +40,8 @@ def download_mp_references(
             })
             continue
         try:
-            formula = Composition(formula_text).reduced_formula
-        except Exception:
+            formula = normalize_formula(formula_text)
+        except ValueError:
             missing.append({
                 "formula": formula_text, "material_id": (row.get("material_id") or "").strip(),
                 "reason": "formula 无效",
@@ -66,52 +55,25 @@ def download_mp_references(
 
     exact_ids = sorted({material_id for material_id in requests.values() if material_id})
     fallback_formulas = sorted(formula for formula, material_id in requests.items() if not material_id)
-    fields = ["material_id", "structure", "energy_above_hull"]
-    documents: list[Any] = []
+    documents = []
     if exact_ids or fallback_formulas:
-        with MPRester(api_key, timeout=timeout) as mpr:
-            if exact_ids:
-                documents.extend(mpr.materials.summary.search(
-                    material_ids=exact_ids, deprecated=False, all_fields=False, fields=fields
-                ))
-            if fallback_formulas:
-                documents.extend(mpr.materials.summary.search(
-                    formula=fallback_formulas, deprecated=False, all_fields=False, fields=fields
-                ))
-
-    by_id: dict[str, tuple[Structure, float]] = {}
-    by_formula: dict[str, list[tuple[float, str, Structure]]] = {}
-    for document in documents:
-        material_value = document.get("material_id") if isinstance(document, dict) else document.material_id
-        structure_value = document.get("structure") if isinstance(document, dict) else document.structure
-        energy_value = document.get("energy_above_hull") if isinstance(document, dict) else document.energy_above_hull
-        structure = normalize_structure(structure_value)
-        if structure is None or not structure.is_ordered:
-            continue
-        material_id = normalize_material_id(material_value)
-        energy = float(energy_value) if energy_value is not None else math.inf
-        formula = structure.composition.reduced_formula
-        by_id[material_id] = (structure, energy)
-        by_formula.setdefault(formula, []).append((energy, material_id, structure))
+        documents = query_mp_documents(
+            api_key, material_ids=exact_ids, formulas=fallback_formulas, timeout=timeout
+        )
+    by_id, by_formula = index_mp_structures(documents)
 
     selected: dict[str, tuple[str, Structure]] = {}
     for formula, material_id in requests.items():
-        if material_id:
-            candidate = by_id.get(material_id)
-            if candidate is None or candidate[0].composition.reduced_formula != formula:
-                missing.append({
-                    "formula": formula, "material_id": material_id,
-                    "reason": "MP 中没有有效结构或组成不匹配",
-                })
-                continue
-            selected[formula] = (material_id, candidate[0])
-        elif by_formula.get(formula):
-            _, selected_id, structure = min(by_formula[formula], key=lambda item: (item[0], item[1]))
-            selected[formula] = (selected_id, structure)
-        else:
+        candidate = select_mp_structure(by_id, by_formula, formula=formula, material_id=material_id)
+        if candidate is None:
             missing.append({
-                "formula": formula, "material_id": "", "reason": "MP 中没有有效结构",
+                "formula": formula,
+                "material_id": material_id,
+                "reason": "MP 中没有有效结构或组成不匹配" if material_id else "MP 中没有有效结构",
             })
+            continue
+        selected_id, structure, _ = candidate
+        selected[formula] = (selected_id, structure)
 
     outputs: dict[str, Path] = {}
     pending: list[tuple[Path, str]] = []
@@ -130,14 +92,13 @@ def download_mp_references(
             if not output_path.exists():
                 output_path.write_text(cif_text, encoding="utf-8")
 
-    fields = list(reader.fieldnames or [])
     if "reference_cif" not in fields:
         fields.append("reference_cif")
     for row in rows:
         formula = (row.get("formula") or "").strip()
         try:
-            formula = Composition(formula).reduced_formula
-        except Exception:
+            formula = normalize_formula(formula)
+        except ValueError:
             formula = ""
         selected_reference = selected.get(formula)
         if selected_reference is None:
@@ -148,19 +109,10 @@ def download_mp_references(
             row["reference_cif"] = str(output_dir / f"{safe_name(formula)}__{safe_name(material_id)}.cif")
         else:
             row["reference_cif"] = (row.get("reference_cif") or "").strip() or "无"
-    output_csv.parent.mkdir(parents=True, exist_ok=True)
-    with output_csv.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows({field: row.get(field, "") for field in fields} for row in rows)
+    write_rows(output_csv, rows, fields)
 
     if missing_csv is not None:
-        missing_csv = missing_csv.expanduser().resolve()
-        missing_csv.parent.mkdir(parents=True, exist_ok=True)
-        with missing_csv.open("w", encoding="utf-8", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=("formula", "material_id", "reason"))
-            writer.writeheader()
-            writer.writerows(missing)
+        write_rows(missing_csv, missing, ("formula", "material_id", "reason"))
     return outputs
 
 

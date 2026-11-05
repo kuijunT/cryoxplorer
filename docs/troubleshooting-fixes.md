@@ -2,6 +2,109 @@
 
 本文件只保留可迁移的诊断知识；作业号和计划号用于追溯，完整现场日志仍在 `ERRO_solve.md` 和 `run-*.md`。
 
+
+
+## 2026-10-31：L5 全部 environment_error，NFS 不支持 JIT 原子发布
+
+**症状与证据**：L5_1000 的 44 个 formula 均在第一次 AP 初始化后停止，无 FIRE/RES，AP 返回 0。
+隔离重放并开启 AP 日志捕获到 `_JitRequiredError` / `JitPublicationUnsupported`：
+`the JIT cache filesystem does not support atomic no-replace rename`。
+旧默认 JIT 路径在 NFS 运行目录，artifacts 为空；临时 /tmp 性能测试正常。
+
+**根因**：统一 Workflow 的默认缓存目录调整把 executable JIT 放回 NFS，引入回归；Symmetrix 所需的
+RENAME_NOREPLACE 在该挂载不受支持。已安装 AP CLI 把日志级别设到 CRITICAL 以上，屏蔽原始异常，
+只能由项目的“零返回却没有优化证据”保护停止。Kokkos 冷模型转换阶段的 1/2 线程预警不是本次失败根因。
+
+**修复**：ap.py 默认使用用户私有节点本地 /tmp/cryoxplorer-<uid>/symmetrix-jit（0700），
+保留运行内的模型 JSON 缓存。显式缓存仍被尊重，但启动前验证所有权、权限、非符号链接和 atomic no-replace 能力。
+不支持的路径在模型加载前失败，明确输出缓存路径/原因；ap_start 同时记录 CPU affinity 和有效线程/缓存环境。
+未修改安装环境或科学算法，OMP=2/MKL=1、优化阈值和内存进程隔离保持原样。
+
+**验证**：161 项测试通过；另在 NFS 工作目录进行 2 formula×冷/暖缓存共 4 次原生 200 步重放，
+均提交有效非收敛结果，无环境错误。两任务分别绑定 0–1、2–3；暖缓存 CPU 秒/墙钟为 1.58、1.56，
+确认双核实际计算。冷转换可能仍打印线程预警，不能据该行判断实际只有一个核；暖缓存无该预警。
+
+**清理与范围**：按用户明确授权，保留诊断证据后清理 L5_1000 下 44 个 relax 树及失败 replay 控制目录；
+生成库、generation-orig、seed 和生成记录逐文件 SHA256 前后核对。详细清单/结果和证据归档见
+reports/benchmarks/L5-failure-20261031-011523/。未启动整批生产弛豫。
+
+**剩余风险**：本地临时缓存可能被系统清理而重新编译；显式 NFS 缓存会被拒绝。有效非收敛输出不等于达到 fmax。
+
+## 2026-10-30：NFS4 上状态查询报 Bad file descriptor
+
+**症状/证据**：对当前 L5_1000 运行执行 status --watch，在 lock_is_held 的 flock 调用报 errno 9。
+findmnt 确认数据目录位于 nfs4；该探测通过只读句柄申请排他锁。
+
+**根因与修复**：当前 NFS4 不允许该只读句柄申请排他锁；formula worker 持有的是独占锁，
+status 改为申请非阻塞共享锁即可检测 writer，保持只读、不创建锁文件。计算侧锁逻辑不变。
+
+**验证**：模拟 NFS 的 EBADF 回归；实际 watch 成功读取当前运行并显示两条进度，退出观察后仍有 20 个运行任务，
+生成计数继续增长。另覆盖只读观察的 Ctrl-C、快照不写入及 Slurm 查询限频。
+
+**剩余风险**：进度来自最近一次已提交快照，长 AP 批次内不会逐步增加；缓存调度状态最多滞后 10 秒。
+
+## 2026-10-30：统一 Workflow 的原生 AP 零退出码、零结果保护
+
+**症状/证据**：临时 Si 原生 search 冒烟中，AP 可能在 calculator 初始化失败后返回 0；没有 FIRE 或 RES，
+本机 AP 日志级别计算还会抑制部分异常。仅看退出码会把环境失败误当候选处理完成。
+
+**根因**：AP 的逐候选异常处理与进程退出码不是同一语义；重构前主路径没有成功目标所需的严格提交协议。
+DEBUG 重放确认了 `_JitRequiredError: Execution JIT cache root must be private; use permissions 0700`：
+新建缓存目录的默认 0755 不满足原生要求。HOME 不可写是另一种环境限制，运行内缓存也避免依赖该位置。
+
+**修复**：计数只依据经过哈希、格式、有限值、组成和明确收敛校验的候选记录；对已生成候选但没有优化证据/
+结果的零返回调用停止并保留工作区。默认转换/JIT cache 改到 run/formula 目录并以 0700 创建；只修复 run 内自有 JIT 目录的权限，
+显式外部共享缓存若非私有则明确拒绝，不擅自修改外部权限。
+保留原生 AP 输出，不修改外部安装；环境错误不消耗大量候选预算，也不伪造成收敛失败。
+
+**验证**：fake 覆盖零退出环境错误、优化后候选错误、缺失输出和中断恢复；原生测试使用临时 Si 候选、
+本地模型与两个最大优化步数，显式 CRYOX_RUN_AP_INTEGRATION=1 才启用。未使用正式候选库或提交真实 Slurm。
+
+**剩余风险**：AP 初始化前的几何/模型异常可能都表现为无优化证据，采用保守停止策略，需检查 run.log 后恢复。
+原生单结构冒烟不代表所有化学式的收敛率或长时内存保证；实际资源仍需 pilot。旧版本运行记录与解决办法见下方历史条目。
+
+## 2026-10-29：本地 Symmetrix 长 AP 进程累积内存
+
+**症状**：直接运行 `bash scripts/relax_L1_1000_local.sh` 能推进弛豫，但用户观察到内存持续增长。
+CPU 分配修复只解决绑核，不限制每个 AP 进程处理的结构数。
+
+**证据与根因**：代码检查确认，本地 `relax_formula` 直接将全部 pending 候选交给一次 AP 调用；
+已有 `process_chunk_size=1` 只在 Slurm shard 分块路径生效。因此原生库/模型中跨结构保留的内存无法通过
+进程退出回收。本次检查时已无 AP 进程，未获取现场 RSS 增长曲线，也未确认原生库内部具体保留对象。
+
+**修复**：本地 Symmetrix 现在按 `process_chunk_size` 分批启动 AP，脚本提供 `PROCESS_CHUNK_SIZE=1`。
+每批退出后保存有效/失败结果，下一批使用新进程和原 CPU 槽位；`ap.log` 保留全部批次日志，但发散检查只
+读取当前批次区间。相同配置的旧平铺结果及 `.working` 可用 `--retry-incomplete` 恢复，目录和 run ID 不变。
+
+**验证**：临时 AP 替身故意按候选保留内存；测试确认 1/2 结构批次使用不同 PID，单进程保留量受批大小限制，
+日志和 packed 结果完整。另覆盖旧结果恢复、缺失结果停止及重试、发散后正常候选、SIGTERM 中断续算，
+并确认同一公式的后续 AP 进程保持 CPU 槽位不变；Slurm 回归通过。
+
+**剩余风险**：真实 Symmetrix 的长时间 RSS 曲线仍需实际运行验证；批次回收不限制单结构的内存峰值，
+20 个并发模型仍有固定内存成本。默认每结构重启会增加初始化耗时，增大批次需先验证内存上限。
+未修改 backend 实现、生产数据或启动/停止正式实验。
+
+## 2026-10-29：本地 Symmetrix 并发 worker 全部绑定 CPU 0
+
+**症状与证据**：`bash scripts/relax_L1_1000_local.sh` 启动 20 个单线程 AP 后，首个 FIRE 行出现缓慢。
+父进程允许使用 CPU 0–63，但全部 20 个 AP 主线程的 `Cpus_allowed_list` 都是 0；采样进程的
+`schedstat` 显示实际 CPU 计算约 10 秒、运行队列等待约 154 秒。随后 FIRE 能推进，属于资源争用而非全部崩溃。
+
+**根因**：每个进程继承相同 CPU 集合，并设置 `OMP_NUM_THREADS=1`、`OMP_PROC_BIND=spread`、
+`OMP_PLACES=threads`；OpenMP 各自选择同一个首核，没有跨进程分配 CPU。
+
+**修复**：本地调度层以 `sched_getaffinity(0)` 为边界分配固定、不重叠的 CPU 槽位，通过 `taskset`
+在 AP 启动前绑定；任务结束后归还槽位。默认保持单线程并自动限制并发；`--auto-threads` 才自动增加
+每任务 OMP/Kokkos 线程数。槽位和有效线程配置保存在 `run.json`，Slurm shard 维持原资源策略。
+在有序停止旧任务后，可用 `bash scripts/relax_L1_1000_local.sh --retry-incomplete` 保留相同配置续算。
+启用 `--auto-threads` 可能改变有效配置及 run ID，不能假定会续用原目录。
+
+**验证**：临时 AP 替身进程实际读取自身 CPU 亲和性，确认两个并发槽位不重叠、后续任务复用槽位、
+自动模式线程数与槽位一致、父环境不变；单元测试覆盖非连续 CPU 集合、预算限制、异常归还和启动前报错。
+
+**剩余风险**：旧进程不会自动采用修复；未干预正在运行的实验。自动多线程的实际科学计算吞吐仍需 pilot
+验证，不能从分配核数推断加速倍数。分配以逻辑 CPU 为单位，仅协调同一次调用；多个独立启动需外部分区。
+
 ## 1. Slurm array 主 ID 导致 AP 返回 0 但无输出
 
 **症状**：generation 的 array 元素或 relaxation 的 ASE 元素在数秒内以 AP 返回码 0 结束，但候选/`.res` 数为 0，日志可能为空。generation 复现于计划 `7110bba12a1dae4b`，relaxation 复现于 `cfd0ce8cbefe3f5b`。
@@ -149,16 +252,22 @@ candidate 级诊断并观察优化轨迹。
 
 ## 9. 弛豫不收敛结构归档
 
-**实现**：runner 现在在每个 run 下创建 `fail/`。`.res` 中明确标记 `REM ML Relax converged False` 的结构，或单结构
-AP 日志中出现 `ComplexWarning`、`nan/inf`、或 FIRE 能量/力绝对值超过 `1e6` 的结构，会被移出正常结果目录并复制原始
-`.cell` 到 `fail/<candidate>.cell`。能量阈值按输入结构的原子数归一化为每原子能量（当前上限 `1e6 eV/atom`），最大力
+**实现**：runner 现在在每个 run 下创建 `fail/`。`.res` 中明确标记 `REM ML Relax converged False` 的结构，或 AP
+日志中出现 `ComplexWarning`、`nan/inf`、或 FIRE 能量/力绝对值超过 `1e6` 的结构，会被移出正常结果目录并复制原始
+`.cell` 到 `fail/<candidate>.cell`。能量阈值按单结构输入的原子数归一化为每原子能量（当前上限 `1e6 eV/atom`），最大力
 上限为 `1e6 eV/Angstrom`。若 AP 已产生 `.res`，该文件也会放入 `fail/`。
+
+runner 在 AP 进程运行期间每 0.2 秒轮询日志，并用进程组信号终止已确认发散的 AP，避免等到 AP 自然退出或被 OOM
+杀掉。多结构 chunk 检测到发散时，先发布已经校验的结果，再把尚未解析的候选拆成单结构 chunk 重试；不会把同批尚未
+执行的候选直接全部标记为失败。每次运行的 `run.json` 同时记录 `SYMMETRIX_JIT_CACHE`，便于区分共享缓存问题。
 
 **执行行为**：失败 candidate 会计入 `failed_candidate_ids`，不会计入有效 `output_count` 或 `packed.res`，但不会阻塞后续
 结构。所有 candidate 要么产生有效 `.res`，要么进入 `fail/` 后，run 汇总为 `COMPLETE`；原始 `generation/` 输入保持不变。
 
-**限制**：日志只能在单结构 chunk 时精确关联 candidate；当前默认 `process_chunk_size=1`，因此能准确归档本次发现的发散结构。
-多结构 chunk 若只能确认 chunk 级发散，不会擅自把所有输入标记为失败。
+**限制**：该保护针对日志中已出现的数值发散信号；如果 AP 在没有 `ComplexWarning`、非有限数或超阈值 FIRE 行的
+最终评估阶段静默卡住，仍需要结合 Slurm walltime/MaxRSS 排查。轮询目前会重复读取当前 chunk 日志，极长日志在共享文件系统
+上可能增加少量 I/O；不设置固定的短超时，以免误杀正常但耗时较长的结构。旧的 `process_chunk_size=10` 计划可以继续恢复，
+但建议先用新 runner 的小规模 pilot 验证 MaxRSS 和发散率。
 
 ## 10. 共享文件系统可见性竞态
 
@@ -174,9 +283,82 @@ AP 日志中出现 `ComplexWarning`、`nan/inf`、或 FIRE 能量/力绝对值�
 
 **验证**：受控 SIGTERM 场景先完成 3/5，续算仅处理 2 个；损坏 `.res` 被隔离重算；完整套件 53 passed。
 
+## 12. `cryox benchmark --source csv` 元数据输入需要 MP 访问
+
+**症状**：对 `data/benchmark/CSPbenchmark/CSPbenchmark_test_data.csv` 运行 benchmark 时，如果未设置
+`MP_API_KEY`，会提示需要 MP 访问且不会生成输出 CSV。
+
+**根因**：该源文件只有 `material_id`、组成元数据、原子数和空间群等 10 列，没有内嵌 `cif_string`。元数据本身不足以
+计算真实的逐位点对称性，因此需要通过 `material_id`/formula 查询 MP 结构。
+
+**处置**：设置 `MP_API_KEY` 后直接使用含 `material_id`/formula 的元数据 CSV；程序会补齐 MP 结构并写出完整字段和
+`ref_{formula}.cif`。如果不允许联网，则继续使用已经生成的历史分级 CSV；benchmark 不再接受内嵌
+`formula,cif_string` 的本地结构 CSV。
+
+**验证**：元数据路径新增 fake-MP 单元测试；无 MP key 的失败路径已验证。原始元数据文件不会被原地修改。
+
+## 13. datasets reference 路径、重试和 CSV 空值异常
+
+**症状**：`cryox getref --csv input.csv` 默认输出的 `reference_cif` 可能多包含一层 CSV 目录名，按 CSV
+父目录解析后找不到实际 CIF；用户 CIF 含注释或排版差异时，相同输入的第二次 dataset 构建可能报
+`内容不同`；benchmark 元数据的空单元格可能变成字符串 `nan`。
+
+**证据**：定向复现中，getref 写入的路径与实际 CIF 相差一层临时目录；同一带注释 CIF 首次被原样复制，
+二次却与 `CifWriter` 文本比较；Pandas 读取空 `formula/source/material_id` 后的标量值为 `NaN`。
+
+**根因**：`_prepare_flat_rows()` 将 `reference_dir.parent` 当作 dataset 路径基准，随后又按 CSV 父目录解析；
+`_publish_reference()` 首次保留源文本、重试时使用规范化文本；benchmark 直接对 Pandas 标量执行 `str()`。
+
+**修复**：getref 以输入 CSV 父目录为唯一路径基准；reference 统一写入规范化 CIF，对已有 CIF 也先解析再规范化比较；
+benchmark 在 formula alias、source、material ID 和 reference 路径入口统一将 Pandas missing scalar 转为空字符串。
+
+**关联修正**：`build_dataset()` 在 reference 写入前检查已有输出；formula fallback 选中 MP 结构后使用真实 MP ID；
+旧下载脚本改为直接依赖 `datasets.mp/schema`。
+
+**验证**：回归用例覆盖上述场景；`compileall` 和五个无网络定向验证通过。当前环境未安装 `pytest`，
+尚未运行完整测试集。
+
+**剩余风险**：新发布 CIF 不保留源文件注释和排版；dataset references 整体目录仍不是事务性发布，这部分留待 P2。
+
 ## 通用诊断顺序
 
 1. 同时查看 Slurm 终态、AP 返回码、summary 状态和预期/实际文件数。
 2. 记录 hostname、array 精确 ID、线程环境、模型路径/哈希和关键 stdout/stderr。
 3. 用单候选或 `shard_size=1` 在不同节点做隔离复现，先排除输入和执行形状。
 4. 仅对可恢复状态重试；需要改模型、线程、shard 或科学参数时建立新 plan，并链接旧记录。
+
+## 14. Symmetrix 单结构启动等待和 24 小时中断（2026-10-20）
+
+计划 `cc13af8c51f0dc2b` 为避免 AP/Symmetrix 内存累积而使用 `process_chunk_size=1`，因此每个 100 结构
+shard 顺序启动 100 次 AP。`DyPb3`
+最近 chunk 的墙钟时间约 14–15 分钟，但 CPU 时间只有 15–20 秒，`ap.log` 中首个 `FIRE` 行通常在
+启动后约 14 分钟出现。运行环境还把所有 array element 的 `SYMMETRIX_JIT_CACHE` 指向固定节点本地
+目录，array 并发 20 时可能产生 JIT 初始化竞争；Kokkos 同时报告可用线程 1、请求线程 4。
+
+`607373_0` 的 `ErCo5` shard 在 walltime 到期后收到 SIGTERM，summary 保留为可恢复的 PARTIAL 状态。
+`process_chunk_size=1` 对高风险 formula 是必要的内存保护，不能全局替换为更大的 chunk。修复顺序是：先保持
+`process_chunk_size=1`，降低 array 并发到 4–8 并隔离 JIT 缓存；在脚本中设置
+`KOKKOS_NUM_THREADS`、`OMP_PROC_BIND` 和 `OMP_PLACES`；再将 JIT 缓存隔离到每个 array element 的节点本地目录，
+用首个 FIRE 时间、CPU 时间、MaxRSS 和缺失结果数验证效果。只有 MaxRSS 稳定的低风险 formula 才试用
+`process_chunk_size=5` 或更大值。完整分析和参数建议见仓库根目录的 `fix.md`。
+
+## 15. Symmetrix 模型缓存命中仍有重复导入开销（2026-10-30）
+
+**症状与证据**：`process_chunk_size=1` 时每结构首次 FIRE 前约等待 6.7 秒。函数计时表明，模型缓存已存在，
+`_symmetrix_model_file()` 仍花 3.3–3.7 秒导入 `symmetrix.extract_mace_data` 及其 Torch/MACE 依赖。
+
+**根因与修复**：AIRSSpy 在检查缓存存在性之前导入转换模块。将导入移至缓存缺失分支；补丁和离线安装说明见
+`patches/airsspy/README.md`。从现用提交的隔离源码构建 wheel 安装至 `.Structure-search`，不引入其他源码改动。
+
+**验证**：缓存与 ML runner 共 41 项、安装包缓存 7 项、项目 relaxation runner/CLI 回归 41 项测试通过。
+新进程实际缓存查询约 0.00044 秒，
+没有加载转换模块或 Torch/MACE。La3Cu3Bi4、40 原子、1 CPU、200 步前后各三次复测，结果文件逐字节一致；
+总耗时中位数 13.34 → 9.33 秒，首次 FIRE 前 6.70 → 3.49 秒，峰值 RSS 1318 → 657 MiB。
+详细产物位于 `reports/benchmarks/airsspy-cache-hit-20261030/`。
+
+**边界**：首次缓存缺失仍需转换；单候选复测均达到 200 步且未收敛，此数据比较的是相同优化工作量。
+未来重装 AIRSSpy 可能覆盖修复，应采用附带补丁的 wheel 或确认上游已修复；原始 wheel 可用于回滚。
+
+同日也修复了用户自改源码 `/home/taokuijun/airsspy` 中相同的导入顺序问题，保留原有改动；本地源码 41 项
+测试通过，缓存命中实测约 0.00052 秒且未加载转换依赖。以后从该源码构建的包将包含修复，说明见其
+`docs/performance/symmetrix-cache-hit-lazy-import.md`。

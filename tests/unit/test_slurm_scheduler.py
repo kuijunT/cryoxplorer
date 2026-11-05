@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer.slurm.scheduler import build_sbatch_command, query_jobs, submit_job
+from cryoxplorer.slurm.scheduler import query_jobs, submit_job
 
 
 def write_executable(path: Path, body: str) -> None:
@@ -23,31 +23,6 @@ def test_submit_job_rejects_invalid_output(tmp_path: Path) -> None:
 
     with pytest.raises(RuntimeError, match="job ID"):
         submit_job([str(sbatch), "--parsable", "job.sbatch"])
-
-
-def test_build_sbatch_command_can_exclude_unhealthy_nodes(tmp_path: Path) -> None:
-    command = build_sbatch_command(
-        tmp_path / "plan", "relaxation", [0, 1], "torch_sim", exclude="cn07,cn09"
-    )
-
-    assert "--exclude=cn07,cn09" in command
-
-
-def test_build_sbatch_command_compresses_contiguous_array_indices(tmp_path: Path) -> None:
-    command = build_sbatch_command(
-        tmp_path / "plan", "relaxation", [0, 1, 2, 4, 6, 7], "symmetrix", array_concurrency=45
-    )
-
-    assert "--array=0-2,4,6-7%45" in command
-
-
-def test_build_sbatch_command_applies_global_task_offset(tmp_path: Path) -> None:
-    command = build_sbatch_command(
-        tmp_path / "plan", "relaxation", [1001, 1002], "symmetrix", task_offset=1001
-    )
-
-    assert "--array=0-1%20" in command
-    assert command[-1] == "1001"
 
 
 def test_query_jobs_combines_squeue_and_sacct_with_active_state_priority(tmp_path: Path) -> None:

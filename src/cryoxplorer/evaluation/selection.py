@@ -3,16 +3,13 @@
 from __future__ import annotations
 
 import filecmp
-import json
-import math
 import shutil
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
 
-DEFAULT_STRUCTURES_ROOT = Path("data/airss_structures")
-DEFAULT_BACKEND = "symmetrix"
+from cryoxplorer.records import artifact_path, candidate_records, read_run
 
 
 @dataclass(frozen=True)
@@ -30,38 +27,20 @@ class RankedStructure:
         return self.enthalpy_ev / self.atom_count
 
 
-def select_lowest_energy_structures(
-    formula: str, n: int, structures_root: Path = DEFAULT_STRUCTURES_ROOT, backend: str = DEFAULT_BACKEND,
-    run_id: str | None = None
-) -> list[RankedStructure]:
-    """Return the lowest-enthalpy ``n`` converged structures for one formula.
-
-    AIRSS stores enthalpy in the RES ``TITL`` line. Ranking uses enthalpy per atom so candidates containing
-    different numbers of formula units remain comparable. Explicitly non-converged and archived ``fail/`` results
-    are excluded. When ``run_id`` is omitted, the most recently updated complete run is selected.
-    """
-    if not formula.strip():
-        raise ValueError("formula 不能为空。")
-    formula = formula.strip()
+def select_lowest_energy_structures(formula: str, n: int, run: Path) -> list[RankedStructure]:
+    """Rank verified converged commits from an explicit run, including a running/partial run."""
     if n < 1:
         raise ValueError("n 必须大于 0。")
-    run_dir = _resolve_run_dir(formula, structures_root, backend, run_id)
-    failed_ids = {path.stem for path in (run_dir / "fail").glob("*.cell")}
-    ranked = []
-    for result_path in sorted(run_dir.glob("*.res")):
-        if result_path.name == "packed.res" or result_path.stem in failed_ids:
-            continue
-        parsed = _parse_res_result(result_path)
-        if parsed is None:
-            continue
-        enthalpy, atom_count = parsed
-        ranked.append(RankedStructure(
-            candidate_id=result_path.stem, result_path=result_path.resolve(), enthalpy_ev=enthalpy,
-            atom_count=atom_count
-        ))
-    ranked.sort(key=lambda item: (item.enthalpy_per_atom_ev, item.candidate_id))
+    run = run.expanduser().resolve()
+    manifest = read_run(run)
+    if formula not in manifest["spec"]["formulas"]:
+        raise ValueError(f"Formula is not in run: {formula}")
+    ranked = [RankedStructure(row["candidate_id"], artifact_path(run / formula, row["result_path"]),
+                              row["energy_ev"], row["atom_count"])
+              for row in candidate_records(run / formula) if row["status"] == "CONVERGED"]
+    ranked.sort(key=lambda row: (row.enthalpy_per_atom_ev, row.candidate_id))
     if len(ranked) < n:
-        raise ValueError(f"{formula} 的有效收敛结果不足：需要 {n} 个，实际 {len(ranked)} 个（{run_dir}）。")
+        raise ValueError(f"{formula} 的有效收敛结果不足：需要 {n} 个，实际 {len(ranked)} 个。")
     return ranked[:n]
 
 
@@ -91,73 +70,3 @@ def copy_selected_structures(selected: Iterable[RankedStructure], destination: P
         if not target.exists():
             shutil.copy2(source, target)
     return [target.resolve() for _, target in copies]
-
-
-def _resolve_run_dir(formula: str, structures_root: Path, backend: str, run_id: str | None) -> Path:
-    backend_dir = structures_root.expanduser().resolve() / formula / "relax" / backend
-    if run_id is not None:
-        run_dir = backend_dir / run_id
-        if not run_dir.is_dir():
-            raise FileNotFoundError(f"找不到弛豫运行目录：{run_dir}")
-        _require_complete_run(run_dir)
-        return run_dir
-    if not backend_dir.is_dir():
-        raise FileNotFoundError(f"找不到后端弛豫目录：{backend_dir}")
-    complete_runs = []
-    for run_dir in backend_dir.iterdir():
-        if not run_dir.is_dir():
-            continue
-        try:
-            summary = _load_run_summary(run_dir)
-            summary_mtime = (run_dir / "summary.json").stat().st_mtime_ns
-        except (OSError, RuntimeError):
-            continue
-        if summary.get("status") == "COMPLETE":
-            complete_runs.append((summary_mtime, run_dir.name, run_dir))
-    if not complete_runs:
-        raise RuntimeError(f"{formula}/{backend} 没有完整的弛豫运行：{backend_dir}")
-    return max(complete_runs)[2]
-
-
-def _require_complete_run(run_dir: Path) -> None:
-    summary = _load_run_summary(run_dir)
-    if summary.get("status") != "COMPLETE":
-        raise RuntimeError(f"弛豫运行尚未完成：{run_dir}（status={summary.get('status')}）")
-
-
-def _load_run_summary(run_dir: Path) -> dict[str, object]:
-    summary_path = run_dir / "summary.json"
-    try:
-        summary = json.loads(summary_path.read_text(encoding="utf-8"))
-    except FileNotFoundError as error:
-        raise RuntimeError(f"弛豫运行缺少 summary.json：{run_dir}") from error
-    except (OSError, json.JSONDecodeError) as error:
-        raise RuntimeError(f"无法读取弛豫汇总：{summary_path}: {error}") from error
-    if not isinstance(summary, dict):
-        raise RuntimeError(f"弛豫汇总必须是 JSON 对象：{summary_path}")
-    return summary
-
-
-def _parse_res_result(result_path: Path) -> tuple[float, int] | None:
-    try:
-        lines = result_path.read_text(encoding="utf-8").splitlines()
-    except (OSError, UnicodeError):
-        return None
-    convergence = None
-    title = None
-    for line in lines:
-        tokens = line.split()
-        if tokens[:4] == ["REM", "ML", "Relax", "converged"] and len(tokens) == 5:
-            convergence = tokens[4].lower() == "true"
-        elif tokens[:1] == ["TITL"] and title is None:
-            title = tokens
-    if convergence is not True or title is None or len(title) < 8:
-        return None
-    try:
-        enthalpy = float(title[4])
-        atom_count = int(title[7])
-    except ValueError:
-        return None
-    if not math.isfinite(enthalpy) or atom_count < 1:
-        return None
-    return enthalpy, atom_count

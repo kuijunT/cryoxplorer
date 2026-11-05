@@ -12,6 +12,7 @@ heartbeat
 
 # Generated reports
 reports/slurm/
+reports/archive/slurm/
 reports/matching/
 
 # Test and temporary output

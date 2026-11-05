@@ -7,7 +7,13 @@ import os
 import sys
 from pathlib import Path
 
-from cryoxplorer.datasets.benchmark import DEFAULT_LEVELS, build_benchmark, fetch_from_mp, read_from_csv
+from cryoxplorer.datasets.benchmark import (
+    build_benchmark,
+    build_balanced_levels,
+    fetch_from_mp,
+    read_from_csv,
+)
+from cryoxplorer.datasets.mp import DEFAULT_MP_TIMEOUT
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -18,14 +24,21 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--output-dir", type=Path, default=Path("data/benchmark"), help="Root directory for benchmark datasets."
     )
-    parser.add_argument("--levels", nargs="+", default=list(DEFAULT_LEVELS), help="Difficulty levels to sample.")
+    parser.add_argument(
+        "--levels",
+        nargs="+",
+        default=None,
+        help="Difficulty levels to sample; omit this to create balanced L1/L3/L5/L8 files.",
+    )
     parser.add_argument("--per-level", type=int, default=200, help="Number of structures sampled from each level.")
     parser.add_argument("--seed", type=int, default=20260727, help="Random sampling seed.")
     parser.add_argument("--batch-size", type=int, default=250, help="Materials Project request batch size.")
     parser.add_argument("--symprec", type=float, default=0.01, help="Pymatgen symmetry tolerance.")
     parser.add_argument("--angle-tolerance", type=float, default=5.0, help="Pymatgen angle tolerance in degrees.")
     parser.add_argument("--limit", type=int, help="Only read the first N source structures.")
-    parser.add_argument("--timeout", type=int, default=180, help="Materials Project request timeout in seconds.")
+    parser.add_argument(
+        "--timeout", type=int, default=DEFAULT_MP_TIMEOUT, help="Materials Project request timeout in seconds."
+    )
     parser.add_argument("--overwrite", action="store_true", help="Overwrite existing manifest and changed CIF files.")
     parser.add_argument("--dry-run", action="store_true", help="Analyze and sample without writing output files.")
     return parser.parse_args(argv)
@@ -60,19 +73,32 @@ def main(argv: list[str] | None = None) -> int:
                 api_key=api_key, batch_size=args.batch_size, limit=args.limit, timeout=args.timeout
             )
         else:
-            dataframe = read_from_csv(args.input, limit=args.limit)
-        build_benchmark(
-            dataframe=dataframe,
-            dataset=args.dataset,
-            output_dir=args.output_dir,
-            selected_levels=args.levels,
-            n_per_level=args.per_level,
-            random_seed=args.seed,
-            symprec=args.symprec,
-            angle_tolerance=args.angle_tolerance,
-            overwrite=args.overwrite,
-            dry_run=args.dry_run,
-        )
+            dataframe = read_from_csv(
+                args.input, limit=args.limit, api_key=os.environ.get("MP_API_KEY"), timeout=args.timeout
+            )
+        if args.levels is None:
+            build_balanced_levels(
+                dataframe=dataframe,
+                dataset=args.dataset,
+                output_dir=args.output_dir,
+                symprec=args.symprec,
+                angle_tolerance=args.angle_tolerance,
+                overwrite=args.overwrite,
+                dry_run=args.dry_run,
+            )
+        else:
+            build_benchmark(
+                dataframe=dataframe,
+                dataset=args.dataset,
+                output_dir=args.output_dir,
+                selected_levels=args.levels,
+                n_per_level=args.per_level,
+                random_seed=args.seed,
+                symprec=args.symprec,
+                angle_tolerance=args.angle_tolerance,
+                overwrite=args.overwrite,
+                dry_run=args.dry_run,
+            )
     except (OSError, RuntimeError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

@@ -1,0 +1,2 @@
+﻿source,material_id,formula,reference_cif,difficulty,complexity_score,n_atoms,n_elements,n_inequivalent_sites,crystal_system
+CSPbenchmark,mp-2226,DyPd,/home/taokuijun/airss-benchmark/tests/CSPbenchmark_test/references/L4/ref_DyPd.cif,L4,7.754888,2,2,2,cubic

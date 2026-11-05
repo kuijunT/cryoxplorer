@@ -1,61 +1,211 @@
-"""Top-level command dispatcher for CryoXplorer."""
+"""CryoXplorer commands, loading scientific dependencies only for the chosen operation."""
 
 from __future__ import annotations
 
 import argparse
+import importlib
+import json
 import sys
-from collections.abc import Callable, Sequence
-from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
 
-from cryoxplorer.datasets.cli import main as benchmark_main
-from cryoxplorer.evaluation.matching_cli import main as match_main
-from cryoxplorer.evaluation.selection_cli import main as select_main
-from cryoxplorer.generation.cli import main as generate_main
-from cryoxplorer.relaxation.cli import main as relax_main
-from cryoxplorer.slurm.cli import main as slurm_main
-
-
-CommandMain = Callable[[list[str] | None], int]
-COMMANDS: dict[str, tuple[str, CommandMain]] = {
-    "benchmark": ("Build a benchmark dataset.", benchmark_main),
-    "generate": ("Generate candidate structures.", generate_main),
-    "relax": ("Relax generated structures.", relax_main),
-    "select": ("Select low-energy structures.", select_main),
-    "match": ("Match candidates against reference structures.", match_main),
-    "slurm": ("Plan and manage Slurm jobs.", slurm_main),
+COMMANDS = {
+    "run": ("Search to a success target or replay frozen candidates.", None),
+    "resume": ("Resume an existing immutable run.", None),
+    "status": ("Inspect candidate progress and scheduler state.", None),
+    "benchmark": ("Build a benchmark dataset.", "cryoxplorer.datasets.cli:main"),
+    "dataset": ("Build a validated input dataset.", "cryoxplorer.datasets.dataset_cli:main"),
+    "getref": ("Prepare reference structures.", "cryoxplorer.datasets.dataset_cli:getref_main"),
+    "select": ("Select converged structures from an explicit run.", "cryoxplorer.evaluation.selection_cli:main"),
+    "match": ("Match committed generation or converged relaxation structures against references.", "cryoxplorer.evaluation.matching_cli:main"),
 }
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="cryox", description="CryoXplorer crystal structure exploration toolkit.")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {_version()}")
-    subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
-    for name, (help_text, _) in COMMANDS.items():
-        subparsers.add_parser(name, add_help=False, help=help_text)
+def build_parser():
+    parser = argparse.ArgumentParser(prog="cryox", description="CryoXplorer structure search workflows")
+    parser.add_argument("--version", action="version", version="cryoxplorer 0.2.0")
+    subs = parser.add_subparsers(dest="command")
+    for name, (description, _) in COMMANDS.items():
+        subs.add_parser(name, add_help=False, help=description)
     return parser
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def _workflow_args(command, argv):
+    parser = argparse.ArgumentParser(prog=f"cryox {command}")
+    if command == "run":
+        from cryoxplorer.relaxation.config import PRESETS
+
+        inputs = parser.add_mutually_exclusive_group(required=True)
+        inputs.add_argument("--formula", action="append")
+        inputs.add_argument("--csv", type=Path, action="append")
+        parser.add_argument("--run-dir", type=Path, help="Control directory; defaults to OUTPUT/.workflow/ID")
+        parser.add_argument("--output-dir", type=Path, default=Path("data/airss_structures"),
+                            help="Public formula structure root (default: data/airss_structures)")
+        parser.add_argument("--seed-cell", type=Path, default=Path("ref_seed.cell"))
+        parser.add_argument("--input-candidates", type=Path)
+        parser.add_argument("--generate-only", action="store_true")
+        stopping = parser.add_mutually_exclusive_group()
+        stopping.add_argument("--target-successes", type=int)
+        stopping.add_argument("--stop-after-attempts", type=int)
+        parser.add_argument("--max-attempts", type=int, default=10000)
+        parser.add_argument("--chunk-size", type=int, default=1)
+        parser.add_argument("--candidate-timeout", type=float, default=600)
+        parser.add_argument("--time-budget-seconds", type=float)
+        parser.add_argument("--backend", choices=tuple(PRESETS), default="symmetrix")
+        parser.add_argument("--calculator")
+        parser.add_argument("--model", type=Path)
+        parser.add_argument("--optimizer", choices=("FIRE", "BFGS"), default="FIRE")
+        parser.add_argument("--fmax", type=float, default=0.1)
+        parser.add_argument("--max-iterations", type=int, default=200)
+        parser.add_argument("--pressure", type=float, default=0.001)
+        threads = parser.add_mutually_exclusive_group()
+        threads.add_argument("--omp-threads", type=int, default=None)
+        threads.add_argument("--auto-threads", action="store_true")
+        parser.add_argument("--mkl-threads", type=int, default=1)
+        parser.add_argument("--device", default="cpu")
+        parser.add_argument("--batch-size", type=int, default=1)
+        parser.add_argument("--keep-trajectories", action="store_true")
+        parser.add_argument("--ap-executable", default="ap")
+    else:
+        parser.add_argument("run_dir", type=Path)
+    if command in {"run", "resume"}:
+        parser.add_argument("--executor", choices=("local", "slurm"), default="local")
+        parser.add_argument("--workers", type=int, default=1)
+        parser.add_argument("--dry-run", action="store_true")
+        for option in ("partition", "account", "time", "mem", "gres", "exclude", "activate-script"):
+            parser.add_argument("--" + option)
+        parser.add_argument("--cpus-per-task", type=int)
+        parser.add_argument("--array-batch-size", type=int, default=1001)
+        parser.add_argument("--max-retries", type=int, default=2)
+        parser.add_argument("--sbatch", default="sbatch")
+    parser.add_argument("--squeue", default="squeue")
+    parser.add_argument("--sacct", default="sacct")
+    if command == "status":
+        parser.add_argument("--json", action="store_true")
+        parser.add_argument("--watch", action="store_true",
+                            help="Observe progress until stopped; Ctrl-C exits only watch")
+    parser.add_argument("--no-progress", action="store_true", help="Disable progress rendering")
+    args = parser.parse_args(argv)
+    if command == "status" and args.json and args.watch:
+        parser.error("--json and --watch cannot be combined")
+    return args
+
+
+def _workflow_main(command, argv):
+    from cryoxplorer.records import read_run
+    from cryoxplorer.slurm.status import status
+
+    args = _workflow_args(command, argv)
+    if command == "status":
+        if args.watch:
+            from cryoxplorer.progress import watch_status
+
+            return watch_status(args.run_dir, no_progress=args.no_progress, squeue=args.squeue, sacct=args.sacct)
+        state = status(args.run_dir, squeue=args.squeue, sacct=args.sacct)
+        if args.json:
+            print(json.dumps(state, ensure_ascii=False, indent=2))
+        else:
+            for task in state["tasks"]:
+                print(f"{task['formula']}: {task['status']} converged={task.get('converged', 0)} "
+                      f"attempted={task.get('attempted', 0)} reason={task.get('reason', '')}")
+        return 0
+    if args.workers < 1:
+        raise ValueError("workers must be positive")
+    scheduling = (args.partition, args.account, args.time, args.mem, args.gres, args.exclude,
+                  args.activate_script, args.cpus_per_task)
+    if args.executor == "local" and any(value is not None for value in scheduling):
+        raise ValueError("Scheduler resource options require --executor slurm")
+    slurm_options = None
+    if args.executor == "slurm":
+        from cryoxplorer.slurm.execution import SlurmOptions
+
+        slurm_options = SlurmOptions(
+            partition=args.partition, account=args.account, time_limit=args.time, memory=args.mem,
+            cpus_per_task=args.cpus_per_task, gres=args.gres, exclude=args.exclude,
+            activation_script=args.activate_script, array_batch_size=args.array_batch_size,
+            max_retries=args.max_retries, sbatch=args.sbatch, squeue=args.squeue, sacct=args.sacct,
+        )
+    if command == "run":
+        from cryoxplorer.relaxation.config import RelaxationConfig, get_relaxation_config
+        from cryoxplorer.workflow import RunOptions, prepare_run
+
+        if args.model is not None and args.calculator is not None:
+            raise ValueError("Specify model or calculator, not both")
+        settings = dict(optimizer=args.optimizer, fmax=args.fmax, max_iterations=args.max_iterations,
+                        pressure_gpa=args.pressure,
+                        omp_num_threads=args.omp_threads if args.omp_threads is not None else 1,
+                        mkl_num_threads=args.mkl_threads, device=args.device, batch_size=args.batch_size,
+                        keep=args.keep_trajectories)
+        config = (RelaxationConfig(args.backend, args.calculator, **settings) if args.calculator is not None
+                  else get_relaxation_config(
+                      args.backend, model=args.model.resolve() if args.model else None, **settings))
+        automatic = args.auto_threads
+        if automatic and args.executor == "slurm":
+            if args.cpus_per_task is None:
+                raise ValueError("Slurm auto-threads requires --cpus-per-task")
+            from dataclasses import replace
+
+            config = replace(config, omp_num_threads=args.cpus_per_task)
+            automatic = False
+        if slurm_options is not None and slurm_options.cpus_per_task is not None:
+            if slurm_options.cpus_per_task < max(config.omp_num_threads, config.mkl_num_threads):
+                raise ValueError("Slurm CPU allocation is smaller than the effective thread budget")
+        target = args.target_successes
+        if target is None and args.stop_after_attempts is None and not args.input_candidates and not args.generate_only:
+            target = 500
+        attempts = args.stop_after_attempts if args.stop_after_attempts is not None else args.max_attempts
+        options = RunOptions(target, attempts,
+                             args.chunk_size, args.candidate_timeout, args.time_budget_seconds)
+        root = prepare_run(
+            args.run_dir, config, options, formulas=args.formula, csv_paths=args.csv, seed_cell=args.seed_cell,
+            input_candidates=args.input_candidates, ap_executable=args.ap_executable,
+            generate_only=args.generate_only, workers=args.workers, auto_threads=automatic, output_dir=args.output_dir,
+        )
+        print(f"Prepared run: {root}", flush=True)
+        print(f"Structures: {read_run(root)['spec']['output_dir']}", flush=True)
+    else:
+        root = args.run_dir.expanduser().resolve()
+        record = read_run(root)
+        if record.get("imported"):
+            raise ValueError("Imported runs are read-only; create a replay run instead")
+    if args.executor == "slurm":
+        from cryoxplorer.slurm.execution import submit
+
+        submit(root, args.workers, slurm_options, dry_run=args.dry_run)
+        return 0
+    if args.dry_run:
+        print("Local preview only; no worker started")
+        return 0
+    from cryoxplorer.execution import execute_local
+
+    return 0 if execute_local(root, args.workers, no_progress=args.no_progress) else 1
+
+
+def main(argv=None):
     parser = build_parser()
     args, remaining = parser.parse_known_args(argv)
     if args.command is None:
         if remaining:
-            parser.error(f"unrecognized arguments: {' '.join(remaining)}")
+            parser.error(f"Unrecognized arguments: {' '.join(remaining)}")
         parser.print_help()
         return 0
-    original_prog = sys.argv[0]
     try:
-        sys.argv[0] = f"cryox {args.command}"
-        return COMMANDS[args.command][1](remaining)
-    finally:
-        sys.argv[0] = original_prog
-
-
-def _version() -> str:
-    try:
-        return version("cryoxplorer")
-    except PackageNotFoundError:
-        return "0.1.0"
+        _, target = COMMANDS[args.command]
+        if target is None:
+            return _workflow_main(args.command, remaining)
+        if callable(target):
+            return target(remaining)
+        module, function = target.split(":")
+        original_prog = sys.argv[0]
+        try:
+            sys.argv[0] = f"cryox {args.command}"
+            return getattr(importlib.import_module(module), function)(remaining)
+        finally:
+            sys.argv[0] = original_prog
+    except KeyboardInterrupt:
+        return 130
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

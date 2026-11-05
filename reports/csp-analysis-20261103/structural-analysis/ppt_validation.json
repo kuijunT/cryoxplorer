@@ -1,0 +1,57 @@
+{
+  "source": "/home/taokuijun/airss-benchmark/reports/csp-analysis-20261103/随机结构搜索结构总结_统一字体_补充第4页Relaxation结果.pptx",
+  "source_sha256": "caf78c28edb0077782d26eaf12adbca50722f86dd3e2ed488e28b1b56d16556f",
+  "output": "/home/taokuijun/airss-benchmark/reports/csp-analysis-20261103/随机结构搜索结构总结_完整统计分析.pptx",
+  "output_sha256": "7200c1f50eded7068fad67992ea70babeabdd0861f8db3446c2490536028c7ab",
+  "first_four_slides_and_all_shared_style_parts_byte_identical": true,
+  "changed_existing_parts": [
+    "[Content_Types].xml",
+    "docProps/app.xml",
+    "ppt/_rels/presentation.xml.rels",
+    "ppt/presentation.xml",
+    "ppt/slides/_rels/slide5.xml.rels",
+    "ppt/slides/slide5.xml"
+  ],
+  "total_pages": 8,
+  "analysis_pages": [
+    {
+      "page": 5,
+      "question": "四个等级的复杂度，具体差在哪里？",
+      "figure": "/home/taokuijun/airss-benchmark/reports/csp-analysis-20261103/structural-analysis/figures/01_level_complexity.png",
+      "figure_sha256": "0e931496209968ef3322ca821e5282fbbb4d0d77cdbcd1083e23c4edbb2b5686",
+      "text_boxes_checked": 9
+    },
+    {
+      "page": 6,
+      "question": "原子数较少的结构是否更容易匹配？同等级内仍支持这一关联",
+      "figure": "/home/taokuijun/airss-benchmark/reports/csp-analysis-20261103/structural-analysis/figures/02_atoms_and_associations.png",
+      "figure_sha256": "6fca4738636dc8f36a46e2728431a552014aa13510f74ba54777cffddf8202d0",
+      "text_boxes_checked": 9
+    },
+    {
+      "page": 7,
+      "question": "高对称性是否更容易匹配？参考特征与终态容差需要分开",
+      "figure": "/home/taokuijun/airss-benchmark/reports/csp-analysis-20261103/structural-analysis/figures/03_symmetry.png",
+      "figure_sha256": "daa459e12d4bd5b859086cc3a50cc50229504c7e355b7ae4b2adc77a3bb31f94",
+      "text_boxes_checked": 9
+    },
+    {
+      "page": 8,
+      "question": "弛豫新增的成功结构有什么特征？收益主要集中在中小原胞",
+      "figure": "/home/taokuijun/airss-benchmark/reports/csp-analysis-20261103/structural-analysis/figures/04_relaxation_groups.png",
+      "figure_sha256": "79f519bb0caeb70f3650144411d755987aafff1aec71ee33ec58e0e7bed0ac0d",
+      "text_boxes_checked": 9
+    }
+  ],
+  "native_text_fonts": {
+    "Chinese": "微软雅黑",
+    "Latin": "Times New Roman"
+  },
+  "figure_formats": [
+    "PNG",
+    "PDF"
+  ],
+  "zip_xml_and_relationships_checked": true,
+  "scientific_charts_visually_inspected": true,
+  "native_office_render_performed": false
+}

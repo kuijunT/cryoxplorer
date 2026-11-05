@@ -8,12 +8,28 @@ from pathlib import Path
 from typing import Iterator
 
 
+def lock_is_held(path: Path, *, shared: bool = False) -> bool:
+    """Inspect an existing advisory lock without creating a file."""
+    try:
+        with path.open("r", encoding="utf-8") as handle:
+            try:
+                fcntl.flock(handle.fileno(), (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    except FileNotFoundError:
+        pass
+    return False
+
+
 @contextmanager
-def file_lock(path: Path, blocking: bool = True) -> Iterator[None]:
+def file_lock(path: Path, blocking: bool = True, *, shared: bool = False) -> Iterator[None]:
     """Hold an advisory exclusive lock while preserving the lock file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as handle:
-        operation = fcntl.LOCK_EX if blocking else fcntl.LOCK_EX | fcntl.LOCK_NB
+        operation = fcntl.LOCK_SH if shared else fcntl.LOCK_EX
+        if not blocking:
+            operation |= fcntl.LOCK_NB
         try:
             fcntl.flock(handle.fileno(), operation)
         except BlockingIOError as error:

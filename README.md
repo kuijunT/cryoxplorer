@@ -25,6 +25,42 @@ cryox benchmark --source csv --input structures.csv --dataset local_bench --leve
 参考 CIF 按难度写入 `data/benchmark/<dataset>/references/<level>/`，对应的分级 CSV 写入
 `data/benchmark/<dataset>/csv/`。使用 `cryox benchmark --help` 查看全部参数。
 
+默认不指定 `--levels` 时，无论输入来源是 Materials Project 还是 CSV，都会保留分析后的全部有效结构，按
+`complexity_score` 从低到高尽可能平均分成 `L1.csv`、`L3.csv`、`L5.csv` 和 `L8.csv`。显式指定 `--levels` 后，
+才使用原有 L1-L8 百分位分级和 `--per-level` 抽样。
+
+`cryox benchmark` 支持两种输入：`--source mp` 从 Materials Project 全库获取，或 `--source csv` 读取包含
+`material_id`/`formula`（也可使用 `pretty_formula`）的元数据 CSV。CSV 模式会使用 `MP_API_KEY` 从 Materials Project
+补齐结构，再计算复杂度并输出完整字段：
+`source,material_id,formula,reference_cif,difficulty,complexity_score,n_atoms,n_elements,n_inequivalent_sites,crystal_system`。
+生成的参考结构命名为 `ref_<formula>.cif`。
+当一行包含有效 `material_id` 时优先精确查询；只有没有有效 MP ID 时才按 formula 查询。
+
+## 标准输入 dataset
+
+对于只包含 `formula`、`material_id` 或本地参考 CIF 的输入，推荐使用新的 Input Data Layer 构建标准
+`dataset.csv`。它会规范化化学式、补充结构 JSON 和 metadata，并在发布前验证 reference CIF：
+
+```bash
+cryox dataset build formulas.csv \
+  --output-dir data/datasets/my_dataset \
+  --reference-dir references
+```
+
+需要从 Materials Project 补齐缺失参考结构时，显式增加 `--from-mp` 并设置 `MP_API_KEY`：
+
+```bash
+export MP_API_KEY="<your-api-key>"
+cryox dataset build formulas.csv \
+  --output-dir data/datasets/my_dataset \
+  --reference-dir references \
+  --from-mp
+```
+
+`cryox getref --csv formulas.csv` 是直接给旧式 CSV 增加 `reference_cif` 列的轻量入口；它保留原地更新、
+`--output-csv`、`--output-dir` 和 `--missing-csv` 选项，适合迁移已有流程。新建 dataset 优先使用
+`cryox dataset build`，完成后可直接将 `dataset.csv` 传给 `cryox match`。
+
 已有包含 `formula` 的 benchmark CSV 时，可单独从 Materials Project 下载参考 CIF。CSV 中存在 MP
 `material_id` 时优先精确下载，否则选择该 formula 最低 `energy_above_hull` 的有序结构：
 
@@ -45,134 +81,253 @@ python scripts/download_mp_references.py \
   --missing-csv data/airss_structures_L1_1000/REF_STRUCTURE/missing.csv
 ```
 
-## AIRSS 候选生成
+## 统一 Workflow（0.2）
 
-`cryox generate` 为一个化学式创建冻结候选库，适合在 Slurm array 的每个任务中调用：
-
-```bash
-source /home/taokuijun/.Structure-search/bin/activate
-
-cryox generate \
-  --formula Ag3Rh \
-  --count 1000 \
-  --seed-cell ref_seed.cell \
-  --output-dir data/airss_structures
-```
-
-`--count` 表示要求的候选总数。已有候选数达到该值时命令成功跳过；已有但不足时命令报错，不会自动追加，避免重提
-Slurm 任务时静默改变已经开始使用的候选库。生成结构和原始结构分别保存在 `generation/` 和 `generation-orig/`。
-
-## AP 结构弛豫
-
-`cryox relax` 读取已经冻结在 `data/airss_structures/<formula>/generation/` 中的候选，并通过 `ap run relax`
-调用 torch-sim、普通 ASE calculator 或 Symmetrix。运行前先激活安装了 AP 和对应后端的环境：
+主任务是一个 formula 的“生成后立即弛豫”循环。只有完整、数值有效且明确标记收敛的结果才使成功数增加。
+达到成功目标后释放资源；达到尝试或时间预算但未达目标时标记 STOPPED，不能误报成功。
+DFT、训练和迭代生成的新接口不在本次实现范围内。
 
 ```bash
 source /home/taokuijun/.Structure-search/bin/activate
-python -m pip install -e .
 
-cryox relax \
-  --formula Ag3Rh
+# 新搜索：最多尝试 10000 个候选，取得 500 个收敛结果后停止。
+cryox run --csv dataset.csv --output-dir data/csp_csv/search-001 --run-dir runs/search-001 \
+  --seed-cell ref_seed.cell --target-successes 500 --max-attempts 10000 \
+  --workers 20 --omp-threads 1 --chunk-size 1
+
+# 同一运行可以在本地或 Slurm 恢复；计算参数不会被静默更改。
+cryox resume runs/search-001 --workers 20
+cryox status runs/search-001 --json
+
+# 冻结候选重放：同一内核，固定尝试预算，适用于公平比较。
+cryox run --formula Si --input-candidates data/csp_csv/L1_1000 \
+  --output-dir data/csp_csv/L1_1000 --run-dir runs/replay-001 --stop-after-attempts 1000 --workers 1
+
+# 以固定尝试预算生成候选，仍使用同一个 worker。
+cryox run --formula Si --generate-only --stop-after-attempts 1000 \
+  --seed-cell ref_seed.cell --output-dir data/csp_csv/candidates-001 --run-dir runs/candidates-001
+
+# Slurm：先预览，实际提交时去掉 --dry-run。
+cryox resume runs/search-001 --executor slurm --workers 20 \
+  --partition compute --cpus-per-task 1 --mem 4G --dry-run
 ```
 
-该最短命令使用内置的 CPU torch-sim 预设。选择其他内置预设时增加 `--backend ase` 或
-`--backend symmetrix`；`--calculator`、`--fmax`、`--batch-size` 等显式参数会覆盖预设。Python API 可通过
-`get_relaxation_config("torch_sim")`、`get_relaxation_config("ase")` 或 `get_relaxation_config("symmetrix")`
-取得同一份预设。
+默认使用 Symmetrix、FIRE、fmax=0.1、200 步、0.001 GPa。`--model` 可指定本地模型；
+`--calculator` 可指定完整 calculator，两者互斥。ASE/torch-sim preset 继续通过 `--backend` 显式选择。
+CUDA 仅允许本地 workers=1，Slurm 需要显式 `--gres`。`--batch-size` 是 torch-sim 重放时的进程内批大小上限。
 
-`cryox relax` 只执行显式给出的化学式；`cryox slurm` 可读取 benchmark CSV 并把去重后的化学式分配给 job array。
-`--batch-size` 是 torch-sim 进程内部的向量化批大小，`--max-workers` 是一次命令中同时运行的公式级 AP 进程数。
-CPU torch-sim 当前默认 `batch_size=4`。Slurm 还会按 `shard_size=100` 把单个 formula 的候选拆成独立 array task；
-ASE 和 Symmetrix 通过 shard 间多进程并行。
-每次运行的参数、输入哈希、日志和结果摘要保存在 `data/airss_structures/<formula>/relax/<backend>/<run_id>/`。
-默认只保留每个候选的 `.res` 结果；需要同时保留 `.extxyz`、`.traj` 和工作输入时增加 `--keep`。
+`--workers` 控制 formula 并发；`--omp-threads`、`--mkl-threads` 控制每任务线程数。
+CPU 槽位不重叠并尊重当前允许使用的逻辑 CPU 集合。`--auto-threads` 是显式自动分配选项；
+Slurm 使用该选项时必须指定 `--cpus-per-task`。恢复时修改并发数和 CPU 编号不改变已有冻结计算配置；自动线程仅在创建运行时解析。
 
-完成弛豫后，可按 AIRSS `TITL` 中的每原子焓选取同一 formula 最低的 `n` 个收敛结构：
+`--chunk-size` 控制一次 AP 调用最多处理的候选数，默认为 1，以退出进程的方式回收原生内存。
+AIRSS 搜索复用 `ap run search`，不分别启动 generation/relaxation 两套任务；`--nmax` 仍按尝试计数，
+成功目标由项目层验证。较大的 chunk 减少初始化开销，但需要先验证真实内存上限。
+`--candidate-timeout` 默认 600 秒/候选，`--time-budget-seconds` 可限制每公式累计运行时间。
+计数按候选 ID，不做晶体结构去重；500 个收敛结果不等于 500 种不同晶体。
 
-```python
-from pathlib import Path
+Symmetrix JIT 默认缓存于本机 `/tmp/cryoxplorer-<uid>/symmetrix-jit`，目录权限 0700；
+模型转换 JSON 仍位于运行的 `.cache/models`。显式设置 `SYMMETRIX_JIT_CACHE` 时必须选择支持
+原子不覆盖重命名的本地文件系统；启动 AP 前会检查该能力，NFS 不支持时立即给出路径和错误。
+缓存删除只会触发下次重新编译，不影响已提交结构。AP 启动日志记录实际 CPU 槽位及有效线程/缓存设置。
 
-from cryoxplorer.evaluation import select_lowest_energy_structures
+### 终端进度与只读监视
 
-selected = select_lowest_energy_structures(
-    "DyCu", 10, Path("data/airss_structures_L1_1000"), backend="symmetrix"
-)
-```
+本地 `run` / `resume` 在交互终端自动显示两个 Rich 进度条：完成的 formula 数、全部 formula 的累计进度。
+只生成按尝试预算计数（失败也消耗尝试），同时显示实际生成数；成功目标模式只按已收敛数推进。
+冻结重放按候选数量与尝试预算的较小值显示总量。正在运行的 formula 每 5 秒轮播一行，不为每个并发任务创建进度条。
+界面每秒刷新；速度使用最近约 30 秒的增量，恢复/接入前的历史数量不计入速度，剩余时间是粗略估计。
 
-返回的 `RankedStructure` 包含候选 ID、`.res` 路径、总焓、原子数和每原子焓。函数排除 `fail/` 和明确未收敛结果；
-有效结果不足 `n` 时会报错，不会静默缩减数量。
-
-也可以使用 `cryox select` 输出同样的筛选结果。`--formula` 同时是 `structures-root` 下的目录名；未指定
-`--run-id` 时选择 `summary.json` 状态为 `COMPLETE` 且最近更新的 run：
+当前已运行的任务也可以在另一个终端查看，无需重启：
 
 ```bash
-cryox select \
-  --formula DyCu \
-  --structures-root data/airss_structures_L1_1000 \
-  --backend symmetrix \
-  --top-n 10 \
-  --cp reports/selection/DyCu_symmetrix_top10/structures \
-  --output reports/selection/DyCu_symmetrix_top10.csv
+cryox status data/imported_runs/L5_1000/generation-run --watch
 ```
 
-省略 `--output` 时，CSV 写到标准输出。输出包含排名、候选 ID、`.res` 绝对路径、总焓、原子数和每原子焓。
-`--cp` 会把筛选出的 `.res` 复制到指定目录并保留原文件；同名同内容可以重复执行，同名不同内容会报错。
-使用 `cryox select --help` 查看目录约定、run 选择规则和全部参数。
+参数中的路径是启动时打印的 `Prepared run` 控制目录。`status --watch` 只读已有快照，Ctrl-C 只退出监视器，
+不向计算进程发送信号；全部任务进入终态后自动退出（全部 DONE 返回 0，有 FAILED/STOPPED 返回 1）。
+`--json` 与 `--watch` 互斥。普通 `status --json` 行为保持不变。
 
-## 结构匹配
+输出重定向时不输出终端控制符，开始、每 30 秒和结束各输出普通摘要；`--no-progress` 关闭进度显示。
+在本地 run/resume 中关闭后保留原有 formula 退出信息。AP 详细输出继续写入日志。
+监视每秒读取小型 progress.json，Slurm 调度查询最多每 10 秒一次；不扫描结构库、不启动 worker。
 
-`cryox match` 使用 Pymatgen `StructureMatcher` 将已弛豫的低焓候选与 benchmark 的参考 CIF 比较。它会先检查
-约化组成，再允许原胞、晶胞尺度和等价超胞变换，并报告 RMS/最大归一化位移。AIRSS `.res` 的扩展 CELL/SFAC 格式
-会被兼容解析。
+### 在脚本中配置
+
+弛豫已生成的 L5_1000 全部候选，使用独立脚本：
 
 ```bash
-cryox match \
-  --csv data/benchmark/CSPbenchmark/csv/L1.csv \
-  --structures-root data/airss_structures_L1_1000 \
-  --backend symmetrix \
-  --top-n 10 \
-  --output reports/matching/L1_symmetrix_top10.csv
+bash scripts/relax_L5_1000_local.sh
 ```
 
-可用 `--ltol`、`--stol` 和 `--angle-tolerance` 调整匹配阈值；CSV 中每个候选保留是否匹配、位移指标及不可匹配原因。
-默认会把匹配成功的候选 `.res` 复制到 `L1_symmetrix_top10_structures/<formula>/`，并在 CSV 的
-`saved_candidate_path` 列记录复制后的路径。可用 `--structures-output-dir PATH` 指定保存目录，或用
-`--no-save-structures` 关闭保存。输入 CSV 的 `reference_cif` 列必须指向实际参考 CIF；空值或 `无`
-会以一条明确的失败记录写入报告。结果 CSV 同目录还会生成 `success.csv` 和 `fail.csv`：按
-`(formula, reference_path)` 汇总 Top-N 候选，只要组内有一条 `is_match=True` 就写入 `success.csv`，否则写入
-`fail.csv`；两个文件都新增 `status` 列。可用 `--success-output` 和 `--fail-output` 自定义路径。
+脚本顶部可修改 CSV、候选/输出目录、模型、每公式尝试数、并发和线程、优化参数。
+默认每公式最多尝试 1000 个已有候选，不按收敛 500 个提前停止；输入不足时按已有数量结束，不补生成。
+默认 Symmetrix/FIRE、20 并发、OMP 2/MKL 1 线程、chunk=1、fmax=0.1、200 步、0.001 GPa、600 秒/结构。
+输入保留在 L5_1000，结果进入 `<formula>/relax/symmetrix/<run_id>/`，失败结构不算收敛成功。
+控制目录固定为 `data/imported_runs/L5_1000`，重复执行同一脚本自动续算。
+恢复时仅并发参数重新生效；若需更改线程、模型、预算或优化参数，修改脚本中的 RUN_DIR 创建新运行。
+加 `--dry-run` 可以预检并保存运行配置而不启动 worker；普通执行启用终端进度。
 
-## CSV 驱动的 Slurm 任务
+L8 对应脚本为 `bash scripts/relax_L8_1000_local.sh`，读取 `L8.csv`，
+INPUT_DIR/OUTPUT_DIR 均为 `data/csp_csv/L8_1000`，控制目录为 `data/imported_runs/L8_1000`。
+其余默认参数与 L5 脚本相同，可在顶部修改。
 
-`cryox slurm` 将一个或多个 benchmark CSV 固化为计划，使用 job array 提交任务，并合并
-`squeue`、`sacct` 和本地结果完整性：
+已完成的 L1/L3/L5/L8 统一将结构保存在 `data/csp_csv/L<等级>_1000/<formula>/`，
+弛豫/导入控制记录位于 `data/imported_runs/L<等级>_1000/`；L5/L8 的生成控制记录在其下的
+`generation-run/`。`cryox status`、`select` 和 `match --run` 使用控制目录。
+formula 下的 `relax/<backend>/<run_id>/run.json`、`summary.json` 与 `ap.log` 仍保留为结果元数据。
+结构根目录的 `.workflow` 只保留输出所有权等索引。此次整理不会改变其他新运行的 CLI 默认路径。
+迁移审计位于 `reports/archive/layout/20261102-unify/`；重复结构副本保留在
+`data/csp_csv/.layout-backup-20261102/`，没有删除实验数据。
+
+编辑 `scripts/run_local.sh` 开头的 FORMULAS/CSV_PATH、TARGET_SUCCESSES、MAX_ATTEMPTS、MAX_WORKERS、
+OMP_THREADS、MKL_THREADS、CHUNK_SIZE、OUTPUT_DIR 和 RUN_DIR，然后执行：
 
 ```bash
-cryox slurm plan \
-  --csv data/benchmark/crystal_bench_v1/csv/L1.csv \
-  --candidate-count 1000 \
-  --seed-cell ref_seed.cell \
-  --backend torch_sim \
-  --backend ase \
-  --backend symmetrix \
-  --batch-size torch_sim=4 \
-  --pressure-gpa symmetrix=0.001 \
-  --process-chunk-size symmetrix=10
-
-cryox slurm submit reports/slurm/<plan_id> --phase generation --array-concurrency 20 --dry-run
-cryox slurm submit reports/slurm/<plan_id> --phase generation --array-concurrency 20
-cryox slurm status reports/slurm/<plan_id>
-cryox slurm watch reports/slurm/<plan_id> --interval 10
-cryox slurm retry reports/slurm/<plan_id> --phase generation --max-retries 2 --dry-run
-cryox slurm retry reports/slurm/<plan_id> --phase generation --max-retries 2
-cryox slurm submit reports/slurm/<plan_id> --phase relaxation --all-backends \
-  --backend-concurrency torch_sim=40 --backend-concurrency ase=40 \
-  --backend-concurrency symmetrix=20 --cpus-per-task 1 --mem 8G --time 12:00:00 --dry-run
+bash scripts/run_local.sh
 ```
 
-建议先检查 `submit --dry-run` 输出和计划目录中的 `scripts/*.sbatch`，再真实提交。
-`retry` 只选择 `PREEMPTED`、`NODE_FAIL`、`BOOT_FAIL` 等可安全重试的任务；OOM、超时和普通程序失败不会被盲目重提。generation 先写入 `.staging/` 并在完整后原子发布；显式重试会保留失败 staging 或不完整 relaxation 目录。
-三后端正式提交、分片目录和恢复命令见 [三后端 Slurm 分片弛豫示例](docs/slurm-sharded-relaxation.md)。
+相同 RUN_DIR 已存在时脚本执行 resume。新搜索需要新的 OUTPUT_DIR/RUN_DIR；重放可以复用同一冻结候选库。
+旧 `relax_L1_1000_local.sh`、`relax_L3_1000_local.sh` 和旧阶段式 Slurm 示例已移除，避免误走另一条执行路径。
+
+### 结果与恢复
+
+`--output-dir` 指定结构根目录，默认为 `data/airss_structures`。`--run-dir` 只指定控制目录，
+不再决定结构位置；省略时自动使用 `<output-dir>/.workflow/<workflow_id>/`，CLI 会打印其完整路径。
+resume/status/select/match 使用这个明确的控制目录。
+
+```text
+<output-dir>/
+  <formula>/
+    <formula>.cell
+    generation/<native_id>.cell
+    generation-orig/<native_id>-orig.cell
+    relax/<backend>/<run_id>/
+      <native_id>.res               # 已校验收敛结果，保留原始 TITL
+      fail/<native_id>.{cell,res}    # 失败输入及可用输出
+      ap.log                        # 实时 AP 输出和批次耗时
+      run.json
+      summary.json
+      packed.res                    # 停止/完成时汇总已提交成功结果
+  .workflow/<workflow_id>/          # 或显式 --run-dir
+    run.json                       # 不可变参数、结构根目录、输入及模型哈希
+    inputs/
+    <formula>/
+      records/a00000001.json        # 原子提交依据；编号只是内部 attempt
+      progress.json                # 可重建缓存
+      worker.log
+      .work/                       # 当前批次与恢复映射
+```
+
+只生成时没有 relax 目录，AP 日志位于控制目录下的 `<formula>/generation.log`。
+文件沿用 AIRSS 名称（例如 `Si-261030-120000-abcdef.cell`），重放也保留输入名；不再改为 c00000001。
+`generation-orig` 保存原始输入备份。没有 tasks.tsv 或 chunk/shard 多层副本；extxyz/轨迹需显式 `--keep-trajectories`。
+run_id 创建后固定，不随生成数量变化。`summary.json` 的 goal_reached 只在达到成功目标时为 true，
+达到尝试预算不代表弛豫成功。新搜索拒绝已有 formula 目录；同名结构即使内容相同也不静默覆盖。
+显式重放可复用同一冻结候选库，文件内容必须与冻结哈希一致。
+
+worker 验证候选记录后重建进度，已提交候选不会重计；环境错误停止公式，普通不收敛不增加成功数。
+SIGTERM/SIGINT 转发给 AP 并保留完整结果，resume 会对未完成的原始候选补做弛豫。
+单结构可能仍有较高内存峰值；进程回收只限制跨候选的累积。日志中的 RSS 是采样值。
+
+### 筛选、匹配和历史数据迁移
+
+```bash
+cryox select --run runs/search-001 --formula Si --top-n 10 --output selected.csv
+cryox match --run runs/search-001 --csv dataset.csv --top-n 10 --output matches.csv
+
+# 历史数据只读导入：必须明确指定原始候选和所选旧结果目录。
+python scripts/import_legacy_run.py --formula Si \
+  --generation data/airss_structures/Si/generation \
+  --results data/airss_structures/Si/relax/symmetrix/OLD_RUN_ID \
+  --output runs/imported-Si
+```
+
+旧的 schema-1 `candidates/results/c000...` Workflow 不可直接 resume。先用原版本结束或恢复在途任务，
+确认本地/Slurm 作业均已停止，再复制到新的目录（不重新计算）：
+
+```bash
+python scripts/restore_workflow_layout.py runs/old-run --output-dir data/csp_csv/restored-run
+```
+
+迁移要求原始 native_id 和完整哈希，拒绝在途工作区、运行中的公式、未知/活跃的 Slurm 状态及重名覆盖。
+新目录为只读迁移副本，可 select/match，或作为新 replay 的输入；原目录不移动、不重命名。
+历史 importer 同样保留原始候选名，结构位于导入控制目录的 `structures/` 下。
+
+按整个等级批量导入旧结果，可提供明确的 formula → run ID JSON：
+
+```bash
+python scripts/import_legacy_run.py \
+  --source-root data/csp_csv/L1_1000 \
+  --run-map reports/archive/imports/legacy-L1-L3-20261102/L1-run-map.json \
+  --output data/imported_runs/L1_1000
+```
+
+每个等级生成一份 schema-2 只读运行，所有 formula 共用同一 `--run` 入口；不按修改时间选结果，不重新弛豫。
+候选与 RES 复制到新目录，原始名称和文件内容保留；已知失败但缺少/无效结果的结构记为 INVALID，
+无历史失败证据的结构只记 GENERATED，不推断成功。导入后逐公式核对原 summary 的尝试/收敛/失败数，
+不一致就拒绝发布整个等级。历史 run.json/summary.json 保存在 inputs/legacy 下。
+
+本次 L1/L3 的导入位置为 `data/imported_runs/L1_1000`、`data/imported_runs/L3_1000`。
+匹配用 CSV 副本位于 reports/archive/imports/legacy-L1-L3-20261102/*-matching.csv：formula 已规范化，
+原始写法保留在 original_formula，参考 CIF 路径仍指向原文件，原始 CSV 不变。
+完成导入后可执行以下 Top-1 匹配（导入命令不应对已有目标目录重复执行）：
+
+```bash
+cryox match --csv reports/archive/imports/legacy-L1-L3-20261102/L1-matching.csv \
+  --run data/imported_runs/L1_1000 --top-n 1 --output reports/matching/L1/top1/matches.csv
+cryox match --csv reports/archive/imports/legacy-L1-L3-20261102/L3-matching.csv \
+  --run data/imported_runs/L3_1000 --top-n 1 --output reports/matching/L3/top1/matches.csv
+```
+
+选择必须给出明确 run，不按修改时间猜测“最新”结果。运行中已提交的收敛结果也可查询；
+指定 `--structures-output-dir DIR` 即复制匹配成功的结构；省略此参数时只输出匹配报告。
+该参数接收目录路径，不接收布尔值；不再提供独立的保存开关。导入运行只能读取或作为新 replay 的输入；
+缺少明确收敛标记的历史输出不会被推断为成功。原数据不移动、不覆盖，模型来源不明时保留 unknown 标记。
+旧 Python 生成/弛豫 API、generate/relax/slurm 阶段 CLI 和旧 Slurm plan Schema 2/3/4 不再由运行时兼容。
+
+### 生成与弛豫结构匹配
+
+`cryox match` 通过显式 `--run` 的提交记录读取结构，不扫描其它运行或未提交文件；
+`--csv` 提供 `formula,reference_cif`，formula 使用项目统一规则规范化。
+
+| 参数 | 行为 |
+| --- | --- |
+| `--stage relax` | 默认；只匹配已收敛的弛豫终态 |
+| `--stage generation` | 匹配已提交的生成结构，包括后续未收敛候选的原始输入 |
+| `--stage both` | 分别匹配以上两阶段，使用同一 candidate_id 对应 |
+| `--top-n all` | 默认；匹配该阶段全部合格候选 |
+| `--top-n N` | 仅用于 `--stage relax`，按每原子焓选择最低 N 个；不足 N 个时记录为未知 |
+
+默认匹配数量已从 1 改为全部。要保持旧的 Top-1 行为，请显式加 `--top-n 1`。
+generation/both 不接受数值 Top-N；不新增收敛状态筛选参数，不纳入未收敛终态。
+
+```bash
+cryox match --csv data/benchmark/CSPbenchmark/csv/L1.csv \
+  --run data/imported_runs/L1_1000 --stage both \
+  --output reports/matching/20261103-L1-both/matches.csv \
+  --structures-output-dir reports/matching/20261103-L1-both/structures
+```
+
+所有 CSV 按 formula、reference、stage 连续分组，generation 在 relax 前；生成候选按 ID 排列，
+弛豫候选按每原子焓、ID 排列，不按候选交错输出两阶段。
+
+- `matches.csv`：候选明细，新增 `stage,relax_status,evaluation`；生成结构的能量留空。
+- `success.csv`、`fail.csv`：以 formula/reference/stage 为组，任一命中即该组成功；
+  分组文件保留组内全部候选，不仅包含命中的候选。
+- `formula_summary.csv`：相邻排列各 formula 的两阶段候选数、可评价数、命中/未命中数、异常数和状态。
+  有命中记 success；无命中且有异常或无可用候选记 unknown；全部完成评价且均未命中才记 fail。
+- 缺失、解析、完整性和匹配器异常的 `is_match` 留空，并记录原因；unknown 组不写入 fail.csv，
+  仍可从主表和汇总表追溯。
+- 命中结构复制到 `structures/generation/<formula>/*.cell` 或 `structures/relax/<formula>/*.res`，
+  保留 AIRSS 原名、拒绝覆盖不同内容；单阶段采用相同布局。省略目录参数则不复制。
+
+输出主表、成功分组、失败分组和汇总路径必须互不相同。可通过 `--success-output`、`--fail-output`
+改写分组文件位置，汇总固定在主表同目录。
+
+## 既有研究背景
+
+以下内容记录原始实验目标与方法背景，不作为 0.2 命令行接口说明。
 
 ## 1. 背景与目标
 

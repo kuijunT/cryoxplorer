@@ -1,0 +1,76 @@
+{
+  "sources_sha256": {
+    "/home/taokuijun/airss-benchmark/reports/csp-analysis-20261103/structural-analysis/formula_features.csv": "d13558577ed8f5a1b45cbfbf75c3fd08cf6ec83342178a5b3ae8d3cda9bf2c94",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/inputs/L1.csv": "375091efa40f8b53be57fd1de6a4c34ce4218fd28e623ae64165ef1a661e2d77",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/L1/formula_summary.csv": "597976017fe2630289bf8820c7bb0025afd43e2a653c83cbbef8bcdfd1124d30",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/inputs/L3.csv": "ade8e449d00aa822872d301e5b8140425b97612995e30700c2aaec32f2b91f47",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/L3/formula_summary.csv": "1321abd99f7c73d2c5e1a338b7daa78b64c20144372a0b242821c338e4726bb6",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/inputs/L5.csv": "322abcaa1413591b30af2e96fdb8b639015a54f546ec5ab71538caf30238da07",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/L5/formula_summary.csv": "6d50ad5a03dded4770997886db4d4f673e53c8bbc5c35e3ab6c322fba164a246",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/inputs/L8.csv": "9d51760bf2a47a25712dbe21477277061cfcf65bf8bd5c73786c31621e0f46fb",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/L8/formula_summary.csv": "75c5a001e5aca2981ef372c1fafbb0663926021ae51a2f14f40ca50df825d6cd"
+  },
+  "formula_stage_rows": 110,
+  "unique_successful_formulas": 75,
+  "stage_counts": [
+    {
+      "level": "L1",
+      "stage": "generation",
+      "successful_formulas": 24
+    },
+    {
+      "level": "L1",
+      "stage": "relax",
+      "successful_formulas": 42
+    },
+    {
+      "level": "L3",
+      "stage": "generation",
+      "successful_formulas": 10
+    },
+    {
+      "level": "L3",
+      "stage": "relax",
+      "successful_formulas": 25
+    },
+    {
+      "level": "L5",
+      "stage": "generation",
+      "successful_formulas": 1
+    },
+    {
+      "level": "L5",
+      "stage": "relax",
+      "successful_formulas": 7
+    },
+    {
+      "level": "L8",
+      "stage": "generation",
+      "successful_formulas": 0
+    },
+    {
+      "level": "L8",
+      "stage": "relax",
+      "successful_formulas": 1
+    }
+  ],
+  "missing_features": 0,
+  "formula_stage_duplicates": 0,
+  "figure_count": 8,
+  "formats": [
+    "PNG",
+    "PDF"
+  ],
+  "all_frequency_sums_checked": true,
+  "zero_success_distribution": "L8 generation: empty, percentages undefined, not missing",
+  "primary_atom_count": "input MP reference cell n_atoms from CSV; not candidate-cell or primitive atoms",
+  "inequivalent_sites": "CSV n_inequivalent_sites, not individual equivalent-atom multiplicities",
+  "ppt_modified": false,
+  "relax_display_labels": {
+    "L1": "L1",
+    "L3": "L2",
+    "L5": "L3",
+    "L8": "L4"
+  },
+  "relax_relabel_validation": "figures/relax/relabel_validation.json"
+}

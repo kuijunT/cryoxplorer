@@ -1,0 +1,38 @@
+{
+  "source_pptx": "/home/taokuijun/airss-benchmark/reports/csp-analysis-20261103/随机结构搜索结构总结_补充结构获取与复杂度_统一字体.pptx",
+  "source_sha256": "b750981b354eca679355477698ad6d279fa8f01f810bb9eb61d0ae1383ad0f6c",
+  "output_pptx": "/home/taokuijun/airss-benchmark/reports/csp-analysis-20261103/随机结构搜索结构总结_统一字体_补充第3页Generation结果.pptx",
+  "output_sha256": "fd0f5d84321b7d228c044792e90daa1af368308b64ce6bc15e43d85739b0894b",
+  "only_modified_part": [
+    "ppt/slides/slide3.xml"
+  ],
+  "all_other_pages_and_parts_unchanged": true,
+  "source_data_sha256": {
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/L1/matches.csv": "3383f293ca00c57079e6992d328bdeaadbf84efdbd0eefda7d9bc92662886e1b",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/inputs/L1.csv": "375091efa40f8b53be57fd1de6a4c34ce4218fd28e623ae64165ef1a661e2d77",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/L3/matches.csv": "8630ccfe9c980f13e702003716a0d675d2983e7090191be8993859dd5bdba55f",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/inputs/L3.csv": "ade8e449d00aa822872d301e5b8140425b97612995e30700c2aaec32f2b91f47",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/L5/matches.csv": "b73ce68b9d157e246abd3cbe6c5fcde5a678090292c61e3ef5af327c8287663b",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/inputs/L5.csv": "322abcaa1413591b30af2e96fdb8b639015a54f546ec5ab71538caf30238da07",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/L8/matches.csv": "37b687e1db5619ad1858157ad4df3f2a500f382fb79e8c3cf343da95bad99e82",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/inputs/L8.csv": "9d51760bf2a47a25712dbe21477277061cfcf65bf8bd5c73786c31621e0f46fb",
+    "/home/taokuijun/airss-benchmark/reports/matching/20261103-104209-L1-L3-L5-L8-both/summary.csv": "8f6b4fc1b744afa8b5aefa4cd442013aadfa4b088bcb99d787f90e8136342e49"
+  },
+  "stage": "generation",
+  "formula_total": 178,
+  "matched_formulas": 35,
+  "unknown_formulas": 0,
+  "evaluated_candidates": 178000,
+  "matched_candidates": 140,
+  "editable_native_table_checked": true,
+  "empty_case_panels": 3,
+  "structure_images_created": 0,
+  "fonts_checked": {
+    "chinese": "微软雅黑",
+    "latin": "Times New Roman"
+  },
+  "text_boxes_bounds_checked": 23,
+  "native_office_render_performed": false,
+  "shape_ids_unique": true,
+  "notes_file": "第3页_Generation结果_数据说明.md"
+}

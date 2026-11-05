@@ -1,0 +1,21 @@
+group,feature,n,median,q1,q3
+Direct,primitive_atoms,35,4.0,3.0,4.0
+Direct,elements,35,2.0,2.0,3.0
+Direct,inequivalent_sites,35,2.0,2.0,3.0
+Direct,symmetry_operations,35,24.0,24.0,48.0
+Direct,complexity_score,35,9.491853,8.491853,10.821928
+New after relax,primitive_atoms,40,5.0,4.0,6.25
+New after relax,elements,40,2.5,2.0,3.0
+New after relax,inequivalent_sites,40,3.0,2.0,3.0
+New after relax,symmetry_operations,40,16.0,15.0,24.0
+New after relax,complexity_score,40,11.196159,10.235766,12.084963
+Unknown,primitive_atoms,1,20.0,20.0,20.0
+Unknown,elements,1,4.0,4.0,4.0
+Unknown,inequivalent_sites,1,4.0,4.0,4.0
+Unknown,symmetry_operations,1,24.0,24.0,24.0
+Unknown,complexity_score,1,15.036174,15.036174,15.036174
+Unmatched,primitive_atoms,102,12.0,10.0,16.0
+Unmatched,elements,102,3.5,3.0,4.0
+Unmatched,inequivalent_sites,102,4.0,4.0,5.0
+Unmatched,symmetry_operations,102,16.0,8.0,24.0
+Unmatched,complexity_score,102,14.451211,13.308961499999999,15.748995749999999

@@ -61,25 +61,29 @@ def test_rejects_different_reduced_compositions(tmp_path: Path) -> None:
     assert reason == "reduced compositions differ"
 
 
-def test_matches_benchmark_and_writes_csv(tmp_path: Path) -> None:
+def test_matches_benchmark_and_writes_csv(tmp_path: Path, result_store) -> None:
     reference_path = tmp_path / "references" / "Si.cif"
     write_reference(reference_path)
-    run_dir = tmp_path / "structures" / "Si" / "relax" / "symmetrix" / "run-a"
-    write_res(run_dir / "Si-001.res")
-    (run_dir / "summary.json").write_text(json.dumps({"status": "COMPLETE"}), encoding="utf-8")
+    from cryoxplorer.records import commit_candidate
+    run = result_store()
+    raw = tmp_path / "candidate.cell"
+    raw.write_text("Si input")
+    res = tmp_path / "candidate.res"
+    write_res(res)
+    commit_candidate(run / "Si", 1, "CONVERGED", raw=raw, result=res)
     benchmark_path = tmp_path / "benchmark.csv"
     with benchmark_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=["formula", "reference_cif"])
         writer.writeheader()
         writer.writerow({"formula": "Si", "reference_cif": str(reference_path)})
 
-    results = match_benchmark_csv(benchmark_path, tmp_path / "structures")
+    results = match_benchmark_csv(benchmark_path, run)
     output_path = write_match_csv(results, tmp_path / "report.csv")
 
     assert len(results) == 1
-    assert results[0].candidate_id == "Si-001"
+    assert results[0].candidate_id == "candidate"
     assert results[0].is_match
-    assert "Si-001" in output_path.read_text(encoding="utf-8")
+    assert "candidate" in output_path.read_text(encoding="utf-8")
     assert "saved_candidate_path" in output_path.read_text(encoding="utf-8")
 
 
@@ -94,7 +98,7 @@ def test_saves_successful_candidates_and_records_saved_paths(tmp_path: Path) -> 
 
     saved = save_matched_structures(results, tmp_path / "saved")
 
-    assert saved[0].saved_candidate_path == (tmp_path / "saved" / "Si" / "Si-001.res").resolve()
+    assert saved[0].saved_candidate_path == (tmp_path / "saved" / "relax" / "Si" / "Si-001.res").resolve()
     assert saved[0].saved_candidate_path.is_file()
     assert saved[1].saved_candidate_path is None
 

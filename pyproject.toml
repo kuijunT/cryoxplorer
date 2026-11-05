@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cryoxplorer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Crystal structure generation, relaxation, screening, and matching toolkit"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["mp-api", "pandas", "pymatgen"]
+dependencies = ["ase", "mp-api", "pandas", "pymatgen", "rich"]
 
 [project.optional-dependencies]
 test = ["pytest"]
@@ -18,3 +18,6 @@ cryox = "cryoxplorer.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/integration"]

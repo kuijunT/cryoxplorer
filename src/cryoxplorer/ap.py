@@ -1,0 +1,201 @@
+"""Bound AP child processes; reuse AP science code and keep native memory out of workers."""
+
+from __future__ import annotations
+
+import json
+import ctypes
+import math
+import os
+import re
+import resource
+import signal
+import stat
+import tempfile
+import subprocess
+import time
+from pathlib import Path
+
+from cryoxplorer.records import now, write_json
+from cryoxplorer.relaxation.config import RelaxationConfig
+
+_ENVIRONMENT_FAILURE = re.compile(
+    r"ModuleNotFoundError|ImportError|MemoryError|PermissionError|out of memory|FileNotFoundError|"
+    r"UnpicklingError|PytorchStreamReader|JitPublicationUnsupported|_JitRequiredError"
+)
+
+
+def prepare_symmetrix_cache(environment: dict, work: Path) -> None:
+    """Keep executable JIT artifacts on a private local filesystem and fail before model loading."""
+    environment.setdefault("AIRSSPY_SYMMETRIX_CACHE", str(work.parent.parent / ".cache/models"))
+    explicit = "SYMMETRIX_JIT_CACHE" in environment
+    if not explicit:
+        base = Path("/tmp") / f"cryoxplorer-{os.getuid()}"
+        if base.is_symlink():
+            raise PermissionError("Local cache root cannot be a symlink")
+        base.mkdir(mode=0o700, exist_ok=True)
+        if base.stat().st_uid != os.getuid() or stat.S_IMODE(base.stat().st_mode) != 0o700:
+            raise PermissionError("Local cache root must be owned by this user with permissions 0700")
+        environment["SYMMETRIX_JIT_CACHE"] = str(base / "symmetrix-jit")
+    jit = Path(environment["SYMMETRIX_JIT_CACHE"]).expanduser().absolute()
+    if any(path.is_symlink() for path in (jit, *jit.parents)):
+        raise PermissionError("Symmetrix JIT cache cannot contain a symlink")
+    jit.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if jit.stat().st_uid != os.getuid() or stat.S_IMODE(jit.stat().st_mode) & 0o077:
+        raise PermissionError("Symmetrix JIT cache must be owned by this user with permissions 0700")
+    environment["SYMMETRIX_JIT_CACHE"] = str(jit)
+    Path(environment["AIRSSPY_SYMMETRIX_CACHE"]).mkdir(mode=0o700, parents=True, exist_ok=True)
+    # Symmetrix requires RENAME_NOREPLACE, which some NFS mounts do not implement.
+    libc = ctypes.CDLL(None, use_errno=True)
+    rename = libc.renameat2
+    rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    with tempfile.TemporaryDirectory(prefix=".publish-probe-", dir=jit) as temporary:
+        source, target = Path(temporary) / "source", Path(temporary) / "target"
+        source.mkdir()
+        if rename(-100, os.fsencode(source), -100, os.fsencode(target), 1) != 0:
+            code = ctypes.get_errno()
+            raise OSError(code, "Symmetrix JIT cache does not support atomic no-replace rename; "
+                          f"set SYMMETRIX_JIT_CACHE to a private local /tmp directory: {jit}")
+
+def command(record: dict, work: Path, operation: str, size: int) -> list[str]:
+    config = RelaxationConfig(**record["spec"]["relaxation"])
+    argv = [record["spec"]["ap_executable"], "run", operation]
+    if operation == "search":
+        batch = json.loads((work / "batch.json").read_text())
+        argv.extend(["--seed", batch["formula"], "--nmax", str(size), "--walltime-buffer", "0"])
+        if record["spec"]["mode"] == "generate":
+            return [*argv, "--build-only", "--keep", "--workdir", str(work)]
+    else:
+        argv.extend(["--cell", "inputs/*.cell"])
+    argv.extend(["--code", "ml", "--keep", "--workdir", str(work), *config.command_options()])
+    if operation == "relax" and config.backend == "torch_sim":
+        argv.extend(["--batch-size", str(min(size, config.batch_size))])
+    return argv
+
+
+def active_process(work: Path) -> bool:
+    try:
+        record = json.loads((work / "process.json").read_text())
+        proc = Path("/proc") / str(record["pid"])
+        token = proc.joinpath("stat").read_text().rsplit(")", 1)[1].split()[19]
+        return token == record["start_token"] and str(work).encode() in proc.joinpath("cmdline").read_bytes()
+    except (OSError, ValueError, KeyError):
+        return False
+
+
+def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, time_limit=None) -> dict:
+    config = RelaxationConfig(**record["spec"]["relaxation"])
+    argv = command(record, work, operation, size)
+    environment = config.environment()
+    if config.backend == "symmetrix":
+        prepare_symmetrix_cache(environment, work)
+    from cryoxplorer.records import artifact_path, formula_paths
+
+    log_path = (work.parent / "generation.log" if record["spec"]["mode"] == "generate"
+                else formula_paths(work.parent)[1] / "ap.log")
+    if record["spec"]["mode"] != "generate":
+        output, _ = formula_paths(work.parent)
+        artifact_path(work.parent, log_path.relative_to(output).as_posix())
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    begin = time.monotonic()
+    usage_start = resource.getrusage(resource.RUSAGE_CHILDREN)
+    timeout = record["spec"]["candidate_timeout"] * size
+    limited_by_budget = time_limit is not None and time_limit < timeout
+    timeout = min(timeout, time_limit) if time_limit is not None else timeout
+    reason = ""
+    interrupted = False
+    killed_at = None
+    peak_rss = 0
+    optimization_seen = False
+    with log_path.open("a", encoding="utf-8") as log:
+        runtime = {key: environment.get(key) for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "KOKKOS_NUM_THREADS",
+                   "OMP_PROC_BIND", "SYMMETRIX_JIT_CACHE", "AIRSSPY_SYMMETRIX_CACHE")}
+        log.write(json.dumps({"event": "ap_start", "at": now(), "command": argv,
+                              "cpu_affinity": sorted(os.sched_getaffinity(0)), "environment": runtime}) + "\n")
+        log.flush()
+        offset = log_path.stat().st_size
+        process = subprocess.Popen(argv, cwd=work, env=environment, stdout=log,
+                                   stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            token = Path(f"/proc/{process.pid}/stat").read_text().rsplit(")", 1)[1].split()[19]
+        except OSError:
+            token = ""
+        write_json(work / "process.json", {"pid": process.pid, "start_token": token})
+        try:
+            with log_path.open(encoding="utf-8", errors="replace") as reader:
+                reader.seek(offset)
+                pending = ""
+                while process.poll() is None:
+                    # Consume only newly written log bytes, never the whole growing run log.
+                    data = reader.read(65536)
+                    pending = (pending + data)[-131072:]
+                    if _ENVIRONMENT_FAILURE.search(pending):
+                        reason = "environment_error"
+                    for line in pending.splitlines():
+                        if line.startswith(("FIRE:", "BFGS:")):
+                            optimization_seen = True
+                            try:
+                                energy, force = map(float, line.split()[-2:])
+                                if not math.isfinite(energy) or not math.isfinite(force) or abs(force) > 1e6:
+                                    reason = "divergence"
+                            except ValueError:
+                                pass
+                    pending = pending.rsplit("\n", 1)[-1]
+                    if cancelled.is_set():
+                        reason, interrupted = "interrupted", True
+                    elif not reason and time.monotonic() - begin > timeout:
+                        reason = "time_budget" if limited_by_budget else "candidate_timeout"
+                        interrupted = limited_by_budget
+                    if reason and killed_at is None:
+                        try:
+                            os.killpg(process.pid, signal.SIGTERM)
+                        except ProcessLookupError:
+                            pass
+                        killed_at = time.monotonic()
+                    if killed_at is not None and time.monotonic() - killed_at > 5:
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    try:
+                        status = Path(f"/proc/{process.pid}/status").read_text()
+                        rss = int(next(line.split()[1] for line in status.splitlines() if line.startswith("VmRSS:")))
+                        peak_rss = max(peak_rss, rss)
+                    except (OSError, StopIteration):
+                        pass
+                    time.sleep(0.1)
+            returncode = process.wait()
+            # Very short-lived failures may exit before the first polling iteration.
+            with log_path.open(encoding="utf-8", errors="replace") as reader:
+                reader.seek(max(offset, log_path.stat().st_size - 131072))
+                tail = reader.read()
+            if _ENVIRONMENT_FAILURE.search(tail):
+                reason = "environment_error"
+            optimization_seen |= bool(re.search(r"^(?:FIRE|BFGS):", tail, re.MULTILINE))
+            # Some AP versions suppress calculator exceptions while still returning zero.
+            # Do not burn the attempt budget on an opaque failure before optimization began.
+            formula = json.loads((work / "batch.json").read_text())["formula"]
+            has_candidate = any(p.stem != formula for p in work.glob("*.cell"))
+            expected = ([p.stem for p in (work / "inputs").glob("*.cell")] if operation == "relax"
+                        else [p.name.removesuffix("-orig.cell") for p in work.glob("*-orig.cell")])
+            has_result = any((work / f"{name}.res").is_file() for name in expected)
+            if (not reason and returncode == 0 and record["spec"]["mode"] != "generate"
+                    and has_candidate and not optimization_seen and not has_result):
+                reason = "environment_error"
+                log.write("AP produced no optimization evidence or result; refusing silent retries.\n")
+        except BaseException:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+            raise
+        usage_end = resource.getrusage(resource.RUSAGE_CHILDREN)
+        cpu_seconds = usage_end.ru_utime + usage_end.ru_stime - usage_start.ru_utime - usage_start.ru_stime
+        outcome = {"returncode": returncode, "reason": reason, "interrupted": interrupted,
+                   "elapsed_seconds": round(time.monotonic() - begin, 6), "peak_rss_mb": peak_rss / 1024,
+                   "cpu_seconds": round(cpu_seconds, 6),
+                   "finished_at": now(), "log_offset": offset}
+        log.write(json.dumps({"event": "ap_end", **outcome}) + "\n")
+    write_json(work / "exit.json", outcome)
+    return outcome

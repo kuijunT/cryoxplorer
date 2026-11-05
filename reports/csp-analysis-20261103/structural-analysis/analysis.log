@@ -1,0 +1,44 @@
+Analyzing L1
+Analyzing L3
+Analyzing L5
+Analyzing L8
+     stage             feature   n  pooled_spearman  within_level_rank_correlation  stratified_permutation_p  bh_q_all_10_tests
+generation     primitive_atoms 178        -0.577845                      -0.355716                    0.0004           0.002000
+generation            elements 178        -0.312492                       0.174652                    0.0094           0.023500
+generation  inequivalent_sites 178        -0.437563                       0.034574                    0.6510           0.651000
+generation symmetry_operations 178         0.319855                       0.176109                    0.0170           0.034000
+generation    complexity_score 178        -0.538179                      -0.219855                    0.0036           0.012000
+     relax     primitive_atoms 177        -0.767876                      -0.556864                    0.0002           0.002000
+     relax            elements 177        -0.472077                       0.171699                    0.0332           0.047429
+     relax  inequivalent_sites 177        -0.650525                      -0.078617                    0.3450           0.383333
+     relax symmetry_operations 177         0.241256                      -0.094427                    0.2518           0.314750
+     relax    complexity_score 177        -0.714470                      -0.165111                    0.0292           0.047429
+       feature     category      stage  total  known_n  unknown_n  successful  rate_pct       ci_low   ci_high
+      atom_bin          2–4 generation     43       43          0          29 67.441860 5.251621e+01 79.506703
+      atom_bin          2–4      relax     43       43          0          42 97.674419 8.794101e+01 99.588291
+      atom_bin          5–8 generation     46       46          0           4  8.695652 3.433587e+00 20.324664
+      atom_bin          5–8      relax     46       46          0          26 56.521739 4.224743e+01 69.790737
+      atom_bin         9–12 generation     45       45          0           2  4.444444 1.227413e+00 14.827511
+      atom_bin         9–12      relax     45       45          0           7 15.555556 7.745423e+00 28.783909
+      atom_bin        13–24 generation     44       44          0           0  0.000000 0.000000e+00  8.029560
+      atom_bin        13–24      relax     44       43          1           0  0.000000 0.000000e+00  8.200980
+crystal_system        cubic generation     62       62          0          22 35.483871 2.474273e+01 47.918869
+crystal_system        cubic      relax     62       61          1          30 49.180328 3.706040e+01 61.397382
+crystal_system     trigonal generation     16       16          0           2 12.500000 3.497749e+00 36.022827
+crystal_system     trigonal      relax     16       16          0           5 31.250000 1.416464e+01 55.595644
+crystal_system   tetragonal generation     41       41          0           3  7.317073 2.519783e+00 19.427449
+crystal_system   tetragonal      relax     41       41          0          22 53.658537 3.874647e+01 67.943766
+crystal_system    hexagonal generation     26       26          0           8 30.769231 1.650132e+01 49.988258
+crystal_system    hexagonal      relax     26       26          0          14 53.846154 3.545794e+01 71.244146
+crystal_system orthorhombic generation     19       19          0           0  0.000000 0.000000e+00 16.817922
+crystal_system orthorhombic      relax     19       19          0           3 15.789474 5.520472e+00 37.565475
+crystal_system   monoclinic generation     12       12          0           0  0.000000 2.775558e-15 24.249401
+crystal_system   monoclinic      relax     12       12          0           1  8.333333 1.486509e+00 35.387991
+crystal_system    triclinic generation      2        2          0           0  0.000000 0.000000e+00 65.761977
+crystal_system    triclinic      relax      2        2          0           0  0.000000 0.000000e+00 65.761977
+       ops_bin           48 generation     42       42          0          15 35.714286 2.298919e+01 50.833634
+       ops_bin           48      relax     42       42          0          21 50.000000 3.552599e+01 64.474010
+       ops_bin        12–24 generation     93       93          0          20 21.505376 1.437502e+01 30.896352
+       ops_bin        12–24      relax     93       92          1          48 52.173913 4.208570e+01 62.087862
+       ops_bin           ≤8 generation     43       43          0           0  0.000000 0.000000e+00  8.200980
+       ops_bin           ≤8      relax     43       43          0           6 13.953488 6.555723e+00 27.263588

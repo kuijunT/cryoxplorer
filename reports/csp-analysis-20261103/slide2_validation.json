@@ -1,0 +1,23 @@
+{
+  "source_sha256": "2e46ad7393c75e1acfd46a2105a3a7d81bc8e52d6392c6913eb8c89c3972dad5",
+  "output_sha256": "d124b399a0a9505b887b3a568b2ec87e47e1a3e59b1a6209960c50b763b7f117",
+  "source_unchanged": true,
+  "modified_parts": [
+    "ppt/slides/slide2.xml"
+  ],
+  "slides": 5,
+  "editable_native_shapes": 28,
+  "shape_and_text_bounds_checked": true,
+  "all_package_xml_parses": true,
+  "native_office_render_performed": false,
+  "score_rows_checked": 178,
+  "level_counts": {
+    "L1": 45,
+    "L3": 45,
+    "L5": 44,
+    "L8": 44
+  },
+  "max_csv_score_rounding_error": 4.992788440461027e-07,
+  "shape_ids_unique": true,
+  "notes_file": "第2页_结构获取与复杂度_讲稿与依据.md"
+}

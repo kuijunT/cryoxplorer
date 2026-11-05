@@ -1,0 +1,15 @@
+             feature   n  minimum        q1    median        q3  maximum      mean
+             n_atoms 178 2.000000  5.000000  9.000000 12.750000     38.0  9.724719
+n_inequivalent_sites 178 2.000000  3.000000  4.000000  4.000000     15.0  3.662921
+          n_elements 178 2.000000  2.000000  3.000000  4.000000      4.0  3.000000
+     primitive_atoms 178 2.000000  5.000000  8.500000 12.000000     24.0  9.471910
+ symmetry_operations 178 1.000000 12.000000 16.000000 24.000000     48.0 22.370787
+    complexity_score 178 7.754888 10.821928 13.061819 14.813781     22.0 12.954851
+       feature        value  formula_count  percentage_of_all_formulas  total_formulas
+crystal_system        cubic             62                   34.831461             178
+crystal_system   tetragonal             41                   23.033708             178
+crystal_system    hexagonal             26                   14.606742             178
+crystal_system     trigonal             16                    8.988764             178
+crystal_system orthorhombic             19                   10.674157             178
+crystal_system   monoclinic             12                    6.741573             178
+crystal_system    triclinic              2                    1.123596             178

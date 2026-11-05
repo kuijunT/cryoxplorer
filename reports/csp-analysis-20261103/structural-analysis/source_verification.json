@@ -1,0 +1,1075 @@
+{
+  "candidate_stage_files_rehashed": 223008,
+  "formula_record_sets_verified": 178,
+  "all_unchanged_since_geometry_cache": true,
+  "formula_records": [
+    {
+      "level": "L1",
+      "formula": "GaCo",
+      "records": 1000,
+      "record_set_sha256": "bcaeb2b1600aa8889fe897a6d0252329e147fdde2cc0052caf87e253bc7f8002"
+    },
+    {
+      "level": "L1",
+      "formula": "ScCu",
+      "records": 1000,
+      "record_set_sha256": "1aa976d5b89f18386d66fef49a27a8fc8101c4b53ad239efe025002ecec9e6e6"
+    },
+    {
+      "level": "L1",
+      "formula": "DyPd",
+      "records": 1000,
+      "record_set_sha256": "257aa4a2a03a9e3caf42f4bc776ff9b8b5d537e623d3b81f45364e2d17841109"
+    },
+    {
+      "level": "L1",
+      "formula": "DyCu",
+      "records": 1000,
+      "record_set_sha256": "b27594a023be0356cd3050f2812b6e2e44f2c00b54155174a4458980a4760652"
+    },
+    {
+      "level": "L1",
+      "formula": "PaO",
+      "records": 1000,
+      "record_set_sha256": "b9869331da2748631ebe78064cdc0b6b6884a84d53c762d7534a18176fdf5080"
+    },
+    {
+      "level": "L1",
+      "formula": "YIr",
+      "records": 1000,
+      "record_set_sha256": "ea629b173114751c13a4e1d73e1acee52573604e7f554f851c886961cb26de7d"
+    },
+    {
+      "level": "L1",
+      "formula": "SmH2",
+      "records": 1000,
+      "record_set_sha256": "e7eb2ce1b5456226bef6f8b612289c64d1ec5fc3c75f214656efd7666a6599b8"
+    },
+    {
+      "level": "L1",
+      "formula": "Nb3Si",
+      "records": 1000,
+      "record_set_sha256": "2ebae357cbbdd020b77aae4ea1cd67b6117134bca4ac6df0cdb0ea260518b0fd"
+    },
+    {
+      "level": "L1",
+      "formula": "DyPb3",
+      "records": 1000,
+      "record_set_sha256": "55d2dc4079d67c4b34c5fae71c522ad650218b99f426606092dd30dd63bf0e9d"
+    },
+    {
+      "level": "L1",
+      "formula": "CePb3",
+      "records": 1000,
+      "record_set_sha256": "7e9667138c11583b14906b395fd05885363c118440be80e6fbdf4dc6aa8c4815"
+    },
+    {
+      "level": "L1",
+      "formula": "InHg",
+      "records": 1000,
+      "record_set_sha256": "a7b5059ab98221a2d6629b5ca01a941d9294961688248cba0f098a7fa84a4c7f"
+    },
+    {
+      "level": "L1",
+      "formula": "Ga2Cu",
+      "records": 1000,
+      "record_set_sha256": "0b611462864b7b9047d9fc82a2a46077c4a5c9dc1877ad2e7b1f9e92e3d0603b"
+    },
+    {
+      "level": "L1",
+      "formula": "YbGa2",
+      "records": 1000,
+      "record_set_sha256": "234f561e5b4de0ae1a083b73778f036e1e0eb03d7981b49506f5af8a396db1a3"
+    },
+    {
+      "level": "L1",
+      "formula": "BePd2",
+      "records": 1000,
+      "record_set_sha256": "814e2507e88d2ed71b7d4fa4c07128c467c78f8ae09d2650b45be5f8b0de6b08"
+    },
+    {
+      "level": "L1",
+      "formula": "PrC2",
+      "records": 1000,
+      "record_set_sha256": "2a8646cea43c0797281ff2451c4ab4df6acecb391c2268e8e8aa94e21c41d99e"
+    },
+    {
+      "level": "L1",
+      "formula": "CeGa2",
+      "records": 1000,
+      "record_set_sha256": "09dae142f8ce502a134b7e98f9ba53895227cca3baadee28db73cd986d44ff0e"
+    },
+    {
+      "level": "L1",
+      "formula": "TbCd2",
+      "records": 1000,
+      "record_set_sha256": "34cedba67d2550c65730f5bcb9ca32174995897e188a11fe495920f51f20e857"
+    },
+    {
+      "level": "L1",
+      "formula": "Ti2Cd",
+      "records": 1000,
+      "record_set_sha256": "068590bcb3aed1cf3886aa3acead64581a516e996d8b39ac797eab5a24cd8543"
+    },
+    {
+      "level": "L1",
+      "formula": "YHg2",
+      "records": 1000,
+      "record_set_sha256": "cf137c4c52eb1a413ade57eb5c7d8364c905419b1c3abe4075abd33e48b96e3c"
+    },
+    {
+      "level": "L1",
+      "formula": "U2Mo",
+      "records": 1000,
+      "record_set_sha256": "0a8966f80265ba74a351f21b3fdbe197c70598e1324ee39fadb748c2d748cbdd"
+    },
+    {
+      "level": "L1",
+      "formula": "LaF3",
+      "records": 1000,
+      "record_set_sha256": "b5d2d40e075f42c6d0f5bd1e91ed917a9fa95049916d7619728063bc22cb2b34"
+    },
+    {
+      "level": "L1",
+      "formula": "Cr3Ga",
+      "records": 1000,
+      "record_set_sha256": "bd1ecfdf63023eefe3f40473d9091f31d494fe655872f0f44ac52728aa963885"
+    },
+    {
+      "level": "L1",
+      "formula": "ZrHg",
+      "records": 1000,
+      "record_set_sha256": "6afe718fc61faeda68b262f920c505a3e9f5e37602b89191b2d458ae8f7179e5"
+    },
+    {
+      "level": "L1",
+      "formula": "MnBi",
+      "records": 1000,
+      "record_set_sha256": "d5a3080f447e5cf87fb74cbc1d96478b54c8be3f72fe3dcde7485b800b1a96b0"
+    },
+    {
+      "level": "L1",
+      "formula": "CoTe",
+      "records": 1000,
+      "record_set_sha256": "2733ac9fe5d8f831873a3e1a4a1d12e95a4f34e6ce26c5992f65c732c94d9468"
+    },
+    {
+      "level": "L1",
+      "formula": "GaP",
+      "records": 1000,
+      "record_set_sha256": "c5365241244559af67b798e009ba8d8efd844cdee00014d26989f5c03ad2144c"
+    },
+    {
+      "level": "L1",
+      "formula": "Tb4Al",
+      "records": 1000,
+      "record_set_sha256": "498ee7df7624a42d0cad703c2285a5bb183ef14a50cc479733a2dd76db73121c"
+    },
+    {
+      "level": "L1",
+      "formula": "ThB12",
+      "records": 1000,
+      "record_set_sha256": "03712f4df34c9116c6bae7d4d06b9ab8133010f2d1f1884d1be0a3e1f71444af"
+    },
+    {
+      "level": "L1",
+      "formula": "ThGa2",
+      "records": 1000,
+      "record_set_sha256": "eaa9be34b38284cd2d97b64eed37c3d29fba3721f8a126d481574bcb7edd5a16"
+    },
+    {
+      "level": "L1",
+      "formula": "NdGe2",
+      "records": 1000,
+      "record_set_sha256": "dabeea6b738040f4c30a8a8c7d63d0c2a7a8c0276643a3e2126d6ca83cb6fdd8"
+    },
+    {
+      "level": "L1",
+      "formula": "Th2Zn",
+      "records": 1000,
+      "record_set_sha256": "e6a3b27d1a90eaadd3d4bca6d8cfc7274ad976fb59da639c59b5cbe91ea2370a"
+    },
+    {
+      "level": "L1",
+      "formula": "Hf2Ni",
+      "records": 1000,
+      "record_set_sha256": "44e7c39e6e97b3fb7aeabf8adf5fc99ef9ca36283181ac4504b48bdf42b10662"
+    },
+    {
+      "level": "L1",
+      "formula": "TiGa3",
+      "records": 1000,
+      "record_set_sha256": "3c9134465990c42dfbe01c1ad5cf46a23465d3fd3c5599b0ce3a39e5799c9d61"
+    },
+    {
+      "level": "L1",
+      "formula": "ZrGa",
+      "records": 1000,
+      "record_set_sha256": "2dac4e7c4d8f791ee12555416114f9317179211a18d5013b1f8a2ffa7ec800eb"
+    },
+    {
+      "level": "L1",
+      "formula": "ReO3",
+      "records": 1000,
+      "record_set_sha256": "bed31eee239d6d4c7f56dbc43fce28d4f1ae2692b52e5ed1768d752fd46d5b2f"
+    },
+    {
+      "level": "L1",
+      "formula": "LiGaSi",
+      "records": 1000,
+      "record_set_sha256": "d396c30b1436a91a38625386ed832baef5674e3c20573124162cdf4b5980da78"
+    },
+    {
+      "level": "L1",
+      "formula": "SrGa4",
+      "records": 1000,
+      "record_set_sha256": "b8a8a008f89773c127765324b2a5ca88102999280464b21b4cad4cadc19cdee2"
+    },
+    {
+      "level": "L1",
+      "formula": "NaGa4",
+      "records": 1000,
+      "record_set_sha256": "c126005081f7d569c3c771f88b1320d8595af5a8461fa088e40afd09ae9faf13"
+    },
+    {
+      "level": "L1",
+      "formula": "SmFe5",
+      "records": 1000,
+      "record_set_sha256": "041680a429c5b806b886ef7de4647280bca792f253bbb209d5ae365b0d61405c"
+    },
+    {
+      "level": "L1",
+      "formula": "YbCu5",
+      "records": 1000,
+      "record_set_sha256": "6774372500239d394a1663e0a18889e1382437ce40850e521cd4c17b994a0d32"
+    },
+    {
+      "level": "L1",
+      "formula": "ErCo5",
+      "records": 1000,
+      "record_set_sha256": "99c2a565e7dd9e21f1e4cb0bf5ae65d060555596172e79a74e4c187e29e78289"
+    },
+    {
+      "level": "L1",
+      "formula": "HfCo2Sn",
+      "records": 1000,
+      "record_set_sha256": "77d69794e90f2e7a8ce57b5b92a00e696b1cb893223decfa8a54cee96202c546"
+    },
+    {
+      "level": "L1",
+      "formula": "InFeCo2",
+      "records": 1000,
+      "record_set_sha256": "e20e5d7bc3c27821700e116c539025af5e467b08176c283ffc3e8fe0d64820e5"
+    },
+    {
+      "level": "L1",
+      "formula": "TaGaCo2",
+      "records": 1000,
+      "record_set_sha256": "136b17e4390fc84ef99ec27175a82cf53e4d4d11f5cb9ccd43a5b1b8219125bc"
+    },
+    {
+      "level": "L1",
+      "formula": "LiMg2Ga",
+      "records": 1000,
+      "record_set_sha256": "305880d3f156b96d0f9d27abdcec84a03d42ab49849c6795e8f91acd54d38879"
+    },
+    {
+      "level": "L3",
+      "formula": "ErInCu2",
+      "records": 1000,
+      "record_set_sha256": "0a601dcca7e2ff8364efcab909fc3a0e49aa1a678034587011be4ce8100d3533"
+    },
+    {
+      "level": "L3",
+      "formula": "LuInCu2",
+      "records": 1000,
+      "record_set_sha256": "173676fff7338fec0ca348aab5945604e616bef354c14c7beb45a62ed8cf8e5b"
+    },
+    {
+      "level": "L3",
+      "formula": "LuSnPd2",
+      "records": 1000,
+      "record_set_sha256": "8f73812834540d32ad734e6d62fa8a47ef319b91218a169129a2c67f9ba4c2bb"
+    },
+    {
+      "level": "L3",
+      "formula": "Ge3N4",
+      "records": 1000,
+      "record_set_sha256": "609ef4bf6ac9b76e41c2ad7fc863fffb3adf574e5081187180c4c520e044e3a7"
+    },
+    {
+      "level": "L3",
+      "formula": "DyCu2",
+      "records": 1000,
+      "record_set_sha256": "2853bd662c0611173fd0aac3b1df5dec57415ebaf436343bde809397c4ce4507"
+    },
+    {
+      "level": "L3",
+      "formula": "Ga2Os",
+      "records": 1000,
+      "record_set_sha256": "94599ef37b22a644533b96598ba5d07d9deecdb89da1ab340fb916e15ea8635b"
+    },
+    {
+      "level": "L3",
+      "formula": "Ca3SnO",
+      "records": 1000,
+      "record_set_sha256": "060d01edca6a8a7c5e3d77e3880e69d9b2c94e214eeca9b509936c83eeb4f2c1"
+    },
+    {
+      "level": "L3",
+      "formula": "Mg3Au",
+      "records": 1000,
+      "record_set_sha256": "8813a56573ebf8e45f2cc060786f86fc4882593616134c42eb868b6b650d8924"
+    },
+    {
+      "level": "L3",
+      "formula": "ZrZnNi4",
+      "records": 1000,
+      "record_set_sha256": "80c5639937135a6012be7662292abf985f9359edafeca44baed65d56f8a43467"
+    },
+    {
+      "level": "L3",
+      "formula": "MgInCu4",
+      "records": 1000,
+      "record_set_sha256": "a82c035c5220669896c75cb1c9c536a827cfed30a133ec3d4a6961f6f5f1b7f3"
+    },
+    {
+      "level": "L3",
+      "formula": "MgCu4Sn",
+      "records": 1000,
+      "record_set_sha256": "d4c8f7b678d29d6a5ad3d410b394a21036e3dcdddf1f7c0c9b3bcc39c5200d5f"
+    },
+    {
+      "level": "L3",
+      "formula": "SnS",
+      "records": 1000,
+      "record_set_sha256": "6cd465ad748f6a217d7a2ba1733dc7089bafa4563c3ee7c6e991e2d3cb947a26"
+    },
+    {
+      "level": "L3",
+      "formula": "Na2CdPb",
+      "records": 1000,
+      "record_set_sha256": "34785de79d9d68395ab935c2f1de0c19eb3fe66fc25967133d27b26e17067ebc"
+    },
+    {
+      "level": "L3",
+      "formula": "Li2CuSn",
+      "records": 1000,
+      "record_set_sha256": "44ec6ab85ae0aa06a4ab311f9f76c6cedd33ea7c98d67dcf1303e2bdc7042a61"
+    },
+    {
+      "level": "L3",
+      "formula": "Sn4Pd",
+      "records": 1000,
+      "record_set_sha256": "eecb2f2d933e03b057279779b097003079ecbb6f814d0ee8913b6c41a74afbe9"
+    },
+    {
+      "level": "L3",
+      "formula": "Ta2Fe",
+      "records": 1000,
+      "record_set_sha256": "bc7f5d3b901af9796a57e5fa9b1fa599e3d6909a58fd0b7982281e8644243f8c"
+    },
+    {
+      "level": "L3",
+      "formula": "HfMn2",
+      "records": 1000,
+      "record_set_sha256": "9ea501e62050e383c4e9a01c85245115be361b9af52f38645ef8d57004f134b9"
+    },
+    {
+      "level": "L3",
+      "formula": "ZnCdPt2",
+      "records": 1000,
+      "record_set_sha256": "6c96b018ee5778f459e748693faa9333f1fb6edca74444fc92baaf3edc46d01b"
+    },
+    {
+      "level": "L3",
+      "formula": "SrGaCu2",
+      "records": 1000,
+      "record_set_sha256": "273a1108b84252063c01a05959e2d3b4bca91724205abd7e089b035d37b83d63"
+    },
+    {
+      "level": "L3",
+      "formula": "KErS2",
+      "records": 1000,
+      "record_set_sha256": "0772e1e1fb1dd1071738e47b09314e93a1f1ac740d0e04fc19cda760cce803ad"
+    },
+    {
+      "level": "L3",
+      "formula": "Ge2LuMn2",
+      "records": 1000,
+      "record_set_sha256": "59d5290bcbebfc3876179b9198135402292fdd64c7a06ff37812b529f8dcc3eb"
+    },
+    {
+      "level": "L3",
+      "formula": "Au2ErSi2",
+      "records": 1000,
+      "record_set_sha256": "b3d5bc2409b144c0a467d477d278d884290a4776be1980ab991d585e2932bc18"
+    },
+    {
+      "level": "L3",
+      "formula": "CeCu2Si2",
+      "records": 1000,
+      "record_set_sha256": "ee80dee4b698bc60b1ecc6cbb9ee5e1081af6b1aedb9f8e82abf9293d4cedcfe"
+    },
+    {
+      "level": "L3",
+      "formula": "CaCd2P2",
+      "records": 1000,
+      "record_set_sha256": "87513342b911c690e337854be588733e57849de4923c1053b1fc3f7b6d370b65"
+    },
+    {
+      "level": "L3",
+      "formula": "CoNiSn",
+      "records": 1000,
+      "record_set_sha256": "383acc2d08fa1709f9adffe967684c4ad70ac2855ac2db9af9af0e883ff0fa2c"
+    },
+    {
+      "level": "L3",
+      "formula": "YAl3",
+      "records": 1000,
+      "record_set_sha256": "1ed31c453043c551c294bc54412fd6445b17d0fdccea4dfc216124a3b7ad5edb"
+    },
+    {
+      "level": "L3",
+      "formula": "ErGa4Ti2",
+      "records": 1000,
+      "record_set_sha256": "b6aa4164d18e4a1e85bce5c8c6d4d088ffeec9d4583c837780fe9e8d0faa1b8a"
+    },
+    {
+      "level": "L3",
+      "formula": "Tm3Pt4",
+      "records": 1000,
+      "record_set_sha256": "d2a7b9079bc037451ebb6ce34fabc5abc65905ed107f3a9bea363798b0f14b25"
+    },
+    {
+      "level": "L3",
+      "formula": "SmPd3S4",
+      "records": 1000,
+      "record_set_sha256": "728ba9a35ad351eb406f3c4190249e4598784535b6926e0a57bde350e519cc5c"
+    },
+    {
+      "level": "L3",
+      "formula": "Rb3PrCl6",
+      "records": 1000,
+      "record_set_sha256": "7b13b227a95cac09711114f143d785e362223b7769506aba27d2a9965c654def"
+    },
+    {
+      "level": "L3",
+      "formula": "Ge4Rh",
+      "records": 1000,
+      "record_set_sha256": "37362775f24ac1b70548c8240025c8e82cb58eb0052ff30475f6a1a4e4861b4e"
+    },
+    {
+      "level": "L3",
+      "formula": "Eu3Au2",
+      "records": 1000,
+      "record_set_sha256": "69c8a5f0d2dbcec5bddb586c94d6f21a7828621bc998b1b23cbba68f009fc1c7"
+    },
+    {
+      "level": "L3",
+      "formula": "Co4NiSb12",
+      "records": 1000,
+      "record_set_sha256": "70eaeb8b8c89b5780fa24ba6c2c5106f669fd14f623c2252d91ab78aa753ecc9"
+    },
+    {
+      "level": "L3",
+      "formula": "CsUF6",
+      "records": 1000,
+      "record_set_sha256": "80a66b9c82e4f228be3825e5bb52f9e7df20a1d46513aee59ff3793bf93dbc24"
+    },
+    {
+      "level": "L3",
+      "formula": "SrNiSn3",
+      "records": 1000,
+      "record_set_sha256": "165ca968d20c0a19cfee4b3b336d889a0052e4c651e6259d57bbda04361fad6e"
+    },
+    {
+      "level": "L3",
+      "formula": "TaBe3",
+      "records": 1000,
+      "record_set_sha256": "a0d635e0a7f4b6c81c770092c1af82d92fd7801ac5037029238ef36437c31861"
+    },
+    {
+      "level": "L3",
+      "formula": "U3Sb4Ir3",
+      "records": 1000,
+      "record_set_sha256": "8cbc9cd7663a8a6e9b23be7a1914f8c007e730de66be5394f7d672b287f477aa"
+    },
+    {
+      "level": "L3",
+      "formula": "La3Cu3Bi4",
+      "records": 1000,
+      "record_set_sha256": "ffc36b23398c8d31887e8f16b33f7ad7fb0a81c4c1a2beefb22556ebe34cfe30"
+    },
+    {
+      "level": "L3",
+      "formula": "Er3Cu3Sb4",
+      "records": 1000,
+      "record_set_sha256": "7691208dd6f38e93023ffbd088f574db3678fa9e281ef36f1a618281782785bc"
+    },
+    {
+      "level": "L3",
+      "formula": "ZnCO3",
+      "records": 1000,
+      "record_set_sha256": "32327abe307a5a6f028a5897470af8769e3073978c76708425094e1ec78613fc"
+    },
+    {
+      "level": "L3",
+      "formula": "LiMgSnPt",
+      "records": 1000,
+      "record_set_sha256": "58b6047b1b9321b38f42fc88a5d7c8c79d7b42ca6bece8f4ab5f1e829be4ddb4"
+    },
+    {
+      "level": "L3",
+      "formula": "CrFeCoSi",
+      "records": 1000,
+      "record_set_sha256": "955028ac1692f54dc8a5fc0dcd2a1ad90497ce57b33f273c5ed1721e1dccd919"
+    },
+    {
+      "level": "L3",
+      "formula": "LiMgSnAu",
+      "records": 1000,
+      "record_set_sha256": "a68a73e8a34f2b7ffbb13483449a09b1ae0d1efc3271df77fd5a1141d2432162"
+    },
+    {
+      "level": "L3",
+      "formula": "ReB4",
+      "records": 1000,
+      "record_set_sha256": "f8525403cb263c19ce9c7901b5599c8f651fc5041cda2c4e95c661f0f97e19d7"
+    },
+    {
+      "level": "L3",
+      "formula": "Yb3Co",
+      "records": 1000,
+      "record_set_sha256": "aebad48fcae157b7be2d0a8c1cad490729eff03881b5bb213e9a71bbeff3ba8d"
+    },
+    {
+      "level": "L5",
+      "formula": "Pr3Ir",
+      "records": 1000,
+      "record_set_sha256": "fc23ad2664218f5c1a3a5ad801c9b856b3c4d023cb227ec49b6c15b369eac6a9"
+    },
+    {
+      "level": "L5",
+      "formula": "KBrF4",
+      "records": 1000,
+      "record_set_sha256": "6600edd9b7cc846e77c393aa5836b9069bf094ee793c6cf4296040512de07a15"
+    },
+    {
+      "level": "L5",
+      "formula": "NbPSe",
+      "records": 1000,
+      "record_set_sha256": "902ddde1d19ec5eeaf78053efb889ae6501fd22d3f0a87263321ecf3a483f40d"
+    },
+    {
+      "level": "L5",
+      "formula": "Ho4Ga12Ni",
+      "records": 1000,
+      "record_set_sha256": "2b1a5b9585e444f41cad3f8c3d946378fc17cf873cd95bab70735690c474d750"
+    },
+    {
+      "level": "L5",
+      "formula": "Lu4Ga12Ni",
+      "records": 1000,
+      "record_set_sha256": "cfee2a0144ae9e5811c19e8104d6681637127d2c06df4776d4e0a36788734cbe"
+    },
+    {
+      "level": "L5",
+      "formula": "Mn3Au",
+      "records": 1000,
+      "record_set_sha256": "b557d354e38b47684e23f1a8ad5451ca59073174cba0f6a620cffbc91c5e8cc8"
+    },
+    {
+      "level": "L5",
+      "formula": "YMgCu",
+      "records": 1000,
+      "record_set_sha256": "a7018c30263ad7314e81f16bca6654942cbdd9b5dc38a63daddcf9197ee4fbd5"
+    },
+    {
+      "level": "L5",
+      "formula": "LuAgPb",
+      "records": 1000,
+      "record_set_sha256": "75f71adc571856a6a592b2e72d296e5b6f3ca1baf4db79bbb18f5527336c3207"
+    },
+    {
+      "level": "L5",
+      "formula": "HoSnPt",
+      "records": 1000,
+      "record_set_sha256": "b4c85531ef6884da4611c238e3a3a0275ee836d343f5598b22ce1c16f33c6d2b"
+    },
+    {
+      "level": "L5",
+      "formula": "CaAgAs",
+      "records": 1000,
+      "record_set_sha256": "c6cabd7229b40f0e3f43a325e2834ea1dcb88e190f7e3eaabc49ef31d63899da"
+    },
+    {
+      "level": "L5",
+      "formula": "Al4Cu2O7",
+      "records": 1000,
+      "record_set_sha256": "c042ce978186cbeae823b6349df7cb85b720dd96859a534a46974fead20a5921"
+    },
+    {
+      "level": "L5",
+      "formula": "YMnO3",
+      "records": 1000,
+      "record_set_sha256": "e6d46edd8d1449ab50746589d4cb81db2a116815a5b9fe5b284d917efc456364"
+    },
+    {
+      "level": "L5",
+      "formula": "ZrTaNO",
+      "records": 1000,
+      "record_set_sha256": "660946bfb69c6971441cc99b742b993868777d1adba85bd1aa268b5165316004"
+    },
+    {
+      "level": "L5",
+      "formula": "Li2NiO2",
+      "records": 1000,
+      "record_set_sha256": "abf7260232f4e5a9c7620a9643a50c47ef96443af7a807b38a1293c910ebe235"
+    },
+    {
+      "level": "L5",
+      "formula": "Ba2PrSbO6",
+      "records": 1000,
+      "record_set_sha256": "a0c609f43ff4df3c2813ab28d5987b6d8f7025ef5687521e21ef999e3d7695da"
+    },
+    {
+      "level": "L5",
+      "formula": "NaPb2IO6",
+      "records": 1000,
+      "record_set_sha256": "ceae57f1cfd5f4b1f34cf7746e74153b0ea92ee6e98cb3297971ba034fb37a98"
+    },
+    {
+      "level": "L5",
+      "formula": "K2LiInF6",
+      "records": 1000,
+      "record_set_sha256": "abe7f135e8d7f4fefdc1773177b201db6fd0b37a6c52015590396ffa00a8aa98"
+    },
+    {
+      "level": "L5",
+      "formula": "K2LiCrF6",
+      "records": 1000,
+      "record_set_sha256": "395625a752d8fba887b65e02cdd18481a14de8908e765998a70ea50acfd505dd"
+    },
+    {
+      "level": "L5",
+      "formula": "Ba2YIrO6",
+      "records": 1000,
+      "record_set_sha256": "315bdf0e181c1b07f596807b7627893059f24b78d5368eefc8bc5637cd8d56c1"
+    },
+    {
+      "level": "L5",
+      "formula": "Sr2MgIrO6",
+      "records": 1000,
+      "record_set_sha256": "b65067986522ebd10959721fcc5f9ff354a77cd82a1a2d92f944d703ccd1d640"
+    },
+    {
+      "level": "L5",
+      "formula": "Ba2UNiO6",
+      "records": 1000,
+      "record_set_sha256": "7f43ee8f7cf75f5e95f205ae40d85a6ff81ab4a3c271a58ef74e3d7f50f4962c"
+    },
+    {
+      "level": "L5",
+      "formula": "Ba2YbNbO6",
+      "records": 1000,
+      "record_set_sha256": "110a4770deb2bd4e24e1c019fab12ab2fd5a1734db0e7a6fbf670821e38d5bae"
+    },
+    {
+      "level": "L5",
+      "formula": "K2NaAlH6",
+      "records": 1000,
+      "record_set_sha256": "e77ac8ef23365d8af89bf6e4dd225f7e66b63d8efe1e3543f418a58c5f16c893"
+    },
+    {
+      "level": "L5",
+      "formula": "Ba2ErSbO6",
+      "records": 1000,
+      "record_set_sha256": "fb528e9c1016a5cda7966a6fc626e44a64aac1a193ab4d9b1e7e00f969fe1e9c"
+    },
+    {
+      "level": "L5",
+      "formula": "Ba2YRuO6",
+      "records": 1000,
+      "record_set_sha256": "64083ccb62c7667f0f34dc6ec17124f961558d40be039a006a6682ae02262905"
+    },
+    {
+      "level": "L5",
+      "formula": "K2NaAlF6",
+      "records": 1000,
+      "record_set_sha256": "aecdbe0964fc0b2baff3110e6d2b845b92175c14334bfe9ac6ed53678b8bb3bc"
+    },
+    {
+      "level": "L5",
+      "formula": "K2NaInF6",
+      "records": 1000,
+      "record_set_sha256": "1bf1f04c064f3aa229f9ee95f800ddd9ab60c3b40e58f09e0ad421dd778d12f1"
+    },
+    {
+      "level": "L5",
+      "formula": "KRb2ScF6",
+      "records": 1000,
+      "record_set_sha256": "14617f19830667153b03ba90b10b7ecabca9d6785fe3e04301e10b2bc660c787"
+    },
+    {
+      "level": "L5",
+      "formula": "InPb2I5",
+      "records": 1000,
+      "record_set_sha256": "88012e6e5f768470c244895ae4fdbc3cdc66e6a7a72e8b60f5d0031e608456a7"
+    },
+    {
+      "level": "L5",
+      "formula": "CeCoSi2",
+      "records": 1000,
+      "record_set_sha256": "db207c37896373a642ede1dca5dafe50602a0555b4800bfa52f1f5e81a6b2200"
+    },
+    {
+      "level": "L5",
+      "formula": "La5AgPb3",
+      "records": 1000,
+      "record_set_sha256": "5f5ecdb590bbaeeabba2d98482660fb92270e7c6d0f95ddec27601557117dcdc"
+    },
+    {
+      "level": "L5",
+      "formula": "Zr5AlSb3",
+      "records": 1000,
+      "record_set_sha256": "cf9e366a4d39d89bb6977868e2072b2629f061e6c90d1bdcc8a608786ada28e3"
+    },
+    {
+      "level": "L5",
+      "formula": "CeAl2BRu2",
+      "records": 1000,
+      "record_set_sha256": "74381db262dd7c33bc128608f9cc82a1dba523b5f2adec04398fe69d1edccfca"
+    },
+    {
+      "level": "L5",
+      "formula": "GaSe4Ta4Te4",
+      "records": 1000,
+      "record_set_sha256": "a14893d5a7bccbff29ee2400d2000f6eecee34a90ae9faf50867dd7565807070"
+    },
+    {
+      "level": "L5",
+      "formula": "PrNi2B2C",
+      "records": 1000,
+      "record_set_sha256": "955dfae17d09e54b8889498a459a629ad009d396a24d8b131330e01c7ae06f47"
+    },
+    {
+      "level": "L5",
+      "formula": "CeCr2Si2C",
+      "records": 1000,
+      "record_set_sha256": "9f860e0d5236e25c10c953fe581f673db0c5e41c3bbdc31f46bf1b2c0647955a"
+    },
+    {
+      "level": "L5",
+      "formula": "LaB2Rh2C",
+      "records": 1000,
+      "record_set_sha256": "a34321c1498b536401d3f0c5b25af4353eb42cc50eb750da27fadd29c055bcab"
+    },
+    {
+      "level": "L5",
+      "formula": "B3Ba4N6Na",
+      "records": 1000,
+      "record_set_sha256": "60319ddc43c648c9955c598bd6d215b307bddc15860cb7a3d1aa35d8be18101d"
+    },
+    {
+      "level": "L5",
+      "formula": "SrCuSF",
+      "records": 1000,
+      "record_set_sha256": "af0fdcad262e957237742e1c52cdcd7a73dd83423c319d265e55d284d15e7c61"
+    },
+    {
+      "level": "L5",
+      "formula": "LaZnSbO",
+      "records": 1000,
+      "record_set_sha256": "eb6e7e2a783ed78482a0f24c1ce296f19f3f052a23aa29312b0ee017ad9d0029"
+    },
+    {
+      "level": "L5",
+      "formula": "BaCuTeF",
+      "records": 1000,
+      "record_set_sha256": "0d0b7533269c28a6b00159227265ededbf46c98515c7c16fe1c34433b289e5b5"
+    },
+    {
+      "level": "L5",
+      "formula": "LaMnSbO",
+      "records": 1000,
+      "record_set_sha256": "13d0e58f31733f12c5818f1d16f1797158df50acf6ec7670c5c620b8d51c6c87"
+    },
+    {
+      "level": "L5",
+      "formula": "SmFeAsO",
+      "records": 1000,
+      "record_set_sha256": "00d5b8bd557f3d389b7967c91903fe4370d6c9e15933bdd975f17e444d554f09"
+    },
+    {
+      "level": "L5",
+      "formula": "SrFeAsF",
+      "records": 1000,
+      "record_set_sha256": "3dce1854dbbe6249ce149c71338ff9727f2aba84991b1d13dbc8b7677cae8769"
+    },
+    {
+      "level": "L8",
+      "formula": "LaCuTeO",
+      "records": 1000,
+      "record_set_sha256": "4d848ab70e82497285d7ae2c1d93ef74a832285f1761164bc475e1bb55781df3"
+    },
+    {
+      "level": "L8",
+      "formula": "NdGa2Ni",
+      "records": 1000,
+      "record_set_sha256": "31f4bb63114f6779ab80cbf4d56dcb3a9eed603249a73444d2332e49bd754048"
+    },
+    {
+      "level": "L8",
+      "formula": "VCrO4",
+      "records": 1000,
+      "record_set_sha256": "eef73d3756f737d784ce7fe2b8e8adbb26b963082632d1464329aa13571e0f9a"
+    },
+    {
+      "level": "L8",
+      "formula": "CrTe4Au",
+      "records": 1000,
+      "record_set_sha256": "e71d56fb14f16f24c2851ae1b495f5e49717917a2b534f014b6b6c044470cc88"
+    },
+    {
+      "level": "L8",
+      "formula": "Cu3O12PrRu4",
+      "records": 1000,
+      "record_set_sha256": "1342b800e38ed4716ae40e1ab6065d2be4f5416fbe9af55584a20c5020232d08"
+    },
+    {
+      "level": "L8",
+      "formula": "Cu3Fe4HoO12",
+      "records": 1000,
+      "record_set_sha256": "033ec14f924cd244ce835e77a5f48fc67e0b30281ec6a2b1958dd5adf59aab89"
+    },
+    {
+      "level": "L8",
+      "formula": "CeCu3Mn4O12",
+      "records": 1000,
+      "record_set_sha256": "62c3e09caa53c4337c1a2f49ff8dc40a6f590be956ad0dbe48dc1ea84218c520"
+    },
+    {
+      "level": "L8",
+      "formula": "CaCu3O12Pt4",
+      "records": 1000,
+      "record_set_sha256": "9db8dea5cc202e8d266682dea88d52bb16b6abe556a21cb4fd0e24d0a042b580"
+    },
+    {
+      "level": "L8",
+      "formula": "Ba2SrTeO6",
+      "records": 1000,
+      "record_set_sha256": "1613e1e1bf380dd41d30b23f5e0e3c8f4d14fe2dfbeb3649e28b468447d962ed"
+    },
+    {
+      "level": "L8",
+      "formula": "Ba3ZnN2O",
+      "records": 1000,
+      "record_set_sha256": "d3d27f1bcfc4a89f0e27b19b85f6ee7f0bdab1d9d4e3aa73ff2777e2f67a747d"
+    },
+    {
+      "level": "L8",
+      "formula": "BeSiN2",
+      "records": 1000,
+      "record_set_sha256": "57a77c2431afe608244af77712a5d65484a5c4efdd3a88df9d342395f3b925df"
+    },
+    {
+      "level": "L8",
+      "formula": "PuSn2",
+      "records": 1000,
+      "record_set_sha256": "63214ef82b164d82feb79d7a6cfbc3949b5aa5d6f29edb0123b490d2903f1a0c"
+    },
+    {
+      "level": "L8",
+      "formula": "KAs4IO6",
+      "records": 1000,
+      "record_set_sha256": "7f4d6637be0e9c93a05578ae7db5ca94a50a23819c8fbf8df09b2ce002c97cf8"
+    },
+    {
+      "level": "L8",
+      "formula": "KLi6IrO6",
+      "records": 1000,
+      "record_set_sha256": "1f71e31ecf34572cbd6b18b9d7652cc6d1aca887c3206c631aad8933aed627f0"
+    },
+    {
+      "level": "L8",
+      "formula": "Ba2EuTaO6",
+      "records": 1000,
+      "record_set_sha256": "036f156dbe209f28e55356e214d1f94171c817fdfbe8194f3da4fe45e4e825a3"
+    },
+    {
+      "level": "L8",
+      "formula": "Tb5S7",
+      "records": 1000,
+      "record_set_sha256": "9016df46c785544e6553696a76a0d607809637c2d92cf814be36e28b61cf89f0"
+    },
+    {
+      "level": "L8",
+      "formula": "K3MnO4",
+      "records": 1000,
+      "record_set_sha256": "4e388abd6d7422e33123c75078964782ba2e4bd5ab74617fd65cfa8c450504f0"
+    },
+    {
+      "level": "L8",
+      "formula": "YbH3CN3",
+      "records": 1000,
+      "record_set_sha256": "edcdc9f7996398dfc048dd71d6bd14c9655e97156f41563440fd8ff7fcd81fa8"
+    },
+    {
+      "level": "L8",
+      "formula": "CdCsN3O6",
+      "records": 1000,
+      "record_set_sha256": "50c32ae0c1510727bcdf69aaf3788744baf748622f1737377c81907419fc6c76"
+    },
+    {
+      "level": "L8",
+      "formula": "Ce2SnS5",
+      "records": 1000,
+      "record_set_sha256": "5446f586f74433bd67aac4bea60667cb76b058886335f53b071da57a964ee857"
+    },
+    {
+      "level": "L8",
+      "formula": "SmTaO4",
+      "records": 1000,
+      "record_set_sha256": "a0271947286a5b261a9b7d6044e7763a7055f6cd0694241abccd610afbacf453"
+    },
+    {
+      "level": "L8",
+      "formula": "Co3F6O6Sb4",
+      "records": 1000,
+      "record_set_sha256": "5b9b13215c52e9dc802cba396f7137713b5a57fa399affb81ae5959d16c8e085"
+    },
+    {
+      "level": "L8",
+      "formula": "AgP2ScSe6",
+      "records": 1000,
+      "record_set_sha256": "cbe0a156260d9d531a2055531dbff0f3c99c54e71d345a5ac8dd4f4b9c182457"
+    },
+    {
+      "level": "L8",
+      "formula": "BaPrMn2O6",
+      "records": 1000,
+      "record_set_sha256": "3cbf54cb3079e1534a91c64d10915b4a99f3479b1f32e1973e7fd9a1d9812102"
+    },
+    {
+      "level": "L8",
+      "formula": "K3NaFeCl6",
+      "records": 1000,
+      "record_set_sha256": "5004d254bd8fc7f21025c8ca725175eceb7bb6b0a92f539763f383308604c3a4"
+    },
+    {
+      "level": "L8",
+      "formula": "Ba2Tl2CuO6",
+      "records": 1000,
+      "record_set_sha256": "9252d86f9b2c15d0e721d46c45ebeff47e6eae6aebe38e360449a9fea2a4355d"
+    },
+    {
+      "level": "L8",
+      "formula": "CaGe2Pt",
+      "records": 1000,
+      "record_set_sha256": "5f64ace5f7a2d237bb48fa70e6155c34a85f23f021e8f2f0425d844e942cd827"
+    },
+    {
+      "level": "L8",
+      "formula": "ZnSO4",
+      "records": 1000,
+      "record_set_sha256": "f0ed591b1433de31c3d37955d42ddf08460c69f4f0b917e053ad3f4cb33bf317"
+    },
+    {
+      "level": "L8",
+      "formula": "K2NaGaP2",
+      "records": 1000,
+      "record_set_sha256": "ba3021f3986215692b05ea046193871ad204a1d8cd04c0e4aab17602a5cf1423"
+    },
+    {
+      "level": "L8",
+      "formula": "BaNd2CoO5",
+      "records": 1000,
+      "record_set_sha256": "d6e8cef9b7dc41e317d6025de10c3cebeab4b95590e605ddc67ef19361c5a84f"
+    },
+    {
+      "level": "L8",
+      "formula": "Mg2BeB2Ir5",
+      "records": 1000,
+      "record_set_sha256": "5ec4e526f9cb1cebba2fbf89aac6f7182f9634a5a0a94de7dba99ef67046f995"
+    },
+    {
+      "level": "L8",
+      "formula": "Cu2SnSe3",
+      "records": 1000,
+      "record_set_sha256": "0d2690e1c336ae548e58410198ddc6679aec046c00a6080071649ddbb845ea3c"
+    },
+    {
+      "level": "L8",
+      "formula": "KCuCl3",
+      "records": 1000,
+      "record_set_sha256": "54d599518360ee7309c76faed04c91ce9cc2d87ad0fbe2f08f9a462372f48263"
+    },
+    {
+      "level": "L8",
+      "formula": "CaSeO3",
+      "records": 1000,
+      "record_set_sha256": "684b5b42e5f328758079d56fdc9381ac3d0fa2b1ae1537a04445307ae160b21d"
+    },
+    {
+      "level": "L8",
+      "formula": "Fe2Cu6SnS8",
+      "records": 1000,
+      "record_set_sha256": "79b45fef1bed2ef9a5f4470c91f47809f9a37b59ec136344af6add54019636b9"
+    },
+    {
+      "level": "L8",
+      "formula": "H2O4PRb",
+      "records": 1000,
+      "record_set_sha256": "48f6c32aeb8267645a5590393a919bfdc98ca4292e93eff95fc3f825007db18f"
+    },
+    {
+      "level": "L8",
+      "formula": "Ba2BiSbO6",
+      "records": 1000,
+      "record_set_sha256": "60d539ba596213974684ca591d3f6ecce74a871414a1e0fbf192e244a551d6fa"
+    },
+    {
+      "level": "L8",
+      "formula": "Cu2SiHgS4",
+      "records": 1000,
+      "record_set_sha256": "9a8d066749aca560959ad8d56097fff247f0fe8a9476b7901a28a8e469df302d"
+    },
+    {
+      "level": "L8",
+      "formula": "CeNbO4",
+      "records": 1000,
+      "record_set_sha256": "0f582ccd9ec0dfe6e1898dcefb6ab2cae4a3664c97b0489795bc4b59f657d705"
+    },
+    {
+      "level": "L8",
+      "formula": "Rb2TiOF5",
+      "records": 1000,
+      "record_set_sha256": "fd607f4132665f2d4b98e1dd7032a52b931ee931d96203b6678bcd5c263594c7"
+    },
+    {
+      "level": "L8",
+      "formula": "LuSeO3F",
+      "records": 1000,
+      "record_set_sha256": "7886bd9c51272e61b7c3916d19f35d04fbb318bf9d83d239e0b9ae9cbf2e8c0c"
+    },
+    {
+      "level": "L8",
+      "formula": "Sr2Bi2Se3O2",
+      "records": 1000,
+      "record_set_sha256": "b8d39fa65757a08285c5f426db050f294984b87a65f2cb75bd07b29254db2aa3"
+    },
+    {
+      "level": "L8",
+      "formula": "MgV4SnO12",
+      "records": 1000,
+      "record_set_sha256": "53d67882bce79af91d4fb3038079cbaab97a18f17a50c58dee936df25274b630"
+    },
+    {
+      "level": "L8",
+      "formula": "RbLi3S2O9",
+      "records": 1000,
+      "record_set_sha256": "f483605ca48f3682c6eb533dc9eee11598e40b4e9b010a51b2e5eb9826d70d8e"
+    }
+  ]
+}

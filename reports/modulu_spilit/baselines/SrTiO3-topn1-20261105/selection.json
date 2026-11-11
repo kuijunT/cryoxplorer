@@ -1,0 +1,8661 @@
+{
+  "anonymous_formula": "ABC3",
+  "matching_template_rows": 1669,
+  "ranked_unique_formulas": 1384,
+  "skipped_first_row": [
+    {
+      "rank": 1,
+      "formula": "Sr1Ti1O3",
+      "score": 0.0
+    }
+  ],
+  "formulas_after_original_first_row_skip": [
+    "Ba1Ti1O3",
+    "Ca1Ti1O3",
+    "Ba1Zr1O3",
+    "Ca1Zr1O3",
+    "Sr1Zr1O3",
+    "Ba1Hf1O3",
+    "Ca1Hf1O3",
+    "Mg1Zr1O3",
+    "Ba1Zr1Se3",
+    "Ba1Hf1S3",
+    "Mg1Ti1O3",
+    "Sr1Hf1O3",
+    "Ba1Nb1O3",
+    "Ba1Ta1O3",
+    "Ba1Al1O3",
+    "Ca1Ta1O3",
+    "Ba1Fe1O3",
+    "Ca1Sn1S3",
+    "Ca1Fe1O3",
+    "Ba1Mo1O3",
+    "Ba1Ni1O3",
+    "Ba1Cr1O3",
+    "Ba1Cu1O3",
+    "Ba1Si1O3",
+    "Ca1Mg1O3",
+    "Ba1Co1O3",
+    "Ca1Cu1O3",
+    "Ca1Si1O3",
+    "Ca1Co1O3",
+    "La1Zr1O3",
+    "Ba1Sn1O3",
+    "Ba1Sc1O3",
+    "Ba1Ir1O3",
+    "Ba1Zn1O3",
+    "Ba1Mn1O3",
+    "Ca1Sn1O3",
+    "Ca1Sc1O3",
+    "Ca1Ir1O3",
+    "Ba1Ru1O3",
+    "Ba1Pt1O3",
+    "Ca1Zn1O3",
+    "Ca1Mn1O3",
+    "Ca1Ru1O3",
+    "Ba1Pd1O3",
+    "Ba1Ca1O3",
+    "Ba1V1O3",
+    "Ba1Be1O3",
+    "Ca1Y1O3",
+    "Ca1V1O3",
+    "Mg1Al1O3",
+    "Ba1W1O3",
+    "Ba1Rh1O3",
+    "Ba1Au1O3",
+    "Ca1Be1O3",
+    "Ba1Pb1O3",
+    "Ba1Li1O3",
+    "Ba1C1O3",
+    "Ba1Th1O3",
+    "Ca1W1O3",
+    "Ca1Rh1O3",
+    "Eu1Zr1O3",
+    "Ba1Ge1O3",
+    "Ba1Bi1O3",
+    "Ba1B1O3",
+    "Ba1Yb1O3",
+    "Ba1Ce1O3",
+    "Ca1Ge1O3",
+    "Mg1Fe1O3",
+    "Ca1B1O3",
+    "Ca1La1O3",
+    "Ba1Er1O3",
+    "Gd1Zr1O3",
+    "Ba1Nd1O3",
+    "Ba1Os1O3",
+    "Mg1Mo1O3",
+    "Ba1Cd1O3",
+    "Ba1Eu1O3",
+    "Ba1Dy1O3",
+    "Ba1In1O3",
+    "Mg1Cr1O3",
+    "Ca1Os1O3",
+    "Ba1Re1O3",
+    "Ca1In1O3",
+    "Ba1Tb1O3",
+    "Ba1Pu1O3",
+    "Ba1Pr1O3",
+    "Ca1Ho1O3",
+    "Ba1Tl1O3",
+    "Mg1Cu1O3",
+    "Mg1Si1O3",
+    "Ba1Tm1O3",
+    "Mg1Co1O3",
+    "Ca1Hg1O3",
+    "Ba1Np1O3",
+    "Ba1Pa1O3",
+    "Ca1Tm1O3",
+    "Mg1Sn1O3",
+    "Mg1O1Sc3",
+    "Mg1Ir1O3",
+    "Mg1Zn1O3",
+    "Mg1Mn1O3",
+    "Mg1Ru1O3",
+    "Eu1Hf1O3",
+    "Ca1Tc1O3",
+    "Ca1Ni1H3",
+    "K1Zr1O3",
+    "Mg1V1O3",
+    "Mg1Be1O3",
+    "Mg1W1O3",
+    "Mg1Rh1O3",
+    "Mg1Pb1O3",
+    "Mg1Ge1O3",
+    "Mg1Bi1O3",
+    "Mg1B1O3",
+    "Pr1Hf1O3",
+    "Be1Cu1O3",
+    "Be1Si1O3",
+    "Mg1Os1O3",
+    "Ba1Li1H3",
+    "Mg1U1O3",
+    "Mg1In1O3",
+    "Mg1Re1O3",
+    "Ba1Ni1Sn3",
+    "Mg1Tl1O3",
+    "Be1Zn1O3",
+    "Mg1Ni1H3",
+    "Mg1Hg1O3",
+    "Be1Pt1O3",
+    "K1Hf1O3",
+    "Be1Pd1O3",
+    "Be1V1O3",
+    "Ba1Mg1In3",
+    "Be1Ga1O3",
+    "Be1Sb1O3",
+    "Be1Au1O3",
+    "Be1Ag1O3",
+    "Be1Pb1O3",
+    "Be1Ge1O3",
+    "Be1Bi1O3",
+    "Be1B1O3",
+    "Rb1Cu1S3",
+    "Ca1Tl1Cl3",
+    "Ba1Li1F3",
+    "Ba1Zn1In3",
+    "Mn1Nb1Se3",
+    "Be1Os1O3",
+    "Be1Cd1O3",
+    "Ba1Ge1Au3",
+    "Ca1B1Pd3",
+    "Ca1P1Pt3",
+    "Be1In1O3",
+    "Be1Re1O3",
+    "C1Mg1Sc3",
+    "Ca1Tl1F3",
+    "Au1Ba1Cd3",
+    "As1Ba1Pd3",
+    "Be1Hg1O3",
+    "Tl1Si1S3",
+    "Ba1Tl1In3",
+    "Sb1Mo1Se3",
+    "Mn1Ga1S3",
+    "Tl1Si1Se3",
+    "Al1Si1S3",
+    "Mg1Ag1F3",
+    "Tl1Si1Te3",
+    "Sm1Sb1Te3",
+    "Ga1Si1S3",
+    "Y1Sb1Te3",
+    "Np1Rb1S3",
+    "Pa1Rb1S3",
+    "Sm1Bi1Te3",
+    "Tl1Ge1S3",
+    "Y1Bi1Te3",
+    "K1Cu1S3",
+    "Al1Si1Te3",
+    "Mg1B1Pd3",
+    "Ga1Si1Se3",
+    "Zr1Bi1Se3",
+    "Sr1Nb1O3",
+    "Ga1Si1Te3",
+    "Pa1Rb1Se3",
+    "Bi1Sb1Te3",
+    "Mg1Tl1F3",
+    "In1Si1S3",
+    "Co1P1S3",
+    "Tl1Ge1Se3",
+    "Hg1Pb1S3",
+    "Lu1Bi1Te3",
+    "Al1Ge1S3",
+    "Ni1P1S3",
+    "Tl1Ge1Te3",
+    "Dy1Sb1Te3",
+    "Ga1Ge1S3",
+    "In1Si1Se3",
+    "Al1Ge1Se3",
+    "Ge1Pb1S3",
+    "Sr1Ta1O3",
+    "In1Si1Te3",
+    "Ho1Bi1Te3",
+    "Cs1Np1S3",
+    "Al1Ge1Te3",
+    "Sr1Al1O3",
+    "Rb1Nb1O3",
+    "Ga1Ge1Se3",
+    "Tb1Bi1Te3",
+    "Ga1Ge1Te3",
+    "Sn1H1S3",
+    "In1Ge1S3",
+    "La1Ta1O3",
+    "Rb1Ta1O3",
+    "Ge1Sb1Te3",
+    "La1Al1O3",
+    "Rb1Al1O3",
+    "In1Ge1Se3",
+    "La1Ti1O3",
+    "In1Bi1Se3",
+    "Tm1Bi1Te3",
+    "Na1Nb1O3",
+    "In1Ge1Te3",
+    "La1Fe1O3",
+    "K1Pa1S3",
+    "Rb1Fe1O3",
+    "Sr1Fe1O3",
+    "Sr1Al1H3",
+    "Eu1Nb1O3",
+    "Nd1Ta1O3",
+    "Rb1Mo1O3",
+    "Na1Ta1O3",
+    "La1Ni1O3",
+    "Na1Al1O3",
+    "Rb1Ni1O3",
+    "La1Cr1O3",
+    "Rb1Cr1O3",
+    "Sm1Fe1O3",
+    "Sr1Mo1O3",
+    "Mn1Al1O3",
+    "Eu1Al1O3",
+    "Zr1Al1O3",
+    "La1Mo1N3",
+    "Ce1Ta1O3",
+    "La1Mg1O3",
+    "Y1Fe1O3",
+    "Rb1Mg1O3",
+    "Yb1Nb1O3",
+    "Ce1Al1O3",
+    "La1Cu1O3",
+    "Th1Ta1N3",
+    "Rb1Cu1O3",
+    "Sr1Ni1O3",
+    "Na1Fe1O3",
+    "Sm1Ni1O3",
+    "Lu1Al1O3",
+    "Cs1Nb1O3",
+    "Sm1Ti1O3",
+    "Sm1Cr1O3",
+    "Y1Mo1O3",
+    "La1Co1O3",
+    "Rb1Fe1Cl3",
+    "Sr1Cr1O3",
+    "Gd1Al1O3",
+    "Yb1Ta1O3",
+    "Y1Ni1O3",
+    "Na1Mo1O3",
+    "Eu1Fe1O3",
+    "Yb1Al1O3",
+    "Pr1Nb1O3",
+    "Y1Cr1O3",
+    "Th1Mo1O3",
+    "Nd1Cr1O3",
+    "Na1Ni1O3",
+    "La1Sn1O3",
+    "La1Sc1O3",
+    "Ce1Fe1O3",
+    "Rb1Sn1O3",
+    "Cs1Ta1O3",
+    "Na1Cr1O3",
+    "Y1Ti1O3",
+    "Li1Al1O3",
+    "Rb1Ir1O3",
+    "Sm1Cu1O3",
+    "H1Mn1Ni3",
+    "Eu1Mo1O3",
+    "Al1H1Ti3",
+    "Sm1Si1O3",
+    "La1Zn1O3",
+    "Dy1Al1O3",
+    "U1Al1O3",
+    "La1Mn1O3",
+    "Nb1Fe1O3",
+    "Rb1Zn1O3",
+    "Rb1Mn1O3",
+    "Nd1Ti1O3",
+    "Eu1Ni1O3",
+    "Sm1Co1O3",
+    "Ti1Al1O3",
+    "Zr1Ni1O3",
+    "Nd1Mg1O3",
+    "Hf1Mg1O3",
+    "Sr1Mg1O3",
+    "Y1Cu1O3",
+    "Eu1Cr1O3",
+    "Al1O1Pr3",
+    "Rb1Ru1O3",
+    "Na1Mg1O3",
+    "La1Pt1O3",
+    "Y1Si1O3",
+    "Rb1Pt1O3",
+    "Rb1Ca1H3",
+    "Na1Ti1O3",
+    "Ce1Ni1O3",
+    "Ce1Cr1O3",
+    "Y1Co1O3",
+    "Yb1Ni1H3",
+    "Ta1Fe1O3",
+    "Bi1Mo1O3",
+    "Sr1Cu1O3",
+    "Na1Si1O3",
+    "Nd1Co1O3",
+    "Th1Cu1O3",
+    "Zn1Cu1O3",
+    "Rb1Pd1O3",
+    "Rb1Fe1F3",
+    "Eu1Mg1O3",
+    "Li1Fe1O3",
+    "Sc1Cu1O3",
+    "Rb1Y1O3",
+    "Li1Ni1H3",
+    "Na1Co1O3",
+    "Th1Si1O3",
+    "Zn1Si1O3",
+    "Rb1Ca1O3",
+    "La1V1O3",
+    "Sr1Si1O3",
+    "Sc1Si1O3",
+    "Rb1Sr1O3",
+    "Rb1V1O3",
+    "La1Be1O3",
+    "Rb1Ba1O3",
+    "Gd1Cr1O3",
+    "Eu1Cu1O3",
+    "Rb1Mn1Cl3",
+    "Rb1Be1O3",
+    "La1W1N3",
+    "Tl1Ni1O3",
+    "Y1Sn1O3",
+    "Sm1Mn1O3",
+    "Sc1Co1O3",
+    "Yb1Ni1O3",
+    "Eu1Si1O3",
+    "Zr1Si1O3",
+    "La1Ga1O3",
+    "Pr1Fe1O3",
+    "Sr1Co1O3",
+    "Yb1Cr1O3",
+    "Cs1Mo1O3",
+    "Ce1Cu1O3",
+    "Eu1Co1O3",
+    "Rb1Cr1F3",
+    "Rb1Sb1O3",
+    "Eu1Ti1O3",
+    "Rb1W1O3",
+    "Rb1Rh1O3",
+    "La1Ag1O3",
+    "Rb1Au1O3",
+    "La1Co1Si3",
+    "Rb1Pd1Cl3",
+    "K1Al1H3",
+    "Rb1Ag1O3",
+    "Al1H1Ni3",
+    "Zr1Ti1O3",
+    "La1Fe1Ge3",
+    "Y1Mn1O3",
+    "Li1Ni1O3",
+    "Er1Ta1O3",
+    "Rb1Sr1Cl3",
+    "Na1Be1H3",
+    "Zn1Sn1O3",
+    "Cd1Si1O3",
+    "Hf1Zn1O3",
+    "Cr1Mo1O3",
+    "Er1Al1O3",
+    "Li1Cr1O3",
+    "Sc1Sn1O3",
+    "Rb1Mg1F3",
+    "K1Nb1O3",
+    "Zn1Ir1O3",
+    "Lu1Si1O3",
+    "Na1Zn1O3",
+    "Rb1Li1O3",
+    "Gd1Cu1O3",
+    "Al1Fe1O3",
+    "Yb1Mg1O3",
+    "Rb1Cu1F3",
+    "Rb1Cu1Br3",
+    "Eu1Sn1O3",
+    "Rb1Ge1O3",
+    "Rb1Au1Cl3",
+    "Co1Mo1O3",
+    "Gd1Si1O3",
+    "Al1N1Pm3",
+    "Ce1Ti1O3",
+    "Rb1Ag1Cl3",
+    "Na1Ru1O3",
+    "Sm1V1O3",
+    "Rb1Bi1O3",
+    "Rb1B1O3",
+    "La1Ni1Ge3",
+    "Tl1Cu1O3",
+    "Rb1Yb1O3",
+    "La1Os1N3",
+    "Eu1Ir1O3",
+    "Sm1Be1O3",
+    "Rb1Pb1Cl3",
+    "Rb1Co1F3",
+    "Yb1Cu1O3",
+    "Gd1Co1O3",
+    "Pr1Cr1O3",
+    "Tl1Si1O3",
+    "Sm1Co1Si3",
+    "Pb1Au1O3",
+    "Rb1Cd1N3",
+    "Yb1Si1O3",
+    "Mn1Zn1O3",
+    "Cs1Mg1O3",
+    "Li1Mg1O3",
+    "Eu1Mn1O3",
+    "Al1Mo1O3",
+    "Tl1Cu1Cl3",
+    "Sm1Ga1O3",
+    "Zr1Zn1O3",
+    "Ni1Mo1O3",
+    "Cd1Sn1O3",
+    "Sm1Sb1O3",
+    "Y1V1O3",
+    "Sr1Sn1O3",
+    "Ga1Fe1O3",
+    "La1Re1N3",
+    "K1Ta1O3",
+    "Sr1Sc1O3",
+    "Na1Pd1O3",
+    "Rb1Sn1F3",
+    "Eu1Ru1O3",
+    "Rb1Sn1Br3",
+    "Cd1Ir1O3",
+    "Rb1Gd1O3",
+    "Sm1Ag1O3",
+    "Nd1Co1Si3",
+    "Nd1V1O3",
+    "La1Si1Pt3",
+    "K1Al1O3",
+    "Rb1Er1O3",
+    "Al1Ni1O3",
+    "N1Pb1Sc3",
+    "Ce1Mn1O3",
+    "Eu1Pt1O3",
+    "Nd1Be1O3",
+    "Na1Ca1O3",
+    "Hf1Be1O3",
+    "Cs1Cu1Cl3",
+    "Li1Si1O3",
+    "Th1Pd1O3",
+    "Dy1Cu1O3",
+    "Rb1Sm1O3",
+    "Eu1Cu1Si3",
+    "Na1Sr1O3",
+    "Sr1Ir1O3",
+    "Na1V1O3",
+    "Al1Cr1O3",
+    "Rb1Mn1F3",
+    "Al1O1Pm3",
+    "Rb1Na1O3",
+    "Na1Be1O3",
+    "Sc1Pd1O3",
+    "Th1Co1Si3",
+    "Si1Mo1O3",
+    "Y1Sb1O3",
+    "Ti1Cu1O3",
+    "U1Si1O3",
+    "La1Co1Ge3",
+    "Rb1Sn1I3",
+    "Y1W1O3",
+    "Cs1Ca1H3",
+    "Cr1Cu1O3",
+    "Rb1N1O3",
+    "Nd1Ga1O3",
+    "Na1Mg1F3",
+    "La1Be1Al3",
+    "Rb1Os1O3",
+    "Tl1Fe1F3",
+    "Pr1Cu1O3",
+    "Y1Ag1O3",
+    "Nd1Sb1O3",
+    "Sm1Ge1O3",
+    "Th1Be1O3",
+    "Cd1Ru1O3",
+    "Eu1Pd1O3",
+    "Yb1Sn1O3",
+    "La1Cd1O3",
+    "Sc1V1O3",
+    "Sr1Li1H3",
+    "Yb1Sc1O3",
+    "Rb1Cd1O3",
+    "Tb1Ni1O3",
+    "Np1Ta1O3",
+    "Rb1Eu1Cl3",
+    "K1Mg1H3",
+    "Na1W1O3",
+    "Rb1In1Cl3",
+    "Sr1Zn1O3",
+    "Ta1Sn1O3",
+    "Ce1Co1Si3",
+    "Rb1Pd1F3",
+    "Ga1Ni1O3",
+    "Np1Al1O3",
+    "Rb1Dy1O3",
+    "Ho1Cu1O3",
+    "Rb1U1O3",
+    "Eu1V1O3",
+    "Rb1Pd1Br3",
+    "Cs1Fe1F3",
+    "Cs1Sn1Cl3",
+    "Li1Sn1Cl3",
+    "Na1Ag1O3",
+    "Cd1N1Nd3",
+    "Pr1Co1O3",
+    "Ce1Fe1Ge3",
+    "Zn1Ga1O3",
+    "Hf1Pb1O3",
+    "Eu1Be1O3",
+    "Rb1In1O3",
+    "H1In1Ni3",
+    "Rb1Ca1F3",
+    "Sm1Si1Pt3",
+    "Fe1Sn1O3",
+    "Rb1Ca1Br3",
+    "Zr1Be1O3",
+    "Ga1O1Sc3",
+    "Rb1V1F3",
+    "Au1Rb1Sn3",
+    "Th1W1O3",
+    "Yb1Zn1O3",
+    "Ho1Si1O3",
+    "Zn1W1O3",
+    "Zn1Rh1O3",
+    "Cs1Sn1O3",
+    "Na1Pb1O3",
+    "Bi1Pt1O3",
+    "Zn1Au1O3",
+    "Rb1As1O3",
+    "Hf1Th1O3",
+    "Tl1Ni1F3",
+    "Y1Re1N3",
+    "Y1Bi1O3",
+    "Rb1Ho1O3",
+    "Ce1V1O3",
+    "H1In1Zr3",
+    "Cs1Mn1Cl3",
+    "Gd1Co1Si3",
+    "Nd1Ge1O3",
+    "Al1Cu1O3",
+    "Cs1Ir1O3",
+    "Rb1Re1O3",
+    "Na1Li1O3",
+    "Yb1Ti1O3",
+    "Cd1N1Sc3",
+    "Ta1Zn1O3",
+    "Eu1Ni1Ge3",
+    "Ce1Be1O3",
+    "Dy1Sn1O3",
+    "Eu1Mg1Ga3",
+    "Sm1Co1Ge3",
+    "Lu1Pd1O3",
+    "Eu1Sb1O3",
+    "Sr1Ru1O3",
+    "Nd1Bi1O3",
+    "Cs1Yb1H3",
+    "Eu1Si1Zn3",
+    "Hg1N1Sm3",
+    "Hf1B1O3",
+    "Li1Ti1Cl3",
+    "Rb1Au1F3",
+    "Na1Ge1O3",
+    "Eu1W1O3",
+    "Al1Si1O3",
+    "Nd1Si1Pt3",
+    "Rb1Ca1I3",
+    "Yb1Pt1O3",
+    "Rb1Au1Br3",
+    "Eu1Au1O3",
+    "Rb1Ag1F3",
+    "Rb1Tb1O3",
+    "Rb1Ag1Br3",
+    "U1Ir1O3",
+    "Ti1Sn1O3",
+    "Eu1Ag1O3",
+    "Na1Yb1O3",
+    "Tb1Mg1O3",
+    "Rb1Pb1F3",
+    "Lu1V1O3",
+    "Rb1Pu1O3",
+    "Rb1Pb1Br3",
+    "Sr1Pt1O3",
+    "Ce1Ga1O3",
+    "Al1Co1O3",
+    "Mn1Pb1O3",
+    "Zn1Ge1O3",
+    "Rb1Tl1O3",
+    "Eu1Pb1O3",
+    "H1Tl1Zr3",
+    "Rb1Tm1Cl3",
+    "Cs1Pd1Cl3",
+    "Sr1Ni1Sn3",
+    "Zr1Pb1O3",
+    "Th1B1O3",
+    "Nd1Co1Ge3",
+    "K1Cr1Cl3",
+    "Zn1Bi1O3",
+    "Zn1B1O3",
+    "Cs1Ru1O3",
+    "Li1Ru1O3",
+    "Hg1N1Nd3",
+    "Rb1Ge1Br3",
+    "Tb1Cu1O3",
+    "Rb1Te1O3",
+    "N1Pb1Pr3",
+    "Co1Sn1O3",
+    "Ag1Rb1Sn3",
+    "Tl1Cu1F3",
+    "Sc1Bi1O3",
+    "Rb1Yb1F3",
+    "Yb1Pd1O3",
+    "Cs1Ca1Cl3",
+    "Gd1Be1O3",
+    "K1Mo1O3",
+    "Ti1Zn1O3",
+    "Cs1Sr1Cl3",
+    "Rb1Cl1O3",
+    "Ho1Sn1O3",
+    "Cd1Rh1O3",
+    "Lu1Ga1O3",
+    "Tb1Si1O3",
+    "Eu1Ge1O3",
+    "Rb1Hg1O3",
+    "Cs1Mg1F3",
+    "Pr1Mn1O3",
+    "Mn1Bi1O3",
+    "Mn1B1O3",
+    "Na1Ti1F3",
+    "Tl1Co1F3",
+    "Lu1Rh1O3",
+    "Au1N1Ni3",
+    "Ga1Si1O3",
+    "Ti1P1N3",
+    "Ce1Si1Pt3",
+    "Zr1B1O3",
+    "Pr1Fe1Ge3",
+    "Cs1Ti1O3",
+    "Yb1Be1O3",
+    "Tl1Cd1N3",
+    "Y1Os1O3",
+    "Rb1Ge1I3",
+    "Ga1Th1Zn3",
+    "Mn1N1Cl3",
+    "Eu1Co1Ge3",
+    "Li1Eu1H3",
+    "Er1Cu1O3",
+    "Al1Sn1O3",
+    "Cs1Au1Cl3",
+    "Tl1Ge1Cl3",
+    "Rb1Tm1O3",
+    "Nb1Ag1O3",
+    "Gd1Rh1O3",
+    "Cs1Pd1O3",
+    "K1Cr1O3",
+    "K1Cu1Cl3",
+    "Na1V1F3",
+    "Cd1O1Y3",
+    "Cd1C1O3",
+    "Ta1Be1O3",
+    "Li1Y1O3",
+    "Al1Ir1O3",
+    "Tl1Ga1O3",
+    "Cs1Pb1Cl3",
+    "Ge1La1Pt3",
+    "Sr1Pd1O3",
+    "Ce1Co1Ge3",
+    "La1B1Rh3",
+    "Yb1Ga1O3",
+    "Cs1Ca1O3",
+    "Li1Ca1O3",
+    "Na1N1O3",
+    "La1B1Pt3",
+    "C1Ge1Sc3",
+    "Ce1Be1Al3",
+    "Cd1Ge1O3",
+    "Sr1Ni1Ge3",
+    "Rb1Np1O3",
+    "Na1Os1O3",
+    "Tl1W1O3",
+    "U1Pd1O3",
+    "Hf1Cd1O3",
+    "Cs1Sr1O3",
+    "La1B1Pd3",
+    "Rb1I1O3",
+    "Bi1C1Sc3",
+    "La1P1Rh3",
+    "Rb1Pa1O3",
+    "Cs1Ba1O3",
+    "Hg1Ir1O3",
+    "Np1Mo1O3",
+    "La1P1Pt3",
+    "Yb1W1O3",
+    "Cd1B1O3",
+    "Y1Tc1N3",
+    "Rb1Cd1F3",
+    "Cs1Ge1Cl3",
+    "Li1Be1O3",
+    "Yb1Au1O3",
+    "U1Ti1O3",
+    "Ce1Zn1Ga3",
+    "Lu1Ge1O3",
+    "Rb1Br1O3",
+    "Na1Cd1O3",
+    "Pu1Ni1O3",
+    "Cs1Yb1Cl3",
+    "Eu1Er1O3",
+    "Cs1Si1I3",
+    "Gd1Th1O3",
+    "Sm1Pu1O3",
+    "Zn1Os1O3",
+    "Nd1In1O3",
+    "Si1Sn1O3",
+    "Co1Cu1Ga3",
+    "Tl1Zn1F3",
+    "Sr1Ca1O3",
+    "Ac1Al1O3",
+    "Rb1In1Br3",
+    "Cd1N1Pr3",
+    "U1Be1O3",
+    "Nb1Bi1O3",
+    "Tb1Co1Si3",
+    "Cs1Sn1Br3",
+    "Fe1Sb1O3",
+    "Cs1Sc1Br3",
+    "Zn1Ag1F3",
+    "Ta1Ag1O3",
+    "Ni1Ru1O3",
+    "Na1In1O3",
+    "Sr1V1O3",
+    "Ga1Sn1O3",
+    "Bi1C1Ce3",
+    "Mn1Tl1Cl3",
+    "Fe1Rh1O3",
+    "K1Mg1O3",
+    "Cu1Pd1O3",
+    "Cs1Sb1O3",
+    "Tm1Cr1O3",
+    "K1Fe1F3",
+    "Ti1Be1O3",
+    "Cd1O1Sc3",
+    "Nd1Re1O3",
+    "Pr1V1O3",
+    "Ni1Pt1O3",
+    "Fe1Ag1O3",
+    "Na1As1O3",
+    "Sr1Be1O3",
+    "Cs1Au1O3",
+    "Eu1Os1O3",
+    "Hg1Ru1O3",
+    "Tl1Ge1O3",
+    "Mn1Ag1F3",
+    "Pr1Be1O3",
+    "Pr1Ti1O3",
+    "Cs1Tm1H3",
+    "Sb1Pd1O3",
+    "Zr1Os1O3",
+    "Rb1Se1Br3",
+    "Cd1H1Cl3",
+    "Ho1Ru1Si3",
+    "Pm1Mg1O3",
+    "Yb1Ge1O3",
+    "Cs1Sm1Cl3",
+    "Na1Re1O3",
+    "Dy1Sb1O3",
+    "Tl1B1O3",
+    "Cu1Ga1Li3",
+    "Mn1Cd1O3",
+    "Yb1Zn1Ga3",
+    "Fe1Pb1O3",
+    "Rb1Tl1F3",
+    "Na1P1F3",
+    "Eu1Cd1O3",
+    "Ge1Na1Sb3",
+    "In1O1Sc3",
+    "Rb1Tl1Br3",
+    "Dy1Rh1O3",
+    "Tl1In1Cl3",
+    "Cs1Sn1I3",
+    "Sm1B1Rh3",
+    "Sm1Ge1Pd3",
+    "Tl1Pd1F3",
+    "Bi1C1Gd3",
+    "Zr1Cd1O3",
+    "Cs1Pb1O3",
+    "Eu1Zn1In3",
+    "Sm1B1Pd3",
+    "K1Si1O3",
+    "Er1Ir1O3",
+    "P1Pd1O3",
+    "Sc1As1O3",
+    "Pr1Ga1O3",
+    "Ho1Be1O3",
+    "Th1Re1O3",
+    "C1Mg1Pm3",
+    "Rb1Hg1F3",
+    "Cr1W1O3",
+    "Cs1Cd1Cl3",
+    "Ni1Pd1O3",
+    "Cr1Rh1O3",
+    "Pu1Mg1O3",
+    "Eu1In1O3",
+    "Cs1Th1O3",
+    "Na1Pu1O3",
+    "Cs1Eu1Cl3",
+    "Er1Si1Ni3",
+    "K1Ni1F3",
+    "K1Co1O3",
+    "Y1B1Rh3",
+    "Gd1Er1O3",
+    "Y1B1Pt3",
+    "Cd1Os1O3",
+    "Cs1Ge1O3",
+    "Li1Ge1O3",
+    "Eu1As1O3",
+    "Fe1Bi1O3",
+    "Pr1Co1Ge3",
+    "Er1Zn1O3",
+    "Cs1Pd1F3",
+    "Cd1N1Tb3",
+    "K1Cr1F3",
+    "Y1B1Pd3",
+    "Cs1Pd1Br3",
+    "Nd1B1Rh3",
+    "Al1V1O3",
+    "Ti1Pb1O3",
+    "Co1Sb1O3",
+    "Hf1B1Rh3",
+    "Eu1Lu1O3",
+    "Nd1B1Pt3",
+    "Cr1Pb1O3",
+    "Cs1Bi1O3",
+    "Pu1Cu1O3",
+    "Li1B1O3",
+    "Na1Te1O3",
+    "Cs1Yb1O3",
+    "Li1Yb1O3",
+    "Cs1La1O3",
+    "Li1La1O3",
+    "Eu1Re1O3",
+    "Co1Rh1O3",
+    "Cs1Ca1F3",
+    "Li1Ca1F3",
+    "Ho1Sb1O3",
+    "Nd1B1Pd3",
+    "Co1Au1O3",
+    "Sn1C1Cl3",
+    "Hf1Hg1O3",
+    "Cs1Ca1Br3",
+    "Nd1P1Rh3",
+    "Pr1Pb1O3",
+    "Sr1Sb1O3",
+    "Cs1Sr1F3",
+    "Nd1P1Pt3",
+    "Cs1Sr1Br3",
+    "Ho1Rh1O3",
+    "Cs1Be1F3",
+    "Tl1Ag1F3",
+    "N1Pb1Pu3",
+    "Tl1Ag1Br3",
+    "Sr1Mg1In3",
+    "B1Ir1O3",
+    "K1Ca1Cl3",
+    "Li1Ce1O3",
+    "Ac1Fe1O3",
+    "Sb1Au1O3",
+    "Dy1Bi1O3",
+    "Zn1N1F3",
+    "Sr1W1O3",
+    "Nb1O1F3",
+    "Na1P1Pt3",
+    "Au1Eu1Ga3",
+    "Sr1Rh1O3",
+    "Th1B1Rh3",
+    "U1B1O3",
+    "Si1Pd1O3",
+    "P1Pb1Pt3",
+    "Sr1Au1O3",
+    "Cu1Pb1O3",
+    "Sc1B1Rh3",
+    "Cr1Ge1O3",
+    "Sc1B1Pt3",
+    "Cs1Tl1Cl3",
+    "C1Cd1Gd3",
+    "Np1Si1O3",
+    "Lu1U1O3",
+    "K1Mg1F3",
+    "Sc1B1Pd3",
+    "Gd1Cd1O3",
+    "Mn1N1F3",
+    "Al1Sb1O3",
+    "Sr1Ag1O3",
+    "Eu1Ge1Pt3",
+    "Ni1Sb1O3",
+    "Cu1C1O3",
+    "Sb1Pb1O3",
+    "Cs1Au1F3",
+    "Yb1Nd1O3",
+    "Eu1B1Rh3",
+    "Tl1Ge1F3",
+    "Cs1Ca1I3",
+    "Zr1N1F3",
+    "Al1W1O3",
+    "Cs1Au1Br3",
+    "Pr1Bi1O3",
+    "Tl1Ge1Br3",
+    "Hg1N1Cl3",
+    "Zr1B1Rh3",
+    "Al1Au1O3",
+    "K1Sc1O3",
+    "Cs1Sr1I3",
+    "Tb1V1O3",
+    "In1Cu1O3",
+    "Zr1Tl1O3",
+    "Cs1Ag1Br3",
+    "K1Cu1F3",
+    "Hg1O1Sc3",
+    "Eu1B1Pd3",
+    "Sc1B1Ir3",
+    "Nd1Np1O3",
+    "Al1Ag1O3",
+    "Cs1Gd1O3",
+    "Cs1Hg1Cl3",
+    "Li1Gd1O3",
+    "Cs1Rb1O3",
+    "Hf1Np1O3",
+    "Tb1Be1O3",
+    "K1Au1Cl3",
+    "Cs1Pb1F3",
+    "Ta1O1F3",
+    "Li1Er1O3",
+    "Cs1Pb1Br3",
+    "K1Ag1Cl3",
+    "Hg1Rh1O3",
+    "Ce1B1Rh3",
+    "In1Si1O3",
+    "Cu1Bi1O3",
+    "Ce1Pu1O3",
+    "Cu1B1O3",
+    "Ho1Ge1O3",
+    "Ce1B1Pt3",
+    "Mn1In1F3",
+    "Lu1Re1O3",
+    "Co1Bi1O3",
+    "Co1B1O3",
+    "Yb1Cd1O3",
+    "Fe1O1F3",
+    "Al1Pb1O3",
+    "Sr1Pb1O3",
+    "Cs1Sm1O3",
+    "Mn1Hg1O3",
+    "Li1Sm1O3",
+    "Cs1Tm1Cl3",
+    "Ni1Pb1O3",
+    "Ce1B1Pd3",
+    "K1Co1F3",
+    "Cd1N1F3",
+    "Na1I1O3",
+    "Eu1Hg1O3",
+    "Na1Pa1O3",
+    "Rb1Ac1O3",
+    "Ho1B1O3",
+    "Ce1P1Pt3",
+    "B1Pt1O3",
+    "Cs1Na1O3",
+    "Cs1Ge1Br3",
+    "Zr1Hg1O3",
+    "K1Cd1N3",
+    "Yb1Eu1O3",
+    "Cs1Yb1F3",
+    "Cs1Nd1O3",
+    "K1Zn1O3",
+    "Lu1B1Rh3",
+    "Li1Nd1O3",
+    "Cs1Yb1Br3",
+    "B1Lu1Pt3",
+    "K1Mn1O3",
+    "U1O1F3",
+    "Cu1Ag1F3",
+    "K1Ge1Cl3",
+    "Yb1In1O3",
+    "Co1Ag1F3",
+    "Nb1B1Rh3",
+    "Li1N1O3",
+    "Lu1B1Pd3",
+    "Cs1Os1O3",
+    "C1Cd1Dy3",
+    "Cs1Pb1I3",
+    "Er1Be1O3",
+    "Gd1B1Rh3",
+    "Sr1Li1O3",
+    "Ac1Ni1O3",
+    "Sr1C1O3",
+    "Eu1Tm1O3",
+    "C1Hg1Lu3",
+    "Ac1Ag1Al3",
+    "Si1Ag1O3",
+    "Gd1B1Pd3",
+    "Tc1Sn1O3",
+    "K1Ru1O3",
+    "Al1Bi1O3",
+    "Pu1Ir1O3",
+    "Mn1Tl1F3",
+    "Ni1Bi1O3",
+    "In1N1Pm3",
+    "Cs1Cd1O3",
+    "Ta1In1O3",
+    "Y1H1Pd3",
+    "Li1Cd1O3",
+    "Mo1Pb1O3",
+    "Tm1Sc1O3",
+    "Nd1H1Rh3",
+    "Ac1Cr1O3",
+    "Np1Sn1O3",
+    "H1Hf1Rh3",
+    "Cs1Ge1I3",
+    "Hg1Ge1O3",
+    "Yb1Re1O3",
+    "B1Pd1O3",
+    "K1Sn1Br3",
+    "Nb1Tl1O3",
+    "Re1Sb1O3",
+    "Yb1B1Rh3",
+    "Si1Pb1O3",
+    "K1Pt1O3",
+    "Ni1Ag1F3",
+    "Tl1Cd1F3",
+    "Cs1Eu1O3",
+    "Cd1N1Tm3",
+    "Er1Ga1O3",
+    "Li1Eu1O3",
+    "Ni1P1O3",
+    "Li1Dy1O3",
+    "Cs1U1O3",
+    "Pm1Ru1O3",
+    "Li1U1O3",
+    "Yb1B1Pd3",
+    "Sr1Ge1O3",
+    "Sb1O1F3",
+    "Au1Cs1Sb3",
+    "Te1Pd1O3",
+    "C1Cd1Ho3",
+    "Ho1Er1O3",
+    "In1Pb1Cl3",
+    "Fe1As1O3",
+    "K1Zn1F3",
+    "K1Mn1F3",
+    "As1Eu1Pt3",
+    "Sn1Pb1O3",
+    "Ti1Cd1O3",
+    "Cs1As1O3",
+    "Al1O1F3",
+    "Yb1Pu1O3",
+    "Ge1Pd1O3",
+    "Tb1Ge1O3",
+    "Sr1Yb1O3",
+    "Ge1N1Cl3",
+    "Dy1In1O3",
+    "K1Sn1I3",
+    "Ru1Pb1O3",
+    "Na1Tc1O3",
+    "Li1Ho1O3",
+    "Li1Lu1O3",
+    "Cs1Cd1F3",
+    "V1Cu1O3",
+    "Si1Bi1O3",
+    "Si1B1O3",
+    "Cs1K1O3",
+    "K1Pd1O3",
+    "Dy1B1Rh3",
+    "Cu1Ge1I3",
+    "Cs1Cd1Br3",
+    "U1B1Rh3",
+    "Ga1Ge1O3",
+    "H1Mn1Pd3",
+    "Cs1Eu1F3",
+    "K1Y1O3",
+    "Dy1B1Pd3",
+    "Pu1Pt1O3",
+    "Cs1U1Br3",
+    "Tl1Cl1O3",
+    "Sn1Ge1O3",
+    "Cs1In1F3",
+    "Dy1P1Pt3",
+    "Ga1Bi1O3",
+    "Ac1Co1Si3",
+    "Ga1B1O3",
+    "Sr1Zn1In3",
+    "Hg1N1Pm3",
+    "Ac1Mg1O3",
+    "Np1Ru1O3",
+    "Cs1In1Br3",
+    "K1Ca1O3",
+    "Pa1Si1O3",
+    "Ta1Tl1O3",
+    "Pr1B1Rh3",
+    "Np1Pd1Si3",
+    "Cs1Tb1O3",
+    "Pr1B1Pt3",
+    "Tl1Hg1O3",
+    "U1Re1O3",
+    "In1Sn1Br3",
+    "Sn1B1O3",
+    "B1Sb1O3",
+    "K1Sr1O3",
+    "K1V1O3",
+    "K1Ba1O3",
+    "Pr1B1Pd3",
+    "Lu1Np1O3",
+    "Cu1N1F3",
+    "P1Pr1Rh3",
+    "Re1Bi1O3",
+    "K1Pd1F3",
+    "Co1N1F3",
+    "K1Be1O3",
+    "V1Co1O3",
+    "P1Pr1Pt3",
+    "B1Au1O3",
+    "C1Pb1Pm3",
+    "Bi1S1Br3",
+    "Pa1Co1O3",
+    "Ir1Np1Si3",
+    "Ho1B1Rh3",
+    "Cs1Pr1O3",
+    "Ac1Cu1O3",
+    "Li1Pr1O3",
+    "Cs1Tl1O3",
+    "K1Ca1F3",
+    "H1Lu1Rh3",
+    "Tl1Hg1F3",
+    "K1Ca1Br3",
+    "K1V1F3",
+    "Hg1N1Tm3",
+    "Ho1B1Pd3",
+    "Au1K1Sn3",
+    "Eu1Tc1O3",
+    "Cs1Se1Br3",
+    "Pm1Be1O3",
+    "Ho1P1Pt3",
+    "Cs1Te1O3",
+    "C1Pb1Pu3",
+    "Ag1B1O3",
+    "C1Hg1Ho3",
+    "Yb1Tm1O3",
+    "B1Pb1O3",
+    "Ac1Si1O3",
+    "Cs1Tl1F3",
+    "C1Cd1Er3",
+    "In1Pt1O3",
+    "Bi1C1Pm3",
+    "Ni1N1F3",
+    "As1Pb1Pt3",
+    "Tb1Er1O3",
+    "Cs1Cl1O3",
+    "U1Tl1O3",
+    "Hg1Os1O3",
+    "K1W1O3",
+    "K1Rh1O3",
+    "Pa1Ru1Si3",
+    "K1Au1O3",
+    "Tl1I1O3",
+    "Cs1S1O3",
+    "Cs1Hg1F3",
+    "Bi1C1Pu3",
+    "K1Au1F3",
+    "Tl1H1Pd3",
+    "Cs1Hg1Br3",
+    "K1Ag1O3",
+    "K1Au1Br3",
+    "Al1In1O3",
+    "K1Ag1F3",
+    "Tl1Br1O3",
+    "Pr1Tl1O3",
+    "K1Ag1Br3",
+    "Ge1Pb1O3",
+    "Ti1Te1O3",
+    "Pm1W1O3",
+    "U1Hg1O3",
+    "Tb1B1Rh3",
+    "Tm1Be1O3",
+    "Tb1Os1O3",
+    "K1Pb1O3",
+    "Li1Tm1O3",
+    "Cs1Tm1Br3",
+    "Ni1As1O3",
+    "Np1Be1O3",
+    "Ac1Ru1Si3",
+    "As1Pd1O3",
+    "Pa1Ta1O3",
+    "Tb1B1Pd3",
+    "Pa1Rh1Si3",
+    "V1Ir1O3",
+    "Ti1Hg1O3",
+    "Pu1Ga1O3",
+    "Sr1Er1O3",
+    "K1Li1O3",
+    "Cd1O1Tb3",
+    "Pu1Sb1O3",
+    "Ac1Co1Sn3",
+    "K1Ge1Br3",
+    "Dy1H1Rh3",
+    "Co1Te1O3",
+    "Cs1Np1O3",
+    "B1Pb1Pm3",
+    "Er1B1Rh3",
+    "Cs1I1O3",
+    "Cs1Pa1O3",
+    "Li1Pa1O3",
+    "Ge1Bi1O3",
+    "Ge1B1O3",
+    "Ir1Pa1Si3",
+    "Er1B1Pd3",
+    "V1Zn1O3",
+    "C1Cd1Pm3",
+    "Sb1Te1O3",
+    "Ac1Pt1Si3",
+    "Cs1Br1O3",
+    "K1Bi1O3",
+    "Ac1Sc1O3",
+    "Cu1Hg1O3",
+    "K1Yb1O3",
+    "Ac1Pd1Si3",
+    "Ac1Os1Si3",
+    "Ag1N1O3",
+    "Dy1Pa1O3",
+    "Pu1Pb1O3",
+    "C1In1Pm3",
+    "Ac1Ru1Sn3",
+    "Ac1Cu1Ga3",
+    "K1Ge1I3",
+    "H1Ho1Rh3",
+    "Tl1Tc1O3",
+    "Ac1Ir1Si3",
+    "Sr1Nd1O3",
+    "Yb1Tc1O3",
+    "C1Cd1Tm3",
+    "In1Sb1O3",
+    "Au1K1Sb3",
+    "V1Pt1O3",
+    "C1In1Pu3",
+    "Ac1Mn1O3",
+    "Sr1Os1O3",
+    "Ac1Sn1Zn3",
+    "Ac1Rh1Sn3",
+    "Pu1B1O3",
+    "In1Bi1F3",
+    "B1Os1O3",
+    "K1Gd1O3",
+    "Tm1Ge1O3",
+    "K1Rb1O3",
+    "K1Cd1F3",
+    "K1Er1O3",
+    "In1P1F3",
+    "Np1B1O3",
+    "Li1Tc1O3",
+    "Li1Pm1O3",
+    "Ac1Ir1Sn3",
+    "C1Hg1Pm3",
+    "Tb1Te1O3",
+    "K1Na1O3",
+    "Pm1Er1O3",
+    "B1Pu1Rh3",
+    "Ga1Te1O3",
+    "U1Tc1O3",
+    "Tm1B1Rh3",
+    "K1N1O3",
+    "Si1Hg1O3",
+    "Ac1Ge1Zn3",
+    "K1Os1O3",
+    "In1Bi1O3",
+    "Tm1B1Pd3",
+    "Er1H1Rh3",
+    "Sr1Eu1O3",
+    "Pa1Be1O3",
+    "Re1Te1O3",
+    "Sr1Dy1O3",
+    "Er1Tl1O3",
+    "C1Hg1Tm3",
+    "Cr1Tc1O3",
+    "K1Cd1O3",
+    "Ac1Pd1O3",
+    "B1In1Rh3",
+    "Au1H1Pd3",
+    "Sn1Hg1O3",
+    "Ag1H1Pd3",
+    "Sr1In1O3",
+    "K1Dy1O3",
+    "K1U1O3",
+    "H1Pb1I3",
+    "K1In1O3",
+    "Ac1V1O3",
+    "Ag1Cl1O3",
+    "K1Hg1F3",
+    "C1In1Pa3",
+    "Pm1Eu1O3",
+    "Sr1As1O3",
+    "K1As1O3",
+    "K1Ti1O3",
+    "Pm1In1O3",
+    "K1Ho1O3",
+    "Pa1Ag1O3",
+    "K1Lu1O3",
+    "Ac1Cu1In3",
+    "B1Pa1Ru3",
+    "K1Re1O3",
+    "Np1Os1O3",
+    "Sr1Ho1O3",
+    "Ac1Ga1Pt3",
+    "V1Pb1O3",
+    "B1Te1O3",
+    "Ac1Ga1O3",
+    "Sr1Re1O3",
+    "Cs1Ac1O3",
+    "Li1Ac1O3",
+    "Ac1Ag1Ga3",
+    "K1Tb1O3",
+    "Pu1In1O3",
+    "Pm1Ti1O3",
+    "K1Pu1O3",
+    "B1Pa1Pt3",
+    "Ac1Au1Ga3",
+    "In1Os1O3",
+    "K1Tl1O3",
+    "Ge1Te1O3",
+    "V1Bi1O3",
+    "Pa1B1O3",
+    "Ag1Br1O3",
+    "K1Te1O3",
+    "Ac1B1Rh3",
+    "Ac1B1Pt3",
+    "K1Cl1O3",
+    "Sr1Pu1O3",
+    "In1As1O3",
+    "Pu1Ti1O3",
+    "Ac1B1O3",
+    "Hg1O1Pm3",
+    "Sr1Tl1O3",
+    "K1Tm1O3",
+    "K1Np1O3",
+    "Np1Ti1O3",
+    "K1I1O3",
+    "K1Pa1O3",
+    "K1Br1O3",
+    "Np1Hg1O3",
+    "V1Os1O3",
+    "Pa1Os1O3",
+    "H1Pa1Rh3",
+    "Sr1Hg1O3",
+    "Ac1Ag1In3",
+    "V1Cd1O3",
+    "Ac1As1Pd3",
+    "Ac1Au1In3",
+    "N1Cl1O3",
+    "K1Tc1O3",
+    "Sr1Tm1O3",
+    "I1Cl1O3",
+    "Pa1Tl1O3",
+    "V1Te1O3",
+    "Np1Tc1O3",
+    "V1Hg1O3",
+    "Pa1Hg1O3",
+    "K1Ac1O3",
+    "Sr1Tc1O3",
+    "Ac1Ti1O3"
+  ],
+  "valid_candidates_in_original_order": [
+    "Ba1Ti1O3",
+    "Ca1Ti1O3",
+    "Ba1Zr1O3",
+    "Ca1Zr1O3",
+    "Sr1Zr1O3",
+    "Ba1Hf1O3",
+    "Ca1Hf1O3",
+    "Mg1Zr1O3",
+    "Ba1Zr1Se3",
+    "Ba1Hf1S3",
+    "Mg1Ti1O3",
+    "Sr1Hf1O3",
+    "Ba1Nb1O3",
+    "Ba1Ta1O3",
+    "Ba1Al1O3",
+    "Ca1Ta1O3",
+    "Ba1Fe1O3",
+    "Ca1Sn1S3",
+    "Ca1Fe1O3",
+    "Ba1Mo1O3",
+    "Ba1Ni1O3",
+    "Ba1Cr1O3",
+    "Ba1Si1O3",
+    "Ba1Co1O3",
+    "Ca1Si1O3",
+    "Ca1Co1O3",
+    "Ba1Sn1O3",
+    "Ba1Sc1O3",
+    "Ba1Ir1O3",
+    "Ba1Mn1O3",
+    "Ca1Sn1O3",
+    "Ca1Sc1O3",
+    "Ca1Ir1O3",
+    "Ba1Ru1O3",
+    "Ba1Pt1O3",
+    "Ca1Mn1O3",
+    "Ca1Ru1O3",
+    "Ba1Pd1O3",
+    "Ba1V1O3",
+    "Ca1Y1O3",
+    "Ca1V1O3",
+    "Mg1Al1O3",
+    "Ba1W1O3",
+    "Ba1Rh1O3",
+    "Ba1Au1O3",
+    "Ba1Pb1O3",
+    "Ba1C1O3",
+    "Ba1Th1O3",
+    "Ca1W1O3",
+    "Ca1Rh1O3",
+    "Eu1Zr1O3",
+    "Ba1Ge1O3",
+    "Ba1Bi1O3",
+    "Ba1B1O3",
+    "Ba1Yb1O3",
+    "Ba1Ce1O3",
+    "Ca1Ge1O3",
+    "Mg1Fe1O3",
+    "Ca1B1O3",
+    "Ca1La1O3",
+    "Ba1Er1O3",
+    "Ba1Nd1O3",
+    "Ba1Os1O3",
+    "Mg1Mo1O3",
+    "Ba1Eu1O3",
+    "Ba1Dy1O3",
+    "Ba1In1O3",
+    "Mg1Cr1O3",
+    "Ca1Os1O3",
+    "Ba1Re1O3",
+    "Ca1In1O3",
+    "Ba1Tb1O3",
+    "Ba1Pu1O3",
+    "Ba1Pr1O3",
+    "Ca1Ho1O3",
+    "Ba1Tl1O3",
+    "Mg1Si1O3",
+    "Ba1Tm1O3",
+    "Mg1Co1O3",
+    "Ba1Np1O3",
+    "Ba1Pa1O3",
+    "Ca1Tm1O3",
+    "Mg1Sn1O3",
+    "Mg1Ir1O3",
+    "Mg1Mn1O3",
+    "Mg1Ru1O3",
+    "Eu1Hf1O3",
+    "Ca1Tc1O3",
+    "Mg1V1O3",
+    "Mg1W1O3",
+    "Mg1Rh1O3",
+    "Mg1Pb1O3",
+    "Mg1Ge1O3",
+    "Mg1Bi1O3",
+    "Mg1B1O3",
+    "Be1Si1O3",
+    "Mg1Os1O3",
+    "Mg1U1O3",
+    "Mg1In1O3",
+    "Mg1Re1O3",
+    "Be1Pt1O3",
+    "Be1Pd1O3",
+    "Be1V1O3",
+    "Be1Ga1O3",
+    "Be1Sb1O3",
+    "Be1Au1O3",
+    "Be1Pb1O3",
+    "Be1Ge1O3",
+    "Be1Bi1O3",
+    "Be1B1O3",
+    "Mn1Nb1Se3",
+    "Be1Os1O3",
+    "Be1In1O3",
+    "Be1Re1O3",
+    "Sr1Nb1O3",
+    "In1Si1S3",
+    "Co1P1S3",
+    "Hg1Pb1S3",
+    "Ni1P1S3",
+    "Ge1Pb1S3",
+    "Sr1Ta1O3",
+    "Sr1Al1O3",
+    "Sr1Fe1O3",
+    "Sr1Mo1O3",
+    "La1Mg1O3",
+    "Sr1Ni1O3",
+    "Sr1Cr1O3",
+    "Ce1Fe1O3",
+    "Eu1Mo1O3",
+    "Sm1Si1O3",
+    "La1Zn1O3",
+    "Nb1Fe1O3",
+    "Zr1Ni1O3",
+    "Nd1Mg1O3",
+    "Hf1Mg1O3",
+    "Eu1Cr1O3",
+    "Ce1Ni1O3",
+    "Ta1Fe1O3",
+    "Th1Cu1O3",
+    "Eu1Mg1O3",
+    "Zn1Si1O3",
+    "Sr1Si1O3",
+    "Sc1Si1O3",
+    "La1Be1O3",
+    "Gd1Cr1O3",
+    "Eu1Cu1O3",
+    "Eu1Si1O3",
+    "Sr1Co1O3",
+    "Yb1Cr1O3",
+    "Ce1Cu1O3",
+    "Eu1Ti1O3",
+    "Zn1Sn1O3",
+    "Cd1Si1O3",
+    "Hf1Zn1O3",
+    "Zn1Ir1O3",
+    "Yb1Mg1O3",
+    "Eu1Sn1O3",
+    "Co1Mo1O3",
+    "Gd1Si1O3",
+    "Sm1Be1O3",
+    "Yb1Cu1O3",
+    "Tl1Si1O3",
+    "Yb1Si1O3",
+    "Mn1Zn1O3",
+    "Zr1Zn1O3",
+    "Ni1Mo1O3",
+    "Cd1Sn1O3",
+    "Sr1Sn1O3",
+    "Sr1Sc1O3",
+    "Cd1Ir1O3",
+    "Nd1Be1O3",
+    "Hf1Be1O3",
+    "Th1Pd1O3",
+    "Sr1Ir1O3",
+    "Si1Mo1O3",
+    "Ti1Cu1O3",
+    "Cr1Cu1O3",
+    "Pr1Cu1O3",
+    "Th1Be1O3",
+    "Cd1Ru1O3",
+    "La1Cd1O3",
+    "Ta1Sn1O3",
+    "Ho1Cu1O3",
+    "Eu1V1O3",
+    "Zn1Ga1O3",
+    "Hf1Pb1O3",
+    "Eu1Be1O3",
+    "Fe1Sn1O3",
+    "Zr1Be1O3",
+    "Yb1Zn1O3",
+    "Ho1Si1O3",
+    "Zn1W1O3",
+    "Zn1Rh1O3",
+    "Zn1Au1O3",
+    "Yb1Ti1O3",
+    "Ta1Zn1O3",
+    "Ce1Be1O3",
+    "Eu1Sb1O3",
+    "Sr1Ru1O3",
+    "Eu1W1O3",
+    "Ti1Sn1O3",
+    "Eu1Ag1O3",
+    "Tb1Mg1O3",
+    "Sr1Pt1O3",
+    "Mn1Pb1O3",
+    "Zn1Ge1O3",
+    "Zr1Pb1O3",
+    "Zn1Bi1O3",
+    "Zn1B1O3",
+    "Tb1Cu1O3",
+    "Co1Sn1O3",
+    "Gd1Be1O3",
+    "Ti1Zn1O3",
+    "Cd1Rh1O3",
+    "Tb1Si1O3",
+    "Eu1Ge1O3",
+    "Yb1Be1O3",
+    "Cd1C1O3",
+    "Ta1Be1O3",
+    "Sr1Pd1O3",
+    "Cd1Ge1O3",
+    "U1Pd1O3",
+    "Hf1Cd1O3",
+    "Hg1Ir1O3",
+    "Yb1W1O3",
+    "Cd1B1O3",
+    "Pu1Ni1O3",
+    "Zn1Os1O3",
+    "Si1Sn1O3",
+    "U1Be1O3",
+    "Fe1Sb1O3",
+    "Ni1Ru1O3",
+    "Sr1V1O3",
+    "Cu1Pd1O3",
+    "Ti1Be1O3",
+    "Ni1Pt1O3",
+    "Eu1Os1O3",
+    "Hg1Ru1O3",
+    "Pr1Be1O3",
+    "Sb1Pd1O3",
+    "Pm1Mg1O3",
+    "Yb1Ge1O3",
+    "Mn1Cd1O3",
+    "Eu1Cd1O3",
+    "Zr1Cd1O3",
+    "Ho1Be1O3",
+    "Th1Re1O3",
+    "Pu1Mg1O3",
+    "Cd1Os1O3",
+    "Er1Zn1O3",
+    "Ti1Pb1O3",
+    "Cr1Pb1O3",
+    "Hf1Hg1O3",
+    "Pr1Pb1O3",
+    "Sr1Sb1O3",
+    "Sr1W1O3",
+    "Sr1Rh1O3",
+    "Si1Pd1O3",
+    "Sr1Au1O3",
+    "Cu1Pb1O3",
+    "Cr1Ge1O3",
+    "Np1Si1O3",
+    "Gd1Cd1O3",
+    "Sr1Ag1O3",
+    "Ni1Sb1O3",
+    "Cu1C1O3",
+    "Sb1Pb1O3",
+    "Tb1Be1O3",
+    "Hg1Rh1O3",
+    "Cu1Bi1O3",
+    "Yb1Cd1O3",
+    "Sr1Pb1O3",
+    "Mn1Hg1O3",
+    "Ni1Pb1O3",
+    "Eu1Hg1O3",
+    "Zr1Hg1O3",
+    "Er1Be1O3",
+    "Sr1C1O3",
+    "Si1Ag1O3",
+    "Tc1Sn1O3",
+    "Mo1Pb1O3",
+    "Np1Sn1O3",
+    "Hg1Ge1O3",
+    "Si1Pb1O3",
+    "Sr1Ge1O3",
+    "Te1Pd1O3",
+    "Sn1Pb1O3",
+    "Ti1Cd1O3",
+    "Ge1Pd1O3",
+    "Sr1Yb1O3",
+    "Ru1Pb1O3",
+    "V1Cu1O3",
+    "Si1B1O3",
+    "Sn1Ge1O3",
+    "Ac1Mg1O3",
+    "Pa1Si1O3",
+    "V1Co1O3",
+    "Pa1Co1O3",
+    "Pm1Be1O3",
+    "B1Pb1O3",
+    "Hg1Os1O3",
+    "Ge1Pb1O3",
+    "Ti1Te1O3",
+    "Tm1Be1O3",
+    "Np1Be1O3",
+    "Ti1Hg1O3",
+    "Sr1Er1O3",
+    "Co1Te1O3",
+    "V1Zn1O3",
+    "Pu1Pb1O3",
+    "Sr1Nd1O3",
+    "V1Pt1O3",
+    "Sr1Os1O3",
+    "Si1Hg1O3",
+    "Sr1Eu1O3",
+    "Pa1Be1O3",
+    "Re1Te1O3",
+    "Sr1Dy1O3",
+    "Sn1Hg1O3",
+    "Sr1In1O3",
+    "Sr1As1O3",
+    "Sr1Ho1O3",
+    "V1Pb1O3",
+    "Sr1Re1O3",
+    "Sr1Pu1O3",
+    "Sr1Tl1O3",
+    "V1Cd1O3",
+    "Sr1Tm1O3",
+    "V1Te1O3",
+    "Sr1Tc1O3"
+  ],
+  "top_templates": [
+    "Ba1Ti1O3"
+  ],
+  "query_oxidation": [
+    {
+      "Sr": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  ],
+  "ranked_formulas": [
+    {
+      "rank": 1,
+      "formula": "Sr1Ti1O3",
+      "score": 0.0
+    },
+    {
+      "rank": 2,
+      "formula": "Ba1Ti1O3",
+      "score": 0.47696110502104794
+    },
+    {
+      "rank": 3,
+      "formula": "Ca1Ti1O3",
+      "score": 0.5002956938684147
+    },
+    {
+      "rank": 4,
+      "formula": "Ba1Zr1O3",
+      "score": 0.5548583082350185
+    },
+    {
+      "rank": 5,
+      "formula": "Ca1Zr1O3",
+      "score": 0.5665256026587018
+    },
+    {
+      "rank": 6,
+      "formula": "Sr1Zr1O3",
+      "score": 0.632755511448989
+    },
+    {
+      "rank": 7,
+      "formula": "Ba1Hf1O3",
+      "score": 0.6643657795906941
+    },
+    {
+      "rank": 8,
+      "formula": "Ca1Hf1O3",
+      "score": 0.6760330740143774
+    },
+    {
+      "rank": 9,
+      "formula": "Mg1Zr1O3",
+      "score": 0.7056147758709055
+    },
+    {
+      "rank": 10,
+      "formula": "Ba1Zr1Se3",
+      "score": 0.7155062519184235
+    },
+    {
+      "rank": 11,
+      "formula": "Ba1Hf1S3",
+      "score": 0.7624269797079976
+    },
+    {
+      "rank": 12,
+      "formula": "Mg1Ti1O3",
+      "score": 0.7784740402928221
+    },
+    {
+      "rank": 13,
+      "formula": "Sr1Hf1O3",
+      "score": 0.8517704541603403
+    },
+    {
+      "rank": 14,
+      "formula": "Ba1Nb1O3",
+      "score": 1.067910457396037
+    },
+    {
+      "rank": 15,
+      "formula": "Ba1Ta1O3",
+      "score": 1.087609578626155
+    },
+    {
+      "rank": 16,
+      "formula": "Ba1Al1O3",
+      "score": 1.0909250889324513
+    },
+    {
+      "rank": 17,
+      "formula": "Ca1Ta1O3",
+      "score": 1.0992768730498383
+    },
+    {
+      "rank": 18,
+      "formula": "Ba1Fe1O3",
+      "score": 1.1196014621303934
+    },
+    {
+      "rank": 19,
+      "formula": "Ca1Sn1S3",
+      "score": 1.1223137196063993
+    },
+    {
+      "rank": 20,
+      "formula": "Ca1Fe1O3",
+      "score": 1.1312687565540767
+    },
+    {
+      "rank": 21,
+      "formula": "Ba1Mo1O3",
+      "score": 1.1336312916505524
+    },
+    {
+      "rank": 22,
+      "formula": "Ba1Ni1O3",
+      "score": 1.1409847461446487
+    },
+    {
+      "rank": 23,
+      "formula": "Ba1Cr1O3",
+      "score": 1.1446545926912557
+    },
+    {
+      "rank": 24,
+      "formula": "Ba1Cu1O3",
+      "score": 1.1673142882577183
+    },
+    {
+      "rank": 25,
+      "formula": "Ba1Si1O3",
+      "score": 1.171457533156874
+    },
+    {
+      "rank": 26,
+      "formula": "Ca1Mg1O3",
+      "score": 1.1727852777002805
+    },
+    {
+      "rank": 27,
+      "formula": "Ba1Co1O3",
+      "score": 1.1762251847797696
+    },
+    {
+      "rank": 28,
+      "formula": "Ca1Cu1O3",
+      "score": 1.1789815826814016
+    },
+    {
+      "rank": 29,
+      "formula": "Ca1Si1O3",
+      "score": 1.1831248275805573
+    },
+    {
+      "rank": 30,
+      "formula": "Ca1Co1O3",
+      "score": 1.187892479203453
+    },
+    {
+      "rank": 31,
+      "formula": "La1Zr1O3",
+      "score": 1.1905043296735587
+    },
+    {
+      "rank": 32,
+      "formula": "Ba1Sn1O3",
+      "score": 1.1925285950146134
+    },
+    {
+      "rank": 33,
+      "formula": "Ba1Sc1O3",
+      "score": 1.1929923307006645
+    },
+    {
+      "rank": 34,
+      "formula": "Ba1Ir1O3",
+      "score": 1.1962295166213472
+    },
+    {
+      "rank": 35,
+      "formula": "Ba1Zn1O3",
+      "score": 1.2028931325111478
+    },
+    {
+      "rank": 36,
+      "formula": "Ba1Mn1O3",
+      "score": 1.203963692768709
+    },
+    {
+      "rank": 37,
+      "formula": "Ca1Sn1O3",
+      "score": 1.2041958894382967
+    },
+    {
+      "rank": 38,
+      "formula": "Ca1Sc1O3",
+      "score": 1.2046596251243478
+    },
+    {
+      "rank": 39,
+      "formula": "Ca1Ir1O3",
+      "score": 1.2078968110450308
+    },
+    {
+      "rank": 40,
+      "formula": "Ba1Ru1O3",
+      "score": 1.2090122843399511
+    },
+    {
+      "rank": 41,
+      "formula": "Ba1Pt1O3",
+      "score": 1.2121514957640966
+    },
+    {
+      "rank": 42,
+      "formula": "Ca1Zn1O3",
+      "score": 1.2145604269348311
+    },
+    {
+      "rank": 43,
+      "formula": "Ca1Mn1O3",
+      "score": 1.2156309871923923
+    },
+    {
+      "rank": 44,
+      "formula": "Ca1Ru1O3",
+      "score": 1.2206795787636344
+    },
+    {
+      "rank": 45,
+      "formula": "Ba1Pd1O3",
+      "score": 1.2226508810348964
+    },
+    {
+      "rank": 46,
+      "formula": "Ba1Ca1O3",
+      "score": 1.2271676956344852
+    },
+    {
+      "rank": 47,
+      "formula": "Ba1V1O3",
+      "score": 1.2290341125376285
+    },
+    {
+      "rank": 48,
+      "formula": "Ba1Be1O3",
+      "score": 1.2308946689096607
+    },
+    {
+      "rank": 49,
+      "formula": "Ca1Y1O3",
+      "score": 1.2365000254704532
+    },
+    {
+      "rank": 50,
+      "formula": "Ca1V1O3",
+      "score": 1.2407014069613118
+    },
+    {
+      "rank": 51,
+      "formula": "Mg1Al1O3",
+      "score": 1.2416815565683383
+    },
+    {
+      "rank": 52,
+      "formula": "Ba1W1O3",
+      "score": 1.241726041163589
+    },
+    {
+      "rank": 53,
+      "formula": "Ba1Rh1O3",
+      "score": 1.241873918439424
+    },
+    {
+      "rank": 54,
+      "formula": "Ba1Au1O3",
+      "score": 1.242410361079551
+    },
+    {
+      "rank": 55,
+      "formula": "Ca1Be1O3",
+      "score": 1.242561963333344
+    },
+    {
+      "rank": 56,
+      "formula": "Ba1Pb1O3",
+      "score": 1.2484693715636408
+    },
+    {
+      "rank": 57,
+      "formula": "Ba1Li1O3",
+      "score": 1.252172779754166
+    },
+    {
+      "rank": 58,
+      "formula": "Ba1C1O3",
+      "score": 1.2523690794090512
+    },
+    {
+      "rank": 59,
+      "formula": "Ba1Th1O3",
+      "score": 1.2529666833898705
+    },
+    {
+      "rank": 60,
+      "formula": "Ca1W1O3",
+      "score": 1.2533933355872726
+    },
+    {
+      "rank": 61,
+      "formula": "Ca1Rh1O3",
+      "score": 1.2535412128631074
+    },
+    {
+      "rank": 62,
+      "formula": "Eu1Zr1O3",
+      "score": 1.255774008373943
+    },
+    {
+      "rank": 63,
+      "formula": "Ba1Ge1O3",
+      "score": 1.2560980230763084
+    },
+    {
+      "rank": 64,
+      "formula": "Ba1Bi1O3",
+      "score": 1.2587176981857107
+    },
+    {
+      "rank": 65,
+      "formula": "Ba1B1O3",
+      "score": 1.2587517214948145
+    },
+    {
+      "rank": 66,
+      "formula": "Ba1Yb1O3",
+      "score": 1.2592336739457988
+    },
+    {
+      "rank": 67,
+      "formula": "Ba1Ce1O3",
+      "score": 1.2635651176832625
+    },
+    {
+      "rank": 68,
+      "formula": "Ca1Ge1O3",
+      "score": 1.2677653174999919
+    },
+    {
+      "rank": 69,
+      "formula": "Mg1Fe1O3",
+      "score": 1.2703579297662804
+    },
+    {
+      "rank": 70,
+      "formula": "Ca1B1O3",
+      "score": 1.2704190159184978
+    },
+    {
+      "rank": 71,
+      "formula": "Ca1La1O3",
+      "score": 1.271055302992624
+    },
+    {
+      "rank": 72,
+      "formula": "Ba1Er1O3",
+      "score": 1.274720648223111
+    },
+    {
+      "rank": 73,
+      "formula": "Gd1Zr1O3",
+      "score": 1.2778515105091026
+    },
+    {
+      "rank": 74,
+      "formula": "Ba1Nd1O3",
+      "score": 1.281375997271655
+    },
+    {
+      "rank": 75,
+      "formula": "Ba1Os1O3",
+      "score": 1.284051374183589
+    },
+    {
+      "rank": 76,
+      "formula": "Mg1Mo1O3",
+      "score": 1.2843877592864394
+    },
+    {
+      "rank": 77,
+      "formula": "Ba1Cd1O3",
+      "score": 1.2882131990593466
+    },
+    {
+      "rank": 78,
+      "formula": "Ba1Eu1O3",
+      "score": 1.292188242671023
+    },
+    {
+      "rank": 79,
+      "formula": "Ba1Dy1O3",
+      "score": 1.2923698022122745
+    },
+    {
+      "rank": 80,
+      "formula": "Ba1In1O3",
+      "score": 1.2943734515995355
+    },
+    {
+      "rank": 81,
+      "formula": "Mg1Cr1O3",
+      "score": 1.2954110603271427
+    },
+    {
+      "rank": 82,
+      "formula": "Ca1Os1O3",
+      "score": 1.2957186686072726
+    },
+    {
+      "rank": 83,
+      "formula": "Ba1Re1O3",
+      "score": 1.3012202330320006
+    },
+    {
+      "rank": 84,
+      "formula": "Ca1In1O3",
+      "score": 1.306040746023219
+    },
+    {
+      "rank": 85,
+      "formula": "Ba1Tb1O3",
+      "score": 1.3064096556449014
+    },
+    {
+      "rank": 86,
+      "formula": "Ba1Pu1O3",
+      "score": 1.3095437025137873
+    },
+    {
+      "rank": 87,
+      "formula": "Ba1Pr1O3",
+      "score": 1.3114429733879058
+    },
+    {
+      "rank": 88,
+      "formula": "Ca1Ho1O3",
+      "score": 1.311639487981672
+    },
+    {
+      "rank": 89,
+      "formula": "Ba1Tl1O3",
+      "score": 1.3117950903107605
+    },
+    {
+      "rank": 90,
+      "formula": "Mg1Cu1O3",
+      "score": 1.3180707558936053
+    },
+    {
+      "rank": 91,
+      "formula": "Mg1Si1O3",
+      "score": 1.322214000792761
+    },
+    {
+      "rank": 92,
+      "formula": "Ba1Tm1O3",
+      "score": 1.3268863610702908
+    },
+    {
+      "rank": 93,
+      "formula": "Mg1Co1O3",
+      "score": 1.3269816524156566
+    },
+    {
+      "rank": 94,
+      "formula": "Ca1Hg1O3",
+      "score": 1.3317366354379494
+    },
+    {
+      "rank": 95,
+      "formula": "Ba1Np1O3",
+      "score": 1.3330226536620269
+    },
+    {
+      "rank": 96,
+      "formula": "Ba1Pa1O3",
+      "score": 1.3345633708830587
+    },
+    {
+      "rank": 97,
+      "formula": "Ca1Tm1O3",
+      "score": 1.3385536554939743
+    },
+    {
+      "rank": 98,
+      "formula": "Mg1Sn1O3",
+      "score": 1.3432850626505004
+    },
+    {
+      "rank": 99,
+      "formula": "Mg1O1Sc3",
+      "score": 1.3437487983365515
+    },
+    {
+      "rank": 100,
+      "formula": "Mg1Ir1O3",
+      "score": 1.3469859842572345
+    },
+    {
+      "rank": 101,
+      "formula": "Mg1Zn1O3",
+      "score": 1.3536496001470348
+    },
+    {
+      "rank": 102,
+      "formula": "Mg1Mn1O3",
+      "score": 1.354720160404596
+    },
+    {
+      "rank": 103,
+      "formula": "Mg1Ru1O3",
+      "score": 1.3597687519758381
+    },
+    {
+      "rank": 104,
+      "formula": "Eu1Hf1O3",
+      "score": 1.3652814797296187
+    },
+    {
+      "rank": 105,
+      "formula": "Ca1Tc1O3",
+      "score": 1.3673385822318966
+    },
+    {
+      "rank": 106,
+      "formula": "Ca1Ni1H3",
+      "score": 1.3752987158830952
+    },
+    {
+      "rank": 107,
+      "formula": "K1Zr1O3",
+      "score": 1.3757877485262586
+    },
+    {
+      "rank": 108,
+      "formula": "Mg1V1O3",
+      "score": 1.3797905801735155
+    },
+    {
+      "rank": 109,
+      "formula": "Mg1Be1O3",
+      "score": 1.3816511365455477
+    },
+    {
+      "rank": 110,
+      "formula": "Mg1W1O3",
+      "score": 1.392482508799476
+    },
+    {
+      "rank": 111,
+      "formula": "Mg1Rh1O3",
+      "score": 1.392630386075311
+    },
+    {
+      "rank": 112,
+      "formula": "Mg1Pb1O3",
+      "score": 1.399225839199528
+    },
+    {
+      "rank": 113,
+      "formula": "Mg1Ge1O3",
+      "score": 1.4068544907121954
+    },
+    {
+      "rank": 114,
+      "formula": "Mg1Bi1O3",
+      "score": 1.4094741658215977
+    },
+    {
+      "rank": 115,
+      "formula": "Mg1B1O3",
+      "score": 1.4095081891307015
+    },
+    {
+      "rank": 116,
+      "formula": "Pr1Hf1O3",
+      "score": 1.4190543914300946
+    },
+    {
+      "rank": 117,
+      "formula": "Be1Cu1O3",
+      "score": 1.4301708490086662
+    },
+    {
+      "rank": 118,
+      "formula": "Be1Si1O3",
+      "score": 1.4343140939078218
+    },
+    {
+      "rank": 119,
+      "formula": "Mg1Os1O3",
+      "score": 1.434807841819476
+    },
+    {
+      "rank": 120,
+      "formula": "Ba1Li1H3",
+      "score": 1.4416458753403176
+    },
+    {
+      "rank": 121,
+      "formula": "Mg1U1O3",
+      "score": 1.4432343202380065
+    },
+    {
+      "rank": 122,
+      "formula": "Mg1In1O3",
+      "score": 1.4451299192354226
+    },
+    {
+      "rank": 123,
+      "formula": "Mg1Re1O3",
+      "score": 1.4519767006678876
+    },
+    {
+      "rank": 124,
+      "formula": "Ba1Ni1Sn3",
+      "score": 1.4595884501137135
+    },
+    {
+      "rank": 125,
+      "formula": "Mg1Tl1O3",
+      "score": 1.4625515579466475
+    },
+    {
+      "rank": 126,
+      "formula": "Be1Zn1O3",
+      "score": 1.4657496932620957
+    },
+    {
+      "rank": 127,
+      "formula": "Mg1Ni1H3",
+      "score": 1.4680248313578976
+    },
+    {
+      "rank": 128,
+      "formula": "Mg1Hg1O3",
+      "score": 1.470825808650153
+    },
+    {
+      "rank": 129,
+      "formula": "Be1Pt1O3",
+      "score": 1.4750080565150445
+    },
+    {
+      "rank": 130,
+      "formula": "K1Hf1O3",
+      "score": 1.4852952198819342
+    },
+    {
+      "rank": 131,
+      "formula": "Be1Pd1O3",
+      "score": 1.4855074417858443
+    },
+    {
+      "rank": 132,
+      "formula": "Be1V1O3",
+      "score": 1.4918906732885764
+    },
+    {
+      "rank": 133,
+      "formula": "Ba1Mg1In3",
+      "score": 1.4961867313236346
+    },
+    {
+      "rank": 134,
+      "formula": "Be1Ga1O3",
+      "score": 1.5013386408333798
+    },
+    {
+      "rank": 135,
+      "formula": "Be1Sb1O3",
+      "score": 1.5029860766104637
+    },
+    {
+      "rank": 136,
+      "formula": "Be1Au1O3",
+      "score": 1.5052669218304988
+    },
+    {
+      "rank": 137,
+      "formula": "Be1Ag1O3",
+      "score": 1.5070699253928244
+    },
+    {
+      "rank": 138,
+      "formula": "Be1Pb1O3",
+      "score": 1.511325932314589
+    },
+    {
+      "rank": 139,
+      "formula": "Be1Ge1O3",
+      "score": 1.5189545838272562
+    },
+    {
+      "rank": 140,
+      "formula": "Be1Bi1O3",
+      "score": 1.5215742589366585
+    },
+    {
+      "rank": 141,
+      "formula": "Be1B1O3",
+      "score": 1.5216082822457624
+    },
+    {
+      "rank": 142,
+      "formula": "Rb1Cu1S3",
+      "score": 1.522699605167964
+    },
+    {
+      "rank": 143,
+      "formula": "Ca1Tl1Cl3",
+      "score": 1.5229597909437584
+    },
+    {
+      "rank": 144,
+      "formula": "Ba1Li1F3",
+      "score": 1.5239831324068511
+    },
+    {
+      "rank": 145,
+      "formula": "Ba1Zn1In3",
+      "score": 1.5240368308133352
+    },
+    {
+      "rank": 146,
+      "formula": "Mn1Nb1Se3",
+      "score": 1.5242147272824633
+    },
+    {
+      "rank": 147,
+      "formula": "Be1Os1O3",
+      "score": 1.546907934934537
+    },
+    {
+      "rank": 148,
+      "formula": "Be1Cd1O3",
+      "score": 1.5510697598102945
+    },
+    {
+      "rank": 149,
+      "formula": "Ba1Ge1Au3",
+      "score": 1.5511677552906302
+    },
+    {
+      "rank": 150,
+      "formula": "Ca1B1Pd3",
+      "score": 1.5554662903060734
+    },
+    {
+      "rank": 151,
+      "formula": "Ca1P1Pt3",
+      "score": 1.556668398575624
+    },
+    {
+      "rank": 152,
+      "formula": "Be1In1O3",
+      "score": 1.5572300123504834
+    },
+    {
+      "rank": 153,
+      "formula": "Be1Re1O3",
+      "score": 1.5640767937829485
+    },
+    {
+      "rank": 154,
+      "formula": "C1Mg1Sc3",
+      "score": 1.5651905507135098
+    },
+    {
+      "rank": 155,
+      "formula": "Ca1Tl1F3",
+      "score": 1.5715095357270366
+    },
+    {
+      "rank": 156,
+      "formula": "Au1Ba1Cd3",
+      "score": 1.5725778726126558
+    },
+    {
+      "rank": 157,
+      "formula": "As1Ba1Pd3",
+      "score": 1.5737253499012087
+    },
+    {
+      "rank": 158,
+      "formula": "Be1Hg1O3",
+      "score": 1.582925901765214
+    },
+    {
+      "rank": 159,
+      "formula": "Tl1Si1S3",
+      "score": 1.586592034690872
+    },
+    {
+      "rank": 160,
+      "formula": "Ba1Tl1In3",
+      "score": 1.5966381360130768
+    },
+    {
+      "rank": 161,
+      "formula": "Sb1Mo1Se3",
+      "score": 1.610608579876721
+    },
+    {
+      "rank": 162,
+      "formula": "Mn1Ga1S3",
+      "score": 1.6118448892925168
+    },
+    {
+      "rank": 163,
+      "formula": "Tl1Si1Se3",
+      "score": 1.6126762878050815
+    },
+    {
+      "rank": 164,
+      "formula": "Al1Si1S3",
+      "score": 1.6147063272208697
+    },
+    {
+      "rank": 165,
+      "formula": "Mg1Ag1F3",
+      "score": 1.619181167422583
+    },
+    {
+      "rank": 166,
+      "formula": "Tl1Si1Te3",
+      "score": 1.6198441452228654
+    },
+    {
+      "rank": 167,
+      "formula": "Sm1Sb1Te3",
+      "score": 1.6239868991317652
+    },
+    {
+      "rank": 168,
+      "formula": "Ga1Si1S3",
+      "score": 1.6262578541522779
+    },
+    {
+      "rank": 169,
+      "formula": "Y1Sb1Te3",
+      "score": 1.63159475500664
+    },
+    {
+      "rank": 170,
+      "formula": "Np1Rb1S3",
+      "score": 1.6331718487708364
+    },
+    {
+      "rank": 171,
+      "formula": "Pa1Rb1S3",
+      "score": 1.6341989935848575
+    },
+    {
+      "rank": 172,
+      "formula": "Sm1Bi1Te3",
+      "score": 1.636379020682562
+    },
+    {
+      "rank": 173,
+      "formula": "Tl1Ge1S3",
+      "score": 1.6430190279704948
+    },
+    {
+      "rank": 174,
+      "formula": "Y1Bi1Te3",
+      "score": 1.6439868765574366
+    },
+    {
+      "rank": 175,
+      "formula": "K1Cu1S3",
+      "score": 1.645012279013507
+    },
+    {
+      "rank": 176,
+      "formula": "Al1Si1Te3",
+      "score": 1.6479584377528633
+    },
+    {
+      "rank": 177,
+      "formula": "Mg1B1Pd3",
+      "score": 1.6481924057808761
+    },
+    {
+      "rank": 178,
+      "formula": "Ga1Si1Se3",
+      "score": 1.652342107266488
+    },
+    {
+      "rank": 179,
+      "formula": "Zr1Bi1Se3",
+      "score": 1.6530665109514233
+    },
+    {
+      "rank": 180,
+      "formula": "Sr1Nb1O3",
+      "score": 1.6588598097710259
+    },
+    {
+      "rank": 181,
+      "formula": "Ga1Si1Te3",
+      "score": 1.6595099646842717
+    },
+    {
+      "rank": 182,
+      "formula": "Pa1Rb1Se3",
+      "score": 1.6602832466990673
+    },
+    {
+      "rank": 183,
+      "formula": "Bi1Sb1Te3",
+      "score": 1.6614314501712182
+    },
+    {
+      "rank": 184,
+      "formula": "Mg1Tl1F3",
+      "score": 1.6642356512018388
+    },
+    {
+      "rank": 185,
+      "formula": "In1Si1S3",
+      "score": 1.66505539454384
+    },
+    {
+      "rank": 186,
+      "formula": "Co1P1S3",
+      "score": 1.6684117495224193
+    },
+    {
+      "rank": 187,
+      "formula": "Tl1Ge1Se3",
+      "score": 1.6691032810847046
+    },
+    {
+      "rank": 188,
+      "formula": "Hg1Pb1S3",
+      "score": 1.6692228914844616
+    },
+    {
+      "rank": 189,
+      "formula": "Lu1Bi1Te3",
+      "score": 1.6704564310186203
+    },
+    {
+      "rank": 190,
+      "formula": "Al1Ge1S3",
+      "score": 1.6711333205004923
+    },
+    {
+      "rank": 191,
+      "formula": "Ni1P1S3",
+      "score": 1.6760584228506108
+    },
+    {
+      "rank": 192,
+      "formula": "Tl1Ge1Te3",
+      "score": 1.6762711385024884
+    },
+    {
+      "rank": 193,
+      "formula": "Dy1Sb1Te3",
+      "score": 1.6779542403072147
+    },
+    {
+      "rank": 194,
+      "formula": "Ga1Ge1S3",
+      "score": 1.682684847431901
+    },
+    {
+      "rank": 195,
+      "formula": "In1Si1Se3",
+      "score": 1.6911396476580496
+    },
+    {
+      "rank": 196,
+      "formula": "Al1Ge1Se3",
+      "score": 1.6972175736147024
+    },
+    {
+      "rank": 197,
+      "formula": "Ge1Pb1S3",
+      "score": 1.6974950931789283
+    },
+    {
+      "rank": 198,
+      "formula": "Sr1Ta1O3",
+      "score": 1.698258052231262
+    },
+    {
+      "rank": 199,
+      "formula": "In1Si1Te3",
+      "score": 1.6983075050758334
+    },
+    {
+      "rank": 200,
+      "formula": "Ho1Bi1Te3",
+      "score": 1.7002637680225006
+    },
+    {
+      "rank": 201,
+      "formula": "Cs1Np1S3",
+      "score": 1.7031607035558682
+    },
+    {
+      "rank": 202,
+      "formula": "Al1Ge1Te3",
+      "score": 1.7043854310324862
+    },
+    {
+      "rank": 203,
+      "formula": "Sr1Al1O3",
+      "score": 1.7048890728438546
+    },
+    {
+      "rank": 204,
+      "formula": "Rb1Nb1O3",
+      "score": 1.705370886918962
+    },
+    {
+      "rank": 205,
+      "formula": "Ga1Ge1Se3",
+      "score": 1.708769100546111
+    },
+    {
+      "rank": 206,
+      "formula": "Tb1Bi1Te3",
+      "score": 1.7153188609529344
+    },
+    {
+      "rank": 207,
+      "formula": "Ga1Ge1Te3",
+      "score": 1.7159369579638948
+    },
+    {
+      "rank": 208,
+      "formula": "Sn1H1S3",
+      "score": 1.7169825138007007
+    },
+    {
+      "rank": 209,
+      "formula": "In1Ge1S3",
+      "score": 1.7214823878234629
+    },
+    {
+      "rank": 210,
+      "formula": "La1Ta1O3",
+      "score": 1.7232556000646952
+    },
+    {
+      "rank": 211,
+      "formula": "Rb1Ta1O3",
+      "score": 1.7250700081490802
+    },
+    {
+      "rank": 212,
+      "formula": "Ge1Sb1Te3",
+      "score": 1.7251872999081719
+    },
+    {
+      "rank": 213,
+      "formula": "La1Al1O3",
+      "score": 1.7265711103709915
+    },
+    {
+      "rank": 214,
+      "formula": "Rb1Al1O3",
+      "score": 1.7283855184553767
+    },
+    {
+      "rank": 215,
+      "formula": "In1Ge1Se3",
+      "score": 1.7475666409376727
+    },
+    {
+      "rank": 216,
+      "formula": "La1Ti1O3",
+      "score": 1.7482531478981285
+    },
+    {
+      "rank": 217,
+      "formula": "In1Bi1Se3",
+      "score": 1.7493130910106076
+    },
+    {
+      "rank": 218,
+      "formula": "Tm1Bi1Te3",
+      "score": 1.7507237133990443
+    },
+    {
+      "rank": 219,
+      "formula": "Na1Nb1O3",
+      "score": 1.7544333624220785
+    },
+    {
+      "rank": 220,
+      "formula": "In1Ge1Te3",
+      "score": 1.7547344983554565
+    },
+    {
+      "rank": 221,
+      "formula": "La1Fe1O3",
+      "score": 1.7552474835689336
+    },
+    {
+      "rank": 222,
+      "formula": "K1Pa1S3",
+      "score": 1.756511667430401
+    },
+    {
+      "rank": 223,
+      "formula": "Rb1Fe1O3",
+      "score": 1.7570618916533187
+    },
+    {
+      "rank": 224,
+      "formula": "Sr1Fe1O3",
+      "score": 1.7622418192397387
+    },
+    {
+      "rank": 225,
+      "formula": "Sr1Al1H3",
+      "score": 1.762740569678238
+    },
+    {
+      "rank": 226,
+      "formula": "Eu1Nb1O3",
+      "score": 1.7688261575349615
+    },
+    {
+      "rank": 227,
+      "formula": "Nd1Ta1O3",
+      "score": 1.7700790826549375
+    },
+    {
+      "rank": 228,
+      "formula": "Rb1Mo1O3",
+      "score": 1.7710917211734776
+    },
+    {
+      "rank": 229,
+      "formula": "Na1Ta1O3",
+      "score": 1.7741324836521963
+    },
+    {
+      "rank": 230,
+      "formula": "La1Ni1O3",
+      "score": 1.776630767583189
+    },
+    {
+      "rank": 231,
+      "formula": "Na1Al1O3",
+      "score": 1.7774479939584928
+    },
+    {
+      "rank": 232,
+      "formula": "Rb1Ni1O3",
+      "score": 1.7784451756675739
+    },
+    {
+      "rank": 233,
+      "formula": "La1Cr1O3",
+      "score": 1.780300614129796
+    },
+    {
+      "rank": 234,
+      "formula": "Rb1Cr1O3",
+      "score": 1.7821150222141808
+    },
+    {
+      "rank": 235,
+      "formula": "Sm1Fe1O3",
+      "score": 1.7862994391992326
+    },
+    {
+      "rank": 236,
+      "formula": "Sr1Mo1O3",
+      "score": 1.7903014782800568
+    },
+    {
+      "rank": 237,
+      "formula": "Mn1Al1O3",
+      "score": 1.7909356528174922
+    },
+    {
+      "rank": 238,
+      "formula": "Eu1Al1O3",
+      "score": 1.791840789071376
+    },
+    {
+      "rank": 239,
+      "formula": "Zr1Al1O3",
+      "score": 1.7934060875312587
+    },
+    {
+      "rank": 240,
+      "formula": "La1Mo1N3",
+      "score": 1.7965825038479792
+    },
+    {
+      "rank": 241,
+      "formula": "Ce1Ta1O3",
+      "score": 1.7966470208539715
+    },
+    {
+      "rank": 242,
+      "formula": "La1Mg1O3",
+      "score": 1.7967640047151374
+    },
+    {
+      "rank": 243,
+      "formula": "Y1Fe1O3",
+      "score": 1.7977112230115448
+    },
+    {
+      "rank": 244,
+      "formula": "Rb1Mg1O3",
+      "score": 1.7985784127995224
+    },
+    {
+      "rank": 245,
+      "formula": "Yb1Nb1O3",
+      "score": 1.7989733980553513
+    },
+    {
+      "rank": 246,
+      "formula": "Ce1Al1O3",
+      "score": 1.799962531160268
+    },
+    {
+      "rank": 247,
+      "formula": "La1Cu1O3",
+      "score": 1.8029603096962585
+    },
+    {
+      "rank": 248,
+      "formula": "Th1Ta1N3",
+      "score": 1.8036095126222016
+    },
+    {
+      "rank": 249,
+      "formula": "Rb1Cu1O3",
+      "score": 1.8047747177806437
+    },
+    {
+      "rank": 250,
+      "formula": "Sr1Ni1O3",
+      "score": 1.8050083872682494
+    },
+    {
+      "rank": 251,
+      "formula": "Na1Fe1O3",
+      "score": 1.8061243671564349
+    },
+    {
+      "rank": 252,
+      "formula": "Sm1Ni1O3",
+      "score": 1.807682723213488
+    },
+    {
+      "rank": 253,
+      "formula": "Lu1Al1O3",
+      "score": 1.8087391815053782
+    },
+    {
+      "rank": 254,
+      "formula": "Cs1Nb1O3",
+      "score": 1.8103541690965101
+    },
+    {
+      "rank": 255,
+      "formula": "Sm1Ti1O3",
+      "score": 1.8103570591587266
+    },
+    {
+      "rank": 256,
+      "formula": "Sm1Cr1O3",
+      "score": 1.811352569760095
+    },
+    {
+      "rank": 257,
+      "formula": "Y1Mo1O3",
+      "score": 1.8117410525317037
+    },
+    {
+      "rank": 258,
+      "formula": "La1Co1O3",
+      "score": 1.81187120621831
+    },
+    {
+      "rank": 259,
+      "formula": "Rb1Fe1Cl3",
+      "score": 1.812026128889675
+    },
+    {
+      "rank": 260,
+      "formula": "Sr1Cr1O3",
+      "score": 1.8123480803614633
+    },
+    {
+      "rank": 261,
+      "formula": "Gd1Al1O3",
+      "score": 1.8139182912065355
+    },
+    {
+      "rank": 262,
+      "formula": "Yb1Ta1O3",
+      "score": 1.8186725192854694
+    },
+    {
+      "rank": 263,
+      "formula": "Y1Ni1O3",
+      "score": 1.8190945070258
+    },
+    {
+      "rank": 264,
+      "formula": "Na1Mo1O3",
+      "score": 1.8201541966765937
+    },
+    {
+      "rank": 265,
+      "formula": "Eu1Fe1O3",
+      "score": 1.8205171622693181
+    },
+    {
+      "rank": 266,
+      "formula": "Yb1Al1O3",
+      "score": 1.8219880295917656
+    },
+    {
+      "rank": 267,
+      "formula": "Pr1Nb1O3",
+      "score": 1.8225990692354375
+    },
+    {
+      "rank": 268,
+      "formula": "Y1Cr1O3",
+      "score": 1.822764353572407
+    },
+    {
+      "rank": 269,
+      "formula": "Th1Mo1O3",
+      "score": 1.8258395392748237
+    },
+    {
+      "rank": 270,
+      "formula": "Nd1Cr1O3",
+      "score": 1.8271240967200382
+    },
+    {
+      "rank": 271,
+      "formula": "Na1Ni1O3",
+      "score": 1.82750765117069
+    },
+    {
+      "rank": 272,
+      "formula": "La1Sn1O3",
+      "score": 1.8281746164531536
+    },
+    {
+      "rank": 273,
+      "formula": "La1Sc1O3",
+      "score": 1.8286383521392047
+    },
+    {
+      "rank": 274,
+      "formula": "Ce1Fe1O3",
+      "score": 1.82863890435821
+    },
+    {
+      "rank": 275,
+      "formula": "Rb1Sn1O3",
+      "score": 1.8299890245375388
+    },
+    {
+      "rank": 276,
+      "formula": "Cs1Ta1O3",
+      "score": 1.830053290326628
+    },
+    {
+      "rank": 277,
+      "formula": "Na1Cr1O3",
+      "score": 1.831177497717297
+    },
+    {
+      "rank": 278,
+      "formula": "Y1Ti1O3",
+      "score": 1.8331806267833508
+    },
+    {
+      "rank": 279,
+      "formula": "Li1Al1O3",
+      "score": 1.8334725035740453
+    },
+    {
+      "rank": 280,
+      "formula": "Rb1Ir1O3",
+      "score": 1.8336899461442726
+    },
+    {
+      "rank": 281,
+      "formula": "Sm1Cu1O3",
+      "score": 1.8340122653265576
+    },
+    {
+      "rank": 282,
+      "formula": "H1Mn1Ni3",
+      "score": 1.8341942288573334
+    },
+    {
+      "rank": 283,
+      "formula": "Eu1Mo1O3",
+      "score": 1.834546991789477
+    },
+    {
+      "rank": 284,
+      "formula": "Al1H1Ti3",
+      "score": 1.8354882130830354
+    },
+    {
+      "rank": 285,
+      "formula": "Sm1Si1O3",
+      "score": 1.8381555102257132
+    },
+    {
+      "rank": 286,
+      "formula": "La1Zn1O3",
+      "score": 1.838539153949688
+    },
+    {
+      "rank": 287,
+      "formula": "Dy1Al1O3",
+      "score": 1.8385740777644648
+    },
+    {
+      "rank": 288,
+      "formula": "U1Al1O3",
+      "score": 1.8391985231897265
+    },
+    {
+      "rank": 289,
+      "formula": "La1Mn1O3",
+      "score": 1.8396097142072492
+    },
+    {
+      "rank": 290,
+      "formula": "Nb1Fe1O3",
+      "score": 1.8401199457358985
+    },
+    {
+      "rank": 291,
+      "formula": "Rb1Zn1O3",
+      "score": 1.840353562034073
+    },
+    {
+      "rank": 292,
+      "formula": "Rb1Mn1O3",
+      "score": 1.8414241222916343
+    },
+    {
+      "rank": 293,
+      "formula": "Nd1Ti1O3",
+      "score": 1.8419001130786135
+    },
+    {
+      "rank": 294,
+      "formula": "Eu1Ni1O3",
+      "score": 1.8419004462835733
+    },
+    {
+      "rank": 295,
+      "formula": "Sm1Co1O3",
+      "score": 1.842923161848609
+    },
+    {
+      "rank": 296,
+      "formula": "Ti1Al1O3",
+      "score": 1.8429362863682426
+    },
+    {
+      "rank": 297,
+      "formula": "Zr1Ni1O3",
+      "score": 1.843465744743456
+    },
+    {
+      "rank": 298,
+      "formula": "Nd1Mg1O3",
+      "score": 1.84358748730538
+    },
+    {
+      "rank": 299,
+      "formula": "Hf1Mg1O3",
+      "score": 1.8439964823227748
+    },
+    {
+      "rank": 300,
+      "formula": "Sr1Mg1O3",
+      "score": 1.8452748615321464
+    },
+    {
+      "rank": 301,
+      "formula": "Y1Cu1O3",
+      "score": 1.8454240491388698
+    },
+    {
+      "rank": 302,
+      "formula": "Eu1Cr1O3",
+      "score": 1.8455702928301803
+    },
+    {
+      "rank": 303,
+      "formula": "Al1O1Pr3",
+      "score": 1.8456137007718518
+    },
+    {
+      "rank": 304,
+      "formula": "Rb1Ru1O3",
+      "score": 1.8464727138628765
+    },
+    {
+      "rank": 305,
+      "formula": "Na1Mg1O3",
+      "score": 1.8476408883026387
+    },
+    {
+      "rank": 306,
+      "formula": "La1Pt1O3",
+      "score": 1.8477975172026369
+    },
+    {
+      "rank": 307,
+      "formula": "Y1Si1O3",
+      "score": 1.8495672940380254
+    },
+    {
+      "rank": 308,
+      "formula": "Rb1Pt1O3",
+      "score": 1.849611925287022
+    },
+    {
+      "rank": 309,
+      "formula": "Rb1Ca1H3",
+      "score": 1.8499494389424809
+    },
+    {
+      "rank": 310,
+      "formula": "Na1Ti1O3",
+      "score": 1.850006915073131
+    },
+    {
+      "rank": 311,
+      "formula": "Ce1Ni1O3",
+      "score": 1.8500221883724652
+    },
+    {
+      "rank": 312,
+      "formula": "Ce1Cr1O3",
+      "score": 1.8536920349190722
+    },
+    {
+      "rank": 313,
+      "formula": "Y1Co1O3",
+      "score": 1.854334945660921
+    },
+    {
+      "rank": 314,
+      "formula": "Yb1Ni1H3",
+      "score": 1.8548958133735158
+    },
+    {
+      "rank": 315,
+      "formula": "Ta1Fe1O3",
+      "score": 1.8559737076920786
+    },
+    {
+      "rank": 316,
+      "formula": "Bi1Mo1O3",
+      "score": 1.8564960952785712
+    },
+    {
+      "rank": 317,
+      "formula": "Sr1Cu1O3",
+      "score": 1.8576674714943886
+    },
+    {
+      "rank": 318,
+      "formula": "Na1Si1O3",
+      "score": 1.8579804381829155
+    },
+    {
+      "rank": 319,
+      "formula": "Nd1Co1O3",
+      "score": 1.8586946888085523
+    },
+    {
+      "rank": 320,
+      "formula": "Th1Cu1O3",
+      "score": 1.8595225358819896
+    },
+    {
+      "rank": 321,
+      "formula": "Zn1Cu1O3",
+      "score": 1.8600056628900485
+    },
+    {
+      "rank": 322,
+      "formula": "Rb1Pd1O3",
+      "score": 1.8601113105578215
+    },
+    {
+      "rank": 323,
+      "formula": "Rb1Fe1F3",
+      "score": 1.8605758736729532
+    },
+    {
+      "rank": 324,
+      "formula": "Eu1Mg1O3",
+      "score": 1.8620336834155218
+    },
+    {
+      "rank": 325,
+      "formula": "Li1Fe1O3",
+      "score": 1.8621488767719874
+    },
+    {
+      "rank": 326,
+      "formula": "Sc1Cu1O3",
+      "score": 1.8622099542303472
+    },
+    {
+      "rank": 327,
+      "formula": "Rb1Y1O3",
+      "score": 1.862293160569695
+    },
+    {
+      "rank": 328,
+      "formula": "Li1Ni1H3",
+      "score": 1.862552129361702
+    },
+    {
+      "rank": 329,
+      "formula": "Na1Co1O3",
+      "score": 1.862748089805811
+    },
+    {
+      "rank": 330,
+      "formula": "Th1Si1O3",
+      "score": 1.8636657807811452
+    },
+    {
+      "rank": 331,
+      "formula": "Zn1Si1O3",
+      "score": 1.8641489077892042
+    },
+    {
+      "rank": 332,
+      "formula": "Rb1Ca1O3",
+      "score": 1.8646281251574104
+    },
+    {
+      "rank": 333,
+      "formula": "La1V1O3",
+      "score": 1.8646801339761687
+    },
+    {
+      "rank": 334,
+      "formula": "Sr1Si1O3",
+      "score": 1.8659539612926999
+    },
+    {
+      "rank": 335,
+      "formula": "Sc1Si1O3",
+      "score": 1.8663531991295028
+    },
+    {
+      "rank": 336,
+      "formula": "Rb1Sr1O3",
+      "score": 1.8664327319797644
+    },
+    {
+      "rank": 337,
+      "formula": "Rb1V1O3",
+      "score": 1.8664945420605539
+    },
+    {
+      "rank": 338,
+      "formula": "La1Be1O3",
+      "score": 1.866540690348201
+    },
+    {
+      "rank": 339,
+      "formula": "Rb1Ba1O3",
+      "score": 1.8672247743589452
+    },
+    {
+      "rank": 340,
+      "formula": "Gd1Cr1O3",
+      "score": 1.8676477949653398
+    },
+    {
+      "rank": 341,
+      "formula": "Eu1Cu1O3",
+      "score": 1.8682299883966431
+    },
+    {
+      "rank": 342,
+      "formula": "Rb1Mn1Cl3",
+      "score": 1.8682676159818854
+    },
+    {
+      "rank": 343,
+      "formula": "Rb1Be1O3",
+      "score": 1.868355098432586
+    },
+    {
+      "rank": 344,
+      "formula": "La1W1N3",
+      "score": 1.8686456701900038
+    },
+    {
+      "rank": 345,
+      "formula": "Tl1Ni1O3",
+      "score": 1.8701405750527802
+    },
+    {
+      "rank": 346,
+      "formula": "Y1Sn1O3",
+      "score": 1.8706383558957649
+    },
+    {
+      "rank": 347,
+      "formula": "Sm1Mn1O3",
+      "score": 1.8706616698375482
+    },
+    {
+      "rank": 348,
+      "formula": "Sc1Co1O3",
+      "score": 1.8711208507523984
+    },
+    {
+      "rank": 349,
+      "formula": "Yb1Ni1O3",
+      "score": 1.872047686803963
+    },
+    {
+      "rank": 350,
+      "formula": "Eu1Si1O3",
+      "score": 1.8723732332957987
+    },
+    {
+      "rank": 351,
+      "formula": "Zr1Si1O3",
+      "score": 1.8739385317556814
+    },
+    {
+      "rank": 352,
+      "formula": "La1Ga1O3",
+      "score": 1.8741281015209723
+    },
+    {
+      "rank": 353,
+      "formula": "Pr1Fe1O3",
+      "score": 1.874290073969794
+    },
+    {
+      "rank": 354,
+      "formula": "Sr1Co1O3",
+      "score": 1.8754892645384913
+    },
+    {
+      "rank": 355,
+      "formula": "Yb1Cr1O3",
+      "score": 1.87571753335057
+    },
+    {
+      "rank": 356,
+      "formula": "Cs1Mo1O3",
+      "score": 1.8760750033510254
+    },
+    {
+      "rank": 357,
+      "formula": "Ce1Cu1O3",
+      "score": 1.876351730485535
+    },
+    {
+      "rank": 358,
+      "formula": "Eu1Co1O3",
+      "score": 1.8771408849186944
+    },
+    {
+      "rank": 359,
+      "formula": "Rb1Cr1F3",
+      "score": 1.8772779607135277
+    },
+    {
+      "rank": 360,
+      "formula": "Rb1Sb1O3",
+      "score": 1.8775899453824412
+    },
+    {
+      "rank": 361,
+      "formula": "Eu1Ti1O3",
+      "score": 1.8787925052988972
+    },
+    {
+      "rank": 362,
+      "formula": "Rb1W1O3",
+      "score": 1.8791864706865145
+    },
+    {
+      "rank": 363,
+      "formula": "Rb1Rh1O3",
+      "score": 1.8793343479623492
+    },
+    {
+      "rank": 364,
+      "formula": "La1Ag1O3",
+      "score": 1.8798593860804167
+    },
+    {
+      "rank": 365,
+      "formula": "Rb1Au1O3",
+      "score": 1.8798707906024763
+    },
+    {
+      "rank": 366,
+      "formula": "La1Co1Si3",
+      "score": 1.8800313568175626
+    },
+    {
+      "rank": 367,
+      "formula": "Rb1Pd1Cl3",
+      "score": 1.880725741492677
+    },
+    {
+      "rank": 368,
+      "formula": "K1Al1H3",
+      "score": 1.8814337083200012
+    },
+    {
+      "rank": 369,
+      "formula": "Rb1Ag1O3",
+      "score": 1.8816737941648016
+    },
+    {
+      "rank": 370,
+      "formula": "Al1H1Ni3",
+      "score": 1.8817386980693918
+    },
+    {
+      "rank": 371,
+      "formula": "Zr1Ti1O3",
+      "score": 1.8819231022186629
+    },
+    {
+      "rank": 372,
+      "formula": "La1Fe1Ge3",
+      "score": 1.8820097676112262
+    },
+    {
+      "rank": 373,
+      "formula": "Y1Mn1O3",
+      "score": 1.8820734536498605
+    },
+    {
+      "rank": 374,
+      "formula": "Li1Ni1O3",
+      "score": 1.8835321607862427
+    },
+    {
+      "rank": 375,
+      "formula": "Er1Ta1O3",
+      "score": 1.8838505345936725
+    },
+    {
+      "rank": 376,
+      "formula": "Rb1Sr1Cl3",
+      "score": 1.8849400224406387
+    },
+    {
+      "rank": 377,
+      "formula": "Na1Be1H3",
+      "score": 1.8851424047946752
+    },
+    {
+      "rank": 378,
+      "formula": "Zn1Sn1O3",
+      "score": 1.8852199696469436
+    },
+    {
+      "rank": 379,
+      "formula": "Cd1Si1O3",
+      "score": 1.8856218067068156
+    },
+    {
+      "rank": 380,
+      "formula": "Hf1Zn1O3",
+      "score": 1.8857716315573254
+    },
+    {
+      "rank": 381,
+      "formula": "Cr1Mo1O3",
+      "score": 1.8862854843926615
+    },
+    {
+      "rank": 382,
+      "formula": "Er1Al1O3",
+      "score": 1.8871660448999688
+    },
+    {
+      "rank": 383,
+      "formula": "Li1Cr1O3",
+      "score": 1.8872020073328497
+    },
+    {
+      "rank": 384,
+      "formula": "Sc1Sn1O3",
+      "score": 1.8874242609872423
+    },
+    {
+      "rank": 385,
+      "formula": "Rb1Mg1F3",
+      "score": 1.8882535544370889
+    },
+    {
+      "rank": 386,
+      "formula": "K1Nb1O3",
+      "score": 1.8888398976872771
+    },
+    {
+      "rank": 387,
+      "formula": "Zn1Ir1O3",
+      "score": 1.8889208912536777
+    },
+    {
+      "rank": 388,
+      "formula": "Lu1Si1O3",
+      "score": 1.8892716257298008
+    },
+    {
+      "rank": 389,
+      "formula": "Na1Zn1O3",
+      "score": 1.8894160375371891
+    },
+    {
+      "rank": 390,
+      "formula": "Rb1Li1O3",
+      "score": 1.8896332092770913
+    },
+    {
+      "rank": 391,
+      "formula": "Gd1Cu1O3",
+      "score": 1.8903074905318027
+    },
+    {
+      "rank": 392,
+      "formula": "Al1Fe1O3",
+      "score": 1.8909287298335216
+    },
+    {
+      "rank": 393,
+      "formula": "Yb1Mg1O3",
+      "score": 1.8921809239359115
+    },
+    {
+      "rank": 394,
+      "formula": "Rb1Cu1F3",
+      "score": 1.8923844244245032
+    },
+    {
+      "rank": 395,
+      "formula": "Rb1Cu1Br3",
+      "score": 1.8931776260560103
+    },
+    {
+      "rank": 396,
+      "formula": "Eu1Sn1O3",
+      "score": 1.8934442951535382
+    },
+    {
+      "rank": 397,
+      "formula": "Rb1Ge1O3",
+      "score": 1.8935584525992337
+    },
+    {
+      "rank": 398,
+      "formula": "Rb1Au1Cl3",
+      "score": 1.8938987281891133
+    },
+    {
+      "rank": 399,
+      "formula": "Co1Mo1O3",
+      "score": 1.8939864918337337
+    },
+    {
+      "rank": 400,
+      "formula": "Gd1Si1O3",
+      "score": 1.8944507354309583
+    },
+    {
+      "rank": 401,
+      "formula": "Al1N1Pm3",
+      "score": 1.894961890969789
+    },
+    {
+      "rank": 402,
+      "formula": "Ce1Ti1O3",
+      "score": 1.8950359894766813
+    },
+    {
+      "rank": 403,
+      "formula": "Rb1Ag1Cl3",
+      "score": 1.895100730563997
+    },
+    {
+      "rank": 404,
+      "formula": "Na1Ru1O3",
+      "score": 1.8955351893659926
+    },
+    {
+      "rank": 405,
+      "formula": "Sm1V1O3",
+      "score": 1.8957320896064678
+    },
+    {
+      "rank": 406,
+      "formula": "Rb1Bi1O3",
+      "score": 1.896178127708636
+    },
+    {
+      "rank": 407,
+      "formula": "Rb1B1O3",
+      "score": 1.8962121510177399
+    },
+    {
+      "rank": 408,
+      "formula": "La1Ni1Ge3",
+      "score": 1.8962652902873964
+    },
+    {
+      "rank": 409,
+      "formula": "Tl1Cu1O3",
+      "score": 1.8964701171658498
+    },
+    {
+      "rank": 410,
+      "formula": "Rb1Yb1O3",
+      "score": 1.896694103468724
+    },
+    {
+      "rank": 411,
+      "formula": "La1Os1N3",
+      "score": 1.8968625588700039
+    },
+    {
+      "rank": 412,
+      "formula": "Eu1Ir1O3",
+      "score": 1.897145216760272
+    },
+    {
+      "rank": 413,
+      "formula": "Sm1Be1O3",
+      "score": 1.8975926459785
+    },
+    {
+      "rank": 414,
+      "formula": "Rb1Pb1Cl3",
+      "score": 1.8979380685118399
+    },
+    {
+      "rank": 415,
+      "formula": "Rb1Co1F3",
+      "score": 1.8983250221058707
+    },
+    {
+      "rank": 416,
+      "formula": "Yb1Cu1O3",
+      "score": 1.8983772289170326
+    },
+    {
+      "rank": 417,
+      "formula": "Gd1Co1O3",
+      "score": 1.899218387053854
+    },
+    {
+      "rank": 418,
+      "formula": "Pr1Cr1O3",
+      "score": 1.8993432045306562
+    },
+    {
+      "rank": 419,
+      "formula": "Tl1Si1O3",
+      "score": 1.9006133620650054
+    },
+    {
+      "rank": 420,
+      "formula": "Sm1Co1Si3",
+      "score": 1.9007326605710952
+    },
+    {
+      "rank": 421,
+      "formula": "Pb1Au1O3",
+      "score": 1.9007967377361858
+    },
+    {
+      "rank": 422,
+      "formula": "Rb1Cd1N3",
+      "score": 1.9008467141767653
+    },
+    {
+      "rank": 423,
+      "formula": "Yb1Si1O3",
+      "score": 1.9025204738161883
+    },
+    {
+      "rank": 424,
+      "formula": "Mn1Zn1O3",
+      "score": 1.9029036963961887
+    },
+    {
+      "rank": 425,
+      "formula": "Cs1Mg1O3",
+      "score": 1.9035616949770704
+    },
+    {
+      "rank": 426,
+      "formula": "Li1Mg1O3",
+      "score": 1.9036653979181912
+    },
+    {
+      "rank": 427,
+      "formula": "Eu1Mn1O3",
+      "score": 1.9048793929076338
+    },
+    {
+      "rank": 428,
+      "formula": "Al1Mo1O3",
+      "score": 1.9049585593536804
+    },
+    {
+      "rank": 429,
+      "formula": "Tl1Cu1Cl3",
+      "score": 1.9049649458980291
+    },
+    {
+      "rank": 430,
+      "formula": "Sm1Ga1O3",
+      "score": 1.9051800571512714
+    },
+    {
+      "rank": 431,
+      "formula": "Zr1Zn1O3",
+      "score": 1.905374131109955
+    },
+    {
+      "rank": 432,
+      "formula": "Ni1Mo1O3",
+      "score": 1.905456501826021
+    },
+    {
+      "rank": 433,
+      "formula": "Cd1Sn1O3",
+      "score": 1.906692868564555
+    },
+    {
+      "rank": 434,
+      "formula": "Sm1Sb1O3",
+      "score": 1.906827492928355
+    },
+    {
+      "rank": 435,
+      "formula": "Y1V1O3",
+      "score": 1.90714387341878
+    },
+    {
+      "rank": 436,
+      "formula": "Sr1Sn1O3",
+      "score": 1.9080960850081787
+    },
+    {
+      "rank": 437,
+      "formula": "Ga1Fe1O3",
+      "score": 1.9082560202306342
+    },
+    {
+      "rank": 438,
+      "formula": "La1Re1N3",
+      "score": 1.9083084647689448
+    },
+    {
+      "rank": 439,
+      "formula": "K1Ta1O3",
+      "score": 1.9085390189173952
+    },
+    {
+      "rank": 440,
+      "formula": "Sr1Sc1O3",
+      "score": 1.9090235563802809
+    },
+    {
+      "rank": 441,
+      "formula": "Na1Pd1O3",
+      "score": 1.9091737860609377
+    },
+    {
+      "rank": 442,
+      "formula": "Rb1Sn1F3",
+      "score": 1.9091939622624332
+    },
+    {
+      "rank": 443,
+      "formula": "Eu1Ru1O3",
+      "score": 1.909927984478876
+    },
+    {
+      "rank": 444,
+      "formula": "Rb1Sn1Br3",
+      "score": 1.9099871638939403
+    },
+    {
+      "rank": 445,
+      "formula": "Cd1Ir1O3",
+      "score": 1.910393790171289
+    },
+    {
+      "rank": 446,
+      "formula": "Rb1Gd1O3",
+      "score": 1.9105776319963264
+    },
+    {
+      "rank": 447,
+      "formula": "Sm1Ag1O3",
+      "score": 1.9109113417107157
+    },
+    {
+      "rank": 448,
+      "formula": "Nd1Co1Si3",
+      "score": 1.911247011877724
+    },
+    {
+      "rank": 449,
+      "formula": "Nd1V1O3",
+      "score": 1.9115036165664112
+    },
+    {
+      "rank": 450,
+      "formula": "La1Si1Pt3",
+      "score": 1.9116340826040144
+    },
+    {
+      "rank": 451,
+      "formula": "K1Al1O3",
+      "score": 1.9118545292236915
+    },
+    {
+      "rank": 452,
+      "formula": "Rb1Er1O3",
+      "score": 1.9121810777460364
+    },
+    {
+      "rank": 453,
+      "formula": "Al1Ni1O3",
+      "score": 1.9123120138477767
+    },
+    {
+      "rank": 454,
+      "formula": "N1Pb1Sc3",
+      "score": 1.9126409868127638
+    },
+    {
+      "rank": 455,
+      "formula": "Ce1Mn1O3",
+      "score": 1.9130011349965257
+    },
+    {
+      "rank": 456,
+      "formula": "Eu1Pt1O3",
+      "score": 1.9130671959030212
+    },
+    {
+      "rank": 457,
+      "formula": "Nd1Be1O3",
+      "score": 1.9133641729384434
+    },
+    {
+      "rank": 458,
+      "formula": "Na1Ca1O3",
+      "score": 1.9136906006605268
+    },
+    {
+      "rank": 459,
+      "formula": "Hf1Be1O3",
+      "score": 1.9137731679558385
+    },
+    {
+      "rank": 460,
+      "formula": "Cs1Cu1Cl3",
+      "score": 1.9138235344262569
+    },
+    {
+      "rank": 461,
+      "formula": "Li1Si1O3",
+      "score": 1.914004947798468
+    },
+    {
+      "rank": 462,
+      "formula": "Th1Pd1O3",
+      "score": 1.9148591286591676
+    },
+    {
+      "rank": 463,
+      "formula": "Dy1Cu1O3",
+      "score": 1.9149632770897318
+    },
+    {
+      "rank": 464,
+      "formula": "Rb1Sm1O3",
+      "score": 1.9150529105038159
+    },
+    {
+      "rank": 465,
+      "formula": "Eu1Cu1Si3",
+      "score": 1.9154835091984264
+    },
+    {
+      "rank": 466,
+      "formula": "Na1Sr1O3",
+      "score": 1.9154952074828806
+    },
+    {
+      "rank": 467,
+      "formula": "Sr1Ir1O3",
+      "score": 1.9154979282216469
+    },
+    {
+      "rank": 468,
+      "formula": "Na1V1O3",
+      "score": 1.91555701756367
+    },
+    {
+      "rank": 469,
+      "formula": "Al1Cr1O3",
+      "score": 1.9159818603943837
+    },
+    {
+      "rank": 470,
+      "formula": "Rb1Mn1F3",
+      "score": 1.9168173607651635
+    },
+    {
+      "rank": 471,
+      "formula": "Al1O1Pm3",
+      "score": 1.9168463937718072
+    },
+    {
+      "rank": 472,
+      "formula": "Rb1Na1O3",
+      "score": 1.9170245052598094
+    },
+    {
+      "rank": 473,
+      "formula": "Na1Be1O3",
+      "score": 1.9174175739357022
+    },
+    {
+      "rank": 474,
+      "formula": "Sc1Pd1O3",
+      "score": 1.917546547007525
+    },
+    {
+      "rank": 475,
+      "formula": "Th1Co1Si3",
+      "score": 1.91773950760805
+    },
+    {
+      "rank": 476,
+      "formula": "Si1Mo1O3",
+      "score": 1.9180360568011945
+    },
+    {
+      "rank": 477,
+      "formula": "Y1Sb1O3",
+      "score": 1.918239276740667
+    },
+    {
+      "rank": 478,
+      "formula": "Ti1Cu1O3",
+      "score": 1.9193254856935096
+    },
+    {
+      "rank": 479,
+      "formula": "U1Si1O3",
+      "score": 1.9197309674141492
+    },
+    {
+      "rank": 480,
+      "formula": "La1Co1Ge3",
+      "score": 1.9197589160441435
+    },
+    {
+      "rank": 481,
+      "formula": "Rb1Sn1I3",
+      "score": 1.9197889141212245
+    },
+    {
+      "rank": 482,
+      "formula": "Y1W1O3",
+      "score": 1.9198358020447406
+    },
+    {
+      "rank": 483,
+      "formula": "Cs1Ca1H3",
+      "score": 1.9199382937275127
+    },
+    {
+      "rank": 484,
+      "formula": "Cr1Cu1O3",
+      "score": 1.9199684809998274
+    },
+    {
+      "rank": 485,
+      "formula": "Rb1N1O3",
+      "score": 1.9206911245483547
+    },
+    {
+      "rank": 486,
+      "formula": "Nd1Ga1O3",
+      "score": 1.9209515841112146
+    },
+    {
+      "rank": 487,
+      "formula": "Na1Mg1F3",
+      "score": 1.9209618714391663
+    },
+    {
+      "rank": 488,
+      "formula": "La1Be1Al3",
+      "score": 1.9213044548398004
+    },
+    {
+      "rank": 489,
+      "formula": "Rb1Os1O3",
+      "score": 1.9215118037065144
+    },
+    {
+      "rank": 490,
+      "formula": "Tl1Fe1F3",
+      "score": 1.9217061399297573
+    },
+    {
+      "rank": 491,
+      "formula": "Pr1Cu1O3",
+      "score": 1.922002900097119
+    },
+    {
+      "rank": 492,
+      "formula": "Y1Ag1O3",
+      "score": 1.922323125523028
+    },
+    {
+      "rank": 493,
+      "formula": "Nd1Sb1O3",
+      "score": 1.9225990198882985
+    },
+    {
+      "rank": 494,
+      "formula": "Sm1Ge1O3",
+      "score": 1.9227960001451478
+    },
+    {
+      "rank": 495,
+      "formula": "Th1Be1O3",
+      "score": 1.923102916533932
+    },
+    {
+      "rank": 496,
+      "formula": "Cd1Ru1O3",
+      "score": 1.9231765578898927
+    },
+    {
+      "rank": 497,
+      "formula": "Eu1Pd1O3",
+      "score": 1.923566581173821
+    },
+    {
+      "rank": 498,
+      "formula": "Yb1Sn1O3",
+      "score": 1.9235915356739277
+    },
+    {
+      "rank": 499,
+      "formula": "La1Cd1O3",
+      "score": 1.9238592204978868
+    },
+    {
+      "rank": 500,
+      "formula": "Sc1V1O3",
+      "score": 1.9239297785102574
+    },
+    {
+      "rank": 501,
+      "formula": "Sr1Li1H3",
+      "score": 1.9239882604999528
+    },
+    {
+      "rank": 502,
+      "formula": "Yb1Sc1O3",
+      "score": 1.9240552713599788
+    },
+    {
+      "rank": 503,
+      "formula": "Rb1Cd1O3",
+      "score": 1.9256736285822718
+    },
+    {
+      "rank": 504,
+      "formula": "Tb1Ni1O3",
+      "score": 1.9260924836190465
+    },
+    {
+      "rank": 505,
+      "formula": "Np1Ta1O3",
+      "score": 1.926421361325946
+    },
+    {
+      "rank": 506,
+      "formula": "Rb1Eu1Cl3",
+      "score": 1.9270839825834278
+    },
+    {
+      "rank": 507,
+      "formula": "K1Mg1H3",
+      "score": 1.9282289712160985
+    },
+    {
+      "rank": 508,
+      "formula": "Na1W1O3",
+      "score": 1.9282489461896306
+    },
+    {
+      "rank": 509,
+      "formula": "Rb1In1Cl3",
+      "score": 1.92854078853577
+    },
+    {
+      "rank": 510,
+      "formula": "Sr1Zn1O3",
+      "score": 1.9288251600012476
+    },
+    {
+      "rank": 511,
+      "formula": "Ta1Sn1O3",
+      "score": 1.9289008405762986
+    },
+    {
+      "rank": 512,
+      "formula": "Ce1Co1Si3",
+      "score": 1.92895897067708
+    },
+    {
+      "rank": 513,
+      "formula": "Rb1Pd1F3",
+      "score": 1.9292754862759551
+    },
+    {
+      "rank": 514,
+      "formula": "Ga1Ni1O3",
+      "score": 1.9296393042448894
+    },
+    {
+      "rank": 515,
+      "formula": "Np1Al1O3",
+      "score": 1.9297368716322423
+    },
+    {
+      "rank": 516,
+      "formula": "Rb1Dy1O3",
+      "score": 1.9298302317351999
+    },
+    {
+      "rank": 517,
+      "formula": "Ho1Cu1O3",
+      "score": 1.9298393863364658
+    },
+    {
+      "rank": 518,
+      "formula": "Rb1U1O3",
+      "score": 1.9299382821250446
+    },
+    {
+      "rank": 519,
+      "formula": "Eu1V1O3",
+      "score": 1.9299498126765533
+    },
+    {
+      "rank": 520,
+      "formula": "Rb1Pd1Br3",
+      "score": 1.9300686879074622
+    },
+    {
+      "rank": 521,
+      "formula": "Cs1Fe1F3",
+      "score": 1.930564728457985
+    },
+    {
+      "rank": 522,
+      "formula": "Cs1Sn1Cl3",
+      "score": 1.930633072264187
+    },
+    {
+      "rank": 523,
+      "formula": "Li1Sn1Cl3",
+      "score": 1.9307022075582676
+    },
+    {
+      "rank": 524,
+      "formula": "Na1Ag1O3",
+      "score": 1.930736269667918
+    },
+    {
+      "rank": 525,
+      "formula": "Cd1N1Nd3",
+      "score": 1.9308527638473372
+    },
+    {
+      "rank": 526,
+      "formula": "Pr1Co1O3",
+      "score": 1.9309137966191703
+    },
+    {
+      "rank": 527,
+      "formula": "Ce1Fe1Ge3",
+      "score": 1.9309373814707438
+    },
+    {
+      "rank": 528,
+      "formula": "Zn1Ga1O3",
+      "score": 1.931173454714762
+    },
+    {
+      "rank": 529,
+      "formula": "Hf1Pb1O3",
+      "score": 1.9313478706098186
+    },
+    {
+      "rank": 530,
+      "formula": "Eu1Be1O3",
+      "score": 1.9318103690485855
+    },
+    {
+      "rank": 531,
+      "formula": "Rb1In1O3",
+      "score": 1.931833881122461
+    },
+    {
+      "rank": 532,
+      "formula": "H1In1Ni3",
+      "score": 1.932087765392362
+    },
+    {
+      "rank": 533,
+      "formula": "Rb1Ca1F3",
+      "score": 1.9322866960090144
+    },
+    {
+      "rank": 534,
+      "formula": "Sm1Si1Pt3",
+      "score": 1.932335386357547
+    },
+    {
+      "rank": 535,
+      "formula": "Fe1Sn1O3",
+      "score": 1.932583293608821
+    },
+    {
+      "rank": 536,
+      "formula": "Rb1Ca1Br3",
+      "score": 1.9330798976405215
+    },
+    {
+      "rank": 537,
+      "formula": "Zr1Be1O3",
+      "score": 1.9333756675084681
+    },
+    {
+      "rank": 538,
+      "formula": "Ga1O1Sc3",
+      "score": 1.9333777460550607
+    },
+    {
+      "rank": 539,
+      "formula": "Rb1V1F3",
+      "score": 1.9335309739444433
+    },
+    {
+      "rank": 540,
+      "formula": "Au1Rb1Sn3",
+      "score": 1.9337617562647837
+    },
+    {
+      "rank": 541,
+      "formula": "Th1W1O3",
+      "score": 1.9339342887878603
+    },
+    {
+      "rank": 542,
+      "formula": "Yb1Zn1O3",
+      "score": 1.9339560731704621
+    },
+    {
+      "rank": 543,
+      "formula": "Ho1Si1O3",
+      "score": 1.9339826312356214
+    },
+    {
+      "rank": 544,
+      "formula": "Zn1W1O3",
+      "score": 1.9344174157959193
+    },
+    {
+      "rank": 545,
+      "formula": "Zn1Rh1O3",
+      "score": 1.9345652930717543
+    },
+    {
+      "rank": 546,
+      "formula": "Cs1Sn1O3",
+      "score": 1.9349723067150866
+    },
+    {
+      "rank": 547,
+      "formula": "Na1Pb1O3",
+      "score": 1.9349922765896823
+    },
+    {
+      "rank": 548,
+      "formula": "Bi1Pt1O3",
+      "score": 1.9350162993921154
+    },
+    {
+      "rank": 549,
+      "formula": "Zn1Au1O3",
+      "score": 1.9351017357118812
+    },
+    {
+      "rank": 550,
+      "formula": "Rb1As1O3",
+      "score": 1.9352680348341256
+    },
+    {
+      "rank": 551,
+      "formula": "Hf1Th1O3",
+      "score": 1.9358451824360483
+    },
+    {
+      "rank": 552,
+      "formula": "Tl1Ni1F3",
+      "score": 1.9359616626059275
+    },
+    {
+      "rank": 553,
+      "formula": "Y1Re1N3",
+      "score": 1.9366176243973523
+    },
+    {
+      "rank": 554,
+      "formula": "Y1Bi1O3",
+      "score": 1.9368274590668622
+    },
+    {
+      "rank": 555,
+      "formula": "Rb1Ho1O3",
+      "score": 1.9374326230809138
+    },
+    {
+      "rank": 556,
+      "formula": "Ce1V1O3",
+      "score": 1.9380715547654452
+    },
+    {
+      "rank": 557,
+      "formula": "H1In1Zr3",
+      "score": 1.9381003223031026
+    },
+    {
+      "rank": 558,
+      "formula": "Cs1Mn1Cl3",
+      "score": 1.9382564707669172
+    },
+    {
+      "rank": 559,
+      "formula": "Gd1Co1Si3",
+      "score": 1.9382628107079254
+    },
+    {
+      "rank": 560,
+      "formula": "Nd1Ge1O3",
+      "score": 1.938567527105091
+    },
+    {
+      "rank": 561,
+      "formula": "Al1Cu1O3",
+      "score": 1.9386415559608465
+    },
+    {
+      "rank": 562,
+      "formula": "Cs1Ir1O3",
+      "score": 1.9386732283218207
+    },
+    {
+      "rank": 563,
+      "formula": "Rb1Re1O3",
+      "score": 1.9386806625549258
+    },
+    {
+      "rank": 564,
+      "formula": "Na1Li1O3",
+      "score": 1.9386956847802075
+    },
+    {
+      "rank": 565,
+      "formula": "Yb1Ti1O3",
+      "score": 1.9390869863396767
+    },
+    {
+      "rank": 566,
+      "formula": "Cd1N1Sc3",
+      "score": 1.9391368718099011
+    },
+    {
+      "rank": 567,
+      "formula": "Ta1Zn1O3",
+      "score": 1.939265378072833
+    },
+    {
+      "rank": 568,
+      "formula": "Eu1Ni1Ge3",
+      "score": 1.9397784094209858
+    },
+    {
+      "rank": 569,
+      "formula": "Ce1Be1O3",
+      "score": 1.9399321111374774
+    },
+    {
+      "rank": 570,
+      "formula": "Dy1Sn1O3",
+      "score": 1.9401775838466269
+    },
+    {
+      "rank": 571,
+      "formula": "Eu1Mg1Ga3",
+      "score": 1.9403213603389584
+    },
+    {
+      "rank": 572,
+      "formula": "Sm1Co1Ge3",
+      "score": 1.9404602197976761
+    },
+    {
+      "rank": 573,
+      "formula": "Lu1Pd1O3",
+      "score": 1.9404649736078232
+    },
+    {
+      "rank": 574,
+      "formula": "Eu1Sb1O3",
+      "score": 1.9410452159984404
+    },
+    {
+      "rank": 575,
+      "formula": "Sr1Ru1O3",
+      "score": 1.9410634636588542
+    },
+    {
+      "rank": 576,
+      "formula": "Nd1Bi1O3",
+      "score": 1.9411872022144934
+    },
+    {
+      "rank": 577,
+      "formula": "Cs1Yb1H3",
+      "score": 1.9413156126017217
+    },
+    {
+      "rank": 578,
+      "formula": "Eu1Si1Zn3",
+      "score": 1.941323107772071
+    },
+    {
+      "rank": 579,
+      "formula": "Hg1N1Sm3",
+      "score": 1.9415758405106545
+    },
+    {
+      "rank": 580,
+      "formula": "Hf1B1O3",
+      "score": 1.941630220540992
+    },
+    {
+      "rank": 581,
+      "formula": "Li1Ti1Cl3",
+      "score": 1.9420052688333118
+    },
+    {
+      "rank": 582,
+      "formula": "Rb1Au1F3",
+      "score": 1.9424484729723914
+    },
+    {
+      "rank": 583,
+      "formula": "Na1Ge1O3",
+      "score": 1.9426209281023499
+    },
+    {
+      "rank": 584,
+      "formula": "Eu1W1O3",
+      "score": 1.9426417413025139
+    },
+    {
+      "rank": 585,
+      "formula": "Al1Si1O3",
+      "score": 1.9427848008600022
+    },
+    {
+      "rank": 586,
+      "formula": "Nd1Si1Pt3",
+      "score": 1.9428497376641758
+    },
+    {
+      "rank": 587,
+      "formula": "Rb1Ca1I3",
+      "score": 1.9428816478678057
+    },
+    {
+      "rank": 588,
+      "formula": "Yb1Pt1O3",
+      "score": 1.943214436423411
+    },
+    {
+      "rank": 589,
+      "formula": "Rb1Au1Br3",
+      "score": 1.9432416746038985
+    },
+    {
+      "rank": 590,
+      "formula": "Eu1Au1O3",
+      "score": 1.9433260612184755
+    },
+    {
+      "rank": 591,
+      "formula": "Rb1Ag1F3",
+      "score": 1.9436504753472752
+    },
+    {
+      "rank": 592,
+      "formula": "Rb1Tb1O3",
+      "score": 1.9438700851678266
+    },
+    {
+      "rank": 593,
+      "formula": "Rb1Ag1Br3",
+      "score": 1.9444436769787823
+    },
+    {
+      "rank": 594,
+      "formula": "U1Ir1O3",
+      "score": 1.9445029508786227
+    },
+    {
+      "rank": 595,
+      "formula": "Ti1Sn1O3",
+      "score": 1.9445397924504046
+    },
+    {
+      "rank": 596,
+      "formula": "Eu1Ag1O3",
+      "score": 1.945129064780801
+    },
+    {
+      "rank": 597,
+      "formula": "Na1Yb1O3",
+      "score": 1.9457565789718403
+    },
+    {
+      "rank": 598,
+      "formula": "Tb1Mg1O3",
+      "score": 1.946225720750995
+    },
+    {
+      "rank": 599,
+      "formula": "Rb1Pb1F3",
+      "score": 1.946487813295118
+    },
+    {
+      "rank": 600,
+      "formula": "Lu1V1O3",
+      "score": 1.9468482051105553
+    },
+    {
+      "rank": 601,
+      "formula": "Rb1Pu1O3",
+      "score": 1.9470041320367126
+    },
+    {
+      "rank": 602,
+      "formula": "Rb1Pb1Br3",
+      "score": 1.9472810149266253
+    },
+    {
+      "rank": 603,
+      "formula": "Sr1Pt1O3",
+      "score": 1.9473418865071452
+    },
+    {
+      "rank": 604,
+      "formula": "Ce1Ga1O3",
+      "score": 1.9475195223102486
+    },
+    {
+      "rank": 605,
+      "formula": "Al1Co1O3",
+      "score": 1.9475524524828978
+    },
+    {
+      "rank": 606,
+      "formula": "Mn1Pb1O3",
+      "score": 1.948479935448682
+    },
+    {
+      "rank": 607,
+      "formula": "Zn1Ge1O3",
+      "score": 1.9487893977086386
+    },
+    {
+      "rank": 608,
+      "formula": "Rb1Tl1O3",
+      "score": 1.9492555198336858
+    },
+    {
+      "rank": 609,
+      "formula": "Eu1Pb1O3",
+      "score": 1.9493850717025656
+    },
+    {
+      "rank": 610,
+      "formula": "H1Tl1Zr3",
+      "score": 1.9497147481105859
+    },
+    {
+      "rank": 611,
+      "formula": "Rb1Tm1Cl3",
+      "score": 1.9502160615162734
+    },
+    {
+      "rank": 612,
+      "formula": "Cs1Pd1Cl3",
+      "score": 1.9507145962777088
+    },
+    {
+      "rank": 613,
+      "formula": "Sr1Ni1Sn3",
+      "score": 1.9509021226600463
+    },
+    {
+      "rank": 614,
+      "formula": "Zr1Pb1O3",
+      "score": 1.9509503701624482
+    },
+    {
+      "rank": 615,
+      "formula": "Th1B1O3",
+      "score": 1.9509599691190858
+    },
+    {
+      "rank": 616,
+      "formula": "Nd1Co1Ge3",
+      "score": 1.9509745711043054
+    },
+    {
+      "rank": 617,
+      "formula": "K1Cr1Cl3",
+      "score": 1.9510408897757932
+    },
+    {
+      "rank": 618,
+      "formula": "Zn1Bi1O3",
+      "score": 1.9514090728180409
+    },
+    {
+      "rank": 619,
+      "formula": "Zn1B1O3",
+      "score": 1.9514430961271447
+    },
+    {
+      "rank": 620,
+      "formula": "Cs1Ru1O3",
+      "score": 1.9514559960404243
+    },
+    {
+      "rank": 621,
+      "formula": "Li1Ru1O3",
+      "score": 1.9515596989815451
+    },
+    {
+      "rank": 622,
+      "formula": "Hg1N1Nd3",
+      "score": 1.9520901918172833
+    },
+    {
+      "rank": 623,
+      "formula": "Rb1Ge1Br3",
+      "score": 1.952366782601737
+    },
+    {
+      "rank": 624,
+      "formula": "Tb1Cu1O3",
+      "score": 1.9524220257321163
+    },
+    {
+      "rank": 625,
+      "formula": "Rb1Te1O3",
+      "score": 1.9524973643869419
+    },
+    {
+      "rank": 626,
+      "formula": "N1Pb1Pr3",
+      "score": 1.952502950723945
+    },
+    {
+      "rank": 627,
+      "formula": "Co1Sn1O3",
+      "score": 1.9528837951977949
+    },
+    {
+      "rank": 628,
+      "formula": "Ag1Rb1Sn3",
+      "score": 1.9533811487938155
+    },
+    {
+      "rank": 629,
+      "formula": "Tl1Cu1F3",
+      "score": 1.9535146906813072
+    },
+    {
+      "rank": 630,
+      "formula": "Sc1Bi1O3",
+      "score": 1.9536133641583395
+    },
+    {
+      "rank": 631,
+      "formula": "Rb1Yb1F3",
+      "score": 1.9536640148832234
+    },
+    {
+      "rank": 632,
+      "formula": "Yb1Pd1O3",
+      "score": 1.9537138216942107
+    },
+    {
+      "rank": 633,
+      "formula": "Cs1Ca1Cl3",
+      "score": 1.953725806010768
+    },
+    {
+      "rank": 634,
+      "formula": "Gd1Be1O3",
+      "score": 1.953887871183745
+    },
+    {
+      "rank": 635,
+      "formula": "K1Mo1O3",
+      "score": 1.9545607319417926
+    },
+    {
+      "rank": 636,
+      "formula": "Ti1Zn1O3",
+      "score": 1.954904329946939
+    },
+    {
+      "rank": 637,
+      "formula": "Cs1Sr1Cl3",
+      "score": 1.9549288772256708
+    },
+    {
+      "rank": 638,
+      "formula": "Rb1Cl1O3",
+      "score": 1.954953879828464
+    },
+    {
+      "rank": 639,
+      "formula": "Ho1Sn1O3",
+      "score": 1.9550536930933609
+    },
+    {
+      "rank": 640,
+      "formula": "Cd1Rh1O3",
+      "score": 1.9560381919893657
+    },
+    {
+      "rank": 641,
+      "formula": "Lu1Ga1O3",
+      "score": 1.9562961726553587
+    },
+    {
+      "rank": 642,
+      "formula": "Tb1Si1O3",
+      "score": 1.956565270631272
+    },
+    {
+      "rank": 643,
+      "formula": "Eu1Ge1O3",
+      "score": 1.9570137232152331
+    },
+    {
+      "rank": 644,
+      "formula": "Rb1Hg1O3",
+      "score": 1.9575297705371915
+    },
+    {
+      "rank": 645,
+      "formula": "Cs1Mg1F3",
+      "score": 1.9582424092221207
+    },
+    {
+      "rank": 646,
+      "formula": "Pr1Mn1O3",
+      "score": 1.9586523046081097
+    },
+    {
+      "rank": 647,
+      "formula": "Mn1Bi1O3",
+      "score": 1.9587282620707518
+    },
+    {
+      "rank": 648,
+      "formula": "Mn1B1O3",
+      "score": 1.9587622853798554
+    },
+    {
+      "rank": 649,
+      "formula": "Na1Ti1F3",
+      "score": 1.9588053763926765
+    },
+    {
+      "rank": 650,
+      "formula": "Tl1Co1F3",
+      "score": 1.959455288362675
+    },
+    {
+      "rank": 651,
+      "formula": "Lu1Rh1O3",
+      "score": 1.959688011012351
+    },
+    {
+      "rank": 652,
+      "formula": "Au1N1Ni3",
+      "score": 1.9598880092919304
+    },
+    {
+      "rank": 653,
+      "formula": "Ga1Si1O3",
+      "score": 1.9601120912571148
+    },
+    {
+      "rank": 654,
+      "formula": "Ti1P1N3",
+      "score": 1.9603969161652086
+    },
+    {
+      "rank": 655,
+      "formula": "Ce1Si1Pt3",
+      "score": 1.9605616964635317
+    },
+    {
+      "rank": 656,
+      "formula": "Zr1B1O3",
+      "score": 1.961232720093622
+    },
+    {
+      "rank": 657,
+      "formula": "Pr1Fe1Ge3",
+      "score": 1.9613714945451328
+    },
+    {
+      "rank": 658,
+      "formula": "Cs1Ti1O3",
+      "score": 1.9618485284219944
+    },
+    {
+      "rank": 659,
+      "formula": "Yb1Be1O3",
+      "score": 1.961957609568975
+    },
+    {
+      "rank": 660,
+      "formula": "Tl1Cd1N3",
+      "score": 1.9619769804335696
+    },
+    {
+      "rank": 661,
+      "formula": "Y1Os1O3",
+      "score": 1.9621611350647405
+    },
+    {
+      "rank": 662,
+      "formula": "Rb1Ge1I3",
+      "score": 1.9621685328290213
+    },
+    {
+      "rank": 663,
+      "formula": "Ga1Th1Zn3",
+      "score": 1.9623664914855565
+    },
+    {
+      "rank": 664,
+      "formula": "Mn1N1Cl3",
+      "score": 1.962812373727776
+    },
+    {
+      "rank": 665,
+      "formula": "Eu1Co1Ge3",
+      "score": 1.9632720351777333
+    },
+    {
+      "rank": 666,
+      "formula": "Li1Eu1H3",
+      "score": 1.963354460379285
+    },
+    {
+      "rank": 667,
+      "formula": "Er1Cu1O3",
+      "score": 1.9635552442252358
+    },
+    {
+      "rank": 668,
+      "formula": "Al1Sn1O3",
+      "score": 1.9638558627177416
+    },
+    {
+      "rank": 669,
+      "formula": "Cs1Au1Cl3",
+      "score": 1.9638875829741451
+    },
+    {
+      "rank": 670,
+      "formula": "Tl1Ge1Cl3",
+      "score": 1.964154102443756
+    },
+    {
+      "rank": 671,
+      "formula": "Rb1Tm1O3",
+      "score": 1.9643467905932162
+    },
+    {
+      "rank": 672,
+      "formula": "Nb1Ag1O3",
+      "score": 1.9647318482473817
+    },
+    {
+      "rank": 673,
+      "formula": "Gd1Rh1O3",
+      "score": 1.9648671207135082
+    },
+    {
+      "rank": 674,
+      "formula": "Cs1Pd1O3",
+      "score": 1.9650945927353693
+    },
+    {
+      "rank": 675,
+      "formula": "K1Cr1O3",
+      "score": 1.9655840329824958
+    },
+    {
+      "rank": 676,
+      "formula": "K1Cu1Cl3",
+      "score": 1.9661473534867682
+    },
+    {
+      "rank": 677,
+      "formula": "Na1V1F3",
+      "score": 1.9662392909465207
+    },
+    {
+      "rank": 678,
+      "formula": "Cd1O1Y3",
+      "score": 1.966322959940498
+    },
+    {
+      "rank": 679,
+      "formula": "Cd1C1O3",
+      "score": 1.9665333529589928
+    },
+    {
+      "rank": 680,
+      "formula": "Ta1Be1O3",
+      "score": 1.967266914471346
+    },
+    {
+      "rank": 681,
+      "formula": "Li1Y1O3",
+      "score": 1.967380145688364
+    },
+    {
+      "rank": 682,
+      "formula": "Al1Ir1O3",
+      "score": 1.9675567843244754
+    },
+    {
+      "rank": 683,
+      "formula": "Tl1Ga1O3",
+      "score": 1.9676379089905636
+    },
+    {
+      "rank": 684,
+      "formula": "Cs1Pb1Cl3",
+      "score": 1.967926923296872
+    },
+    {
+      "rank": 685,
+      "formula": "Ge1La1Pt3",
+      "score": 1.968061075883637
+    },
+    {
+      "rank": 686,
+      "formula": "Sr1Pd1O3",
+      "score": 1.9683406570487447
+    },
+    {
+      "rank": 687,
+      "formula": "Ce1Co1Ge3",
+      "score": 1.9686865299036613
+    },
+    {
+      "rank": 688,
+      "formula": "La1B1Rh3",
+      "score": 1.9690865478080897
+    },
+    {
+      "rank": 689,
+      "formula": "Yb1Ga1O3",
+      "score": 1.9695450207417462
+    },
+    {
+      "rank": 690,
+      "formula": "Cs1Ca1O3",
+      "score": 1.9696114073349584
+    },
+    {
+      "rank": 691,
+      "formula": "Li1Ca1O3",
+      "score": 1.9697151102760793
+    },
+    {
+      "rank": 692,
+      "formula": "Na1N1O3",
+      "score": 1.9697536000514708
+    },
+    {
+      "rank": 693,
+      "formula": "La1B1Pt3",
+      "score": 1.969830208162641
+    },
+    {
+      "rank": 694,
+      "formula": "C1Ge1Sc3",
+      "score": 1.9700204778551003
+    },
+    {
+      "rank": 695,
+      "formula": "Ce1Be1Al3",
+      "score": 1.9702320686993182
+    },
+    {
+      "rank": 696,
+      "formula": "Cd1Ge1O3",
+      "score": 1.9702622966262502
+    },
+    {
+      "rank": 697,
+      "formula": "Sr1Ni1Ge3",
+      "score": 1.9702713614820302
+    },
+    {
+      "rank": 698,
+      "formula": "Rb1Np1O3",
+      "score": 1.9704830831849522
+    },
+    {
+      "rank": 699,
+      "formula": "Na1Os1O3",
+      "score": 1.9705742792096306
+    },
+    {
+      "rank": 700,
+      "formula": "Tl1W1O3",
+      "score": 1.9708818700717208
+    },
+    {
+      "rank": 701,
+      "formula": "U1Pd1O3",
+      "score": 1.9709243152921716
+    },
+    {
+      "rank": 702,
+      "formula": "Hf1Cd1O3",
+      "score": 1.9710916981055242
+    },
+    {
+      "rank": 703,
+      "formula": "Cs1Sr1O3",
+      "score": 1.9714160141573123
+    },
+    {
+      "rank": 704,
+      "formula": "La1B1Pd3",
+      "score": 1.971452108315978
+    },
+    {
+      "rank": 705,
+      "formula": "Rb1I1O3",
+      "score": 1.9717429656227685
+    },
+    {
+      "rank": 706,
+      "formula": "Bi1C1Sc3",
+      "score": 1.9717669279280352
+    },
+    {
+      "rank": 707,
+      "formula": "La1P1Rh3",
+      "score": 1.971910556230977
+    },
+    {
+      "rank": 708,
+      "formula": "Rb1Pa1O3",
+      "score": 1.972023800405984
+    },
+    {
+      "rank": 709,
+      "formula": "Cs1Ba1O3",
+      "score": 1.972208056536493
+    },
+    {
+      "rank": 710,
+      "formula": "Hg1Ir1O3",
+      "score": 1.9723197923130966
+    },
+    {
+      "rank": 711,
+      "formula": "Np1Mo1O3",
+      "score": 1.9724430743503434
+    },
+    {
+      "rank": 712,
+      "formula": "La1P1Pt3",
+      "score": 1.9726542165855285
+    },
+    {
+      "rank": 713,
+      "formula": "Yb1W1O3",
+      "score": 1.9727889818229034
+    },
+    {
+      "rank": 714,
+      "formula": "Cd1B1O3",
+      "score": 1.9729159950447561
+    },
+    {
+      "rank": 715,
+      "formula": "Y1Tc1N3",
+      "score": 1.972918327581494
+    },
+    {
+      "rank": 716,
+      "formula": "Rb1Cd1F3",
+      "score": 1.9729836982922553
+    },
+    {
+      "rank": 717,
+      "formula": "Cs1Ge1Cl3",
+      "score": 1.9730126909719836
+    },
+    {
+      "rank": 718,
+      "formula": "Li1Be1O3",
+      "score": 1.9734420835512547
+    },
+    {
+      "rank": 719,
+      "formula": "Yb1Au1O3",
+      "score": 1.9734733017388653
+    },
+    {
+      "rank": 720,
+      "formula": "U1Ti1O3",
+      "score": 1.9735079735355985
+    },
+    {
+      "rank": 721,
+      "formula": "Ce1Zn1Ga3",
+      "score": 1.9735859545545866
+    },
+    {
+      "rank": 722,
+      "formula": "Lu1Ge1O3",
+      "score": 1.9739121156492352
+    },
+    {
+      "rank": 723,
+      "formula": "Rb1Br1O3",
+      "score": 1.974331685941456
+    },
+    {
+      "rank": 724,
+      "formula": "Na1Cd1O3",
+      "score": 1.9747361040853881
+    },
+    {
+      "rank": 725,
+      "formula": "Pu1Ni1O3",
+      "score": 1.9749682051876407
+    },
+    {
+      "rank": 726,
+      "formula": "Cs1Yb1Cl3",
+      "score": 1.975103124884977
+    },
+    {
+      "rank": 727,
+      "formula": "Eu1Er1O3",
+      "score": 1.9756363483620358
+    },
+    {
+      "rank": 728,
+      "formula": "Cs1Si1I3",
+      "score": 1.9757303943344302
+    },
+    {
+      "rank": 729,
+      "formula": "Gd1Th1O3",
+      "score": 1.9759598856639549
+    },
+    {
+      "rank": 730,
+      "formula": "Sm1Pu1O3",
+      "score": 1.9762416795826265
+    },
+    {
+      "rank": 731,
+      "formula": "Zn1Os1O3",
+      "score": 1.9767427488159193
+    },
+    {
+      "rank": 732,
+      "formula": "Nd1In1O3",
+      "score": 1.9768429556283182
+    },
+    {
+      "rank": 733,
+      "formula": "Si1Sn1O3",
+      "score": 1.9769333601652557
+    },
+    {
+      "rank": 734,
+      "formula": "Co1Cu1Ga3",
+      "score": 1.9771545155879007
+    },
+    {
+      "rank": 735,
+      "formula": "Tl1Zn1F3",
+      "score": 1.9772339201835933
+    },
+    {
+      "rank": 736,
+      "formula": "Sr1Ca1O3",
+      "score": 1.9773742862479224
+    },
+    {
+      "rank": 737,
+      "formula": "Ac1Al1O3",
+      "score": 1.9775971314829528
+    },
+    {
+      "rank": 738,
+      "formula": "Rb1In1Br3",
+      "score": 1.9778837349505551
+    },
+    {
+      "rank": 739,
+      "formula": "Cd1N1Pr3",
+      "score": 1.9789988357210824
+    },
+    {
+      "rank": 740,
+      "formula": "U1Be1O3",
+      "score": 1.979168103166936
+    },
+    {
+      "rank": 741,
+      "formula": "Nb1Bi1O3",
+      "score": 1.979236181791216
+    },
+    {
+      "rank": 742,
+      "formula": "Tb1Co1Si3",
+      "score": 1.9796725008414677
+    },
+    {
+      "rank": 743,
+      "formula": "Cs1Sn1Br3",
+      "score": 1.979976018678972
+    },
+    {
+      "rank": 744,
+      "formula": "Fe1Sb1O3",
+      "score": 1.9801842144537232
+    },
+    {
+      "rank": 745,
+      "formula": "Cs1Sc1Br3",
+      "score": 1.9802851758030062
+    },
+    {
+      "rank": 746,
+      "formula": "Zn1Ag1F3",
+      "score": 1.9804711054202118
+    },
+    {
+      "rank": 747,
+      "formula": "Ta1Ag1O3",
+      "score": 1.9805856102035617
+    },
+    {
+      "rank": 748,
+      "formula": "Ni1Ru1O3",
+      "score": 1.9808374945154197
+    },
+    {
+      "rank": 749,
+      "formula": "Na1In1O3",
+      "score": 1.980896356625577
+    },
+    {
+      "rank": 750,
+      "formula": "Sr1V1O3",
+      "score": 1.981107120054209
+    },
+    {
+      "rank": 751,
+      "formula": "Ga1Sn1O3",
+      "score": 1.9811831531148543
+    },
+    {
+      "rank": 752,
+      "formula": "Bi1C1Ce3",
+      "score": 1.9811947787648272
+    },
+    {
+      "rank": 753,
+      "formula": "Mn1Tl1Cl3",
+      "score": 1.9818553039179967
+    },
+    {
+      "rank": 754,
+      "formula": "Fe1Rh1O3",
+      "score": 1.9819286170336314
+    },
+    {
+      "rank": 755,
+      "formula": "K1Mg1O3",
+      "score": 1.9820474235678374
+    },
+    {
+      "rank": 756,
+      "formula": "Cu1Pd1O3",
+      "score": 1.9825012747203754
+    },
+    {
+      "rank": 757,
+      "formula": "Cs1Sb1O3",
+      "score": 1.982573227559989
+    },
+    {
+      "rank": 758,
+      "formula": "Tm1Cr1O3",
+      "score": 1.9828696088348186
+    },
+    {
+      "rank": 759,
+      "formula": "K1Fe1F3",
+      "score": 1.9828885475184963
+    },
+    {
+      "rank": 760,
+      "formula": "Ti1Be1O3",
+      "score": 1.982905866345452
+    },
+    {
+      "rank": 761,
+      "formula": "Cd1O1Sc3",
+      "score": 1.9831088650319753
+    },
+    {
+      "rank": 762,
+      "formula": "Nd1Re1O3",
+      "score": 1.9836897370607833
+    },
+    {
+      "rank": 763,
+      "formula": "Pr1V1O3",
+      "score": 1.9837227243770292
+    },
+    {
+      "rank": 764,
+      "formula": "Ni1Pt1O3",
+      "score": 1.9839767059395652
+    },
+    {
+      "rank": 765,
+      "formula": "Fe1Ag1O3",
+      "score": 1.9842680632360838
+    },
+    {
+      "rank": 766,
+      "formula": "Na1As1O3",
+      "score": 1.984330510337242
+    },
+    {
+      "rank": 767,
+      "formula": "Sr1Be1O3",
+      "score": 1.9848282327982734
+    },
+    {
+      "rank": 768,
+      "formula": "Cs1Au1O3",
+      "score": 1.9848540727800241
+    },
+    {
+      "rank": 769,
+      "formula": "Eu1Os1O3",
+      "score": 1.9849670743225138
+    },
+    {
+      "rank": 770,
+      "formula": "Hg1Ru1O3",
+      "score": 1.9851025600317003
+    },
+    {
+      "rank": 771,
+      "formula": "Tl1Ge1O3",
+      "score": 1.98525385198444
+    },
+    {
+      "rank": 772,
+      "formula": "Mn1Ag1F3",
+      "score": 1.985350564922019
+    },
+    {
+      "rank": 773,
+      "formula": "Pr1Be1O3",
+      "score": 1.9855832807490614
+    },
+    {
+      "rank": 774,
+      "formula": "Pr1Ti1O3",
+      "score": 1.986338328699849
+    },
+    {
+      "rank": 775,
+      "formula": "Cs1Tm1H3",
+      "score": 1.9864174040180498
+    },
+    {
+      "rank": 776,
+      "formula": "Sb1Pd1O3",
+      "score": 1.9865313895568084
+    },
+    {
+      "rank": 777,
+      "formula": "Zr1Os1O3",
+      "score": 1.9865323727823965
+    },
+    {
+      "rank": 778,
+      "formula": "Rb1Se1Br3",
+      "score": 1.9866152427788926
+    },
+    {
+      "rank": 779,
+      "formula": "Cd1H1Cl3",
+      "score": 1.986921909761999
+    },
+    {
+      "rank": 780,
+      "formula": "Ho1Ru1Si3",
+      "score": 1.9869807620689472
+    },
+    {
+      "rank": 781,
+      "formula": "Pm1Mg1O3",
+      "score": 1.9870392881159529
+    },
+    {
+      "rank": 782,
+      "formula": "Yb1Ge1O3",
+      "score": 1.9871609637356227
+    },
+    {
+      "rank": 783,
+      "formula": "Cs1Sm1Cl3",
+      "score": 1.9873423295750383
+    },
+    {
+      "rank": 784,
+      "formula": "Na1Re1O3",
+      "score": 1.9877431380580421
+    },
+    {
+      "rank": 785,
+      "formula": "Dy1Sb1O3",
+      "score": 1.9877785046915293
+    },
+    {
+      "rank": 786,
+      "formula": "Tl1B1O3",
+      "score": 1.987907550402946
+    },
+    {
+      "rank": 787,
+      "formula": "Cu1Ga1Li3",
+      "score": 1.9879210168172445
+    },
+    {
+      "rank": 788,
+      "formula": "Mn1Cd1O3",
+      "score": 1.9882237629443877
+    },
+    {
+      "rank": 789,
+      "formula": "Yb1Zn1Ga3",
+      "score": 1.9882696201755854
+    },
+    {
+      "rank": 790,
+      "formula": "Fe1Pb1O3",
+      "score": 1.9885240701578484
+    },
+    {
+      "rank": 791,
+      "formula": "Rb1Tl1F3",
+      "score": 1.9887049591265311
+    },
+    {
+      "rank": 792,
+      "formula": "Na1P1F3",
+      "score": 1.9888750386741985
+    },
+    {
+      "rank": 793,
+      "formula": "Eu1Cd1O3",
+      "score": 1.9891288991982712
+    },
+    {
+      "rank": 794,
+      "formula": "Ge1Na1Sb3",
+      "score": 1.9892465374695718
+    },
+    {
+      "rank": 795,
+      "formula": "In1O1Sc3",
+      "score": 1.9892691175721644
+    },
+    {
+      "rank": 796,
+      "formula": "Rb1Tl1Br3",
+      "score": 1.9894981607580382
+    },
+    {
+      "rank": 797,
+      "formula": "Dy1Rh1O3",
+      "score": 1.9895229072714375
+    },
+    {
+      "rank": 798,
+      "formula": "Tl1In1Cl3",
+      "score": 1.9896710547925742
+    },
+    {
+      "rank": 799,
+      "formula": "Cs1Sn1I3",
+      "score": 1.9897777689062563
+    },
+    {
+      "rank": 800,
+      "formula": "Sm1B1Rh3",
+      "score": 1.9897878515616225
+    },
+    {
+      "rank": 801,
+      "formula": "Sm1Ge1Pd3",
+      "score": 1.9903842797905067
+    },
+    {
+      "rank": 802,
+      "formula": "Tl1Pd1F3",
+      "score": 1.9904057525327594
+    },
+    {
+      "rank": 803,
+      "formula": "Bi1C1Gd3",
+      "score": 1.9904986187956721
+    },
+    {
+      "rank": 804,
+      "formula": "Zr1Cd1O3",
+      "score": 1.990694197658154
+    },
+    {
+      "rank": 805,
+      "formula": "Cs1Pb1O3",
+      "score": 1.990913083264114
+    },
+    {
+      "rank": 806,
+      "formula": "Eu1Zn1In3",
+      "score": 1.9913139642392848
+    },
+    {
+      "rank": 807,
+      "formula": "Sm1B1Pd3",
+      "score": 1.9921534120695108
+    },
+    {
+      "rank": 808,
+      "formula": "K1Si1O3",
+      "score": 1.992386973448114
+    },
+    {
+      "rank": 809,
+      "formula": "Er1Ir1O3",
+      "score": 1.992470472588865
+    },
+    {
+      "rank": 810,
+      "formula": "P1Pd1O3",
+      "score": 1.992665862115944
+    },
+    {
+      "rank": 811,
+      "formula": "Sc1As1O3",
+      "score": 1.992703271283829
+    },
+    {
+      "rank": 812,
+      "formula": "Pr1Ga1O3",
+      "score": 1.9931706919218326
+    },
+    {
+      "rank": 813,
+      "formula": "Ho1Be1O3",
+      "score": 1.9934197669884082
+    },
+    {
+      "rank": 814,
+      "formula": "Th1Re1O3",
+      "score": 1.9934284806562719
+    },
+    {
+      "rank": 815,
+      "formula": "C1Mg1Pm3",
+      "score": 1.9940508772331107
+    },
+    {
+      "rank": 816,
+      "formula": "Rb1Hg1F3",
+      "score": 1.9942211262622014
+    },
+    {
+      "rank": 817,
+      "formula": "Cr1W1O3",
+      "score": 1.9943802339056984
+    },
+    {
+      "rank": 818,
+      "formula": "Cs1Cd1Cl3",
+      "score": 1.994422808294009
+    },
+    {
+      "rank": 819,
+      "formula": "Ni1Pd1O3",
+      "score": 1.994476091210365
+    },
+    {
+      "rank": 820,
+      "formula": "Cr1Rh1O3",
+      "score": 1.9945281111815332
+    },
+    {
+      "rank": 821,
+      "formula": "Pu1Mg1O3",
+      "score": 1.9951014423195892
+    },
+    {
+      "rank": 822,
+      "formula": "Eu1In1O3",
+      "score": 1.9952891517384603
+    },
+    {
+      "rank": 823,
+      "formula": "Cs1Th1O3",
+      "score": 1.9954103950903437
+    },
+    {
+      "rank": 824,
+      "formula": "Na1Pu1O3",
+      "score": 1.9960666075398288
+    },
+    {
+      "rank": 825,
+      "formula": "Cs1Eu1Cl3",
+      "score": 1.99707283736846
+    },
+    {
+      "rank": 826,
+      "formula": "Er1Si1Ni3",
+      "score": 1.9970735700523907
+    },
+    {
+      "rank": 827,
+      "formula": "K1Ni1F3",
+      "score": 1.9971440701946666
+    },
+    {
+      "rank": 828,
+      "formula": "K1Co1O3",
+      "score": 1.9971546250710097
+    },
+    {
+      "rank": 829,
+      "formula": "Y1B1Rh3",
+      "score": 1.9973957074364972
+    },
+    {
+      "rank": 830,
+      "formula": "Gd1Er1O3",
+      "score": 1.9977138504971954
+    },
+    {
+      "rank": 831,
+      "formula": "Y1B1Pt3",
+      "score": 1.9981393677910486
+    },
+    {
+      "rank": 832,
+      "formula": "Cd1Os1O3",
+      "score": 1.9982156477335309
+    },
+    {
+      "rank": 833,
+      "formula": "Cs1Ge1O3",
+      "score": 1.9985417347767815
+    },
+    {
+      "rank": 834,
+      "formula": "Li1Ge1O3",
+      "score": 1.9986454377179026
+    },
+    {
+      "rank": 835,
+      "formula": "Eu1As1O3",
+      "score": 1.998723305450125
+    },
+    {
+      "rank": 836,
+      "formula": "Fe1Bi1O3",
+      "score": 1.9987723967799182
+    },
+    {
+      "rank": 837,
+      "formula": "Pr1Co1Ge3",
+      "score": 1.9991206429780506
+    },
+    {
+      "rank": 838,
+      "formula": "Er1Zn1O3",
+      "score": 1.9991340884786652
+    },
+    {
+      "rank": 839,
+      "formula": "Cs1Pd1F3",
+      "score": 1.999264341060987
+    },
+    {
+      "rank": 840,
+      "formula": "Cd1N1Tb3",
+      "score": 1.9992782528110806
+    },
+    {
+      "rank": 841,
+      "formula": "K1Cr1F3",
+      "score": 1.9995906345590713
+    },
+    {
+      "rank": 842,
+      "formula": "Y1B1Pd3",
+      "score": 1.9997612679443855
+    },
+    {
+      "rank": 843,
+      "formula": "Cs1Pd1Br3",
+      "score": 2.000057542692494
+    },
+    {
+      "rank": 844,
+      "formula": "Nd1B1Rh3",
+      "score": 2.0003022028682516
+    },
+    {
+      "rank": 845,
+      "formula": "Al1V1O3",
+      "score": 2.000361380240757
+    },
+    {
+      "rank": 846,
+      "formula": "Ti1Pb1O3",
+      "score": 2.000480568999432
+    },
+    {
+      "rank": 847,
+      "formula": "Co1Sb1O3",
+      "score": 2.0004847160426973
+    },
+    {
+      "rank": 848,
+      "formula": "Hf1B1Rh3",
+      "score": 2.0005748662131815
+    },
+    {
+      "rank": 849,
+      "formula": "Eu1Lu1O3",
+      "score": 2.000993598445225
+    },
+    {
+      "rank": 850,
+      "formula": "Nd1B1Pt3",
+      "score": 2.001045863222803
+    },
+    {
+      "rank": 851,
+      "formula": "Cr1Pb1O3",
+      "score": 2.00112356430575
+    },
+    {
+      "rank": 852,
+      "formula": "Cs1Bi1O3",
+      "score": 2.001161409886184
+    },
+    {
+      "rank": 853,
+      "formula": "Pu1Cu1O3",
+      "score": 2.0012977473007103
+    },
+    {
+      "rank": 854,
+      "formula": "Li1B1O3",
+      "score": 2.0012991361364083
+    },
+    {
+      "rank": 855,
+      "formula": "Na1Te1O3",
+      "score": 2.0015598398900583
+    },
+    {
+      "rank": 856,
+      "formula": "Cs1Yb1O3",
+      "score": 2.001677385646272
+    },
+    {
+      "rank": 857,
+      "formula": "Li1Yb1O3",
+      "score": 2.001781088587393
+    },
+    {
+      "rank": 858,
+      "formula": "Cs1La1O3",
+      "score": 2.001831720269414
+    },
+    {
+      "rank": 859,
+      "formula": "Li1La1O3",
+      "score": 2.0019354232105346
+    },
+    {
+      "rank": 860,
+      "formula": "Eu1Re1O3",
+      "score": 2.0021359331709254
+    },
+    {
+      "rank": 861,
+      "formula": "Co1Rh1O3",
+      "score": 2.0022291186226053
+    },
+    {
+      "rank": 862,
+      "formula": "Cs1Ca1F3",
+      "score": 2.0022755507940464
+    },
+    {
+      "rank": 863,
+      "formula": "Li1Ca1F3",
+      "score": 2.002344686088127
+    },
+    {
+      "rank": 864,
+      "formula": "Ho1Sb1O3",
+      "score": 2.0026546139382635
+    },
+    {
+      "rank": 865,
+      "formula": "Nd1B1Pd3",
+      "score": 2.00266776337614
+    },
+    {
+      "rank": 866,
+      "formula": "Co1Au1O3",
+      "score": 2.0027655612627324
+    },
+    {
+      "rank": 867,
+      "formula": "Sn1C1Cl3",
+      "score": 2.002869448272087
+    },
+    {
+      "rank": 868,
+      "formula": "Hf1Hg1O3",
+      "score": 2.0029478400604437
+    },
+    {
+      "rank": 869,
+      "formula": "Cs1Ca1Br3",
+      "score": 2.0030687524255533
+    },
+    {
+      "rank": 870,
+      "formula": "Nd1P1Rh3",
+      "score": 2.0031262112911388
+    },
+    {
+      "rank": 871,
+      "formula": "Pr1Pb1O3",
+      "score": 2.0031579834030415
+    },
+    {
+      "rank": 872,
+      "formula": "Sr1Sb1O3",
+      "score": 2.0032979266979836
+    },
+    {
+      "rank": 873,
+      "formula": "Cs1Sr1F3",
+      "score": 2.003478622008949
+    },
+    {
+      "rank": 874,
+      "formula": "Nd1P1Pt3",
+      "score": 2.00386987164569
+    },
+    {
+      "rank": 875,
+      "formula": "Cs1Sr1Br3",
+      "score": 2.004271823640456
+    },
+    {
+      "rank": 876,
+      "formula": "Ho1Rh1O3",
+      "score": 2.0043990165181715
+    },
+    {
+      "rank": 877,
+      "formula": "Cs1Be1F3",
+      "score": 2.004760199644163
+    },
+    {
+      "rank": 878,
+      "formula": "Tl1Ag1F3",
+      "score": 2.0047807416040793
+    },
+    {
+      "rank": 879,
+      "formula": "N1Pb1Pu3",
+      "score": 2.005366182193006
+    },
+    {
+      "rank": 880,
+      "formula": "Tl1Ag1Br3",
+      "score": 2.005573943235586
+    },
+    {
+      "rank": 881,
+      "formula": "Sr1Mg1In3",
+      "score": 2.005799544474928
+    },
+    {
+      "rank": 882,
+      "formula": "B1Ir1O3",
+      "score": 2.005872343582374
+    },
+    {
+      "rank": 883,
+      "formula": "K1Ca1Cl3",
+      "score": 2.0060496250712796
+    },
+    {
+      "rank": 884,
+      "formula": "Li1Ce1O3",
+      "score": 2.0061125323248565
+    },
+    {
+      "rank": 885,
+      "formula": "Ac1Fe1O3",
+      "score": 2.0062735046808946
+    },
+    {
+      "rank": 886,
+      "formula": "Sb1Au1O3",
+      "score": 2.0062908696014627
+    },
+    {
+      "rank": 887,
+      "formula": "Dy1Bi1O3",
+      "score": 2.0063666870177244
+    },
+    {
+      "rank": 888,
+      "formula": "Zn1N1F3",
+      "score": 2.006482659009247
+    },
+    {
+      "rank": 889,
+      "formula": "Sr1W1O3",
+      "score": 2.0064909773061306
+    },
+    {
+      "rank": 890,
+      "formula": "Nb1O1F3",
+      "score": 2.0065598662685
+    },
+    {
+      "rank": 891,
+      "formula": "Na1P1Pt3",
+      "score": 2.0065721389771958
+    },
+    {
+      "rank": 892,
+      "formula": "Au1Eu1Ga3",
+      "score": 2.0067009267206624
+    },
+    {
+      "rank": 893,
+      "formula": "Sr1Rh1O3",
+      "score": 2.0067867318578
+    },
+    {
+      "rank": 894,
+      "formula": "Th1B1Rh3",
+      "score": 2.006794698598577
+    },
+    {
+      "rank": 895,
+      "formula": "U1B1O3",
+      "score": 2.00702515575209
+    },
+    {
+      "rank": 896,
+      "formula": "Si1Pd1O3",
+      "score": 2.0070556461855382
+    },
+    {
+      "rank": 897,
+      "formula": "P1Pb1Pt3",
+      "score": 2.007676941475544
+    },
+    {
+      "rank": 898,
+      "formula": "Sr1Au1O3",
+      "score": 2.007859617138054
+    },
+    {
+      "rank": 899,
+      "formula": "Cu1Pb1O3",
+      "score": 2.0083197652491203
+    },
+    {
+      "rank": 900,
+      "formula": "Sc1B1Rh3",
+      "score": 2.0085863108308155
+    },
+    {
+      "rank": 901,
+      "formula": "Cr1Ge1O3",
+      "score": 2.0087522158184177
+    },
+    {
+      "rank": 902,
+      "formula": "Sc1B1Pt3",
+      "score": 2.009329971185367
+    },
+    {
+      "rank": 903,
+      "formula": "Cs1Tl1Cl3",
+      "score": 2.0101440691282852
+    },
+    {
+      "rank": 904,
+      "formula": "C1Cd1Gd3",
+      "score": 2.0101622860447628
+    },
+    {
+      "rank": 905,
+      "formula": "Np1Si1O3",
+      "score": 2.010269315856665
+    },
+    {
+      "rank": 906,
+      "formula": "Lu1U1O3",
+      "score": 2.0102919451750463
+    },
+    {
+      "rank": 907,
+      "formula": "K1Mg1F3",
+      "score": 2.010566228282632
+    },
+    {
+      "rank": 908,
+      "formula": "Sc1B1Pd3",
+      "score": 2.010951871338704
+    },
+    {
+      "rank": 909,
+      "formula": "Gd1Cd1O3",
+      "score": 2.011206401333431
+    },
+    {
+      "rank": 910,
+      "formula": "Mn1N1F3",
+      "score": 2.011362118511054
+    },
+    {
+      "rank": 911,
+      "formula": "Al1Sb1O3",
+      "score": 2.011456783562644
+    },
+    {
+      "rank": 912,
+      "formula": "Sr1Ag1O3",
+      "score": 2.011465624262705
+    },
+    {
+      "rank": 913,
+      "formula": "Eu1Ge1Pt3",
+      "score": 2.011574195017227
+    },
+    {
+      "rank": 914,
+      "formula": "Ni1Sb1O3",
+      "score": 2.0119547260349844
+    },
+    {
+      "rank": 915,
+      "formula": "Cu1C1O3",
+      "score": 2.01221947309453
+    },
+    {
+      "rank": 916,
+      "formula": "Sb1Pb1O3",
+      "score": 2.012349880085553
+    },
+    {
+      "rank": 917,
+      "formula": "Cs1Au1F3",
+      "score": 2.0124373277574232
+    },
+    {
+      "rank": 918,
+      "formula": "Yb1Nd1O3",
+      "score": 2.0124389379309693
+    },
+    {
+      "rank": 919,
+      "formula": "Eu1B1Rh3",
+      "score": 2.0125996669416795
+    },
+    {
+      "rank": 920,
+      "formula": "Tl1Ge1F3",
+      "score": 2.012703847227034
+    },
+    {
+      "rank": 921,
+      "formula": "Cs1Ca1I3",
+      "score": 2.0128705026528375
+    },
+    {
+      "rank": 922,
+      "formula": "Zr1N1F3",
+      "score": 2.0130090749868983
+    },
+    {
+      "rank": 923,
+      "formula": "Al1W1O3",
+      "score": 2.0130533088667173
+    },
+    {
+      "rank": 924,
+      "formula": "Cs1Au1Br3",
+      "score": 2.0132305293889305
+    },
+    {
+      "rank": 925,
+      "formula": "Pr1Bi1O3",
+      "score": 2.013406310025111
+    },
+    {
+      "rank": 926,
+      "formula": "Tl1Ge1Br3",
+      "score": 2.0134970488585413
+    },
+    {
+      "rank": 927,
+      "formula": "Hg1N1Cl3",
+      "score": 2.013532181598915
+    },
+    {
+      "rank": 928,
+      "formula": "Zr1B1Rh3",
+      "score": 2.013643199248268
+    },
+    {
+      "rank": 929,
+      "formula": "Al1Au1O3",
+      "score": 2.013737628782679
+    },
+    {
+      "rank": 930,
+      "formula": "K1Sc1O3",
+      "score": 2.013921770991905
+    },
+    {
+      "rank": 931,
+      "formula": "Cs1Sr1I3",
+      "score": 2.01407357386774
+    },
+    {
+      "rank": 932,
+      "formula": "Tb1V1O3",
+      "score": 2.0141418500120265
+    },
+    {
+      "rank": 933,
+      "formula": "In1Cu1O3",
+      "score": 2.014165156945302
+    },
+    {
+      "rank": 934,
+      "formula": "Zr1Tl1O3",
+      "score": 2.014276088909568
+    },
+    {
+      "rank": 935,
+      "formula": "Cs1Ag1Br3",
+      "score": 2.014432531763814
+    },
+    {
+      "rank": 936,
+      "formula": "K1Cu1F3",
+      "score": 2.0146970982700463
+    },
+    {
+      "rank": 937,
+      "formula": "Hg1O1Sc3",
+      "score": 2.0149650069868947
+    },
+    {
+      "rank": 938,
+      "formula": "Eu1B1Pd3",
+      "score": 2.0149652274495677
+    },
+    {
+      "rank": 939,
+      "formula": "Sc1B1Ir3",
+      "score": 2.015193858432474
+    },
+    {
+      "rank": 940,
+      "formula": "Nd1Np1O3",
+      "score": 2.01549215769081
+    },
+    {
+      "rank": 941,
+      "formula": "Al1Ag1O3",
+      "score": 2.0155406323450045
+    },
+    {
+      "rank": 942,
+      "formula": "Cs1Gd1O3",
+      "score": 2.015560914173874
+    },
+    {
+      "rank": 943,
+      "formula": "Cs1Hg1Cl3",
+      "score": 2.015660236263955
+    },
+    {
+      "rank": 944,
+      "formula": "Li1Gd1O3",
+      "score": 2.015664617114995
+    },
+    {
+      "rank": 945,
+      "formula": "Cs1Rb1O3",
+      "score": 2.0158784689030593
+    },
+    {
+      "rank": 946,
+      "formula": "Hf1Np1O3",
+      "score": 2.0159011527082047
+    },
+    {
+      "rank": 947,
+      "formula": "Tb1Be1O3",
+      "score": 2.0160024063840587
+    },
+    {
+      "rank": 948,
+      "formula": "K1Au1Cl3",
+      "score": 2.0162114020346564
+    },
+    {
+      "rank": 949,
+      "formula": "Cs1Pb1F3",
+      "score": 2.01647666808015
+    },
+    {
+      "rank": 950,
+      "formula": "Ta1O1F3",
+      "score": 2.017129040905953
+    },
+    {
+      "rank": 951,
+      "formula": "Li1Er1O3",
+      "score": 2.017268062864705
+    },
+    {
+      "rank": 952,
+      "formula": "Cs1Pb1Br3",
+      "score": 2.017269869711657
+    },
+    {
+      "rank": 953,
+      "formula": "K1Ag1Cl3",
+      "score": 2.0174134044095404
+    },
+    {
+      "rank": 954,
+      "formula": "Hg1Rh1O3",
+      "score": 2.0179641941311734
+    },
+    {
+      "rank": 955,
+      "formula": "Ce1B1Rh3",
+      "score": 2.0180141616676077
+    },
+    {
+      "rank": 956,
+      "formula": "In1Si1O3",
+      "score": 2.0183084018444575
+    },
+    {
+      "rank": 957,
+      "formula": "Cu1Bi1O3",
+      "score": 2.01856809187119
+    },
+    {
+      "rank": 958,
+      "formula": "Ce1Pu1O3",
+      "score": 2.0185811447416038
+    },
+    {
+      "rank": 959,
+      "formula": "Cu1B1O3",
+      "score": 2.0186021151802938
+    },
+    {
+      "rank": 960,
+      "formula": "Ho1Ge1O3",
+      "score": 2.018623121155056
+    },
+    {
+      "rank": 961,
+      "formula": "Ce1B1Pt3",
+      "score": 2.018757822022159
+    },
+    {
+      "rank": 962,
+      "formula": "Mn1In1F3",
+      "score": 2.0187906228937917
+    },
+    {
+      "rank": 963,
+      "formula": "Lu1Re1O3",
+      "score": 2.0190343256049275
+    },
+    {
+      "rank": 964,
+      "formula": "Co1Bi1O3",
+      "score": 2.019072898368892
+    },
+    {
+      "rank": 965,
+      "formula": "Co1B1O3",
+      "score": 2.019106921677996
+    },
+    {
+      "rank": 966,
+      "formula": "Yb1Cd1O3",
+      "score": 2.019276139718661
+    },
+    {
+      "rank": 967,
+      "formula": "Fe1O1F3",
+      "score": 2.019584009594301
+    },
+    {
+      "rank": 968,
+      "formula": "Al1Pb1O3",
+      "score": 2.019796639266769
+    },
+    {
+      "rank": 969,
+      "formula": "Sr1Pb1O3",
+      "score": 2.0199776381062335
+    },
+    {
+      "rank": 970,
+      "formula": "Cs1Sm1O3",
+      "score": 2.0200361926813635
+    },
+    {
+      "rank": 971,
+      "formula": "Mn1Hg1O3",
+      "score": 2.020079904899307
+    },
+    {
+      "rank": 972,
+      "formula": "Li1Sm1O3",
+      "score": 2.020139895622485
+    },
+    {
+      "rank": 973,
+      "formula": "Cs1Tm1Cl3",
+      "score": 2.020204916301305
+    },
+    {
+      "rank": 974,
+      "formula": "Ni1Pb1O3",
+      "score": 2.0202945817391096
+    },
+    {
+      "rank": 975,
+      "formula": "Ce1B1Pd3",
+      "score": 2.020379722175496
+    },
+    {
+      "rank": 976,
+      "formula": "K1Co1F3",
+      "score": 2.020637695951414
+    },
+    {
+      "rank": 977,
+      "formula": "Cd1N1F3",
+      "score": 2.0207979249543215
+    },
+    {
+      "rank": 978,
+      "formula": "Na1I1O3",
+      "score": 2.0208054411258844
+    },
+    {
+      "rank": 979,
+      "formula": "Eu1Hg1O3",
+      "score": 2.0209850411531907
+    },
+    {
+      "rank": 980,
+      "formula": "Na1Pa1O3",
+      "score": 2.0210862759091004
+    },
+    {
+      "rank": 981,
+      "formula": "Rb1Ac1O3",
+      "score": 2.0211143485518672
+    },
+    {
+      "rank": 982,
+      "formula": "Ho1B1O3",
+      "score": 2.021276819573562
+    },
+    {
+      "rank": 983,
+      "formula": "Ce1P1Pt3",
+      "score": 2.021581830445046
+    },
+    {
+      "rank": 984,
+      "formula": "B1Pt1O3",
+      "score": 2.021794322725124
+    },
+    {
+      "rank": 985,
+      "formula": "Cs1Na1O3",
+      "score": 2.0220077874373574
+    },
+    {
+      "rank": 986,
+      "formula": "Cs1Ge1Br3",
+      "score": 2.022355637386769
+    },
+    {
+      "rank": 987,
+      "formula": "Zr1Hg1O3",
+      "score": 2.0225503396130735
+    },
+    {
+      "rank": 988,
+      "formula": "K1Cd1N3",
+      "score": 2.0231593880223087
+    },
+    {
+      "rank": 989,
+      "formula": "Yb1Eu1O3",
+      "score": 2.0232511833303373
+    },
+    {
+      "rank": 990,
+      "formula": "Cs1Yb1F3",
+      "score": 2.0236528696682554
+    },
+    {
+      "rank": 991,
+      "formula": "Cs1Nd1O3",
+      "score": 2.023819708972128
+    },
+    {
+      "rank": 992,
+      "formula": "K1Zn1O3",
+      "score": 2.0238225728023878
+    },
+    {
+      "rank": 993,
+      "formula": "Lu1B1Rh3",
+      "score": 2.0238652618976807
+    },
+    {
+      "rank": 994,
+      "formula": "Li1Nd1O3",
+      "score": 2.023923411913249
+    },
+    {
+      "rank": 995,
+      "formula": "Cs1Yb1Br3",
+      "score": 2.0244460712997623
+    },
+    {
+      "rank": 996,
+      "formula": "B1Lu1Pt3",
+      "score": 2.024608922252232
+    },
+    {
+      "rank": 997,
+      "formula": "K1Mn1O3",
+      "score": 2.0248931330599493
+    },
+    {
+      "rank": 998,
+      "formula": "U1O1F3",
+      "score": 2.025063166703013
+    },
+    {
+      "rank": 999,
+      "formula": "Cu1Ag1F3",
+      "score": 2.025243784788978
+    },
+    {
+      "rank": 1000,
+      "formula": "K1Ge1Cl3",
+      "score": 2.025336510032495
+    },
+    {
+      "rank": 1001,
+      "formula": "Yb1In1O3",
+      "score": 2.02543639225885
+    },
+    {
+      "rank": 1002,
+      "formula": "Co1Ag1F3",
+      "score": 2.0255803224541125
+    },
+    {
+      "rank": 1003,
+      "formula": "Nb1B1Rh3",
+      "score": 2.025668189252733
+    },
+    {
+      "rank": 1004,
+      "formula": "Li1N1O3",
+      "score": 2.0257781096670238
+    },
+    {
+      "rank": 1005,
+      "formula": "Lu1B1Pd3",
+      "score": 2.026230822405569
+    },
+    {
+      "rank": 1006,
+      "formula": "Cs1Os1O3",
+      "score": 2.0264950858840622
+    },
+    {
+      "rank": 1007,
+      "formula": "C1Cd1Dy3",
+      "score": 2.026599477083382
+    },
+    {
+      "rank": 1008,
+      "formula": "Cs1Pb1I3",
+      "score": 2.0270716199389414
+    },
+    {
+      "rank": 1009,
+      "formula": "Er1Be1O3",
+      "score": 2.027135624877178
+    },
+    {
+      "rank": 1010,
+      "formula": "Gd1B1Rh3",
+      "score": 2.0273180016984527
+    },
+    {
+      "rank": 1011,
+      "formula": "Sr1Li1O3",
+      "score": 2.027384454487284
+    },
+    {
+      "rank": 1012,
+      "formula": "Ac1Ni1O3",
+      "score": 2.0276567886951504
+    },
+    {
+      "rank": 1013,
+      "formula": "Sr1C1O3",
+      "score": 2.0277770537970543
+    },
+    {
+      "rank": 1014,
+      "formula": "Eu1Tm1O3",
+      "score": 2.027802061209216
+    },
+    {
+      "rank": 1015,
+      "formula": "C1Hg1Lu3",
+      "score": 2.0279469742139375
+    },
+    {
+      "rank": 1016,
+      "formula": "Ac1Ag1Al3",
+      "score": 2.0281846752717754
+    },
+    {
+      "rank": 1017,
+      "formula": "Si1Ag1O3",
+      "score": 2.0286181297925188
+    },
+    {
+      "rank": 1018,
+      "formula": "Gd1B1Pd3",
+      "score": 2.029683562206341
+    },
+    {
+      "rank": 1019,
+      "formula": "Tc1Sn1O3",
+      "score": 2.029705188870644
+    },
+    {
+      "rank": 1020,
+      "formula": "K1Ru1O3",
+      "score": 2.0299417246311915
+    },
+    {
+      "rank": 1021,
+      "formula": "Al1Bi1O3",
+      "score": 2.030044965888839
+    },
+    {
+      "rank": 1022,
+      "formula": "Pu1Ir1O3",
+      "score": 2.0302129756643392
+    },
+    {
+      "rank": 1023,
+      "formula": "Mn1Tl1F3",
+      "score": 2.0304050487012746
+    },
+    {
+      "rank": 1024,
+      "formula": "Ni1Bi1O3",
+      "score": 2.0305429083611792
+    },
+    {
+      "rank": 1025,
+      "formula": "In1N1Pm3",
+      "score": 2.030594132747845
+    },
+    {
+      "rank": 1026,
+      "formula": "Cs1Cd1O3",
+      "score": 2.03065691075982
+    },
+    {
+      "rank": 1027,
+      "formula": "Ta1In1O3",
+      "score": 2.0307456971612208
+    },
+    {
+      "rank": 1028,
+      "formula": "Y1H1Pd3",
+      "score": 2.0307543132224177
+    },
+    {
+      "rank": 1029,
+      "formula": "Li1Cd1O3",
+      "score": 2.0307606137009406
+    },
+    {
+      "rank": 1030,
+      "formula": "Mo1Pb1O3",
+      "score": 2.0309398074908063
+    },
+    {
+      "rank": 1031,
+      "formula": "Tm1Sc1O3",
+      "score": 2.0312073468442273
+    },
+    {
+      "rank": 1032,
+      "formula": "Nd1H1Rh3",
+      "score": 2.0312952481462836
+    },
+    {
+      "rank": 1033,
+      "formula": "Ac1Cr1O3",
+      "score": 2.031326635241757
+    },
+    {
+      "rank": 1034,
+      "formula": "Np1Sn1O3",
+      "score": 2.0313403777144043
+    },
+    {
+      "rank": 1035,
+      "formula": "H1Hf1Rh3",
+      "score": 2.0315679114912135
+    },
+    {
+      "rank": 1036,
+      "formula": "Cs1Ge1I3",
+      "score": 2.032157387614053
+    },
+    {
+      "rank": 1037,
+      "formula": "Hg1Ge1O3",
+      "score": 2.0321882987680575
+    },
+    {
+      "rank": 1038,
+      "formula": "Yb1Re1O3",
+      "score": 2.032283173691315
+    },
+    {
+      "rank": 1039,
+      "formula": "B1Pd1O3",
+      "score": 2.0322937079959233
+    },
+    {
+      "rank": 1040,
+      "formula": "K1Sn1Br3",
+      "score": 2.0322998377394836
+    },
+    {
+      "rank": 1041,
+      "formula": "Nb1Tl1O3",
+      "score": 2.032313573916266
+    },
+    {
+      "rank": 1042,
+      "formula": "Re1Sb1O3",
+      "score": 2.032685640548664
+    },
+    {
+      "rank": 1043,
+      "formula": "Yb1B1Rh3",
+      "score": 2.032697827288606
+    },
+    {
+      "rank": 1044,
+      "formula": "Si1Pb1O3",
+      "score": 2.032874136714283
+    },
+    {
+      "rank": 1045,
+      "formula": "K1Pt1O3",
+      "score": 2.033080936055337
+    },
+    {
+      "rank": 1046,
+      "formula": "Ni1Ag1F3",
+      "score": 2.033226995782304
+    },
+    {
+      "rank": 1047,
+      "formula": "Tl1Cd1F3",
+      "score": 2.0341139645490594
+    },
+    {
+      "rank": 1048,
+      "formula": "Cs1Eu1O3",
+      "score": 2.034631954371496
+    },
+    {
+      "rank": 1049,
+      "formula": "Cd1N1Tm3",
+      "score": 2.0346831052571903
+    },
+    {
+      "rank": 1050,
+      "formula": "Er1Ga1O3",
+      "score": 2.0347230360499493
+    },
+    {
+      "rank": 1051,
+      "formula": "Li1Eu1O3",
+      "score": 2.034735657312617
+    },
+    {
+      "rank": 1052,
+      "formula": "Ni1P1O3",
+      "score": 2.0348129443046137
+    },
+    {
+      "rank": 1053,
+      "formula": "Li1Dy1O3",
+      "score": 2.0349172168538687
+    },
+    {
+      "rank": 1054,
+      "formula": "Cs1U1O3",
+      "score": 2.034921564302593
+    },
+    {
+      "rank": 1055,
+      "formula": "Pm1Ru1O3",
+      "score": 2.034933589179307
+    },
+    {
+      "rank": 1056,
+      "formula": "Li1U1O3",
+      "score": 2.0350252672437135
+    },
+    {
+      "rank": 1057,
+      "formula": "Yb1B1Pd3",
+      "score": 2.035063387796494
+    },
+    {
+      "rank": 1058,
+      "formula": "Sr1Ge1O3",
+      "score": 2.035234941131569
+    },
+    {
+      "rank": 1059,
+      "formula": "Sb1O1F3",
+      "score": 2.0354678828794377
+    },
+    {
+      "rank": 1060,
+      "formula": "Au1Cs1Sb3",
+      "score": 2.0354845582797507
+    },
+    {
+      "rank": 1061,
+      "formula": "Te1Pd1O3",
+      "score": 2.0361413147276535
+    },
+    {
+      "rank": 1062,
+      "formula": "C1Cd1Ho3",
+      "score": 2.0365168832478715
+    },
+    {
+      "rank": 1063,
+      "formula": "Ho1Er1O3",
+      "score": 2.0372457463018585
+    },
+    {
+      "rank": 1064,
+      "formula": "In1Pb1Cl3",
+      "score": 2.0375316946216118
+    },
+    {
+      "rank": 1065,
+      "formula": "Fe1As1O3",
+      "score": 2.037862303905408
+    },
+    {
+      "rank": 1066,
+      "formula": "K1Zn1F3",
+      "score": 2.0384163277723326
+    },
+    {
+      "rank": 1067,
+      "formula": "K1Mn1F3",
+      "score": 2.039130034610707
+    },
+    {
+      "rank": 1068,
+      "formula": "As1Eu1Pt3",
+      "score": 2.039380583173821
+    },
+    {
+      "rank": 1069,
+      "formula": "Sn1Pb1O3",
+      "score": 2.039427162881527
+    },
+    {
+      "rank": 1070,
+      "formula": "Ti1Cd1O3",
+      "score": 2.040224396495138
+    },
+    {
+      "rank": 1071,
+      "formula": "Cs1As1O3",
+      "score": 2.0402513170116734
+    },
+    {
+      "rank": 1072,
+      "formula": "Al1O1F3",
+      "score": 2.0404323890002485
+    },
+    {
+      "rank": 1073,
+      "formula": "Yb1Pu1O3",
+      "score": 2.040606643173102
+    },
+    {
+      "rank": 1074,
+      "formula": "Ge1Pd1O3",
+      "score": 2.041149459268346
+    },
+    {
+      "rank": 1075,
+      "formula": "Tb1Ge1O3",
+      "score": 2.0412057605507066
+    },
+    {
+      "rank": 1076,
+      "formula": "Sr1Yb1O3",
+      "score": 2.0415062428705495
+    },
+    {
+      "rank": 1077,
+      "formula": "Ge1N1Cl3",
+      "score": 2.041804383293382
+    },
+    {
+      "rank": 1078,
+      "formula": "Dy1In1O3",
+      "score": 2.0420224404315492
+    },
+    {
+      "rank": 1079,
+      "formula": "K1Sn1I3",
+      "score": 2.042101587966768
+    },
+    {
+      "rank": 1080,
+      "formula": "Ru1Pb1O3",
+      "score": 2.0421859863693963
+    },
+    {
+      "rank": 1081,
+      "formula": "Na1Tc1O3",
+      "score": 2.0421941928342546
+    },
+    {
+      "rank": 1082,
+      "formula": "Li1Ho1O3",
+      "score": 2.0425196081995827
+    },
+    {
+      "rank": 1083,
+      "formula": "Li1Lu1O3",
+      "score": 2.0426253129478944
+    },
+    {
+      "rank": 1084,
+      "formula": "Cs1Cd1F3",
+      "score": 2.0429725530772873
+    },
+    {
+      "rank": 1085,
+      "formula": "V1Cu1O3",
+      "score": 2.0429896618462564
+    },
+    {
+      "rank": 1086,
+      "formula": "Si1Bi1O3",
+      "score": 2.0431224633363527
+    },
+    {
+      "rank": 1087,
+      "formula": "Si1B1O3",
+      "score": 2.0431564866454566
+    },
+    {
+      "rank": 1088,
+      "formula": "Cs1K1O3",
+      "score": 2.0434243835682624
+    },
+    {
+      "rank": 1089,
+      "formula": "K1Pd1O3",
+      "score": 2.0435803213261368
+    },
+    {
+      "rank": 1090,
+      "formula": "Dy1B1Rh3",
+      "score": 2.043755192737072
+    },
+    {
+      "rank": 1091,
+      "formula": "Cu1Ge1I3",
+      "score": 2.0437618422707238
+    },
+    {
+      "rank": 1092,
+      "formula": "Cs1Cd1Br3",
+      "score": 2.043765754708794
+    },
+    {
+      "rank": 1093,
+      "formula": "U1B1Rh3",
+      "score": 2.0441714896872463
+    },
+    {
+      "rank": 1094,
+      "formula": "Ga1Ge1O3",
+      "score": 2.0447525811765495
+    },
+    {
+      "rank": 1095,
+      "formula": "H1Mn1Pd3",
+      "score": 2.045354848558344
+    },
+    {
+      "rank": 1096,
+      "formula": "Cs1Eu1F3",
+      "score": 2.045622582151738
+    },
+    {
+      "rank": 1097,
+      "formula": "K1Y1O3",
+      "score": 2.0457621713380103
+    },
+    {
+      "rank": 1098,
+      "formula": "Dy1B1Pd3",
+      "score": 2.0461207532449603
+    },
+    {
+      "rank": 1099,
+      "formula": "Pu1Pt1O3",
+      "score": 2.046134954807089
+    },
+    {
+      "rank": 1100,
+      "formula": "Cs1U1Br3",
+      "score": 2.046608857070643
+    },
+    {
+      "rank": 1101,
+      "formula": "Tl1Cl1O3",
+      "score": 2.0466492792136703
+    },
+    {
+      "rank": 1102,
+      "formula": "Sn1Ge1O3",
+      "score": 2.0470558143941946
+    },
+    {
+      "rank": 1103,
+      "formula": "Cs1In1F3",
+      "score": 2.04707938810408
+    },
+    {
+      "rank": 1104,
+      "formula": "Dy1P1Pt3",
+      "score": 2.0473228615145107
+    },
+    {
+      "rank": 1105,
+      "formula": "Ga1Bi1O3",
+      "score": 2.0473722562859518
+    },
+    {
+      "rank": 1106,
+      "formula": "Ac1Co1Si3",
+      "score": 2.04738203755887
+    },
+    {
+      "rank": 1107,
+      "formula": "Ga1B1O3",
+      "score": 2.047406279595055
+    },
+    {
+      "rank": 1108,
+      "formula": "Sr1Zn1In3",
+      "score": 2.0475746937094783
+    },
+    {
+      "rank": 1109,
+      "formula": "Hg1N1Pm3",
+      "score": 2.047724725690999
+    },
+    {
+      "rank": 1110,
+      "formula": "Ac1Mg1O3",
+      "score": 2.0477900258270987
+    },
+    {
+      "rank": 1111,
+      "formula": "Np1Ru1O3",
+      "score": 2.047824067039742
+    },
+    {
+      "rank": 1112,
+      "formula": "Cs1In1Br3",
+      "score": 2.047872589735587
+    },
+    {
+      "rank": 1113,
+      "formula": "K1Ca1O3",
+      "score": 2.048097135925725
+    },
+    {
+      "rank": 1114,
+      "formula": "Pa1Si1O3",
+      "score": 2.04815002588255
+    },
+    {
+      "rank": 1115,
+      "formula": "Ta1Tl1O3",
+      "score": 2.0481673358724457
+    },
+    {
+      "rank": 1116,
+      "formula": "Pr1B1Rh3",
+      "score": 2.0484482747419968
+    },
+    {
+      "rank": 1117,
+      "formula": "Np1Pd1Si3",
+      "score": 2.048699823598185
+    },
+    {
+      "rank": 1118,
+      "formula": "Cs1Tb1O3",
+      "score": 2.048853367345375
+    },
+    {
+      "rank": 1119,
+      "formula": "Pr1B1Pt3",
+      "score": 2.049191935096548
+    },
+    {
+      "rank": 1120,
+      "formula": "Tl1Hg1O3",
+      "score": 2.049225169922398
+    },
+    {
+      "rank": 1121,
+      "formula": "U1Re1O3",
+      "score": 2.049493667289276
+    },
+    {
+      "rank": 1122,
+      "formula": "In1Sn1Br3",
+      "score": 2.0495807900037124
+    },
+    {
+      "rank": 1123,
+      "formula": "Sn1B1O3",
+      "score": 2.0497095128127008
+    },
+    {
+      "rank": 1124,
+      "formula": "B1Sb1O3",
+      "score": 2.0497723428205425
+    },
+    {
+      "rank": 1125,
+      "formula": "K1Sr1O3",
+      "score": 2.0499017427480792
+    },
+    {
+      "rank": 1126,
+      "formula": "K1V1O3",
+      "score": 2.049963552828869
+    },
+    {
+      "rank": 1127,
+      "formula": "K1Ba1O3",
+      "score": 2.05069378512726
+    },
+    {
+      "rank": 1128,
+      "formula": "Pr1B1Pd3",
+      "score": 2.050813835249885
+    },
+    {
+      "rank": 1129,
+      "formula": "Lu1Np1O3",
+      "score": 2.0508367462349537
+    },
+    {
+      "rank": 1130,
+      "formula": "Cu1N1F3",
+      "score": 2.051255338378013
+    },
+    {
+      "rank": 1131,
+      "formula": "P1Pr1Rh3",
+      "score": 2.051272283164884
+    },
+    {
+      "rank": 1132,
+      "formula": "Re1Bi1O3",
+      "score": 2.051273822874859
+    },
+    {
+      "rank": 1133,
+      "formula": "K1Pd1F3",
+      "score": 2.0515881601214985
+    },
+    {
+      "rank": 1134,
+      "formula": "Co1N1F3",
+      "score": 2.051591876043148
+    },
+    {
+      "rank": 1135,
+      "formula": "K1Be1O3",
+      "score": 2.0518241092009006
+    },
+    {
+      "rank": 1136,
+      "formula": "V1Co1O3",
+      "score": 2.051900558368308
+    },
+    {
+      "rank": 1137,
+      "formula": "P1Pr1Pt3",
+      "score": 2.0520159435194354
+    },
+    {
+      "rank": 1138,
+      "formula": "B1Au1O3",
+      "score": 2.0520531880405777
+    },
+    {
+      "rank": 1139,
+      "formula": "C1Pb1Pm3",
+      "score": 2.05228513609114
+    },
+    {
+      "rank": 1140,
+      "formula": "Bi1S1Br3",
+      "score": 2.0527537635678392
+    },
+    {
+      "rank": 1141,
+      "formula": "Pa1Co1O3",
+      "score": 2.052917677505446
+    },
+    {
+      "rank": 1142,
+      "formula": "Ir1Np1Si3",
+      "score": 2.052941810691955
+    },
+    {
+      "rank": 1143,
+      "formula": "Ho1B1Rh3",
+      "score": 2.0536725989015614
+    },
+    {
+      "rank": 1144,
+      "formula": "Cs1Pr1O3",
+      "score": 2.0538866850883792
+    },
+    {
+      "rank": 1145,
+      "formula": "Ac1Cu1O3",
+      "score": 2.05398633080822
+    },
+    {
+      "rank": 1146,
+      "formula": "Li1Pr1O3",
+      "score": 2.0539903880295
+    },
+    {
+      "rank": 1147,
+      "formula": "Cs1Tl1O3",
+      "score": 2.0542388020112337
+    },
+    {
+      "rank": 1148,
+      "formula": "K1Ca1F3",
+      "score": 2.0545993698545577
+    },
+    {
+      "rank": 1149,
+      "formula": "H1Lu1Rh3",
+      "score": 2.054858307175713
+    },
+    {
+      "rank": 1150,
+      "formula": "Tl1Hg1F3",
+      "score": 2.0553513925190057
+    },
+    {
+      "rank": 1151,
+      "formula": "K1Ca1Br3",
+      "score": 2.0553925714860646
+    },
+    {
+      "rank": 1152,
+      "formula": "K1V1F3",
+      "score": 2.0558436477899864
+    },
+    {
+      "rank": 1153,
+      "formula": "Hg1N1Tm3",
+      "score": 2.055920533227137
+    },
+    {
+      "rank": 1154,
+      "formula": "Ho1B1Pd3",
+      "score": 2.0560381594094497
+    },
+    {
+      "rank": 1155,
+      "formula": "Au1K1Sn3",
+      "score": 2.056074430110327
+    },
+    {
+      "rank": 1156,
+      "formula": "Eu1Tc1O3",
+      "score": 2.0565869879471377
+    },
+    {
+      "rank": 1157,
+      "formula": "Cs1Se1Br3",
+      "score": 2.0566040975639246
+    },
+    {
+      "rank": 1158,
+      "formula": "Pm1Be1O3",
+      "score": 2.056815973749017
+    },
+    {
+      "rank": 1159,
+      "formula": "Ho1P1Pt3",
+      "score": 2.057240267679
+    },
+    {
+      "rank": 1160,
+      "formula": "Cs1Te1O3",
+      "score": 2.05748064656449
+    },
+    {
+      "rank": 1161,
+      "formula": "C1Pb1Pu3",
+      "score": 2.0576599055602305
+    },
+    {
+      "rank": 1162,
+      "formula": "Ag1B1O3",
+      "score": 2.0577103251608007
+    },
+    {
+      "rank": 1163,
+      "formula": "C1Hg1Ho3",
+      "score": 2.057754311217818
+    },
+    {
+      "rank": 1164,
+      "formula": "Yb1Tm1O3",
+      "score": 2.057949301729605
+    },
+    {
+      "rank": 1165,
+      "formula": "B1Pb1O3",
+      "score": 2.0581121985246678
+    },
+    {
+      "rank": 1166,
+      "formula": "Ac1Si1O3",
+      "score": 2.058129575707375
+    },
+    {
+      "rank": 1167,
+      "formula": "Cs1Tl1F3",
+      "score": 2.0586938139115634
+    },
+    {
+      "rank": 1168,
+      "formula": "C1Cd1Er3",
+      "score": 2.0589941218403847
+    },
+    {
+      "rank": 1169,
+      "formula": "In1Pt1O3",
+      "score": 2.05900236445168
+    },
+    {
+      "rank": 1170,
+      "formula": "Bi1C1Pm3",
+      "score": 2.0591173538391865
+    },
+    {
+      "rank": 1171,
+      "formula": "Ni1N1F3",
+      "score": 2.0592385493713397
+    },
+    {
+      "rank": 1172,
+      "formula": "As1Pb1Pt3",
+      "score": 2.059337654609131
+    },
+    {
+      "rank": 1173,
+      "formula": "Tb1Er1O3",
+      "score": 2.059828385697509
+    },
+    {
+      "rank": 1174,
+      "formula": "Cs1Cl1O3",
+      "score": 2.059937162006012
+    },
+    {
+      "rank": 1175,
+      "formula": "U1Tl1O3",
+      "score": 2.0600685245680355
+    },
+    {
+      "rank": 1176,
+      "formula": "Hg1Os1O3",
+      "score": 2.060141649875338
+    },
+    {
+      "rank": 1177,
+      "formula": "K1W1O3",
+      "score": 2.0626554814548292
+    },
+    {
+      "rank": 1178,
+      "formula": "K1Rh1O3",
+      "score": 2.0628033587306644
+    },
+    {
+      "rank": 1179,
+      "formula": "Pa1Ru1Si3",
+      "score": 2.0630923585002328
+    },
+    {
+      "rank": 1180,
+      "formula": "K1Au1O3",
+      "score": 2.063339801370791
+    },
+    {
+      "rank": 1181,
+      "formula": "Tl1I1O3",
+      "score": 2.0634383650079746
+    },
+    {
+      "rank": 1182,
+      "formula": "Cs1S1O3",
+      "score": 2.0637178321208416
+    },
+    {
+      "rank": 1183,
+      "formula": "Cs1Hg1F3",
+      "score": 2.064209981047233
+    },
+    {
+      "rank": 1184,
+      "formula": "Bi1C1Pu3",
+      "score": 2.0644921233082774
+    },
+    {
+      "rank": 1185,
+      "formula": "K1Au1F3",
+      "score": 2.0647611468179345
+    },
+    {
+      "rank": 1186,
+      "formula": "Tl1H1Pd3",
+      "score": 2.0647850252404045
+    },
+    {
+      "rank": 1187,
+      "formula": "Cs1Hg1Br3",
+      "score": 2.0650031826787405
+    },
+    {
+      "rank": 1188,
+      "formula": "K1Ag1O3",
+      "score": 2.0651428049331164
+    },
+    {
+      "rank": 1189,
+      "formula": "K1Au1Br3",
+      "score": 2.065554348449442
+    },
+    {
+      "rank": 1190,
+      "formula": "Al1In1O3",
+      "score": 2.0657007193026637
+    },
+    {
+      "rank": 1191,
+      "formula": "K1Ag1F3",
+      "score": 2.0659631491928185
+    },
+    {
+      "rank": 1192,
+      "formula": "Tl1Br1O3",
+      "score": 2.0660270853266622
+    },
+    {
+      "rank": 1193,
+      "formula": "Pr1Tl1O3",
+      "score": 2.066483702150161
+    },
+    {
+      "rank": 1194,
+      "formula": "K1Ag1Br3",
+      "score": 2.0667563508243254
+    },
+    {
+      "rank": 1195,
+      "formula": "Ge1Pb1O3",
+      "score": 2.0669679497970903
+    },
+    {
+      "rank": 1196,
+      "formula": "Ti1Te1O3",
+      "score": 2.0670481322998078
+    },
+    {
+      "rank": 1197,
+      "formula": "Pm1W1O3",
+      "score": 2.067647346002945
+    },
+    {
+      "rank": 1198,
+      "formula": "U1Hg1O3",
+      "score": 2.0683427752715415
+    },
+    {
+      "rank": 1199,
+      "formula": "Tb1B1Rh3",
+      "score": 2.068727691831995
+    },
+    {
+      "rank": 1200,
+      "formula": "Tm1Be1O3",
+      "score": 2.0691096850532236
+    },
+    {
+      "rank": 1201,
+      "formula": "Tb1Os1O3",
+      "score": 2.069159111657987
+    },
+    {
+      "rank": 1202,
+      "formula": "K1Pb1O3",
+      "score": 2.069398811854881
+    },
+    {
+      "rank": 1203,
+      "formula": "Li1Tm1O3",
+      "score": 2.069433775711885
+    },
+    {
+      "rank": 1204,
+      "formula": "Cs1Tm1Br3",
+      "score": 2.0695478627160906
+    },
+    {
+      "rank": 1205,
+      "formula": "Ni1As1O3",
+      "score": 2.0696328154866688
+    },
+    {
+      "rank": 1206,
+      "formula": "Np1Be1O3",
+      "score": 2.0697064516094517
+    },
+    {
+      "rank": 1207,
+      "formula": "Ac1Ru1Si3",
+      "score": 2.069745391716783
+    },
+    {
+      "rank": 1208,
+      "formula": "As1Pd1O3",
+      "score": 2.0701569318163253
+    },
+    {
+      "rank": 1209,
+      "formula": "Pa1Ta1O3",
+      "score": 2.070935616444744
+    },
+    {
+      "rank": 1210,
+      "formula": "Tb1B1Pd3",
+      "score": 2.071093252339883
+    },
+    {
+      "rank": 1211,
+      "formula": "Pa1Rh1Si3",
+      "score": 2.07158806977422
+    },
+    {
+      "rank": 1212,
+      "formula": "V1Ir1O3",
+      "score": 2.0719048902098853
+    },
+    {
+      "rank": 1213,
+      "formula": "Ti1Hg1O3",
+      "score": 2.0720805384500576
+    },
+    {
+      "rank": 1214,
+      "formula": "Pu1Ga1O3",
+      "score": 2.072465539125424
+    },
+    {
+      "rank": 1215,
+      "formula": "Sr1Er1O3",
+      "score": 2.072480191425174
+    },
+    {
+      "rank": 1216,
+      "formula": "K1Li1O3",
+      "score": 2.0731022200454063
+    },
+    {
+      "rank": 1217,
+      "formula": "Cd1O1Tb3",
+      "score": 2.0733209365337446
+    },
+    {
+      "rank": 1218,
+      "formula": "Pu1Sb1O3",
+      "score": 2.0741129749025076
+    },
+    {
+      "rank": 1219,
+      "formula": "Ac1Co1Sn3",
+      "score": 2.0741967709041282
+    },
+    {
+      "rank": 1220,
+      "formula": "K1Ge1Br3",
+      "score": 2.07467945644728
+    },
+    {
+      "rank": 1221,
+      "formula": "Dy1H1Rh3",
+      "score": 2.0747482380151046
+    },
+    {
+      "rank": 1222,
+      "formula": "Co1Te1O3",
+      "score": 2.075392135047198
+    },
+    {
+      "rank": 1223,
+      "formula": "Cs1Np1O3",
+      "score": 2.0754663653625
+    },
+    {
+      "rank": 1224,
+      "formula": "B1Pb1Pm3",
+      "score": 2.0760146411348948
+    },
+    {
+      "rank": 1225,
+      "formula": "Er1B1Rh3",
+      "score": 2.0761498374940746
+    },
+    {
+      "rank": 1226,
+      "formula": "Cs1I1O3",
+      "score": 2.076726247800316
+    },
+    {
+      "rank": 1227,
+      "formula": "Cs1Pa1O3",
+      "score": 2.077007082583532
+    },
+    {
+      "rank": 1228,
+      "formula": "Li1Pa1O3",
+      "score": 2.0771107855246527
+    },
+    {
+      "rank": 1229,
+      "formula": "Ge1Bi1O3",
+      "score": 2.07721627641916
+    },
+    {
+      "rank": 1230,
+      "formula": "Ge1B1O3",
+      "score": 2.077250299728264
+    },
+    {
+      "rank": 1231,
+      "formula": "Ir1Pa1Si3",
+      "score": 2.0781956173758784
+    },
+    {
+      "rank": 1232,
+      "formula": "Er1B1Pd3",
+      "score": 2.078515398001963
+    },
+    {
+      "rank": 1233,
+      "formula": "V1Zn1O3",
+      "score": 2.078568506099686
+    },
+    {
+      "rank": 1234,
+      "formula": "C1Cd1Pm3",
+      "score": 2.078781021088277
+    },
+    {
+      "rank": 1235,
+      "formula": "Sb1Te1O3",
+      "score": 2.0789174433859285
+    },
+    {
+      "rank": 1236,
+      "formula": "Ac1Pt1Si3",
+      "score": 2.078984763345322
+    },
+    {
+      "rank": 1237,
+      "formula": "Cs1Br1O3",
+      "score": 2.0793149681190037
+    },
+    {
+      "rank": 1238,
+      "formula": "K1Bi1O3",
+      "score": 2.079647138476951
+    },
+    {
+      "rank": 1239,
+      "formula": "Ac1Sc1O3",
+      "score": 2.079664373251166
+    },
+    {
+      "rank": 1240,
+      "formula": "Cu1Hg1O3",
+      "score": 2.0799197346997453
+    },
+    {
+      "rank": 1241,
+      "formula": "K1Yb1O3",
+      "score": 2.080163114237039
+    },
+    {
+      "rank": 1242,
+      "formula": "Ac1Pd1Si3",
+      "score": 2.0806066634986586
+    },
+    {
+      "rank": 1243,
+      "formula": "Ac1Os1Si3",
+      "score": 2.0811797260040095
+    },
+    {
+      "rank": 1244,
+      "formula": "Ag1N1O3",
+      "score": 2.0821892986914152
+    },
+    {
+      "rank": 1245,
+      "formula": "Dy1Pa1O3",
+      "score": 2.082212359715072
+    },
+    {
+      "rank": 1246,
+      "formula": "Pu1Pb1O3",
+      "score": 2.0824528306066328
+    },
+    {
+      "rank": 1247,
+      "formula": "C1In1Pm3",
+      "score": 2.08288785611507
+    },
+    {
+      "rank": 1248,
+      "formula": "Ac1Ru1Sn3",
+      "score": 2.0837927662886093
+    },
+    {
+      "rank": 1249,
+      "formula": "Ac1Cu1Ga3",
+      "score": 2.084004102089849
+    },
+    {
+      "rank": 1250,
+      "formula": "K1Ge1I3",
+      "score": 2.0844812066745644
+    },
+    {
+      "rank": 1251,
+      "formula": "H1Ho1Rh3",
+      "score": 2.084665644179594
+    },
+    {
+      "rank": 1252,
+      "formula": "Tl1Tc1O3",
+      "score": 2.084827116716345
+    },
+    {
+      "rank": 1253,
+      "formula": "Ac1Ir1Si3",
+      "score": 2.0848486505924284
+    },
+    {
+      "rank": 1254,
+      "formula": "Sr1Nd1O3",
+      "score": 2.0857908895222623
+    },
+    {
+      "rank": 1255,
+      "formula": "Yb1Tc1O3",
+      "score": 2.0867342284675274
+    },
+    {
+      "rank": 1256,
+      "formula": "C1Cd1Tm3",
+      "score": 2.0869768286244152
+    },
+    {
+      "rank": 1257,
+      "formula": "In1Sb1O3",
+      "score": 2.0869803845470996
+    },
+    {
+      "rank": 1258,
+      "formula": "Au1K1Sb3",
+      "score": 2.087808377340262
+    },
+    {
+      "rank": 1259,
+      "formula": "V1Pt1O3",
+      "score": 2.087826869352635
+    },
+    {
+      "rank": 1260,
+      "formula": "C1In1Pu3",
+      "score": 2.0882626255841608
+    },
+    {
+      "rank": 1261,
+      "formula": "Ac1Mn1O3",
+      "score": 2.0906357353192107
+    },
+    {
+      "rank": 1262,
+      "formula": "Sr1Os1O3",
+      "score": 2.0911416433461305
+    },
+    {
+      "rank": 1263,
+      "formula": "Ac1Sn1Zn3",
+      "score": 2.0919754027250472
+    },
+    {
+      "rank": 1264,
+      "formula": "Ac1Rh1Sn3",
+      "score": 2.0922884775625965
+    },
+    {
+      "rank": 1265,
+      "formula": "Pu1B1O3",
+      "score": 2.0927351805378063
+    },
+    {
+      "rank": 1266,
+      "formula": "In1Bi1F3",
+      "score": 2.092913657152937
+    },
+    {
+      "rank": 1267,
+      "formula": "B1Os1O3",
+      "score": 2.0936942011446162
+    },
+    {
+      "rank": 1268,
+      "formula": "K1Gd1O3",
+      "score": 2.094046642764641
+    },
+    {
+      "rank": 1269,
+      "formula": "Tm1Ge1O3",
+      "score": 2.0943130392198714
+    },
+    {
+      "rank": 1270,
+      "formula": "K1Rb1O3",
+      "score": 2.0943641974938267
+    },
+    {
+      "rank": 1271,
+      "formula": "K1Cd1F3",
+      "score": 2.0952963721377986
+    },
+    {
+      "rank": 1272,
+      "formula": "K1Er1O3",
+      "score": 2.0956500885143514
+    },
+    {
+      "rank": 1273,
+      "formula": "In1P1F3",
+      "score": 2.095760347781893
+    },
+    {
+      "rank": 1274,
+      "formula": "Np1B1O3",
+      "score": 2.0975635041946052
+    },
+    {
+      "rank": 1275,
+      "formula": "Li1Tc1O3",
+      "score": 2.0982187024498073
+    },
+    {
+      "rank": 1276,
+      "formula": "Li1Pm1O3",
+      "score": 2.0986186830175715
+    },
+    {
+      "rank": 1277,
+      "formula": "Ac1Ir1Sn3",
+      "score": 2.098896025164255
+    },
+    {
+      "rank": 1278,
+      "formula": "C1Hg1Pm3",
+      "score": 2.1000184490582234
+    },
+    {
+      "rank": 1279,
+      "formula": "Tb1Te1O3",
+      "score": 2.1001446723384145
+    },
+    {
+      "rank": 1280,
+      "formula": "K1Na1O3",
+      "score": 2.1004935160281244
+    },
+    {
+      "rank": 1281,
+      "formula": "Pm1Er1O3",
+      "score": 2.1006419530624667
+    },
+    {
+      "rank": 1282,
+      "formula": "B1Pu1Rh3",
+      "score": 2.1013115062110574
+    },
+    {
+      "rank": 1283,
+      "formula": "Ga1Te1O3",
+      "score": 2.1036914929642574
+    },
+    {
+      "rank": 1284,
+      "formula": "U1Tc1O3",
+      "score": 2.1039447220654885
+    },
+    {
+      "rank": 1285,
+      "formula": "Tm1B1Rh3",
+      "score": 2.1041325442781047
+    },
+    {
+      "rank": 1286,
+      "formula": "K1N1O3",
+      "score": 2.1041601353166697
+    },
+    {
+      "rank": 1287,
+      "formula": "Si1Hg1O3",
+      "score": 2.104474106164908
+    },
+    {
+      "rank": 1288,
+      "formula": "Ac1Ge1Zn3",
+      "score": 2.1048882286063697
+    },
+    {
+      "rank": 1289,
+      "formula": "K1Os1O3",
+      "score": 2.104980814474829
+    },
+    {
+      "rank": 1290,
+      "formula": "In1Bi1O3",
+      "score": 2.1055685668732944
+    },
+    {
+      "rank": 1291,
+      "formula": "Tm1B1Pd3",
+      "score": 2.106498104785993
+    },
+    {
+      "rank": 1292,
+      "formula": "Er1H1Rh3",
+      "score": 2.107142882772107
+    },
+    {
+      "rank": 1293,
+      "formula": "Sr1Eu1O3",
+      "score": 2.107415380320998
+    },
+    {
+      "rank": 1294,
+      "formula": "Pa1Be1O3",
+      "score": 2.1075871616353368
+    },
+    {
+      "rank": 1295,
+      "formula": "Re1Te1O3",
+      "score": 2.1075930595531647
+    },
+    {
+      "rank": 1296,
+      "formula": "Sr1Dy1O3",
+      "score": 2.1077784994035014
+    },
+    {
+      "rank": 1297,
+      "formula": "Er1Tl1O3",
+      "score": 2.108036046278278
+    },
+    {
+      "rank": 1298,
+      "formula": "C1Hg1Tm3",
+      "score": 2.1082142565943616
+    },
+    {
+      "rank": 1299,
+      "formula": "Cr1Tc1O3",
+      "score": 2.1083254805503224
+    },
+    {
+      "rank": 1300,
+      "formula": "K1Cd1O3",
+      "score": 2.109142639350587
+    },
+    {
+      "rank": 1301,
+      "formula": "Ac1Pd1O3",
+      "score": 2.109322923585398
+    },
+    {
+      "rank": 1302,
+      "formula": "B1In1Rh3",
+      "score": 2.109889779307452
+    },
+    {
+      "rank": 1303,
+      "formula": "Au1H1Pd3",
+      "score": 2.110981111137297
+    },
+    {
+      "rank": 1304,
+      "formula": "Sn1Hg1O3",
+      "score": 2.1110271323321523
+    },
+    {
+      "rank": 1305,
+      "formula": "Ag1H1Pd3",
+      "score": 2.1113202084123075
+    },
+    {
+      "rank": 1306,
+      "formula": "Sr1In1O3",
+      "score": 2.1117857981780235
+    },
+    {
+      "rank": 1307,
+      "formula": "K1Dy1O3",
+      "score": 2.1132992425035146
+    },
+    {
+      "rank": 1308,
+      "formula": "K1U1O3",
+      "score": 2.11340729289336
+    },
+    {
+      "rank": 1309,
+      "formula": "H1Pb1I3",
+      "score": 2.1142205960129004
+    },
+    {
+      "rank": 1310,
+      "formula": "K1In1O3",
+      "score": 2.1153028918907757
+    },
+    {
+      "rank": 1311,
+      "formula": "Ac1V1O3",
+      "score": 2.11570615508813
+    },
+    {
+      "rank": 1312,
+      "formula": "Ag1Cl1O3",
+      "score": 2.116452053971525
+    },
+    {
+      "rank": 1313,
+      "formula": "K1Hg1F3",
+      "score": 2.1165338001077445
+    },
+    {
+      "rank": 1314,
+      "formula": "C1In1Pa3",
+      "score": 2.11673531470595
+    },
+    {
+      "rank": 1315,
+      "formula": "Pm1Eu1O3",
+      "score": 2.118109547510379
+    },
+    {
+      "rank": 1316,
+      "formula": "Sr1As1O3",
+      "score": 2.118654105601353
+    },
+    {
+      "rank": 1317,
+      "formula": "K1As1O3",
+      "score": 2.1187370456024404
+    },
+    {
+      "rank": 1318,
+      "formula": "K1Ti1O3",
+      "score": 2.1188199856035284
+    },
+    {
+      "rank": 1319,
+      "formula": "Pm1In1O3",
+      "score": 2.1202947564388914
+    },
+    {
+      "rank": 1320,
+      "formula": "K1Ho1O3",
+      "score": 2.1209016338492286
+    },
+    {
+      "rank": 1321,
+      "formula": "Pa1Ag1O3",
+      "score": 2.1209058573675525
+    },
+    {
+      "rank": 1322,
+      "formula": "K1Lu1O3",
+      "score": 2.1210073385975403
+    },
+    {
+      "rank": 1323,
+      "formula": "Ac1Cu1In3",
+      "score": 2.121265016434585
+    },
+    {
+      "rank": 1324,
+      "formula": "B1Pa1Ru3",
+      "score": 2.12128848405886
+    },
+    {
+      "rank": 1325,
+      "formula": "K1Re1O3",
+      "score": 2.122149673323241
+    },
+    {
+      "rank": 1326,
+      "formula": "Np1Os1O3",
+      "score": 2.1228631568833802
+    },
+    {
+      "rank": 1327,
+      "formula": "Sr1Ho1O3",
+      "score": 2.1229832820949293
+    },
+    {
+      "rank": 1328,
+      "formula": "Ac1Ga1Pt3",
+      "score": 2.123667794629027
+    },
+    {
+      "rank": 1329,
+      "formula": "V1Pb1O3",
+      "score": 2.124144745152179
+    },
+    {
+      "rank": 1330,
+      "formula": "B1Te1O3",
+      "score": 2.1246797618250435
+    },
+    {
+      "rank": 1331,
+      "formula": "Ac1Ga1O3",
+      "score": 2.1251541226329334
+    },
+    {
+      "rank": 1332,
+      "formula": "Sr1Re1O3",
+      "score": 2.125479361042953
+    },
+    {
+      "rank": 1333,
+      "formula": "Cs1Ac1O3",
+      "score": 2.126097630729415
+    },
+    {
+      "rank": 1334,
+      "formula": "Li1Ac1O3",
+      "score": 2.1262013336705365
+    },
+    {
+      "rank": 1335,
+      "formula": "Ac1Ag1Ga3",
+      "score": 2.126556002705096
+    },
+    {
+      "rank": 1336,
+      "formula": "K1Tb1O3",
+      "score": 2.127339095936142
+    },
+    {
+      "rank": 1337,
+      "formula": "Pu1In1O3",
+      "score": 2.1283569106425277
+    },
+    {
+      "rank": 1338,
+      "formula": "Pm1Ti1O3",
+      "score": 2.1288037146997594
+    },
+    {
+      "rank": 1339,
+      "formula": "K1Pu1O3",
+      "score": 2.1304731428050276
+    },
+    {
+      "rank": 1340,
+      "formula": "B1Pa1Pt3",
+      "score": 2.1305278556873986
+    },
+    {
+      "rank": 1341,
+      "formula": "Ac1Au1Ga3",
+      "score": 2.1305384883283804
+    },
+    {
+      "rank": 1342,
+      "formula": "In1Os1O3",
+      "score": 2.130902242871173
+    },
+    {
+      "rank": 1343,
+      "formula": "K1Tl1O3",
+      "score": 2.1327245306020006
+    },
+    {
+      "rank": 1344,
+      "formula": "Ge1Te1O3",
+      "score": 2.133535513097466
+    },
+    {
+      "rank": 1345,
+      "formula": "V1Bi1O3",
+      "score": 2.134393071774249
+    },
+    {
+      "rank": 1346,
+      "formula": "Pa1B1O3",
+      "score": 2.135444214220491
+    },
+    {
+      "rank": 1347,
+      "formula": "Ag1Br1O3",
+      "score": 2.1358298600845167
+    },
+    {
+      "rank": 1348,
+      "formula": "K1Te1O3",
+      "score": 2.135966375155257
+    },
+    {
+      "rank": 1349,
+      "formula": "Ac1B1Rh3",
+      "score": 2.1364372285493975
+    },
+    {
+      "rank": 1350,
+      "formula": "Ac1B1Pt3",
+      "score": 2.137180888903949
+    },
+    {
+      "rank": 1351,
+      "formula": "K1Cl1O3",
+      "score": 2.138422890596779
+    },
+    {
+      "rank": 1352,
+      "formula": "Sr1Pu1O3",
+      "score": 2.1421263000065265
+    },
+    {
+      "rank": 1353,
+      "formula": "In1As1O3",
+      "score": 2.144658473998784
+    },
+    {
+      "rank": 1354,
+      "formula": "Pu1Ti1O3",
+      "score": 2.144928023107032
+    },
+    {
+      "rank": 1355,
+      "formula": "Ac1B1O3",
+      "score": 2.145423764045316
+    },
+    {
+      "rank": 1356,
+      "formula": "Hg1O1Pm3",
+      "score": 2.145990645853622
+    },
+    {
+      "rank": 1357,
+      "formula": "Sr1Tl1O3",
+      "score": 2.146629075600473
+    },
+    {
+      "rank": 1358,
+      "formula": "K1Tm1O3",
+      "score": 2.147815801361531
+    },
+    {
+      "rank": 1359,
+      "formula": "K1Np1O3",
+      "score": 2.1539520939532673
+    },
+    {
+      "rank": 1360,
+      "formula": "Np1Ti1O3",
+      "score": 2.15458467042063
+    },
+    {
+      "rank": 1361,
+      "formula": "K1I1O3",
+      "score": 2.1552119763910835
+    },
+    {
+      "rank": 1362,
+      "formula": "K1Pa1O3",
+      "score": 2.155492811174299
+    },
+    {
+      "rank": 1363,
+      "formula": "K1Br1O3",
+      "score": 2.1578006967097707
+    },
+    {
+      "rank": 1364,
+      "formula": "Np1Hg1O3",
+      "score": 2.158881123714057
+    },
+    {
+      "rank": 1365,
+      "formula": "V1Os1O3",
+      "score": 2.1597267477721274
+    },
+    {
+      "rank": 1366,
+      "formula": "Pa1Os1O3",
+      "score": 2.1607438669092653
+    },
+    {
+      "rank": 1367,
+      "formula": "H1Pa1Rh3",
+      "score": 2.1607772406108796
+    },
+    {
+      "rank": 1368,
+      "formula": "Sr1Hg1O3",
+      "score": 2.163177577007484
+    },
+    {
+      "rank": 1369,
+      "formula": "Ac1Ag1In3",
+      "score": 2.163816917049832
+    },
+    {
+      "rank": 1370,
+      "formula": "V1Cd1O3",
+      "score": 2.1638885726478847
+    },
+    {
+      "rank": 1371,
+      "formula": "Ac1As1Pd3",
+      "score": 2.164840044934876
+    },
+    {
+      "rank": 1372,
+      "formula": "Ac1Au1In3",
+      "score": 2.167799402673116
+    },
+    {
+      "rank": 1373,
+      "formula": "N1Cl1O3",
+      "score": 2.1722079954604294
+    },
+    {
+      "rank": 1374,
+      "formula": "K1Tc1O3",
+      "score": 2.1766007280994533
+    },
+    {
+      "rank": 1375,
+      "formula": "Sr1Tm1O3",
+      "score": 2.176811617119534
+    },
+    {
+      "rank": 1376,
+      "formula": "I1Cl1O3",
+      "score": 2.181688313584087
+    },
+    {
+      "rank": 1377,
+      "formula": "Pa1Tl1O3",
+      "score": 2.1884875830364363
+    },
+    {
+      "rank": 1378,
+      "formula": "V1Te1O3",
+      "score": 2.1907123084525546
+    },
+    {
+      "rank": 1379,
+      "formula": "Np1Tc1O3",
+      "score": 2.1944830705080043
+    },
+    {
+      "rank": 1380,
+      "formula": "V1Hg1O3",
+      "score": 2.195744714602804
+    },
+    {
+      "rank": 1381,
+      "formula": "Pa1Hg1O3",
+      "score": 2.1967618337399424
+    },
+    {
+      "rank": 1382,
+      "formula": "K1Ac1O3",
+      "score": 2.2045833593201825
+    },
+    {
+      "rank": 1383,
+      "formula": "Sr1Tc1O3",
+      "score": 2.2343814705953786
+    },
+    {
+      "rank": 1384,
+      "formula": "Ac1Ti1O3",
+      "score": 2.250305190122051
+    }
+  ]
+}

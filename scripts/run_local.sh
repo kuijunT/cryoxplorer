@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ROOT="/home/taokuijun/airss-benchmark"
+PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 ACTIVATE_SCRIPT="/home/taokuijun/.Structure-search/bin/activate"
 OUTPUT_DIR="$PROJECT_ROOT/data/csp_csv/local-search"
 RUN_DIR="$OUTPUT_DIR/.workflow/local-search"
@@ -9,8 +9,7 @@ RUN_DIR="$OUTPUT_DIR/.workflow/local-search"
 # 修改这里：可以使用 FORMULAS，或将 CSV_PATH 设置为含 formula 列的 CSV。
 FORMULAS=(Si)
 CSV_PATH=""
-TARGET_SUCCESSES=500
-MAX_ATTEMPTS=10000
+NUM_STRUCTURES=1
 MAX_WORKERS=20
 OMP_THREADS=1
 MKL_THREADS=1
@@ -37,8 +36,7 @@ exec cryox run "${input_args[@]}" \
   --run-dir "$RUN_DIR" \
   --output-dir "$OUTPUT_DIR" \
   --seed-cell "$PROJECT_ROOT/ref_seed.cell" \
-  --target-successes "$TARGET_SUCCESSES" \
-  --max-attempts "$MAX_ATTEMPTS" \
+  --num-structures "$NUM_STRUCTURES" \
   --workers "$MAX_WORKERS" \
   --omp-threads "$OMP_THREADS" \
   --mkl-threads "$MKL_THREADS" \

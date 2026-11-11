@@ -8,10 +8,14 @@ version = "0.2.0"
 description = "Crystal structure generation, relaxation, screening, and matching toolkit"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["ase", "mp-api", "pandas", "pymatgen", "rich"]
+dependencies = ["ase", "mp-api", "pandas", "pymatgen", "rich", "PyYAML>=6.0"]
 
 [project.optional-dependencies]
 test = ["pytest"]
+tcsp = [
+    "torch>=2.6", "transformers==5.22.1", "tokenizers==0.23.1", "safetensors==0.8.0",
+    "huggingface-hub==1.31.0", "click==8.4.2",
+]
 
 [project.scripts]
 cryox = "cryoxplorer.cli:main"
@@ -21,3 +25,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit", "tests/integration"]
+
+[tool.setuptools.package-data]
+"cryoxplorer.config" = ["*.yaml", "*.cell"]
+"cryoxplorer.generation.tcsp" = ["LICENSE-TCSP.txt"]

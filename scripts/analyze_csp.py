@@ -32,7 +32,7 @@ from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 
 from cryoxplorer.datasets.schema import normalize_formula
 from cryoxplorer.evaluation.matching import StructureMatchConfig, load_structure, match_structures
-from cryoxplorer.records import candidate_records, digest, parse_res, read_run
+from cryoxplorer.records import SCHEMA, candidate_records, digest, parse_res, read_run
 
 LEVELS = ("L1", "L3", "L5", "L8")
 CONFIGS = {
@@ -115,18 +115,17 @@ def verify_record(record, output, run_id, backend):
     read_run is called once per task, and candidate_records verifies commit filenames.
     """
     status, candidate_id = record["status"], record["candidate_id"]
-    if record["schema_version"] != 2 or status not in {
+    if record["schema_version"] != SCHEMA or status not in {
         "CONVERGED", "NONCONVERGED", "INVALID", "GENERATED", "GENERATION_FAILED"
     }:
         raise ValueError("invalid candidate schema/status")
     relaxation = Path("relax") / backend / run_id
     result_dir = relaxation / "fail" if status in {"INVALID", "NONCONVERGED"} else relaxation
     expected = {"input": Path("generation") / f"{candidate_id}.cell",
-                "original": Path("generation-orig") / f"{candidate_id}-orig.cell",
                 "result": result_dir / f"{candidate_id}.res",
                 "failed_input": relaxation / "fail" / f"{candidate_id}.cell",
                 "extxyz": result_dir / f"{candidate_id}.extxyz", "traj": result_dir / f"{candidate_id}.traj"}
-    if status != "GENERATION_FAILED" and any(k + "_sha256" not in record for k in ("input", "original")):
+    if status != "GENERATION_FAILED" and "input_sha256" not in record:
         raise ValueError("missing input hashes")
     for key, relative in expected.items():
         if key + "_sha256" not in record:
@@ -179,7 +178,6 @@ def analyze_task(task):
     summary["records"] = len(records)
     summary["record_set_sha256"] = hashlib.sha256(json.dumps(records, sort_keys=True).encode()).hexdigest()
     summary["generation_files"] = len(list((output / "generation").glob("*.cell")))
-    summary["original_files"] = len(list((output / "generation-orig").glob("*.cell")))
     summary["uncommitted_inputs"] = summary["generation_files"] - sum("input_path" in r for r in records)
     summary["other_relax_runs"] = ";".join(sorted(p.name for p in (output / "relax/symmetrix").glob("*")
                                                  if p.is_dir() and not p.name.startswith(".")

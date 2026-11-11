@@ -2,7 +2,112 @@
 
 本文件只保留可迁移的诊断知识；作业号和计划号用于追溯，完整现场日志仍在 `ERRO_solve.md` 和 `run-*.md`。
 
+## 2026-11-08：TCSP 候选准备长时间显示 0/? 与零速度
 
+**症状与证据**：TCSP 多 formula 纯生成在候选尚未冻结时显示“生成进度 0/?”、“0.00 个/秒”，
+用户无法区分模板搜索/推理与已知数量的结构提交。此前 renderer 主要按 generate/search 模式统一计数，
+准备前只有 RUNNING，没有阶段提示；TCSP 的实际候选总数需等完整原生生成及截取、冻结后才能确定。
+
+**修复**：准备期间显示 Spinner、formula、topn、阶段用时，禁止虚构分母、百分比、速度或 ETA；
+冻结后使用真实 candidate_count，恢复时显示校验冻结候选。AIRSS 保留已知尝试进度，批次活动独立提示，
+失败计入尝试但不计生成成功；弛豫收敛独立计数。可选 activity 只写进度缓存，终态清除。
+本地 STOPPED 不再因非零退出码被显示为 FAILED；Slurm 用只读终态提示应对调度器状态滞后，不改提交保护。
+
+**验证**：`.Structure-search` 中相关单元/Mock 回归 **161 passed**，覆盖交互/普通终端、watch、
+--no-progress、并行统计、Replay、恢复、失败、超时和 Slurm；活动缓存不触发结构发布或模型导入。
+日志与完整性核对见 `reports/modulu_spilit/progress-display-20261108/`。
+
+**剩余风险**：显示已上报的粗粒度阶段，不提供 TCSP 检索/推理内部百分比；AP 计数仍在批次结果提交后更新。
+旧运行未上报活动时显示阶段未知；已启动的旧 worker 不会因更新观察端而自动产生新活动字段。
+无新增心跳，突然断电或强杀仍依赖原 worker 锁/调度查询发现；未执行真实计算或修改生产任务。
+
+## 2026-11-08：TCSP GaCo / PaO 在元素替换阶段失败
+
+**症状与证据**：TCSP 纯生成任务中 GaCo、PaO 为 FAILED/generation_exit_1、attempted=0，
+其余八个 formula 已提交 161 个 GENERATED。GaCo 的 mp-2444/GaRh 模板经 Rh→Ga、Ga→Co 后成为 Co2；
+PaO 的 mp-1476/ScS 模板经 S→O 时连 Sc 也变成 Oc，随后 Sc→Pa 不生效，CIF 解析只得到 O2。
+原日志位于 `data/TCSP/csp_csv_tcsp/.workflow/generate/{GaCo,PaO}/generation.log`，保留原样。
+
+**根因与修复**：全 CIF 文本顺序 `str.replace` 会再次替换新物种，也会替换元素符号的子串。
+现在先解析原 CIF，再在 Structure 副本上一次执行 `replace_species(dict(mapping))`，保持几何和位点身份。
+组成/有序性/最小距离校验继续生效。单个模板或候选失败时同时输出警告日志和结构化错误；部分成功时错误
+随冻结准备记录保存；全部无效时抛出带模板原因的 ValueError，Workflow 不会提交虚假的成功记录。
+
+**验证**：真实失败模板复制到 `tests/fixtures/tcsp/`，测试只读该副本和临时资源；覆盖逐位点物种、
+晶格/分数坐标/PBC/属性、CIF 往返、CELL 导出、GENERATED 提交、数量截取与完成后恢复。
+常规候选顺序、评分与检索逻辑由原测试及基准集成对照；结果见修复报告。
+
+**剩余边界**：未改动现场生产运行，也未自动 resume。已有成功冻结库保持原样；失败且未冻结的 formula
+在后续显式恢复时重新准备，日志及新增错误清单必须一并保留。topn 仍限制模板 formula 数，不保证结构数。
+本次不修复原 TCSP 的首行跳过、自匹配跳过或不支持的氧化态回退逻辑，不进行真实弛豫。
+
+
+
+## 2026-11-07：TCSP 有限候选耗尽后的重复提交与进度总数
+
+**症状/复现**：TCSP 实际只有 8 个候选，数量上限为 20；Workflow 已 DONE/inputs_exhausted，
+进度仍可能以 20 为分母，Slurm 提交条件仅检查 replay 的库耗尽，自动生成模式会再次进入可提交列表。
+
+**根因**：自动 TCSP 虽然使用有限冻结候选，但 spec.mode 仍是 search/generate；
+原进度和 Slurm 完成判断只给 mode=replay 应用实际库数量。
+
+**修复**：准备完成后将实际保留数写入可重建 candidate_count 进度缓存；
+Slurm 依据真实提交记录和经校验的冻结候选数量判断完成，不依赖可选 metadata 或缓存计数。
+同时 TCSP 的数量截取移至原生生成后、导出/冻结前，文件数量与消费数量一致。
+
+**验证**：test_completed_finite_generator_is_not_resubmitted 覆盖全部/上限20/上限3；
+进度测试覆盖未知总量变为实际 8，真实 TCSP CLI + Mock AP 覆盖两种 metadata 与 chunk 划分。
+完整日志见 reports/modulu_spilit/execution-parameters-20261107/。
+
+**剩余边界**：本轮未向真实 Slurm 调度器提交作业；Mock AP 收敛标志不代表物理收敛。
+
+
+## 2026-11-05：TCSP CELL 原 replay 的 Symmetrix 检查超时
+
+**症状/证据**：用本地 MACE 模型、1 个导出 SrTiO3 CELL、最多 2 步进行真实检查，
+Symmetrix 在约 60.27 秒以 candidate_timeout 终止，没有有效 RES，records 记 INVALID。
+日志包含 ASE CELL 读取及 TorchScript 准备警告，但不能证明真实优化完成。
+证据：`reports/modulu_spilit/stage3.3/native-verification.json` 和其中指向的 AP 日志。
+
+**原因边界**：尚未确定是冷启动/JIT 还是其他耗时，不直接认定 CELL 不兼容；
+同一输入的高精度往返和两个 Mock replay 均通过。ASE 的原 AP reader 警告不来自已禁止探测的导出器。
+
+**规避/验证**：不改 AP 或依赖，改用现有 ASE/MACE 配置验证同一候选，约 11.84 秒产出
+有效五原子 SrTiO3 RES，明确为 NONCONVERGED（仅两步）；输入哈希保持一致。
+详见 `native-ase-verification.json`。这验证桥接，不代表已修复 Symmetrix 或得到收敛结构。
+
+**剩余风险**：Symmetrix 真实验收未通过，需独立定位；固定尝试模式的 DONE 只表示预算完成，不能计作科学收敛。
+
+## 2026-11-05：TCSP 跨 Python 分数误差与 Transformers v5 词表差异
+
+**症状/证据**：项目环境旧版 4.57.6 已生成正确 8 个结构、1,400 次预测一致，但精确模板分数比较失败，
+715 个分数有差异，最大 8.881784197001252e-16。升级至 5.22.1 后默认词表加载又导致 34 次编码、11 次预测变化，
+兼容模板数从 330 变为 332，尽管最终 8 个结构仍一致。
+
+**根因**：前者是 Python 3.12 对 float sum 的精度改进，朴素逐项累加能重现旧 Python 3.9 值；
+后者是新版 WordPiece 直接文件加载去掉词表 Nb/Re 行的两个尾随空格，旧版会将这些正常元素输入编码成 UNK。
+
+**修复**：不改算法求和，对照工具用已声明的 1e-12 绝对分数容差并保持排序/离散字段精确比较；
+用 v5 正式 BertTokenizer 的 vocab 字典参数保留原行字符/ID（只去换行），不修词表、预测或模型权重。
+
+**验证**：27 项单元测试通过；两版在 `.Structure-search` 完整检索、1,400 次编码/预测、8 候选元数据精确相等，
+晶格/坐标差为 0。失败结果、诊断和最终等价性见 `reports/modulu_spilit/transformers-upgrade-20261105/`。
+
+**剩余风险**：验证针对原版 vocab.txt 约定及 SrTiO3；其他格式的 tokenizer 配置未纳入支持。
+原算法价态回退等限制未修复，仍明确拒绝。
+
+## 2026-11-05：TCSP 小型模型测试清理 NFS 临时目录失败
+
+**症状/证据**：在项目 NFS 下创建临时 safetensors 并完成推理后，功能断言全部通过，
+`TemporaryDirectory` 退出报 `OSError: [Errno 39] Directory not empty: 'model'`，首次命令退出码 1。
+
+**根因**：加载模型的内存映射仍持有被删除权重，NFS 的 `.nfs*` 占用延迟了目录清理；不是候选生成或预测错误。
+
+**修复/验证**：测试使用节点本地临时目录，并在清理前释放模型/预测器引用、回收对象；
+第二次完整执行退出码 0，6 项状态均通过，记录在 `reports/modulu_spilit/stage3.2/predictor-fixture-TCSP-clean.json`。
+原资源和 3.1 结果未改动，不给正式生成模块增加文件删除或 NFS 兼容逻辑。
+
+**剩余风险**：未来在 NFS 临时目录中加载再删除 mmap 权重仍可能触发；正式模型只读，不应在使用期间删除。
 
 ## 2026-10-31：L5 全部 environment_error，NFS 不支持 JIT 原子发布
 
@@ -362,3 +467,36 @@ shard 顺序启动 100 次 AP。`DyPb3`
 同日也修复了用户自改源码 `/home/taokuijun/airsspy` 中相同的导入顺序问题，保留原有改动；本地源码 41 项
 测试通过，缓存命中实测约 0.00052 秒且未加载转换依赖。以后从该源码构建的包将包含修复，说明见其
 `docs/performance/symmetrix-cache-hit-lazy-import.md`。
+
+## 2026-11-09：TCSP生成完成但Symmetrix首步environment_error（已定位，未永久修复）
+
+- 现象：tcsp-fullflow-20261109-174756中10个formula各冻结5候选，均0提交；AP返回0，无优化/RES，仅见Kokkos finalize提示。
+- 根因证据：同候选直接调用AIRSSpy计算器，Symmetrix auto选cuda13-sm89，首个energy报Failed to load libcudart.so。已有CUDA13版本库，但sphericart硬编码dlopen无版本名；CryoX的--device cpu仅传给torch_sim，没有约束Symmetrix后端。
+- 日志缺陷：当前AIRSSpy cli/main.py将阈值max到CRITICAL+10，ml_runners优化异常又未输出堆栈，遮蔽了实际错误。
+- 临时验证：仅/tmp创建正确CUDA13运行库名链接并给单子进程设置搜索路径，同候选energy/forces/stress通过。未修改安装环境或业务代码，未resume原任务。
+- 后续修复：明确Symmetrix有效后端；GPU修动态库发现；AIRSSpy恢复错误日志和异常堆栈。保留CryoX无优化证据保护。
+- 风险：CPU探针停在JIT编译后人工中断；未验证完整弛豫/并发。GPU成功计算退出仍有finalize提示，需独立诊断，不能将其当首因。
+- 日志、探针及详细分析：reports/fixes/tcsp-symmetrix-runtime-diagnosis-20261109/README.md。
+
+## 2026-11-09：Symmetrix CPU选择修复与AIRSSpy日志补丁
+
+- 修复：RelaxationConfig对子进程显式设置SYMMETRIX_BACKEND=cpu，覆盖父环境auto/CUDA；AP启动日志记录请求值，保留无优化证据保护，其他preset不变。
+- 单测：116项通过，覆盖配置、资源、AP缓存/日志、workflow、TCSP workflow和CLI。日志末尾finalize提示不单独判失败。
+- 真实CPU单点：故意给父环境cuda13-sm89，修复配置实际选cpu，DyCu能量/力/应力均有限；energy与此前GPU单点差约4e-15 eV。
+- AIRSSpy日志：独立构建0.1.4+cryoxlog20261109，仅更改日志阈值及优化异常exc_info。42项通过；1项RES格式断言在原安装包也失败，保留基线，不修改无关输出算法。
+- 安装状态：用户询问可否省略日志补丁，本次保持原AIRSSpy安装；日志缺陷仍存在，CPU修复不依赖该补丁。旧wheel路径已失效，构建改用已提交源码加当前已安装补丁的哈希对照，避免引入外部工作树未提交功能。
+- 真实全流程及最终安装状态：见reports/fixes/symmetrix-cpu-runtime-20261109/README.md。所有验证仅用/tmp新目录，未恢复或修改历史任务。
+
+本项真实验收：AIRSS Si和TCSP SrTiO3各1个新候选，2步FIRE后均生成有效NONCONVERGED记录，哈希/原子提交/重复恢复通过；日志见real-flows.log及real-flows-validation.json。未运行大规模生产任务。
+
+## 2026-11-09：Symmetrix设备配置改为CPU/CUDA路由
+
+取代同日固定CPU实现：--device cpu明确请求cpu；--device cuda延迟调用Symmetrix现有backend_loader.select_backend并要求返回CUDA，将具体selector传入AP环境。无兼容GPU明确报错，不退回CPU；父环境不覆盖冻结device配置。Symmetrix不接受cuda:N，torch_sim原设备接口不变。纯生成不探测GPU或导入Symmetrix。
+实际选择验证：GPU可见时选cuda13-sm89，无GPU沙箱明确拒绝CUDA，且未加载native、未改变父环境。参数路由不修复此前已确认的libcudart无版本库名加载问题，未宣称GPU完整弛豫通过。未安装AIRSSpy补丁或改动历史数据。验证见reports/fixes/symmetrix-device-routing-20261109。
+
+## 2026-11-11：迁移工作目录时editable绑定与AIRSS包资源检查
+
+- 现象/证据：旧editable元数据仍指向airss-benchmark且版本0.1.0；当前源码0.2.0。隔离wheel可导入包，但默认AIRSS seed路径不存在。
+- 根因：目录切换不会自动更新editable；config package-data只声明yaml，漏了ref_seed.cell。
+- 修复：新目录独立验证后重装同名项目以更新editable；打包声明增加*.cell。原包名/CLI/worker和seed字节不变。
+- 验证及状态：见reports/fixes/project-rename-cryoxplorer-20261111；原实验数据/运行记录保留原位，不以软链接或JSON改写修补历史路径。

@@ -84,16 +84,17 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
         raise ValueError("workers must be positive")
     if not tasks:
         return True
-    if config.uses_cuda and workers != 1:
+    uses_cuda = config.uses_cuda and record["spec"]["mode"] != "generate"
+    if uses_cuda and workers != 1:
         raise ValueError("A local single GPU run requires workers=1")
-    pool = None if config.uses_cuda else LocalCpuSlots(
+    pool = None if uses_cuda else LocalCpuSlots(
         len(tasks), workers, max(config.omp_num_threads, config.mkl_num_threads)
     )
     active = set()
     guard = threading.Lock()
     cancelled = threading.Event()
     previous = {}
-    environment = config.environment()
+    environment = config.environment(for_relaxation=record["spec"]["mode"] != "generate")
     for key in ("SLURM_JOB_ID", "SLURM_ARRAY_JOB_ID", "SLURM_ARRAY_TASK_ID"):
         environment.pop(key, None)
 
@@ -152,7 +153,8 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
                     rows = []
                     for _, formula in tasks:
                         row = {**cached_progress(root / formula), "formula": formula}
-                        if formula in results and results[formula]["returncode"] != 0:
+                        if (formula in results and results[formula]["returncode"] != 0
+                                and row.get("status") not in {"FAILED", "STOPPED"}):
                             row["status"] = "STOPPED" if cancelled.is_set() else "FAILED"
                         rows.append(row)
                     display.update(rows, final=final)

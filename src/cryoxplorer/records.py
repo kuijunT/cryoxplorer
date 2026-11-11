@@ -12,7 +12,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-SCHEMA = 2
+SCHEMA = 3
 TERMINAL = {"CONVERGED", "NONCONVERGED", "INVALID", "GENERATION_FAILED", "GENERATED"}
 
 
@@ -64,8 +64,7 @@ def read_run(root: Path) -> dict:
         raise ValueError("Run manifest cannot be a symlink")
     record = json.loads((root / "run.json").read_text())
     if record.get("schema_version") != SCHEMA or record.get("kind") != "workflow":
-        raise ValueError("Not a schema-2 workflow. Copy schema-1 runs with scripts/restore_workflow_layout.py; "
-                         "import older data explicitly.")
+        raise ValueError(f"Only schema-{SCHEMA} workflows are supported; create a new run in a new output root.")
     expected = hashlib.sha256(canonical(record["spec"]).encode()).hexdigest()
     if record.get("config_hash") != expected:
         raise ValueError("Run configuration hash mismatch")
@@ -75,6 +74,11 @@ def read_run(root: Path) -> dict:
     for formula in formulas:
         component(formula)
     return record
+
+
+def structure_limit(spec: dict) -> int | None:
+    """New count, or the unchanged count stored by an existing frozen run."""
+    return spec["num_structures"] if "num_structures" in spec else spec.get("max_attempts")
 
 
 def parse_res(path: Path, expected_id: str | None = None) -> dict:
@@ -190,7 +194,6 @@ def commit_candidate(
             raise ValueError("Candidate input must be a nonempty regular file")
         data = raw.read_bytes()
         add("input", output / "generation" / f"{candidate_id}.cell", data)
-        add("original", output / "generation-orig" / f"{candidate_id}-orig.cell", data)
     elif status != "GENERATION_FAILED":
         raise ValueError("A terminal candidate requires its initial structure")
     failed = status in {"NONCONVERGED", "INVALID"}
@@ -230,9 +233,9 @@ def commit_candidate(
         source = library[attempt - 1] if attempt <= len(library) else None
         for relative, data in artifacts.items():
             path = artifact_path(formula_dir, relative)
-            # Explicit replay may reuse the same frozen library, including its original backup.
+            # Explicit replay may reuse the same frozen library, without rewriting its input.
             reuse = (source is not None and Path(source["path"]) == output / "generation" / f"{candidate_id}.cell"
-                     and relative.startswith(("generation/", "generation-orig/")))
+                     and relative.startswith("generation/"))
             if path.exists():
                 if (pending is None and not reuse) or digest(path) != intent["artifacts"][relative]:
                     raise FileExistsError(f"Refusing to overwrite existing structure: {path}")
@@ -256,20 +259,18 @@ def validate_commit(formula_dir: Path, record: dict, *, manifest: dict | None = 
     output, relaxation = formula_paths(formula_dir, manifest=manifest)
     expected_result = relaxation / ("fail" if record["status"] in {"NONCONVERGED", "INVALID"} else "")
     expected = {"input": output / "generation" / f"{candidate_id}.cell",
-                "original": output / "generation-orig" / f"{candidate_id}-orig.cell",
                 "failed_input": relaxation / "fail" / f"{candidate_id}.cell",
                 "result": expected_result / f"{candidate_id}.res",
                 "extxyz": expected_result / f"{candidate_id}.extxyz",
                 "traj": expected_result / f"{candidate_id}.traj"}
-    for key in ("input", "original", "failed_input", "result", "extxyz", "traj"):
+    for key in ("input", "failed_input", "result", "extxyz", "traj"):
         if key + "_sha256" in record:
             path = artifact_path(formula_dir, record[key + "_path"], manifest=manifest)
             if path != expected[key]:
                 raise ValueError("Candidate artifact path disagrees with its identity")
             if digest(path) != record[key + "_sha256"]:
                 raise ValueError(f"Committed artifact hash mismatch: {path}")
-    if record["status"] != "GENERATION_FAILED" and any(
-            key not in record for key in ("input_sha256", "original_sha256")):
+    if record["status"] != "GENERATION_FAILED" and "input_sha256" not in record:
         raise ValueError("Candidate commit lacks its input hash")
     if record["status"] in {"CONVERGED", "NONCONVERGED"}:
         parsed = parse_res(artifact_path(formula_dir, record["result_path"], manifest=manifest), candidate_id)
@@ -306,9 +307,14 @@ def progress(formula_dir: Path, *, verify: bool = True) -> dict:
             "ap_seconds": sum(row.get("elapsed_seconds", 0) for row in records), "updated_at": now()}
 
 
-def checkpoint(formula_dir: Path, counters: dict, status: str, reason: str = "") -> dict:
+def checkpoint(
+    formula_dir: Path, counters: dict, status: str, reason: str = "", *, activity=None, cache_only=False,
+) -> dict:
     record = {**counters, "status": status, "reason": reason, "updated_at": now()}
-    write_json(formula_dir / "progress.json", record)
+    # Optional activity is UI-only: never copy it into result summaries or authoritative records.
+    write_json(formula_dir / "progress.json", {**record, **({"activity": activity} if activity else {})})
+    if cache_only:
+        return record
     manifest = read_run(formula_dir.parent)
     if manifest["spec"].get("mode") != "generate":
         output, relaxation = formula_paths(formula_dir)

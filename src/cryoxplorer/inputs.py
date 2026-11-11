@@ -6,7 +6,7 @@ from pathlib import Path
 from cryoxplorer.records import component, digest
 
 
-def read_inputs(formulas=None, csv_paths=None):
+def read_inputs(formulas=None, csv_paths=None, *, preserve_raw=False):
     from cryoxplorer.datasets.schema import normalize_formula
 
     if bool(formulas) == bool(csv_paths):
@@ -22,6 +22,8 @@ def read_inputs(formulas=None, csv_paths=None):
         sources.append({"path": str(path), "sha256": digest(path)})
     rows.extend({"formula": value} for value in formulas or [])
     for row in rows:
+        if preserve_raw:
+            row["original_formula"] = row.get("formula", "")
         row["formula"] = component(normalize_formula(row.get("formula", "")))
     if not rows:
         raise ValueError("No formula tasks")

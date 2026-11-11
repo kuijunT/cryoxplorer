@@ -1,0 +1,12602 @@
+[
+  {
+    "call_order": 1,
+    "formula": "SrTiO3",
+    "result": {
+      "Sr": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 2,
+    "formula": "Ba1Ti1O3",
+    "result": {
+      "Ba": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 3,
+    "formula": "Ca1Ti1O3",
+    "result": {
+      "Ca": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 4,
+    "formula": "Ba1Zr1O3",
+    "result": {
+      "Ba": 2,
+      "Zr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 5,
+    "formula": "Ca1Zr1O3",
+    "result": {
+      "Ca": 2,
+      "Zr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 6,
+    "formula": "Sr1Zr1O3",
+    "result": {
+      "Sr": 2,
+      "Zr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 7,
+    "formula": "Ba1Hf1O3",
+    "result": {
+      "Ba": 2,
+      "Hf": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 8,
+    "formula": "Ca1Hf1O3",
+    "result": {
+      "Ca": 2,
+      "Hf": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 9,
+    "formula": "Mg1Zr1O3",
+    "result": {
+      "Mg": 2,
+      "Zr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 10,
+    "formula": "Ba1Zr1Se3",
+    "result": {
+      "Ba": 2,
+      "Zr": 4,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 11,
+    "formula": "Ba1Hf1S3",
+    "result": {
+      "Ba": 2,
+      "Hf": 4,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 12,
+    "formula": "Mg1Ti1O3",
+    "result": {
+      "Mg": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 13,
+    "formula": "Sr1Hf1O3",
+    "result": {
+      "Sr": 2,
+      "Hf": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 14,
+    "formula": "Ba1Nb1O3",
+    "result": {
+      "Ba": 2,
+      "Nb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 15,
+    "formula": "Ba1Ta1O3",
+    "result": {
+      "Ba": 2,
+      "Ta": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 16,
+    "formula": "Ba1Al1O3",
+    "result": {
+      "Ba": 2,
+      "Al": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 17,
+    "formula": "Ca1Ta1O3",
+    "result": {
+      "Ca": 2,
+      "Ta": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 18,
+    "formula": "Ba1Fe1O3",
+    "result": {
+      "Ba": 2,
+      "Fe": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 19,
+    "formula": "Ca1Sn1S3",
+    "result": {
+      "Ca": 2,
+      "Sn": 4,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 20,
+    "formula": "Ca1Fe1O3",
+    "result": {
+      "Ca": 2,
+      "Fe": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 21,
+    "formula": "Ba1Mo1O3",
+    "result": {
+      "Ba": 2,
+      "Mo": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 22,
+    "formula": "Ba1Ni1O3",
+    "result": {
+      "Ba": 2,
+      "Ni": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 23,
+    "formula": "Ba1Cr1O3",
+    "result": {
+      "Ba": 2,
+      "Cr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 24,
+    "formula": "Ba1Cu1O3",
+    "result": {
+      "Ba": 2,
+      "Cu": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 25,
+    "formula": "Ba1Si1O3",
+    "result": {
+      "Ba": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 26,
+    "formula": "Ca1Mg1O3",
+    "result": {
+      "Ca": 2,
+      "Mg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 27,
+    "formula": "Ba1Co1O3",
+    "result": {
+      "Ba": 2,
+      "Co": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 28,
+    "formula": "Ca1Cu1O3",
+    "result": {
+      "Ca": 2,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 29,
+    "formula": "Ca1Si1O3",
+    "result": {
+      "Ca": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 30,
+    "formula": "Ca1Co1O3",
+    "result": {
+      "Ca": 2,
+      "Co": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 31,
+    "formula": "La1Zr1O3",
+    "result": {
+      "La": 3,
+      "Zr": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 32,
+    "formula": "Ba1Sn1O3",
+    "result": {
+      "Ba": 2,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 33,
+    "formula": "Ba1Sc1O3",
+    "result": {
+      "Ba": 2,
+      "Sc": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 34,
+    "formula": "Ba1Ir1O3",
+    "result": {
+      "Ba": 2,
+      "Ir": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 35,
+    "formula": "Ba1Zn1O3",
+    "result": {
+      "Ba": 2,
+      "Zn": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 36,
+    "formula": "Ba1Mn1O3",
+    "result": {
+      "Ba": 2,
+      "Mn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 37,
+    "formula": "Ca1Sn1O3",
+    "result": {
+      "Ca": 2,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 38,
+    "formula": "Ca1Sc1O3",
+    "result": {
+      "Ca": 2,
+      "Sc": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 39,
+    "formula": "Ca1Ir1O3",
+    "result": {
+      "Ca": 2,
+      "Ir": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 40,
+    "formula": "Ba1Ru1O3",
+    "result": {
+      "Ba": 2,
+      "Ru": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 41,
+    "formula": "Ba1Pt1O3",
+    "result": {
+      "Ba": 2,
+      "Pt": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 42,
+    "formula": "Ca1Zn1O3",
+    "result": {
+      "Ca": 2,
+      "Zn": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 43,
+    "formula": "Ca1Mn1O3",
+    "result": {
+      "Ca": 2,
+      "Mn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 44,
+    "formula": "Ca1Ru1O3",
+    "result": {
+      "Ca": 2,
+      "Ru": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 45,
+    "formula": "Ba1Pd1O3",
+    "result": {
+      "Ba": 2,
+      "Pd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 46,
+    "formula": "Ba1Ca1O3",
+    "result": {
+      "Ba": 2,
+      "Ca": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 47,
+    "formula": "Ba1V1O3",
+    "result": {
+      "Ba": 2,
+      "V": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 48,
+    "formula": "Ba1Be1O3",
+    "result": {
+      "Ba": 2,
+      "Be": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 49,
+    "formula": "Ca1Y1O3",
+    "result": {
+      "Ca": 2,
+      "Y": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 50,
+    "formula": "Ca1V1O3",
+    "result": {
+      "Ca": 2,
+      "V": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 51,
+    "formula": "Mg1Al1O3",
+    "result": {
+      "Mg": 2,
+      "Al": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 52,
+    "formula": "Ba1W1O3",
+    "result": {
+      "Ba": 2,
+      "W": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 53,
+    "formula": "Ba1Rh1O3",
+    "result": {
+      "Ba": 2,
+      "Rh": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 54,
+    "formula": "Ba1Au1O3",
+    "result": {
+      "Ba": 2,
+      "Au": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 55,
+    "formula": "Ca1Be1O3",
+    "result": {
+      "Ca": 2,
+      "Be": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 56,
+    "formula": "Ba1Pb1O3",
+    "result": {
+      "Ba": 2,
+      "Pb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 57,
+    "formula": "Ba1Li1O3",
+    "result": {
+      "Ba": 2,
+      "Li": 1,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 58,
+    "formula": "Ba1C1O3",
+    "result": {
+      "Ba": 2,
+      "C": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 59,
+    "formula": "Ba1Th1O3",
+    "result": {
+      "Ba": 2,
+      "Th": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 60,
+    "formula": "Ca1W1O3",
+    "result": {
+      "Ca": 2,
+      "W": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 61,
+    "formula": "Ca1Rh1O3",
+    "result": {
+      "Ca": 2,
+      "Rh": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 62,
+    "formula": "Eu1Zr1O3",
+    "result": {
+      "Eu": 2,
+      "Zr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 63,
+    "formula": "Ba1Ge1O3",
+    "result": {
+      "Ba": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 64,
+    "formula": "Ba1Bi1O3",
+    "result": {
+      "Ba": 2,
+      "Bi": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 65,
+    "formula": "Ba1B1O3",
+    "result": {
+      "Ba": 2,
+      "B": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 66,
+    "formula": "Ba1Yb1O3",
+    "result": {
+      "Ba": 2,
+      "Yb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 67,
+    "formula": "Ba1Ce1O3",
+    "result": {
+      "Ba": 2,
+      "Ce": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 68,
+    "formula": "Ca1Ge1O3",
+    "result": {
+      "Ca": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 69,
+    "formula": "Mg1Fe1O3",
+    "result": {
+      "Mg": 2,
+      "Fe": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 70,
+    "formula": "Ca1B1O3",
+    "result": {
+      "Ca": 2,
+      "B": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 71,
+    "formula": "Ca1La1O3",
+    "result": {
+      "Ca": 2,
+      "La": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 72,
+    "formula": "Ba1Er1O3",
+    "result": {
+      "Ba": 2,
+      "Er": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 73,
+    "formula": "Gd1Zr1O3",
+    "result": {
+      "Gd": 3,
+      "Zr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 74,
+    "formula": "Ba1Nd1O3",
+    "result": {
+      "Ba": 2,
+      "Nd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 75,
+    "formula": "Ba1Os1O3",
+    "result": {
+      "Ba": 2,
+      "Os": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 76,
+    "formula": "Mg1Mo1O3",
+    "result": {
+      "Mg": 2,
+      "Mo": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 77,
+    "formula": "Ba1Cd1O3",
+    "result": {
+      "Ba": 2,
+      "Cd": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 78,
+    "formula": "Ba1Eu1O3",
+    "result": {
+      "Ba": 2,
+      "Eu": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 79,
+    "formula": "Ba1Dy1O3",
+    "result": {
+      "Ba": 2,
+      "Dy": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 80,
+    "formula": "Ba1In1O3",
+    "result": {
+      "Ba": 2,
+      "In": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 81,
+    "formula": "Mg1Cr1O3",
+    "result": {
+      "Mg": 2,
+      "Cr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 82,
+    "formula": "Ca1Os1O3",
+    "result": {
+      "Ca": 2,
+      "Os": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 83,
+    "formula": "Ba1Re1O3",
+    "result": {
+      "Ba": 2,
+      "Re": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 84,
+    "formula": "Ca1In1O3",
+    "result": {
+      "Ca": 2,
+      "In": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 85,
+    "formula": "Ba1Tb1O3",
+    "result": {
+      "Ba": 2,
+      "Tb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 86,
+    "formula": "Ba1Pu1O3",
+    "result": {
+      "Ba": 2,
+      "Pu": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 87,
+    "formula": "Ba1Pr1O3",
+    "result": {
+      "Ba": 2,
+      "Pr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 88,
+    "formula": "Ca1Ho1O3",
+    "result": {
+      "Ca": 2,
+      "Ho": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 89,
+    "formula": "Ba1Tl1O3",
+    "result": {
+      "Ba": 2,
+      "Tl": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 90,
+    "formula": "Mg1Cu1O3",
+    "result": {
+      "Mg": 2,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 91,
+    "formula": "Mg1Si1O3",
+    "result": {
+      "Mg": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 92,
+    "formula": "Ba1Tm1O3",
+    "result": {
+      "Ba": 2,
+      "Tm": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 93,
+    "formula": "Mg1Co1O3",
+    "result": {
+      "Mg": 2,
+      "Co": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 94,
+    "formula": "Ca1Hg1O3",
+    "result": {
+      "Ca": 2,
+      "Hg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 95,
+    "formula": "Ba1Np1O3",
+    "result": {
+      "Ba": 2,
+      "Np": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 96,
+    "formula": "Ba1Pa1O3",
+    "result": {
+      "Ba": 2,
+      "Pa": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 97,
+    "formula": "Ca1Tm1O3",
+    "result": {
+      "Ca": 2,
+      "Tm": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 98,
+    "formula": "Mg1Sn1O3",
+    "result": {
+      "Mg": 2,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 99,
+    "formula": "Mg1O1Sc3",
+    "result": {
+      "Mg": 2,
+      "O": -2,
+      "Sc": 0
+    }
+  },
+  {
+    "call_order": 100,
+    "formula": "Mg1Ir1O3",
+    "result": {
+      "Mg": 2,
+      "Ir": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 101,
+    "formula": "Mg1Zn1O3",
+    "result": {
+      "Mg": 2,
+      "Zn": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 102,
+    "formula": "Mg1Mn1O3",
+    "result": {
+      "Mg": 2,
+      "Mn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 103,
+    "formula": "Mg1Ru1O3",
+    "result": {
+      "Mg": 2,
+      "Ru": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 104,
+    "formula": "Eu1Hf1O3",
+    "result": {
+      "Eu": 2,
+      "Hf": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 105,
+    "formula": "Ca1Tc1O3",
+    "result": {
+      "Ca": 2,
+      "Tc": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 106,
+    "formula": "Ca1Ni1H3",
+    "result": {
+      "Ca": 2,
+      "Ni": 1,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 107,
+    "formula": "K1Zr1O3",
+    "result": {
+      "K": 1,
+      "Zr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 108,
+    "formula": "Mg1V1O3",
+    "result": {
+      "Mg": 2,
+      "V": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 109,
+    "formula": "Mg1Be1O3",
+    "result": {
+      "Mg": 2,
+      "Be": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 110,
+    "formula": "Mg1W1O3",
+    "result": {
+      "Mg": 2,
+      "W": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 111,
+    "formula": "Mg1Rh1O3",
+    "result": {
+      "Mg": 2,
+      "Rh": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 112,
+    "formula": "Mg1Pb1O3",
+    "result": {
+      "Mg": 2,
+      "Pb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 113,
+    "formula": "Mg1Ge1O3",
+    "result": {
+      "Mg": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 114,
+    "formula": "Mg1Bi1O3",
+    "result": {
+      "Mg": 2,
+      "Bi": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 115,
+    "formula": "Mg1B1O3",
+    "result": {
+      "Mg": 2,
+      "B": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 116,
+    "formula": "Pr1Hf1O3",
+    "result": {
+      "Pr": 3,
+      "Hf": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 117,
+    "formula": "Be1Cu1O3",
+    "result": {
+      "Be": 2,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 118,
+    "formula": "Be1Si1O3",
+    "result": {
+      "Be": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 119,
+    "formula": "Mg1Os1O3",
+    "result": {
+      "Mg": 2,
+      "Os": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 120,
+    "formula": "Ba1Li1H3",
+    "result": {
+      "Ba": 2,
+      "Li": 1,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 121,
+    "formula": "Mg1U1O3",
+    "result": {
+      "Mg": 2,
+      "U": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 122,
+    "formula": "Mg1In1O3",
+    "result": {
+      "Mg": 2,
+      "In": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 123,
+    "formula": "Mg1Re1O3",
+    "result": {
+      "Mg": 2,
+      "Re": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 124,
+    "formula": "Ba1Ni1Sn3",
+    "result": {
+      "Ba": 2,
+      "Ni": 0,
+      "Sn": -1
+    }
+  },
+  {
+    "call_order": 125,
+    "formula": "Mg1Tl1O3",
+    "result": {
+      "Mg": 2,
+      "Tl": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 126,
+    "formula": "Be1Zn1O3",
+    "result": {
+      "Be": 2,
+      "Zn": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 127,
+    "formula": "Mg1Ni1H3",
+    "result": {
+      "Mg": 2,
+      "Ni": 1,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 128,
+    "formula": "Mg1Hg1O3",
+    "result": {
+      "Mg": 2,
+      "Hg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 129,
+    "formula": "Be1Pt1O3",
+    "result": {
+      "Be": 2,
+      "Pt": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 130,
+    "formula": "K1Hf1O3",
+    "result": {
+      "K": 1,
+      "Hf": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 131,
+    "formula": "Be1Pd1O3",
+    "result": {
+      "Be": 2,
+      "Pd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 132,
+    "formula": "Be1V1O3",
+    "result": {
+      "Be": 2,
+      "V": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 133,
+    "formula": "Ba1Mg1In3",
+    "result": {
+      "Ba": 2,
+      "Mg": 2,
+      "In": -1
+    }
+  },
+  {
+    "call_order": 134,
+    "formula": "Be1Ga1O3",
+    "result": {
+      "Be": 2,
+      "Ga": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 135,
+    "formula": "Be1Sb1O3",
+    "result": {
+      "Be": 2,
+      "Sb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 136,
+    "formula": "Be1Au1O3",
+    "result": {
+      "Be": 2,
+      "Au": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 137,
+    "formula": "Be1Ag1O3",
+    "result": {
+      "Be": 2,
+      "Ag": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 138,
+    "formula": "Be1Pb1O3",
+    "result": {
+      "Be": 2,
+      "Pb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 139,
+    "formula": "Be1Ge1O3",
+    "result": {
+      "Be": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 140,
+    "formula": "Be1Bi1O3",
+    "result": {
+      "Be": 2,
+      "Bi": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 141,
+    "formula": "Be1B1O3",
+    "result": {
+      "Be": 2,
+      "B": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 142,
+    "formula": "Rb1Cu1S3",
+    "result": {
+      "Rb": 1,
+      "Cu": 2,
+      "S": -1
+    }
+  },
+  {
+    "call_order": 143,
+    "formula": "Ca1Tl1Cl3",
+    "result": {
+      "Ca": 2,
+      "Tl": 1,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 144,
+    "formula": "Ba1Li1F3",
+    "result": {
+      "Ba": 2,
+      "Li": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 145,
+    "formula": "Ba1Zn1In3",
+    "result": {
+      "Ba": 2,
+      "Zn": 2,
+      "In": -1
+    }
+  },
+  {
+    "call_order": 146,
+    "formula": "Mn1Nb1Se3",
+    "result": {
+      "Mn": 2,
+      "Nb": 4,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 147,
+    "formula": "Be1Os1O3",
+    "result": {
+      "Be": 2,
+      "Os": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 148,
+    "formula": "Be1Cd1O3",
+    "result": {
+      "Be": 2,
+      "Cd": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 149,
+    "formula": "Ba1Ge1Au3",
+    "result": {
+      "Ba": 2,
+      "Ge": -4,
+      "Au": 1
+    }
+  },
+  {
+    "call_order": 150,
+    "formula": "Ca1B1Pd3",
+    "result": {
+      "Ca": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 151,
+    "formula": "Ca1P1Pt3",
+    "result": {
+      "Ca": 2,
+      "P": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 152,
+    "formula": "Be1In1O3",
+    "result": {
+      "Be": 2,
+      "In": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 153,
+    "formula": "Be1Re1O3",
+    "result": {
+      "Be": 2,
+      "Re": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 154,
+    "formula": "C1Mg1Sc3",
+    "result": {
+      "C": -4,
+      "Mg": 2,
+      "Sc": 1
+    }
+  },
+  {
+    "call_order": 155,
+    "formula": "Ca1Tl1F3",
+    "result": {
+      "Ca": 2,
+      "Tl": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 156,
+    "formula": "Au1Ba1Cd3",
+    "result": {
+      "Au": -1,
+      "Ba": 2,
+      "Cd": -1
+    }
+  },
+  {
+    "call_order": 157,
+    "formula": "As1Ba1Pd3",
+    "result": {
+      "As": -3,
+      "Ba": 2,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 158,
+    "formula": "Be1Hg1O3",
+    "result": {
+      "Be": 2,
+      "Hg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 159,
+    "formula": "Tl1Si1S3",
+    "result": {
+      "Tl": 1,
+      "Si": 4,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 160,
+    "formula": "Ba1Tl1In3",
+    "result": {
+      "Ba": 2,
+      "Tl": -1,
+      "In": -1
+    }
+  },
+  {
+    "call_order": 161,
+    "formula": "Sb1Mo1Se3",
+    "result": {
+      "Sb": 3,
+      "Mo": 3,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 162,
+    "formula": "Mn1Ga1S3",
+    "result": {
+      "Mn": 3,
+      "Ga": 3,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 163,
+    "formula": "Tl1Si1Se3",
+    "result": {
+      "Tl": 1,
+      "Si": 4,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 164,
+    "formula": "Al1Si1S3",
+    "result": {
+      "Al": 3,
+      "Si": 3,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 165,
+    "formula": "Mg1Ag1F3",
+    "result": {
+      "Mg": 2,
+      "Ag": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 166,
+    "formula": "Tl1Si1Te3",
+    "result": {
+      "Tl": 1,
+      "Si": 4,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 167,
+    "formula": "Sm1Sb1Te3",
+    "result": {
+      "Sm": 3,
+      "Sb": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 168,
+    "formula": "Ga1Si1S3",
+    "result": {
+      "Ga": 3,
+      "Si": 3,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 169,
+    "formula": "Y1Sb1Te3",
+    "result": {
+      "Y": 3,
+      "Sb": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 170,
+    "formula": "Np1Rb1S3",
+    "result": {
+      "Np": 5,
+      "Rb": 1,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 171,
+    "formula": "Pa1Rb1S3",
+    "result": {
+      "Pa": 5,
+      "Rb": 1,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 172,
+    "formula": "Sm1Bi1Te3",
+    "result": {
+      "Sm": 3,
+      "Bi": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 173,
+    "formula": "Tl1Ge1S3",
+    "result": {
+      "Tl": 1,
+      "Ge": 4,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 174,
+    "formula": "Y1Bi1Te3",
+    "result": {
+      "Y": 3,
+      "Bi": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 175,
+    "formula": "K1Cu1S3",
+    "result": {
+      "K": 1,
+      "Cu": 2,
+      "S": -1
+    }
+  },
+  {
+    "call_order": 176,
+    "formula": "Al1Si1Te3",
+    "result": {
+      "Al": 3,
+      "Si": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 177,
+    "formula": "Mg1B1Pd3",
+    "result": {
+      "Mg": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 178,
+    "formula": "Ga1Si1Se3",
+    "result": {
+      "Ga": 3,
+      "Si": 3,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 179,
+    "formula": "Zr1Bi1Se3",
+    "result": {
+      "Zr": 4,
+      "Bi": 3,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 180,
+    "formula": "Sr1Nb1O3",
+    "result": {
+      "Sr": 2,
+      "Nb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 181,
+    "formula": "Ga1Si1Te3",
+    "result": {
+      "Ga": 3,
+      "Si": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 182,
+    "formula": "Pa1Rb1Se3",
+    "result": {
+      "Pa": 5,
+      "Rb": 1,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 183,
+    "formula": "Bi1Sb1Te3",
+    "result": {
+      "Bi": 3,
+      "Sb": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 184,
+    "formula": "Mg1Tl1F3",
+    "result": {
+      "Mg": 2,
+      "Tl": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 185,
+    "formula": "In1Si1S3",
+    "result": {
+      "In": 2,
+      "Si": 4,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 186,
+    "formula": "Co1P1S3",
+    "result": {
+      "Co": 2,
+      "P": 4,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 187,
+    "formula": "Tl1Ge1Se3",
+    "result": {
+      "Tl": 1,
+      "Ge": 4,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 188,
+    "formula": "Hg1Pb1S3",
+    "result": {
+      "Hg": 2,
+      "Pb": 4,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 189,
+    "formula": "Lu1Bi1Te3",
+    "result": {
+      "Lu": 3,
+      "Bi": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 190,
+    "formula": "Al1Ge1S3",
+    "result": {
+      "Al": 3,
+      "Ge": 3,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 191,
+    "formula": "Ni1P1S3",
+    "result": {
+      "Ni": 2,
+      "P": 4,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 192,
+    "formula": "Tl1Ge1Te3",
+    "result": {
+      "Tl": 1,
+      "Ge": 4,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 193,
+    "formula": "Dy1Sb1Te3",
+    "result": {
+      "Dy": 3,
+      "Sb": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 194,
+    "formula": "Ga1Ge1S3",
+    "result": {
+      "Ga": 3,
+      "Ge": 3,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 195,
+    "formula": "In1Si1Se3",
+    "result": {
+      "In": 1,
+      "Si": 4,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 196,
+    "formula": "Al1Ge1Se3",
+    "result": {
+      "Al": 3,
+      "Ge": 3,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 197,
+    "formula": "Ge1Pb1S3",
+    "result": {
+      "Ge": 4,
+      "Pb": 2,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 198,
+    "formula": "Sr1Ta1O3",
+    "result": {
+      "Sr": 2,
+      "Ta": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 199,
+    "formula": "In1Si1Te3",
+    "result": {
+      "In": 3,
+      "Si": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 200,
+    "formula": "Ho1Bi1Te3",
+    "result": {
+      "Ho": 3,
+      "Bi": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 201,
+    "formula": "Cs1Np1S3",
+    "result": {
+      "Cs": 1,
+      "Np": 5,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 202,
+    "formula": "Al1Ge1Te3",
+    "result": {
+      "Al": 3,
+      "Ge": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 203,
+    "formula": "Sr1Al1O3",
+    "result": {
+      "Sr": 2,
+      "Al": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 204,
+    "formula": "Rb1Nb1O3",
+    "result": {
+      "Rb": 1,
+      "Nb": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 205,
+    "formula": "Ga1Ge1Se3",
+    "result": {
+      "Ga": 3,
+      "Ge": 3,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 206,
+    "formula": "Tb1Bi1Te3",
+    "result": {
+      "Tb": 3,
+      "Bi": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 207,
+    "formula": "Ga1Ge1Te3",
+    "result": {
+      "Ga": 3,
+      "Ge": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 208,
+    "formula": "Sn1H1S3",
+    "result": {
+      "Sn": 4,
+      "H": 1,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 209,
+    "formula": "In1Ge1S3",
+    "result": {
+      "In": 3,
+      "Ge": 3,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 210,
+    "formula": "La1Ta1O3",
+    "result": {
+      "La": 3,
+      "Ta": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 211,
+    "formula": "Rb1Ta1O3",
+    "result": {
+      "Rb": 1,
+      "Ta": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 212,
+    "formula": "Ge1Sb1Te3",
+    "result": {
+      "Ge": 3,
+      "Sb": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 213,
+    "formula": "La1Al1O3",
+    "result": {
+      "La": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 214,
+    "formula": "Rb1Al1O3",
+    "result": {
+      "Rb": 1,
+      "Al": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 215,
+    "formula": "In1Ge1Se3",
+    "result": {
+      "In": 1,
+      "Ge": 4,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 216,
+    "formula": "La1Ti1O3",
+    "result": {
+      "La": 3,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 217,
+    "formula": "In1Bi1Se3",
+    "result": {
+      "In": 3,
+      "Bi": 3,
+      "Se": -2
+    }
+  },
+  {
+    "call_order": 218,
+    "formula": "Tm1Bi1Te3",
+    "result": {
+      "Tm": 3,
+      "Bi": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 219,
+    "formula": "Na1Nb1O3",
+    "result": {
+      "Na": 1,
+      "Nb": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 220,
+    "formula": "In1Ge1Te3",
+    "result": {
+      "In": 3,
+      "Ge": 3,
+      "Te": -2
+    }
+  },
+  {
+    "call_order": 221,
+    "formula": "La1Fe1O3",
+    "result": {
+      "La": 3,
+      "Fe": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 222,
+    "formula": "K1Pa1S3",
+    "result": {
+      "K": 1,
+      "Pa": 5,
+      "S": -2
+    }
+  },
+  {
+    "call_order": 223,
+    "formula": "Rb1Fe1O3",
+    "result": {
+      "Rb": 1,
+      "Fe": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 224,
+    "formula": "Sr1Fe1O3",
+    "result": {
+      "Sr": 2,
+      "Fe": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 225,
+    "formula": "Sr1Al1H3",
+    "result": {
+      "Sr": 2,
+      "Al": 2,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 226,
+    "formula": "Eu1Nb1O3",
+    "result": {
+      "Eu": 2,
+      "Nb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 227,
+    "formula": "Nd1Ta1O3",
+    "result": {
+      "Nd": 3,
+      "Ta": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 228,
+    "formula": "Rb1Mo1O3",
+    "result": {
+      "Rb": 1,
+      "Mo": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 229,
+    "formula": "Na1Ta1O3",
+    "result": {
+      "Na": 1,
+      "Ta": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 230,
+    "formula": "La1Ni1O3",
+    "result": {
+      "La": 3,
+      "Ni": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 231,
+    "formula": "Na1Al1O3",
+    "result": {
+      "Na": 1,
+      "Al": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 232,
+    "formula": "Rb1Ni1O3",
+    "result": {
+      "Rb": 1,
+      "Ni": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 233,
+    "formula": "La1Cr1O3",
+    "result": {
+      "La": 3,
+      "Cr": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 234,
+    "formula": "Rb1Cr1O3",
+    "result": {
+      "Rb": 1,
+      "Cr": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 235,
+    "formula": "Sm1Fe1O3",
+    "result": {
+      "Sm": 3,
+      "Fe": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 236,
+    "formula": "Sr1Mo1O3",
+    "result": {
+      "Sr": 2,
+      "Mo": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 237,
+    "formula": "Mn1Al1O3",
+    "result": {
+      "Mn": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 238,
+    "formula": "Eu1Al1O3",
+    "result": {
+      "Eu": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 239,
+    "formula": "Zr1Al1O3",
+    "result": {
+      "Zr": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 240,
+    "formula": "La1Mo1N3",
+    "result": {
+      "La": 3,
+      "Mo": 6,
+      "N": -3
+    }
+  },
+  {
+    "call_order": 241,
+    "formula": "Ce1Ta1O3",
+    "result": {
+      "Ce": 3,
+      "Ta": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 242,
+    "formula": "La1Mg1O3",
+    "result": {
+      "La": 4,
+      "Mg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 243,
+    "formula": "Y1Fe1O3",
+    "result": {
+      "Y": 3,
+      "Fe": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 244,
+    "formula": "Rb1Mg1O3",
+    "result": {
+      "Rb": 1,
+      "Mg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 245,
+    "formula": "Yb1Nb1O3",
+    "result": {
+      "Yb": 3,
+      "Nb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 246,
+    "formula": "Ce1Al1O3",
+    "result": {
+      "Ce": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 247,
+    "formula": "La1Cu1O3",
+    "result": {
+      "La": 3,
+      "Cu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 248,
+    "formula": "Th1Ta1N3",
+    "result": {
+      "Th": 5,
+      "Ta": 4,
+      "N": -3
+    }
+  },
+  {
+    "call_order": 249,
+    "formula": "Rb1Cu1O3",
+    "result": {
+      "Rb": 1,
+      "Cu": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 250,
+    "formula": "Sr1Ni1O3",
+    "result": {
+      "Sr": 2,
+      "Ni": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 251,
+    "formula": "Na1Fe1O3",
+    "result": {
+      "Na": 1,
+      "Fe": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 252,
+    "formula": "Sm1Ni1O3",
+    "result": {
+      "Sm": 3,
+      "Ni": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 253,
+    "formula": "Lu1Al1O3",
+    "result": {
+      "Lu": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 254,
+    "formula": "Cs1Nb1O3",
+    "result": {
+      "Cs": 1,
+      "Nb": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 255,
+    "formula": "Sm1Ti1O3",
+    "result": {
+      "Sm": 3,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 256,
+    "formula": "Sm1Cr1O3",
+    "result": {
+      "Sm": 3,
+      "Cr": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 257,
+    "formula": "Y1Mo1O3",
+    "result": {
+      "Y": 3,
+      "Mo": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 258,
+    "formula": "La1Co1O3",
+    "result": {
+      "La": 3,
+      "Co": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 259,
+    "formula": "Rb1Fe1Cl3",
+    "result": {
+      "Rb": 1,
+      "Fe": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 260,
+    "formula": "Sr1Cr1O3",
+    "result": {
+      "Sr": 2,
+      "Cr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 261,
+    "formula": "Gd1Al1O3",
+    "result": {
+      "Gd": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 262,
+    "formula": "Yb1Ta1O3",
+    "result": {
+      "Yb": 3,
+      "Ta": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 263,
+    "formula": "Y1Ni1O3",
+    "result": {
+      "Y": 3,
+      "Ni": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 264,
+    "formula": "Na1Mo1O3",
+    "result": {
+      "Na": 1,
+      "Mo": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 265,
+    "formula": "Eu1Fe1O3",
+    "result": {
+      "Eu": 3,
+      "Fe": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 266,
+    "formula": "Yb1Al1O3",
+    "result": {
+      "Yb": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 267,
+    "formula": "Pr1Nb1O3",
+    "result": {
+      "Pr": 3,
+      "Nb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 268,
+    "formula": "Y1Cr1O3",
+    "result": {
+      "Y": 3,
+      "Cr": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 269,
+    "formula": "Th1Mo1O3",
+    "result": {
+      "Th": 3,
+      "Mo": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 270,
+    "formula": "Nd1Cr1O3",
+    "result": {
+      "Nd": 3,
+      "Cr": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 271,
+    "formula": "Na1Ni1O3",
+    "result": {
+      "Na": 1,
+      "Ni": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 272,
+    "formula": "La1Sn1O3",
+    "result": {
+      "La": 3,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 273,
+    "formula": "La1Sc1O3",
+    "result": {
+      "La": 3,
+      "Sc": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 274,
+    "formula": "Ce1Fe1O3",
+    "result": {
+      "Ce": 4,
+      "Fe": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 275,
+    "formula": "Rb1Sn1O3",
+    "result": {
+      "Rb": 1,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 276,
+    "formula": "Cs1Ta1O3",
+    "result": {
+      "Cs": 1,
+      "Ta": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 277,
+    "formula": "Na1Cr1O3",
+    "result": {
+      "Na": 1,
+      "Cr": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 278,
+    "formula": "Y1Ti1O3",
+    "result": {
+      "Y": 3,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 279,
+    "formula": "Li1Al1O3",
+    "result": {
+      "Li": 1,
+      "Al": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 280,
+    "formula": "Rb1Ir1O3",
+    "result": {
+      "Rb": 1,
+      "Ir": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 281,
+    "formula": "Sm1Cu1O3",
+    "result": {
+      "Sm": 3,
+      "Cu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 282,
+    "formula": "H1Mn1Ni3",
+    "result": {
+      "H": -1,
+      "Mn": 0,
+      "Ni": 0
+    }
+  },
+  {
+    "call_order": 283,
+    "formula": "Eu1Mo1O3",
+    "result": {
+      "Eu": 2,
+      "Mo": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 284,
+    "formula": "Al1H1Ti3",
+    "result": {
+      "Al": 1,
+      "H": -1,
+      "Ti": 1
+    }
+  },
+  {
+    "call_order": 285,
+    "formula": "Sm1Si1O3",
+    "result": {
+      "Sm": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 286,
+    "formula": "La1Zn1O3",
+    "result": {
+      "La": 4,
+      "Zn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 287,
+    "formula": "Dy1Al1O3",
+    "result": {
+      "Dy": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 288,
+    "formula": "U1Al1O3",
+    "result": {
+      "U": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 289,
+    "formula": "La1Mn1O3",
+    "result": {
+      "La": 3,
+      "Mn": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 290,
+    "formula": "Nb1Fe1O3",
+    "result": {
+      "Nb": 4,
+      "Fe": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 291,
+    "formula": "Rb1Zn1O3",
+    "result": {
+      "Rb": 1,
+      "Zn": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 292,
+    "formula": "Rb1Mn1O3",
+    "result": {
+      "Rb": 1,
+      "Mn": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 293,
+    "formula": "Nd1Ti1O3",
+    "result": {
+      "Nd": 3,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 294,
+    "formula": "Eu1Ni1O3",
+    "result": {
+      "Eu": 3,
+      "Ni": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 295,
+    "formula": "Sm1Co1O3",
+    "result": {
+      "Sm": 3,
+      "Co": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 296,
+    "formula": "Ti1Al1O3",
+    "result": {
+      "Ti": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 297,
+    "formula": "Zr1Ni1O3",
+    "result": {
+      "Zr": 4,
+      "Ni": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 298,
+    "formula": "Nd1Mg1O3",
+    "result": {
+      "Nd": 4,
+      "Mg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 299,
+    "formula": "Hf1Mg1O3",
+    "result": {
+      "Hf": 4,
+      "Mg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 300,
+    "formula": "Sr1Mg1O3",
+    "result": {
+      "Sr": 2,
+      "Mg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 301,
+    "formula": "Y1Cu1O3",
+    "result": {
+      "Y": 3,
+      "Cu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 302,
+    "formula": "Eu1Cr1O3",
+    "result": {
+      "Eu": 2,
+      "Cr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 303,
+    "formula": "Al1O1Pr3",
+    "result": {
+      "Al": 1,
+      "O": -2,
+      "Pr": 1
+    }
+  },
+  {
+    "call_order": 304,
+    "formula": "Rb1Ru1O3",
+    "result": {
+      "Rb": 1,
+      "Ru": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 305,
+    "formula": "Na1Mg1O3",
+    "result": {
+      "Na": 1,
+      "Mg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 306,
+    "formula": "La1Pt1O3",
+    "result": {
+      "La": 3,
+      "Pt": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 307,
+    "formula": "Y1Si1O3",
+    "result": {
+      "Y": 3,
+      "Si": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 308,
+    "formula": "Rb1Pt1O3",
+    "result": {
+      "Rb": 1,
+      "Pt": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 309,
+    "formula": "Rb1Ca1H3",
+    "result": {
+      "Rb": 1,
+      "Ca": 2,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 310,
+    "formula": "Na1Ti1O3",
+    "result": {
+      "Na": 1,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 311,
+    "formula": "Ce1Ni1O3",
+    "result": {
+      "Ce": 4,
+      "Ni": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 312,
+    "formula": "Ce1Cr1O3",
+    "result": {
+      "Ce": 3,
+      "Cr": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 313,
+    "formula": "Y1Co1O3",
+    "result": {
+      "Y": 3,
+      "Co": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 314,
+    "formula": "Yb1Ni1H3",
+    "result": {
+      "Yb": 2,
+      "Ni": 1,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 315,
+    "formula": "Ta1Fe1O3",
+    "result": {
+      "Ta": 4,
+      "Fe": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 316,
+    "formula": "Bi1Mo1O3",
+    "result": {
+      "Bi": 3,
+      "Mo": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 317,
+    "formula": "Sr1Cu1O3",
+    "result": {
+      "Sr": 2,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 318,
+    "formula": "Na1Si1O3",
+    "result": {
+      "Na": 1,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 319,
+    "formula": "Nd1Co1O3",
+    "result": {
+      "Nd": 3,
+      "Co": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 320,
+    "formula": "Th1Cu1O3",
+    "result": {
+      "Th": 4,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 321,
+    "formula": "Zn1Cu1O3",
+    "result": {
+      "Zn": 2,
+      "Cu": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 322,
+    "formula": "Rb1Pd1O3",
+    "result": {
+      "Rb": 1,
+      "Pd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 323,
+    "formula": "Rb1Fe1F3",
+    "result": {
+      "Rb": 1,
+      "Fe": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 324,
+    "formula": "Eu1Mg1O3",
+    "result": {
+      "Eu": 4,
+      "Mg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 325,
+    "formula": "Li1Fe1O3",
+    "result": {
+      "Li": 1,
+      "Fe": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 326,
+    "formula": "Sc1Cu1O3",
+    "result": {
+      "Sc": 3,
+      "Cu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 327,
+    "formula": "Rb1Y1O3",
+    "result": {
+      "Rb": 1,
+      "Y": 4,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 328,
+    "formula": "Li1Ni1H3",
+    "result": {
+      "Li": 1,
+      "Ni": 2,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 329,
+    "formula": "Na1Co1O3",
+    "result": {
+      "Na": 1,
+      "Co": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 330,
+    "formula": "Th1Si1O3",
+    "result": {
+      "Th": 3,
+      "Si": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 331,
+    "formula": "Zn1Si1O3",
+    "result": {
+      "Zn": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 332,
+    "formula": "Rb1Ca1O3",
+    "result": {
+      "Rb": 1,
+      "Ca": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 333,
+    "formula": "La1V1O3",
+    "result": {
+      "La": 3,
+      "V": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 334,
+    "formula": "Sr1Si1O3",
+    "result": {
+      "Sr": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 335,
+    "formula": "Sc1Si1O3",
+    "result": {
+      "Sc": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 336,
+    "formula": "Rb1Sr1O3",
+    "result": {
+      "Rb": 1,
+      "Sr": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 337,
+    "formula": "Rb1V1O3",
+    "result": {
+      "Rb": 1,
+      "V": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 338,
+    "formula": "La1Be1O3",
+    "result": {
+      "La": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 339,
+    "formula": "Rb1Ba1O3",
+    "result": {
+      "Rb": 1,
+      "Ba": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 340,
+    "formula": "Gd1Cr1O3",
+    "result": {
+      "Gd": 2,
+      "Cr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 341,
+    "formula": "Eu1Cu1O3",
+    "result": {
+      "Eu": 4,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 342,
+    "formula": "Rb1Mn1Cl3",
+    "result": {
+      "Rb": 1,
+      "Mn": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 343,
+    "formula": "Rb1Be1O3",
+    "result": {
+      "Rb": 1,
+      "Be": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 344,
+    "formula": "La1W1N3",
+    "result": {
+      "La": 3,
+      "W": 6,
+      "N": -3
+    }
+  },
+  {
+    "call_order": 345,
+    "formula": "Tl1Ni1O3",
+    "result": {
+      "Tl": 3,
+      "Ni": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 346,
+    "formula": "Y1Sn1O3",
+    "result": {
+      "Y": 3,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 347,
+    "formula": "Sm1Mn1O3",
+    "result": {
+      "Sm": 3,
+      "Mn": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 348,
+    "formula": "Sc1Co1O3",
+    "result": {
+      "Sc": 3,
+      "Co": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 349,
+    "formula": "Yb1Ni1O3",
+    "result": {
+      "Yb": 3,
+      "Ni": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 350,
+    "formula": "Eu1Si1O3",
+    "result": {
+      "Eu": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 351,
+    "formula": "Zr1Si1O3",
+    "result": {
+      "Zr": 3,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 352,
+    "formula": "La1Ga1O3",
+    "result": {
+      "La": 3,
+      "Ga": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 353,
+    "formula": "Pr1Fe1O3",
+    "result": {
+      "Pr": 3,
+      "Fe": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 354,
+    "formula": "Sr1Co1O3",
+    "result": {
+      "Sr": 2,
+      "Co": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 355,
+    "formula": "Yb1Cr1O3",
+    "result": {
+      "Yb": 2,
+      "Cr": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 356,
+    "formula": "Cs1Mo1O3",
+    "result": {
+      "Cs": 1,
+      "Mo": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 357,
+    "formula": "Ce1Cu1O3",
+    "result": {
+      "Ce": 4,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 358,
+    "formula": "Eu1Co1O3",
+    "result": {
+      "Eu": 3,
+      "Co": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 359,
+    "formula": "Rb1Cr1F3",
+    "result": {
+      "Rb": 1,
+      "Cr": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 360,
+    "formula": "Rb1Sb1O3",
+    "result": {
+      "Rb": 1,
+      "Sb": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 361,
+    "formula": "Eu1Ti1O3",
+    "result": {
+      "Eu": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 362,
+    "formula": "Rb1W1O3",
+    "result": {
+      "Rb": 1,
+      "W": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 363,
+    "formula": "Rb1Rh1O3",
+    "result": {
+      "Rb": 1,
+      "Rh": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 364,
+    "formula": "La1Ag1O3",
+    "result": {
+      "La": 3,
+      "Ag": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 365,
+    "formula": "Rb1Au1O3",
+    "result": {
+      "Rb": 1,
+      "Au": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 366,
+    "formula": "La1Co1Si3",
+    "result": {
+      "La": 2,
+      "Co": 2,
+      "Si": -1
+    }
+  },
+  {
+    "call_order": 367,
+    "formula": "Rb1Pd1Cl3",
+    "result": {
+      "Rb": 1,
+      "Pd": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 368,
+    "formula": "K1Al1H3",
+    "result": {
+      "K": 1,
+      "Al": 2,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 369,
+    "formula": "Rb1Ag1O3",
+    "result": {
+      "Rb": 1,
+      "Ag": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 370,
+    "formula": "Al1H1Ni3",
+    "result": {
+      "Al": 3,
+      "H": -1,
+      "Ni": 0
+    }
+  },
+  {
+    "call_order": 371,
+    "formula": "Zr1Ti1O3",
+    "result": {
+      "Zr": 4,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 372,
+    "formula": "La1Fe1Ge3",
+    "result": {
+      "La": 3,
+      "Fe": 2,
+      "Ge": -2
+    }
+  },
+  {
+    "call_order": 373,
+    "formula": "Y1Mn1O3",
+    "result": {
+      "Y": 3,
+      "Mn": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 374,
+    "formula": "Li1Ni1O3",
+    "result": {
+      "Li": 1,
+      "Ni": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 375,
+    "formula": "Er1Ta1O3",
+    "result": {
+      "Er": 3,
+      "Ta": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 376,
+    "formula": "Rb1Sr1Cl3",
+    "result": {
+      "Rb": 1,
+      "Sr": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 377,
+    "formula": "Na1Be1H3",
+    "result": {
+      "Na": 1,
+      "Be": 2,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 378,
+    "formula": "Zn1Sn1O3",
+    "result": {
+      "Zn": 2,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 379,
+    "formula": "Cd1Si1O3",
+    "result": {
+      "Cd": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 380,
+    "formula": "Hf1Zn1O3",
+    "result": {
+      "Hf": 4,
+      "Zn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 381,
+    "formula": "Cr1Mo1O3",
+    "result": {
+      "Cr": 3,
+      "Mo": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 382,
+    "formula": "Er1Al1O3",
+    "result": {
+      "Er": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 383,
+    "formula": "Li1Cr1O3",
+    "result": {
+      "Li": 1,
+      "Cr": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 384,
+    "formula": "Sc1Sn1O3",
+    "result": {
+      "Sc": 3,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 385,
+    "formula": "Rb1Mg1F3",
+    "result": {
+      "Rb": 1,
+      "Mg": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 386,
+    "formula": "K1Nb1O3",
+    "result": {
+      "K": 1,
+      "Nb": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 387,
+    "formula": "Zn1Ir1O3",
+    "result": {
+      "Zn": 2,
+      "Ir": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 388,
+    "formula": "Lu1Si1O3",
+    "result": {
+      "Lu": 3,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 389,
+    "formula": "Na1Zn1O3",
+    "result": {
+      "Na": 1,
+      "Zn": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 390,
+    "formula": "Rb1Li1O3",
+    "result": {
+      "Rb": 1,
+      "Li": 1,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 391,
+    "formula": "Gd1Cu1O3",
+    "result": {
+      "Gd": 3,
+      "Cu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 392,
+    "formula": "Al1Fe1O3",
+    "result": {
+      "Al": 3,
+      "Fe": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 393,
+    "formula": "Yb1Mg1O3",
+    "result": {
+      "Yb": 4,
+      "Mg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 394,
+    "formula": "Rb1Cu1F3",
+    "result": {
+      "Rb": 1,
+      "Cu": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 395,
+    "formula": "Rb1Cu1Br3",
+    "result": {
+      "Rb": 1,
+      "Cu": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 396,
+    "formula": "Eu1Sn1O3",
+    "result": {
+      "Eu": 2,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 397,
+    "formula": "Rb1Ge1O3",
+    "result": {
+      "Rb": 1,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 398,
+    "formula": "Rb1Au1Cl3",
+    "result": {
+      "Rb": 1,
+      "Au": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 399,
+    "formula": "Co1Mo1O3",
+    "result": {
+      "Co": 2,
+      "Mo": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 400,
+    "formula": "Gd1Si1O3",
+    "result": {
+      "Gd": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 401,
+    "formula": "Al1N1Pm3",
+    "result": {
+      "Al": 1,
+      "N": -3,
+      "Pm": 1
+    }
+  },
+  {
+    "call_order": 402,
+    "formula": "Ce1Ti1O3",
+    "result": {
+      "Ce": 3,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 403,
+    "formula": "Rb1Ag1Cl3",
+    "result": {
+      "Rb": 1,
+      "Ag": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 404,
+    "formula": "Na1Ru1O3",
+    "result": {
+      "Na": 1,
+      "Ru": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 405,
+    "formula": "Sm1V1O3",
+    "result": {
+      "Sm": 3,
+      "V": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 406,
+    "formula": "Rb1Bi1O3",
+    "result": {
+      "Rb": 1,
+      "Bi": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 407,
+    "formula": "Rb1B1O3",
+    "result": {
+      "Rb": 1,
+      "B": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 408,
+    "formula": "La1Ni1Ge3",
+    "result": {
+      "La": 3,
+      "Ni": 2,
+      "Ge": -2
+    }
+  },
+  {
+    "call_order": 409,
+    "formula": "Tl1Cu1O3",
+    "result": {
+      "Tl": 3,
+      "Cu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 410,
+    "formula": "Rb1Yb1O3",
+    "result": {
+      "Rb": 1,
+      "Yb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 411,
+    "formula": "La1Os1N3",
+    "result": {
+      "La": 3,
+      "Os": 6,
+      "N": -3
+    }
+  },
+  {
+    "call_order": 412,
+    "formula": "Eu1Ir1O3",
+    "result": {
+      "Eu": 3,
+      "Ir": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 413,
+    "formula": "Sm1Be1O3",
+    "result": {
+      "Sm": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 414,
+    "formula": "Rb1Pb1Cl3",
+    "result": {
+      "Rb": 1,
+      "Pb": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 415,
+    "formula": "Rb1Co1F3",
+    "result": {
+      "Rb": 1,
+      "Co": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 416,
+    "formula": "Yb1Cu1O3",
+    "result": {
+      "Yb": 4,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 417,
+    "formula": "Gd1Co1O3",
+    "result": {
+      "Gd": 3,
+      "Co": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 418,
+    "formula": "Pr1Cr1O3",
+    "result": {
+      "Pr": 3,
+      "Cr": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 419,
+    "formula": "Tl1Si1O3",
+    "result": {
+      "Tl": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 420,
+    "formula": "Sm1Co1Si3",
+    "result": {
+      "Sm": 2,
+      "Co": 2,
+      "Si": -1
+    }
+  },
+  {
+    "call_order": 421,
+    "formula": "Pb1Au1O3",
+    "result": {
+      "Pb": 4,
+      "Au": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 422,
+    "formula": "Rb1Cd1N3",
+    "result": {
+      "Rb": 1,
+      "Cd": 2,
+      "N": -1
+    }
+  },
+  {
+    "call_order": 423,
+    "formula": "Yb1Si1O3",
+    "result": {
+      "Yb": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 424,
+    "formula": "Mn1Zn1O3",
+    "result": {
+      "Mn": 4,
+      "Zn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 425,
+    "formula": "Cs1Mg1O3",
+    "result": {
+      "Cs": 1,
+      "Mg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 426,
+    "formula": "Li1Mg1O3",
+    "result": {
+      "Li": 1,
+      "Mg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 427,
+    "formula": "Eu1Mn1O3",
+    "result": {
+      "Eu": 3,
+      "Mn": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 428,
+    "formula": "Al1Mo1O3",
+    "result": {
+      "Al": 3,
+      "Mo": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 429,
+    "formula": "Tl1Cu1Cl3",
+    "result": {
+      "Tl": 1,
+      "Cu": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 430,
+    "formula": "Sm1Ga1O3",
+    "result": {
+      "Sm": 3,
+      "Ga": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 431,
+    "formula": "Zr1Zn1O3",
+    "result": {
+      "Zr": 4,
+      "Zn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 432,
+    "formula": "Ni1Mo1O3",
+    "result": {
+      "Ni": 2,
+      "Mo": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 433,
+    "formula": "Cd1Sn1O3",
+    "result": {
+      "Cd": 2,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 434,
+    "formula": "Sm1Sb1O3",
+    "result": {
+      "Sm": 3,
+      "Sb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 435,
+    "formula": "Y1V1O3",
+    "result": {
+      "Y": 3,
+      "V": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 436,
+    "formula": "Sr1Sn1O3",
+    "result": {
+      "Sr": 2,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 437,
+    "formula": "Ga1Fe1O3",
+    "result": {
+      "Ga": 3,
+      "Fe": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 438,
+    "formula": "La1Re1N3",
+    "result": {
+      "La": 3,
+      "Re": 7,
+      "N": -3
+    }
+  },
+  {
+    "call_order": 439,
+    "formula": "K1Ta1O3",
+    "result": {
+      "K": 1,
+      "Ta": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 440,
+    "formula": "Sr1Sc1O3",
+    "result": {
+      "Sr": 2,
+      "Sc": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 441,
+    "formula": "Na1Pd1O3",
+    "result": {
+      "Na": 1,
+      "Pd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 442,
+    "formula": "Rb1Sn1F3",
+    "result": {
+      "Rb": 1,
+      "Sn": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 443,
+    "formula": "Eu1Ru1O3",
+    "result": {
+      "Eu": 3,
+      "Ru": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 444,
+    "formula": "Rb1Sn1Br3",
+    "result": {
+      "Rb": 1,
+      "Sn": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 445,
+    "formula": "Cd1Ir1O3",
+    "result": {
+      "Cd": 2,
+      "Ir": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 446,
+    "formula": "Rb1Gd1O3",
+    "result": {
+      "Rb": 1,
+      "Gd": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 447,
+    "formula": "Sm1Ag1O3",
+    "result": {
+      "Sm": 3,
+      "Ag": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 448,
+    "formula": "Nd1Co1Si3",
+    "result": {
+      "Nd": 2,
+      "Co": 2,
+      "Si": -1
+    }
+  },
+  {
+    "call_order": 449,
+    "formula": "Nd1V1O3",
+    "result": {
+      "Nd": 3,
+      "V": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 450,
+    "formula": "La1Si1Pt3",
+    "result": {
+      "La": 3,
+      "Si": -4,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 451,
+    "formula": "K1Al1O3",
+    "result": {
+      "K": 1,
+      "Al": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 452,
+    "formula": "Rb1Er1O3",
+    "result": {
+      "Rb": 1,
+      "Er": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 453,
+    "formula": "Al1Ni1O3",
+    "result": {
+      "Al": 3,
+      "Ni": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 454,
+    "formula": "N1Pb1Sc3",
+    "result": {
+      "N": -3,
+      "Pb": -4,
+      "Sc": 3
+    }
+  },
+  {
+    "call_order": 455,
+    "formula": "Ce1Mn1O3",
+    "result": {
+      "Ce": 3,
+      "Mn": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 456,
+    "formula": "Eu1Pt1O3",
+    "result": {
+      "Eu": 3,
+      "Pt": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 457,
+    "formula": "Nd1Be1O3",
+    "result": {
+      "Nd": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 458,
+    "formula": "Na1Ca1O3",
+    "result": {
+      "Na": 1,
+      "Ca": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 459,
+    "formula": "Hf1Be1O3",
+    "result": {
+      "Hf": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 460,
+    "formula": "Cs1Cu1Cl3",
+    "result": {
+      "Cs": 1,
+      "Cu": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 461,
+    "formula": "Li1Si1O3",
+    "result": {
+      "Li": 1,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 462,
+    "formula": "Th1Pd1O3",
+    "result": {
+      "Th": 4,
+      "Pd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 463,
+    "formula": "Dy1Cu1O3",
+    "result": {
+      "Dy": 3,
+      "Cu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 464,
+    "formula": "Rb1Sm1O3",
+    "result": {
+      "Rb": 1,
+      "Sm": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 465,
+    "formula": "Eu1Cu1Si3",
+    "result": {
+      "Eu": 2,
+      "Cu": 2,
+      "Si": -1
+    }
+  },
+  {
+    "call_order": 466,
+    "formula": "Na1Sr1O3",
+    "result": {
+      "Na": 1,
+      "Sr": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 467,
+    "formula": "Sr1Ir1O3",
+    "result": {
+      "Sr": 2,
+      "Ir": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 468,
+    "formula": "Na1V1O3",
+    "result": {
+      "Na": 1,
+      "V": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 469,
+    "formula": "Al1Cr1O3",
+    "result": {
+      "Al": 3,
+      "Cr": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 470,
+    "formula": "Rb1Mn1F3",
+    "result": {
+      "Rb": 1,
+      "Mn": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 471,
+    "formula": "Al1O1Pm3",
+    "result": {
+      "Al": 1,
+      "O": -2,
+      "Pm": 1
+    }
+  },
+  {
+    "call_order": 472,
+    "formula": "Rb1Na1O3",
+    "result": {
+      "Rb": 1,
+      "Na": 1,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 473,
+    "formula": "Na1Be1O3",
+    "result": {
+      "Na": 1,
+      "Be": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 474,
+    "formula": "Sc1Pd1O3",
+    "result": {
+      "Sc": 3,
+      "Pd": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 475,
+    "formula": "Th1Co1Si3",
+    "result": {
+      "Th": 4,
+      "Co": 4,
+      "Si": -4
+    }
+  },
+  {
+    "call_order": 476,
+    "formula": "Si1Mo1O3",
+    "result": {
+      "Si": 4,
+      "Mo": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 477,
+    "formula": "Y1Sb1O3",
+    "result": {
+      "Y": 3,
+      "Sb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 478,
+    "formula": "Ti1Cu1O3",
+    "result": {
+      "Ti": 4,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 479,
+    "formula": "U1Si1O3",
+    "result": {
+      "U": 3,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 480,
+    "formula": "La1Co1Ge3",
+    "result": {
+      "La": 3,
+      "Co": 3,
+      "Ge": -1
+    }
+  },
+  {
+    "call_order": 481,
+    "formula": "Rb1Sn1I3",
+    "result": {
+      "Rb": 1,
+      "Sn": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 482,
+    "formula": "Y1W1O3",
+    "result": {
+      "Y": 3,
+      "W": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 483,
+    "formula": "Cs1Ca1H3",
+    "result": {
+      "Cs": 1,
+      "Ca": 2,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 484,
+    "formula": "Cr1Cu1O3",
+    "result": {
+      "Cr": 4,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 485,
+    "formula": "Rb1N1O3",
+    "result": {
+      "Rb": 1,
+      "N": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 486,
+    "formula": "Nd1Ga1O3",
+    "result": {
+      "Nd": 3,
+      "Ga": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 487,
+    "formula": "Na1Mg1F3",
+    "result": {
+      "Na": 1,
+      "Mg": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 488,
+    "formula": "La1Be1Al3",
+    "result": {
+      "La": 1,
+      "Be": 2,
+      "Al": 0
+    }
+  },
+  {
+    "call_order": 489,
+    "formula": "Rb1Os1O3",
+    "result": {
+      "Rb": 1,
+      "Os": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 490,
+    "formula": "Tl1Fe1F3",
+    "result": {
+      "Tl": 1,
+      "Fe": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 491,
+    "formula": "Pr1Cu1O3",
+    "result": {
+      "Pr": 4,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 492,
+    "formula": "Y1Ag1O3",
+    "result": {
+      "Y": 3,
+      "Ag": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 493,
+    "formula": "Nd1Sb1O3",
+    "result": {
+      "Nd": 3,
+      "Sb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 494,
+    "formula": "Sm1Ge1O3",
+    "result": {
+      "Sm": 3,
+      "Ge": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 495,
+    "formula": "Th1Be1O3",
+    "result": {
+      "Th": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 496,
+    "formula": "Cd1Ru1O3",
+    "result": {
+      "Cd": 2,
+      "Ru": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 497,
+    "formula": "Eu1Pd1O3",
+    "result": {
+      "Eu": 3,
+      "Pd": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 498,
+    "formula": "Yb1Sn1O3",
+    "result": {
+      "Yb": 3,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 499,
+    "formula": "La1Cd1O3",
+    "result": {
+      "La": 4,
+      "Cd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 500,
+    "formula": "Sc1V1O3",
+    "result": {
+      "Sc": 3,
+      "V": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 501,
+    "formula": "Sr1Li1H3",
+    "result": {
+      "Sr": 2,
+      "Li": 1,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 502,
+    "formula": "Yb1Sc1O3",
+    "result": {
+      "Yb": 3,
+      "Sc": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 503,
+    "formula": "Rb1Cd1O3",
+    "result": {
+      "Rb": 1,
+      "Cd": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 504,
+    "formula": "Tb1Ni1O3",
+    "result": {
+      "Tb": 3,
+      "Ni": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 505,
+    "formula": "Np1Ta1O3",
+    "result": {
+      "Np": 3,
+      "Ta": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 506,
+    "formula": "Rb1Eu1Cl3",
+    "result": {
+      "Rb": 1,
+      "Eu": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 507,
+    "formula": "K1Mg1H3",
+    "result": {
+      "K": 1,
+      "Mg": 2,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 508,
+    "formula": "Na1W1O3",
+    "result": {
+      "Na": 1,
+      "W": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 509,
+    "formula": "Rb1In1Cl3",
+    "result": {
+      "Rb": 1,
+      "In": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 510,
+    "formula": "Sr1Zn1O3",
+    "result": {
+      "Sr": 2,
+      "Zn": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 511,
+    "formula": "Ta1Sn1O3",
+    "result": {
+      "Ta": 4,
+      "Sn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 512,
+    "formula": "Ce1Co1Si3",
+    "result": {
+      "Ce": 4,
+      "Co": 4,
+      "Si": -1
+    }
+  },
+  {
+    "call_order": 513,
+    "formula": "Rb1Pd1F3",
+    "result": {
+      "Rb": 1,
+      "Pd": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 514,
+    "formula": "Ga1Ni1O3",
+    "result": {
+      "Ga": 3,
+      "Ni": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 515,
+    "formula": "Np1Al1O3",
+    "result": {
+      "Np": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 516,
+    "formula": "Rb1Dy1O3",
+    "result": {
+      "Rb": 1,
+      "Dy": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 517,
+    "formula": "Ho1Cu1O3",
+    "result": {
+      "Ho": 4,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 518,
+    "formula": "Rb1U1O3",
+    "result": {
+      "Rb": 1,
+      "U": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 519,
+    "formula": "Eu1V1O3",
+    "result": {
+      "Eu": 2,
+      "V": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 520,
+    "formula": "Rb1Pd1Br3",
+    "result": {
+      "Rb": 1,
+      "Pd": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 521,
+    "formula": "Cs1Fe1F3",
+    "result": {
+      "Cs": 1,
+      "Fe": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 522,
+    "formula": "Cs1Sn1Cl3",
+    "result": {
+      "Cs": 1,
+      "Sn": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 523,
+    "formula": "Li1Sn1Cl3",
+    "result": {
+      "Li": 1,
+      "Sn": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 524,
+    "formula": "Na1Ag1O3",
+    "result": {
+      "Na": 1,
+      "Ag": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 525,
+    "formula": "Cd1N1Nd3",
+    "result": {
+      "Cd": 2,
+      "N": -3,
+      "Nd": 1
+    }
+  },
+  {
+    "call_order": 526,
+    "formula": "Pr1Co1O3",
+    "result": {
+      "Pr": 3,
+      "Co": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 527,
+    "formula": "Ce1Fe1Ge3",
+    "result": {
+      "Ce": 3,
+      "Fe": 2,
+      "Ge": -1
+    }
+  },
+  {
+    "call_order": 528,
+    "formula": "Zn1Ga1O3",
+    "result": {
+      "Zn": 2,
+      "Ga": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 529,
+    "formula": "Hf1Pb1O3",
+    "result": {
+      "Hf": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 530,
+    "formula": "Eu1Be1O3",
+    "result": {
+      "Eu": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 531,
+    "formula": "Rb1In1O3",
+    "result": {
+      "Rb": 1,
+      "In": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 532,
+    "formula": "H1In1Ni3",
+    "result": {
+      "H": -1,
+      "In": -4,
+      "Ni": 1
+    }
+  },
+  {
+    "call_order": 533,
+    "formula": "Rb1Ca1F3",
+    "result": {
+      "Rb": 1,
+      "Ca": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 534,
+    "formula": "Sm1Si1Pt3",
+    "result": {
+      "Sm": 2,
+      "Si": -4,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 535,
+    "formula": "Fe1Sn1O3",
+    "result": {
+      "Fe": 2,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 536,
+    "formula": "Rb1Ca1Br3",
+    "result": {
+      "Rb": 1,
+      "Ca": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 537,
+    "formula": "Zr1Be1O3",
+    "result": {
+      "Zr": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 538,
+    "formula": "Ga1O1Sc3",
+    "result": {
+      "Ga": 1,
+      "O": -2,
+      "Sc": 1
+    }
+  },
+  {
+    "call_order": 539,
+    "formula": "Rb1V1F3",
+    "result": {
+      "Rb": 1,
+      "V": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 540,
+    "formula": "Au1Rb1Sn3",
+    "result": {
+      "Au": 1,
+      "Rb": 1,
+      "Sn": -1
+    }
+  },
+  {
+    "call_order": 541,
+    "formula": "Th1W1O3",
+    "result": {
+      "Th": 3,
+      "W": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 542,
+    "formula": "Yb1Zn1O3",
+    "result": {
+      "Yb": 4,
+      "Zn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 543,
+    "formula": "Ho1Si1O3",
+    "result": {
+      "Ho": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 544,
+    "formula": "Zn1W1O3",
+    "result": {
+      "Zn": 2,
+      "W": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 545,
+    "formula": "Zn1Rh1O3",
+    "result": {
+      "Zn": 2,
+      "Rh": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 546,
+    "formula": "Cs1Sn1O3",
+    "result": {
+      "Cs": 1,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 547,
+    "formula": "Na1Pb1O3",
+    "result": {
+      "Na": 1,
+      "Pb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 548,
+    "formula": "Bi1Pt1O3",
+    "result": {
+      "Bi": 3,
+      "Pt": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 549,
+    "formula": "Zn1Au1O3",
+    "result": {
+      "Zn": 2,
+      "Au": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 550,
+    "formula": "Rb1As1O3",
+    "result": {
+      "Rb": 1,
+      "As": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 551,
+    "formula": "Hf1Th1O3",
+    "result": {
+      "Hf": 3,
+      "Th": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 552,
+    "formula": "Tl1Ni1F3",
+    "result": {
+      "Tl": 1,
+      "Ni": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 553,
+    "formula": "Y1Re1N3",
+    "result": {
+      "Y": 3,
+      "Re": 5,
+      "N": -3
+    }
+  },
+  {
+    "call_order": 554,
+    "formula": "Y1Bi1O3",
+    "result": {
+      "Y": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 555,
+    "formula": "Rb1Ho1O3",
+    "result": {
+      "Rb": 1,
+      "Ho": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 556,
+    "formula": "Ce1V1O3",
+    "result": {
+      "Ce": 3,
+      "V": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 557,
+    "formula": "H1In1Zr3",
+    "result": {
+      "H": -1,
+      "In": 1,
+      "Zr": 1
+    }
+  },
+  {
+    "call_order": 558,
+    "formula": "Cs1Mn1Cl3",
+    "result": {
+      "Cs": 1,
+      "Mn": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 559,
+    "formula": "Gd1Co1Si3",
+    "result": {
+      "Gd": 2,
+      "Co": 2,
+      "Si": -1
+    }
+  },
+  {
+    "call_order": 560,
+    "formula": "Nd1Ge1O3",
+    "result": {
+      "Nd": 3,
+      "Ge": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 561,
+    "formula": "Al1Cu1O3",
+    "result": {
+      "Al": 3,
+      "Cu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 562,
+    "formula": "Cs1Ir1O3",
+    "result": {
+      "Cs": 1,
+      "Ir": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 563,
+    "formula": "Rb1Re1O3",
+    "result": {
+      "Rb": 1,
+      "Re": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 564,
+    "formula": "Na1Li1O3",
+    "result": {
+      "Na": 1,
+      "Li": 1,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 565,
+    "formula": "Yb1Ti1O3",
+    "result": {
+      "Yb": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 566,
+    "formula": "Cd1N1Sc3",
+    "result": {
+      "Cd": 2,
+      "N": -3,
+      "Sc": 1
+    }
+  },
+  {
+    "call_order": 567,
+    "formula": "Ta1Zn1O3",
+    "result": {
+      "Ta": 4,
+      "Zn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 568,
+    "formula": "Eu1Ni1Ge3",
+    "result": {
+      "Eu": 2,
+      "Ni": 2,
+      "Ge": -1
+    }
+  },
+  {
+    "call_order": 569,
+    "formula": "Ce1Be1O3",
+    "result": {
+      "Ce": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 570,
+    "formula": "Dy1Sn1O3",
+    "result": {
+      "Dy": 3,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 571,
+    "formula": "Eu1Mg1Ga3",
+    "result": {
+      "Eu": 2,
+      "Mg": 2,
+      "Ga": -1
+    }
+  },
+  {
+    "call_order": 572,
+    "formula": "Sm1Co1Ge3",
+    "result": {
+      "Sm": 2,
+      "Co": 2,
+      "Ge": -1
+    }
+  },
+  {
+    "call_order": 573,
+    "formula": "Lu1Pd1O3",
+    "result": {
+      "Lu": 3,
+      "Pd": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 574,
+    "formula": "Eu1Sb1O3",
+    "result": {
+      "Eu": 2,
+      "Sb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 575,
+    "formula": "Sr1Ru1O3",
+    "result": {
+      "Sr": 2,
+      "Ru": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 576,
+    "formula": "Nd1Bi1O3",
+    "result": {
+      "Nd": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 577,
+    "formula": "Cs1Yb1H3",
+    "result": {
+      "Cs": 1,
+      "Yb": 2,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 578,
+    "formula": "Eu1Si1Zn3",
+    "result": {
+      "Eu": 2,
+      "Si": -4,
+      "Zn": 2
+    }
+  },
+  {
+    "call_order": 579,
+    "formula": "Hg1N1Sm3",
+    "result": {
+      "Hg": 1,
+      "N": -3,
+      "Sm": 1
+    }
+  },
+  {
+    "call_order": 580,
+    "formula": "Hf1B1O3",
+    "result": {
+      "Hf": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 581,
+    "formula": "Li1Ti1Cl3",
+    "result": {
+      "Li": 1,
+      "Ti": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 582,
+    "formula": "Rb1Au1F3",
+    "result": {
+      "Rb": 1,
+      "Au": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 583,
+    "formula": "Na1Ge1O3",
+    "result": {
+      "Na": 1,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 584,
+    "formula": "Eu1W1O3",
+    "result": {
+      "Eu": 2,
+      "W": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 585,
+    "formula": "Al1Si1O3",
+    "result": {
+      "Al": 3,
+      "Si": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 586,
+    "formula": "Nd1Si1Pt3",
+    "result": {
+      "Nd": 1,
+      "Si": -4,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 587,
+    "formula": "Rb1Ca1I3",
+    "result": {
+      "Rb": 1,
+      "Ca": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 588,
+    "formula": "Yb1Pt1O3",
+    "result": {
+      "Yb": 3,
+      "Pt": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 589,
+    "formula": "Rb1Au1Br3",
+    "result": {
+      "Rb": 1,
+      "Au": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 590,
+    "formula": "Eu1Au1O3",
+    "result": {
+      "Eu": 3,
+      "Au": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 591,
+    "formula": "Rb1Ag1F3",
+    "result": {
+      "Rb": 1,
+      "Ag": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 592,
+    "formula": "Rb1Tb1O3",
+    "result": {
+      "Rb": 1,
+      "Tb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 593,
+    "formula": "Rb1Ag1Br3",
+    "result": {
+      "Rb": 1,
+      "Ag": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 594,
+    "formula": "U1Ir1O3",
+    "result": {
+      "U": 3,
+      "Ir": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 595,
+    "formula": "Ti1Sn1O3",
+    "result": {
+      "Ti": 4,
+      "Sn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 596,
+    "formula": "Eu1Ag1O3",
+    "result": {
+      "Eu": 4,
+      "Ag": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 597,
+    "formula": "Na1Yb1O3",
+    "result": {
+      "Na": 1,
+      "Yb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 598,
+    "formula": "Tb1Mg1O3",
+    "result": {
+      "Tb": 4,
+      "Mg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 599,
+    "formula": "Rb1Pb1F3",
+    "result": {
+      "Rb": 1,
+      "Pb": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 600,
+    "formula": "Lu1V1O3",
+    "result": {
+      "Lu": 3,
+      "V": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 601,
+    "formula": "Rb1Pu1O3",
+    "result": {
+      "Rb": 1,
+      "Pu": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 602,
+    "formula": "Rb1Pb1Br3",
+    "result": {
+      "Rb": 1,
+      "Pb": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 603,
+    "formula": "Sr1Pt1O3",
+    "result": {
+      "Sr": 2,
+      "Pt": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 604,
+    "formula": "Ce1Ga1O3",
+    "result": {
+      "Ce": 3,
+      "Ga": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 605,
+    "formula": "Al1Co1O3",
+    "result": {
+      "Al": 3,
+      "Co": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 606,
+    "formula": "Mn1Pb1O3",
+    "result": {
+      "Mn": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 607,
+    "formula": "Zn1Ge1O3",
+    "result": {
+      "Zn": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 608,
+    "formula": "Rb1Tl1O3",
+    "result": {
+      "Rb": 1,
+      "Tl": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 609,
+    "formula": "Eu1Pb1O3",
+    "result": {
+      "Eu": 3,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 610,
+    "formula": "H1Tl1Zr3",
+    "result": {
+      "H": -1,
+      "Tl": 1,
+      "Zr": 1
+    }
+  },
+  {
+    "call_order": 611,
+    "formula": "Rb1Tm1Cl3",
+    "result": {
+      "Rb": 1,
+      "Tm": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 612,
+    "formula": "Cs1Pd1Cl3",
+    "result": {
+      "Cs": 1,
+      "Pd": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 613,
+    "formula": "Sr1Ni1Sn3",
+    "result": {
+      "Sr": 2,
+      "Ni": 0,
+      "Sn": -1
+    }
+  },
+  {
+    "call_order": 614,
+    "formula": "Zr1Pb1O3",
+    "result": {
+      "Zr": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 615,
+    "formula": "Th1B1O3",
+    "result": {
+      "Th": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 616,
+    "formula": "Nd1Co1Ge3",
+    "result": {
+      "Nd": 3,
+      "Co": 2,
+      "Ge": -1
+    }
+  },
+  {
+    "call_order": 617,
+    "formula": "K1Cr1Cl3",
+    "result": {
+      "K": 1,
+      "Cr": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 618,
+    "formula": "Zn1Bi1O3",
+    "result": {
+      "Zn": 2,
+      "Bi": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 619,
+    "formula": "Zn1B1O3",
+    "result": {
+      "Zn": 2,
+      "B": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 620,
+    "formula": "Cs1Ru1O3",
+    "result": {
+      "Cs": 1,
+      "Ru": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 621,
+    "formula": "Li1Ru1O3",
+    "result": {
+      "Li": 1,
+      "Ru": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 622,
+    "formula": "Hg1N1Nd3",
+    "result": {
+      "Hg": 1,
+      "N": -3,
+      "Nd": 1
+    }
+  },
+  {
+    "call_order": 623,
+    "formula": "Rb1Ge1Br3",
+    "result": {
+      "Rb": 1,
+      "Ge": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 624,
+    "formula": "Tb1Cu1O3",
+    "result": {
+      "Tb": 4,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 625,
+    "formula": "Rb1Te1O3",
+    "result": {
+      "Rb": 1,
+      "Te": 6,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 626,
+    "formula": "N1Pb1Pr3",
+    "result": {
+      "N": -3,
+      "Pb": -1,
+      "Pr": 1
+    }
+  },
+  {
+    "call_order": 627,
+    "formula": "Co1Sn1O3",
+    "result": {
+      "Co": 2,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 628,
+    "formula": "Ag1Rb1Sn3",
+    "result": {
+      "Ag": 1,
+      "Rb": 1,
+      "Sn": -1
+    }
+  },
+  {
+    "call_order": 629,
+    "formula": "Tl1Cu1F3",
+    "result": {
+      "Tl": 1,
+      "Cu": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 630,
+    "formula": "Sc1Bi1O3",
+    "result": {
+      "Sc": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 631,
+    "formula": "Rb1Yb1F3",
+    "result": {
+      "Rb": 1,
+      "Yb": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 632,
+    "formula": "Yb1Pd1O3",
+    "result": {
+      "Yb": 3,
+      "Pd": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 633,
+    "formula": "Cs1Ca1Cl3",
+    "result": {
+      "Cs": 1,
+      "Ca": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 634,
+    "formula": "Gd1Be1O3",
+    "result": {
+      "Gd": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 635,
+    "formula": "K1Mo1O3",
+    "result": {
+      "K": 1,
+      "Mo": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 636,
+    "formula": "Ti1Zn1O3",
+    "result": {
+      "Ti": 4,
+      "Zn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 637,
+    "formula": "Cs1Sr1Cl3",
+    "result": {
+      "Cs": 1,
+      "Sr": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 638,
+    "formula": "Rb1Cl1O3",
+    "result": {
+      "Rb": 1,
+      "Cl": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 639,
+    "formula": "Ho1Sn1O3",
+    "result": {
+      "Ho": 3,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 640,
+    "formula": "Cd1Rh1O3",
+    "result": {
+      "Cd": 2,
+      "Rh": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 641,
+    "formula": "Lu1Ga1O3",
+    "result": {
+      "Lu": 3,
+      "Ga": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 642,
+    "formula": "Tb1Si1O3",
+    "result": {
+      "Tb": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 643,
+    "formula": "Eu1Ge1O3",
+    "result": {
+      "Eu": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 644,
+    "formula": "Rb1Hg1O3",
+    "result": {
+      "Rb": 1,
+      "Hg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 645,
+    "formula": "Cs1Mg1F3",
+    "result": {
+      "Cs": 1,
+      "Mg": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 646,
+    "formula": "Pr1Mn1O3",
+    "result": {
+      "Pr": 3,
+      "Mn": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 647,
+    "formula": "Mn1Bi1O3",
+    "result": {
+      "Mn": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 648,
+    "formula": "Mn1B1O3",
+    "result": {
+      "Mn": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 649,
+    "formula": "Na1Ti1F3",
+    "result": {
+      "Na": 1,
+      "Ti": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 650,
+    "formula": "Tl1Co1F3",
+    "result": {
+      "Tl": 1,
+      "Co": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 651,
+    "formula": "Lu1Rh1O3",
+    "result": {
+      "Lu": 3,
+      "Rh": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 652,
+    "formula": "Au1N1Ni3",
+    "result": {
+      "Au": -1,
+      "N": -3,
+      "Ni": 1
+    }
+  },
+  {
+    "call_order": 653,
+    "formula": "Ga1Si1O3",
+    "result": {
+      "Ga": 3,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 654,
+    "formula": "Ti1P1N3",
+    "result": {
+      "Ti": 4,
+      "P": 5,
+      "N": -3
+    }
+  },
+  {
+    "call_order": 655,
+    "formula": "Ce1Si1Pt3",
+    "result": {
+      "Ce": 1,
+      "Si": -4,
+      "Pt": 2
+    }
+  },
+  {
+    "call_order": 656,
+    "formula": "Zr1B1O3",
+    "result": {
+      "Zr": 4,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 657,
+    "formula": "Pr1Fe1Ge3",
+    "result": {
+      "Pr": 3,
+      "Fe": 2,
+      "Ge": -1
+    }
+  },
+  {
+    "call_order": 658,
+    "formula": "Cs1Ti1O3",
+    "result": {
+      "Cs": 1,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 659,
+    "formula": "Yb1Be1O3",
+    "result": {
+      "Yb": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 660,
+    "formula": "Tl1Cd1N3",
+    "result": {
+      "Tl": 1,
+      "Cd": 2,
+      "N": -1
+    }
+  },
+  {
+    "call_order": 661,
+    "formula": "Y1Os1O3",
+    "result": {
+      "Y": 3,
+      "Os": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 662,
+    "formula": "Rb1Ge1I3",
+    "result": {
+      "Rb": 1,
+      "Ge": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 663,
+    "formula": "Ga1Th1Zn3",
+    "result": {
+      "Ga": -1,
+      "Th": -1,
+      "Zn": 1
+    }
+  },
+  {
+    "call_order": 664,
+    "formula": "Mn1N1Cl3",
+    "result": {
+      "Mn": 6,
+      "N": -3,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 665,
+    "formula": "Eu1Co1Ge3",
+    "result": {
+      "Eu": 2,
+      "Co": 2,
+      "Ge": -1
+    }
+  },
+  {
+    "call_order": 666,
+    "formula": "Li1Eu1H3",
+    "result": {
+      "Li": 1,
+      "Eu": 2,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 667,
+    "formula": "Er1Cu1O3",
+    "result": {
+      "Er": 3,
+      "Cu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 668,
+    "formula": "Al1Sn1O3",
+    "result": {
+      "Al": 3,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 669,
+    "formula": "Cs1Au1Cl3",
+    "result": {
+      "Cs": 1,
+      "Au": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 670,
+    "formula": "Tl1Ge1Cl3",
+    "result": {
+      "Tl": 1,
+      "Ge": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 671,
+    "formula": "Rb1Tm1O3",
+    "result": {
+      "Rb": 1,
+      "Tm": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 672,
+    "formula": "Nb1Ag1O3",
+    "result": {
+      "Nb": 5,
+      "Ag": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 673,
+    "formula": "Gd1Rh1O3",
+    "result": {
+      "Gd": 3,
+      "Rh": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 674,
+    "formula": "Cs1Pd1O3",
+    "result": {
+      "Cs": 1,
+      "Pd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 675,
+    "formula": "K1Cr1O3",
+    "result": {
+      "K": 1,
+      "Cr": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 676,
+    "formula": "K1Cu1Cl3",
+    "result": {
+      "K": 1,
+      "Cu": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 677,
+    "formula": "Na1V1F3",
+    "result": {
+      "Na": 1,
+      "V": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 678,
+    "formula": "Cd1O1Y3",
+    "result": {
+      "Cd": 2,
+      "O": -2,
+      "Y": 0
+    }
+  },
+  {
+    "call_order": 679,
+    "formula": "Cd1C1O3",
+    "result": {
+      "Cd": 2,
+      "C": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 680,
+    "formula": "Ta1Be1O3",
+    "result": {
+      "Ta": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 681,
+    "formula": "Li1Y1O3",
+    "result": {
+      "Li": 1,
+      "Y": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 682,
+    "formula": "Al1Ir1O3",
+    "result": {
+      "Al": 3,
+      "Ir": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 683,
+    "formula": "Tl1Ga1O3",
+    "result": {
+      "Tl": 3,
+      "Ga": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 684,
+    "formula": "Cs1Pb1Cl3",
+    "result": {
+      "Cs": 1,
+      "Pb": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 685,
+    "formula": "Ge1La1Pt3",
+    "result": {
+      "Ge": -4,
+      "La": 3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 686,
+    "formula": "Sr1Pd1O3",
+    "result": {
+      "Sr": 2,
+      "Pd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 687,
+    "formula": "Ce1Co1Ge3",
+    "result": {
+      "Ce": 4,
+      "Co": 2,
+      "Ge": -1
+    }
+  },
+  {
+    "call_order": 688,
+    "formula": "La1B1Rh3",
+    "result": {
+      "La": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 689,
+    "formula": "Yb1Ga1O3",
+    "result": {
+      "Yb": 3,
+      "Ga": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 690,
+    "formula": "Cs1Ca1O3",
+    "result": {
+      "Cs": 1,
+      "Ca": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 691,
+    "formula": "Li1Ca1O3",
+    "result": {
+      "Li": 1,
+      "Ca": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 692,
+    "formula": "Na1N1O3",
+    "result": {
+      "Na": 1,
+      "N": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 693,
+    "formula": "La1B1Pt3",
+    "result": {
+      "La": 3,
+      "B": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 694,
+    "formula": "C1Ge1Sc3",
+    "result": {
+      "C": -4,
+      "Ge": -4,
+      "Sc": 3
+    }
+  },
+  {
+    "call_order": 695,
+    "formula": "Ce1Be1Al3",
+    "result": {
+      "Ce": 1,
+      "Be": 2,
+      "Al": 0
+    }
+  },
+  {
+    "call_order": 696,
+    "formula": "Cd1Ge1O3",
+    "result": {
+      "Cd": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 697,
+    "formula": "Sr1Ni1Ge3",
+    "result": {
+      "Sr": 2,
+      "Ni": 2,
+      "Ge": -1
+    }
+  },
+  {
+    "call_order": 698,
+    "formula": "Rb1Np1O3",
+    "result": {
+      "Rb": 1,
+      "Np": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 699,
+    "formula": "Na1Os1O3",
+    "result": {
+      "Na": 1,
+      "Os": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 700,
+    "formula": "Tl1W1O3",
+    "result": {
+      "Tl": 1,
+      "W": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 701,
+    "formula": "U1Pd1O3",
+    "result": {
+      "U": 4,
+      "Pd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 702,
+    "formula": "Hf1Cd1O3",
+    "result": {
+      "Hf": 4,
+      "Cd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 703,
+    "formula": "Cs1Sr1O3",
+    "result": {
+      "Cs": 1,
+      "Sr": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 704,
+    "formula": "La1B1Pd3",
+    "result": {
+      "La": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 705,
+    "formula": "Rb1I1O3",
+    "result": {
+      "Rb": 1,
+      "I": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 706,
+    "formula": "Bi1C1Sc3",
+    "result": {
+      "Bi": -3,
+      "C": -4,
+      "Sc": 3
+    }
+  },
+  {
+    "call_order": 707,
+    "formula": "La1P1Rh3",
+    "result": {
+      "La": 1,
+      "P": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 708,
+    "formula": "Rb1Pa1O3",
+    "result": {
+      "Rb": 1,
+      "Pa": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 709,
+    "formula": "Cs1Ba1O3",
+    "result": {
+      "Cs": 1,
+      "Ba": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 710,
+    "formula": "Hg1Ir1O3",
+    "result": {
+      "Hg": 2,
+      "Ir": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 711,
+    "formula": "Np1Mo1O3",
+    "result": {
+      "Np": 3,
+      "Mo": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 712,
+    "formula": "La1P1Pt3",
+    "result": {
+      "La": 3,
+      "P": -3,
+      "Pt": 0
+    }
+  },
+  {
+    "call_order": 713,
+    "formula": "Yb1W1O3",
+    "result": {
+      "Yb": 2,
+      "W": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 714,
+    "formula": "Cd1B1O3",
+    "result": {
+      "Cd": 2,
+      "B": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 715,
+    "formula": "Y1Tc1N3",
+    "result": {
+      "Y": 4,
+      "Tc": 4,
+      "N": -3
+    }
+  },
+  {
+    "call_order": 716,
+    "formula": "Rb1Cd1F3",
+    "result": {
+      "Rb": 1,
+      "Cd": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 717,
+    "formula": "Cs1Ge1Cl3",
+    "result": {
+      "Cs": 1,
+      "Ge": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 718,
+    "formula": "Li1Be1O3",
+    "result": {
+      "Li": 1,
+      "Be": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 719,
+    "formula": "Yb1Au1O3",
+    "result": {
+      "Yb": 3,
+      "Au": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 720,
+    "formula": "U1Ti1O3",
+    "result": {
+      "U": 3,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 721,
+    "formula": "Ce1Zn1Ga3",
+    "result": {
+      "Ce": 1,
+      "Zn": 2,
+      "Ga": -1
+    }
+  },
+  {
+    "call_order": 722,
+    "formula": "Lu1Ge1O3",
+    "result": {
+      "Lu": 3,
+      "Ge": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 723,
+    "formula": "Rb1Br1O3",
+    "result": {
+      "Rb": 1,
+      "Br": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 724,
+    "formula": "Na1Cd1O3",
+    "result": {
+      "Na": 1,
+      "Cd": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 725,
+    "formula": "Pu1Ni1O3",
+    "result": {
+      "Pu": 4,
+      "Ni": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 726,
+    "formula": "Cs1Yb1Cl3",
+    "result": {
+      "Cs": 1,
+      "Yb": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 727,
+    "formula": "Eu1Er1O3",
+    "result": {
+      "Eu": 3,
+      "Er": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 728,
+    "formula": "Cs1Si1I3",
+    "result": {
+      "Cs": 1,
+      "Si": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 729,
+    "formula": "Gd1Th1O3",
+    "result": {
+      "Gd": 3,
+      "Th": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 730,
+    "formula": "Sm1Pu1O3",
+    "result": {
+      "Sm": 3,
+      "Pu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 731,
+    "formula": "Zn1Os1O3",
+    "result": {
+      "Zn": 2,
+      "Os": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 732,
+    "formula": "Nd1In1O3",
+    "result": {
+      "Nd": 3,
+      "In": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 733,
+    "formula": "Si1Sn1O3",
+    "result": {
+      "Si": 4,
+      "Sn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 734,
+    "formula": "Co1Cu1Ga3",
+    "result": {
+      "Co": 1,
+      "Cu": 1,
+      "Ga": 0
+    }
+  },
+  {
+    "call_order": 735,
+    "formula": "Tl1Zn1F3",
+    "result": {
+      "Tl": 1,
+      "Zn": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 736,
+    "formula": "Sr1Ca1O3",
+    "result": {
+      "Sr": 2,
+      "Ca": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 737,
+    "formula": "Ac1Al1O3",
+    "result": {
+      "Ac": 3,
+      "Al": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 738,
+    "formula": "Rb1In1Br3",
+    "result": {
+      "Rb": 1,
+      "In": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 739,
+    "formula": "Cd1N1Pr3",
+    "result": {
+      "Cd": 2,
+      "N": -3,
+      "Pr": 1
+    }
+  },
+  {
+    "call_order": 740,
+    "formula": "U1Be1O3",
+    "result": {
+      "U": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 741,
+    "formula": "Nb1Bi1O3",
+    "result": {
+      "Nb": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 742,
+    "formula": "Tb1Co1Si3",
+    "result": {
+      "Tb": 2,
+      "Co": 2,
+      "Si": -1
+    }
+  },
+  {
+    "call_order": 743,
+    "formula": "Cs1Sn1Br3",
+    "result": {
+      "Cs": 1,
+      "Sn": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 744,
+    "formula": "Fe1Sb1O3",
+    "result": {
+      "Fe": 2,
+      "Sb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 745,
+    "formula": "Cs1Sc1Br3",
+    "result": {
+      "Cs": 1,
+      "Sc": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 746,
+    "formula": "Zn1Ag1F3",
+    "result": {
+      "Zn": 2,
+      "Ag": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 747,
+    "formula": "Ta1Ag1O3",
+    "result": {
+      "Ta": 5,
+      "Ag": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 748,
+    "formula": "Ni1Ru1O3",
+    "result": {
+      "Ni": 2,
+      "Ru": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 749,
+    "formula": "Na1In1O3",
+    "result": {
+      "Na": 1,
+      "In": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 750,
+    "formula": "Sr1V1O3",
+    "result": {
+      "Sr": 2,
+      "V": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 751,
+    "formula": "Ga1Sn1O3",
+    "result": {
+      "Ga": 3,
+      "Sn": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 752,
+    "formula": "Bi1C1Ce3",
+    "result": {
+      "Bi": -3,
+      "C": -4,
+      "Ce": 3
+    }
+  },
+  {
+    "call_order": 753,
+    "formula": "Mn1Tl1Cl3",
+    "result": {
+      "Mn": 2,
+      "Tl": 1,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 754,
+    "formula": "Fe1Rh1O3",
+    "result": {
+      "Fe": 3,
+      "Rh": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 755,
+    "formula": "K1Mg1O3",
+    "result": {
+      "K": 1,
+      "Mg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 756,
+    "formula": "Cu1Pd1O3",
+    "result": {
+      "Cu": 2,
+      "Pd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 757,
+    "formula": "Cs1Sb1O3",
+    "result": {
+      "Cs": 1,
+      "Sb": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 758,
+    "formula": "Tm1Cr1O3",
+    "result": {
+      "Tm": 3,
+      "Cr": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 759,
+    "formula": "K1Fe1F3",
+    "result": {
+      "K": 1,
+      "Fe": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 760,
+    "formula": "Ti1Be1O3",
+    "result": {
+      "Ti": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 761,
+    "formula": "Cd1O1Sc3",
+    "result": {
+      "Cd": 2,
+      "O": -2,
+      "Sc": 0
+    }
+  },
+  {
+    "call_order": 762,
+    "formula": "Nd1Re1O3",
+    "result": {
+      "Nd": 3,
+      "Re": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 763,
+    "formula": "Pr1V1O3",
+    "result": {
+      "Pr": 3,
+      "V": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 764,
+    "formula": "Ni1Pt1O3",
+    "result": {
+      "Ni": 2,
+      "Pt": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 765,
+    "formula": "Fe1Ag1O3",
+    "result": {
+      "Fe": 3,
+      "Ag": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 766,
+    "formula": "Na1As1O3",
+    "result": {
+      "Na": 1,
+      "As": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 767,
+    "formula": "Sr1Be1O3",
+    "result": {
+      "Sr": 2,
+      "Be": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 768,
+    "formula": "Cs1Au1O3",
+    "result": {
+      "Cs": 1,
+      "Au": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 769,
+    "formula": "Eu1Os1O3",
+    "result": {
+      "Eu": 2,
+      "Os": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 770,
+    "formula": "Hg1Ru1O3",
+    "result": {
+      "Hg": 2,
+      "Ru": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 771,
+    "formula": "Tl1Ge1O3",
+    "result": {
+      "Tl": 1,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 772,
+    "formula": "Mn1Ag1F3",
+    "result": {
+      "Mn": 2,
+      "Ag": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 773,
+    "formula": "Pr1Be1O3",
+    "result": {
+      "Pr": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 774,
+    "formula": "Pr1Ti1O3",
+    "result": {
+      "Pr": 3,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 775,
+    "formula": "Cs1Tm1H3",
+    "result": {
+      "Cs": 1,
+      "Tm": 2,
+      "H": -1
+    }
+  },
+  {
+    "call_order": 776,
+    "formula": "Sb1Pd1O3",
+    "result": {
+      "Sb": 4,
+      "Pd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 777,
+    "formula": "Zr1Os1O3",
+    "result": {
+      "Zr": 3,
+      "Os": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 778,
+    "formula": "Rb1Se1Br3",
+    "result": {
+      "Rb": 1,
+      "Se": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 779,
+    "formula": "Cd1H1Cl3",
+    "result": {
+      "Cd": 2,
+      "H": 1,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 780,
+    "formula": "Ho1Ru1Si3",
+    "result": {
+      "Ho": 4,
+      "Ru": 6,
+      "Si": -2
+    }
+  },
+  {
+    "call_order": 781,
+    "formula": "Pm1Mg1O3",
+    "result": {
+      "Pm": 4,
+      "Mg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 782,
+    "formula": "Yb1Ge1O3",
+    "result": {
+      "Yb": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 783,
+    "formula": "Cs1Sm1Cl3",
+    "result": {
+      "Cs": 1,
+      "Sm": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 784,
+    "formula": "Na1Re1O3",
+    "result": {
+      "Na": 1,
+      "Re": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 785,
+    "formula": "Dy1Sb1O3",
+    "result": {
+      "Dy": 3,
+      "Sb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 786,
+    "formula": "Tl1B1O3",
+    "result": {
+      "Tl": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 787,
+    "formula": "Cu1Ga1Li3",
+    "result": {
+      "Cu": 1,
+      "Ga": -1,
+      "Li": 1
+    }
+  },
+  {
+    "call_order": 788,
+    "formula": "Mn1Cd1O3",
+    "result": {
+      "Mn": 4,
+      "Cd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 789,
+    "formula": "Yb1Zn1Ga3",
+    "result": {
+      "Yb": 2,
+      "Zn": 2,
+      "Ga": -2
+    }
+  },
+  {
+    "call_order": 790,
+    "formula": "Fe1Pb1O3",
+    "result": {
+      "Fe": 3,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 791,
+    "formula": "Rb1Tl1F3",
+    "result": {
+      "Rb": 1,
+      "Tl": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 792,
+    "formula": "Na1P1F3",
+    "result": {
+      "Na": 1,
+      "P": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 793,
+    "formula": "Eu1Cd1O3",
+    "result": {
+      "Eu": 4,
+      "Cd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 794,
+    "formula": "Ge1Na1Sb3",
+    "result": {
+      "Ge": 4,
+      "Na": 1,
+      "Sb": -2
+    }
+  },
+  {
+    "call_order": 795,
+    "formula": "In1O1Sc3",
+    "result": {
+      "In": 1,
+      "O": -2,
+      "Sc": 1
+    }
+  },
+  {
+    "call_order": 796,
+    "formula": "Rb1Tl1Br3",
+    "result": {
+      "Rb": 1,
+      "Tl": 3,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 797,
+    "formula": "Dy1Rh1O3",
+    "result": {
+      "Dy": 3,
+      "Rh": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 798,
+    "formula": "Tl1In1Cl3",
+    "result": {
+      "Tl": 1,
+      "In": 1,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 799,
+    "formula": "Cs1Sn1I3",
+    "result": {
+      "Cs": 1,
+      "Sn": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 800,
+    "formula": "Sm1B1Rh3",
+    "result": {
+      "Sm": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 801,
+    "formula": "Sm1Ge1Pd3",
+    "result": {
+      "Sm": 2,
+      "Ge": -4,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 802,
+    "formula": "Tl1Pd1F3",
+    "result": {
+      "Tl": 1,
+      "Pd": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 803,
+    "formula": "Bi1C1Gd3",
+    "result": {
+      "Bi": -3,
+      "C": -4,
+      "Gd": 3
+    }
+  },
+  {
+    "call_order": 804,
+    "formula": "Zr1Cd1O3",
+    "result": {
+      "Zr": 4,
+      "Cd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 805,
+    "formula": "Cs1Pb1O3",
+    "result": {
+      "Cs": 1,
+      "Pb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 806,
+    "formula": "Eu1Zn1In3",
+    "result": {
+      "Eu": 2,
+      "Zn": 2,
+      "In": -1
+    }
+  },
+  {
+    "call_order": 807,
+    "formula": "Sm1B1Pd3",
+    "result": {
+      "Sm": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 808,
+    "formula": "K1Si1O3",
+    "result": {
+      "K": 1,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 809,
+    "formula": "Er1Ir1O3",
+    "result": {
+      "Er": 3,
+      "Ir": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 810,
+    "formula": "P1Pd1O3",
+    "result": {
+      "P": 5,
+      "Pd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 811,
+    "formula": "Sc1As1O3",
+    "result": {
+      "Sc": 3,
+      "As": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 812,
+    "formula": "Pr1Ga1O3",
+    "result": {
+      "Pr": 3,
+      "Ga": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 813,
+    "formula": "Ho1Be1O3",
+    "result": {
+      "Ho": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 814,
+    "formula": "Th1Re1O3",
+    "result": {
+      "Th": 4,
+      "Re": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 815,
+    "formula": "C1Mg1Pm3",
+    "result": {
+      "C": -4,
+      "Mg": 2,
+      "Pm": 1
+    }
+  },
+  {
+    "call_order": 816,
+    "formula": "Rb1Hg1F3",
+    "result": {
+      "Rb": 1,
+      "Hg": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 817,
+    "formula": "Cr1W1O3",
+    "result": {
+      "Cr": 3,
+      "W": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 818,
+    "formula": "Cs1Cd1Cl3",
+    "result": {
+      "Cs": 1,
+      "Cd": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 819,
+    "formula": "Ni1Pd1O3",
+    "result": {
+      "Ni": 3,
+      "Pd": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 820,
+    "formula": "Cr1Rh1O3",
+    "result": {
+      "Cr": 3,
+      "Rh": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 821,
+    "formula": "Pu1Mg1O3",
+    "result": {
+      "Pu": 4,
+      "Mg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 822,
+    "formula": "Eu1In1O3",
+    "result": {
+      "Eu": 3,
+      "In": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 823,
+    "formula": "Cs1Th1O3",
+    "result": {
+      "Cs": 1,
+      "Th": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 824,
+    "formula": "Na1Pu1O3",
+    "result": {
+      "Na": 1,
+      "Pu": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 825,
+    "formula": "Cs1Eu1Cl3",
+    "result": {
+      "Cs": 1,
+      "Eu": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 826,
+    "formula": "Er1Si1Ni3",
+    "result": {
+      "Er": 2,
+      "Si": -4,
+      "Ni": 1
+    }
+  },
+  {
+    "call_order": 827,
+    "formula": "K1Ni1F3",
+    "result": {
+      "K": 1,
+      "Ni": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 828,
+    "formula": "K1Co1O3",
+    "result": {
+      "K": 1,
+      "Co": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 829,
+    "formula": "Y1B1Rh3",
+    "result": {
+      "Y": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 830,
+    "formula": "Gd1Er1O3",
+    "result": {
+      "Gd": 3,
+      "Er": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 831,
+    "formula": "Y1B1Pt3",
+    "result": {
+      "Y": 1,
+      "B": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 832,
+    "formula": "Cd1Os1O3",
+    "result": {
+      "Cd": 2,
+      "Os": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 833,
+    "formula": "Cs1Ge1O3",
+    "result": {
+      "Cs": 1,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 834,
+    "formula": "Li1Ge1O3",
+    "result": {
+      "Li": 1,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 835,
+    "formula": "Eu1As1O3",
+    "result": {
+      "Eu": 3,
+      "As": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 836,
+    "formula": "Fe1Bi1O3",
+    "result": {
+      "Fe": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 837,
+    "formula": "Pr1Co1Ge3",
+    "result": {
+      "Pr": 3,
+      "Co": 2,
+      "Ge": -1
+    }
+  },
+  {
+    "call_order": 838,
+    "formula": "Er1Zn1O3",
+    "result": {
+      "Er": 4,
+      "Zn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 839,
+    "formula": "Cs1Pd1F3",
+    "result": {
+      "Cs": 1,
+      "Pd": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 840,
+    "formula": "Cd1N1Tb3",
+    "result": {
+      "Cd": 2,
+      "N": -3,
+      "Tb": 0
+    }
+  },
+  {
+    "call_order": 841,
+    "formula": "K1Cr1F3",
+    "result": {
+      "K": 1,
+      "Cr": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 842,
+    "formula": "Y1B1Pd3",
+    "result": {
+      "Y": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 843,
+    "formula": "Cs1Pd1Br3",
+    "result": {
+      "Cs": 1,
+      "Pd": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 844,
+    "formula": "Nd1B1Rh3",
+    "result": {
+      "Nd": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 845,
+    "formula": "Al1V1O3",
+    "result": {
+      "Al": 3,
+      "V": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 846,
+    "formula": "Ti1Pb1O3",
+    "result": {
+      "Ti": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 847,
+    "formula": "Co1Sb1O3",
+    "result": {
+      "Co": 2,
+      "Sb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 848,
+    "formula": "Hf1B1Rh3",
+    "result": {
+      "Hf": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 849,
+    "formula": "Eu1Lu1O3",
+    "result": {
+      "Eu": 3,
+      "Lu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 850,
+    "formula": "Nd1B1Pt3",
+    "result": {
+      "Nd": 1,
+      "B": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 851,
+    "formula": "Cr1Pb1O3",
+    "result": {
+      "Cr": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 852,
+    "formula": "Cs1Bi1O3",
+    "result": {
+      "Cs": 1,
+      "Bi": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 853,
+    "formula": "Pu1Cu1O3",
+    "result": {
+      "Pu": 5,
+      "Cu": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 854,
+    "formula": "Li1B1O3",
+    "result": {
+      "Li": 1,
+      "B": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 855,
+    "formula": "Na1Te1O3",
+    "result": {
+      "Na": 1,
+      "Te": 6,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 856,
+    "formula": "Cs1Yb1O3",
+    "result": {
+      "Cs": 1,
+      "Yb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 857,
+    "formula": "Li1Yb1O3",
+    "result": {
+      "Li": 1,
+      "Yb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 858,
+    "formula": "Cs1La1O3",
+    "result": {
+      "Cs": 1,
+      "La": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 859,
+    "formula": "Li1La1O3",
+    "result": {
+      "Li": 1,
+      "La": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 860,
+    "formula": "Eu1Re1O3",
+    "result": {
+      "Eu": 2,
+      "Re": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 861,
+    "formula": "Co1Rh1O3",
+    "result": {
+      "Co": 3,
+      "Rh": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 862,
+    "formula": "Cs1Ca1F3",
+    "result": {
+      "Cs": 1,
+      "Ca": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 863,
+    "formula": "Li1Ca1F3",
+    "result": {
+      "Li": 1,
+      "Ca": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 864,
+    "formula": "Ho1Sb1O3",
+    "result": {
+      "Ho": 3,
+      "Sb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 865,
+    "formula": "Nd1B1Pd3",
+    "result": {
+      "Nd": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 866,
+    "formula": "Co1Au1O3",
+    "result": {
+      "Co": 3,
+      "Au": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 867,
+    "formula": "Sn1C1Cl3",
+    "result": {
+      "Sn": 2,
+      "C": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 868,
+    "formula": "Hf1Hg1O3",
+    "result": {
+      "Hf": 4,
+      "Hg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 869,
+    "formula": "Cs1Ca1Br3",
+    "result": {
+      "Cs": 1,
+      "Ca": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 870,
+    "formula": "Nd1P1Rh3",
+    "result": {
+      "Nd": 1,
+      "P": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 871,
+    "formula": "Pr1Pb1O3",
+    "result": {
+      "Pr": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 872,
+    "formula": "Sr1Sb1O3",
+    "result": {
+      "Sr": 2,
+      "Sb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 873,
+    "formula": "Cs1Sr1F3",
+    "result": {
+      "Cs": 1,
+      "Sr": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 874,
+    "formula": "Nd1P1Pt3",
+    "result": {
+      "Nd": 3,
+      "P": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 875,
+    "formula": "Cs1Sr1Br3",
+    "result": {
+      "Cs": 1,
+      "Sr": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 876,
+    "formula": "Ho1Rh1O3",
+    "result": {
+      "Ho": 3,
+      "Rh": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 877,
+    "formula": "Cs1Be1F3",
+    "result": {
+      "Cs": 1,
+      "Be": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 878,
+    "formula": "Tl1Ag1F3",
+    "result": {
+      "Tl": 1,
+      "Ag": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 879,
+    "formula": "N1Pb1Pu3",
+    "result": {
+      "N": -3,
+      "Pb": -1,
+      "Pu": 1
+    }
+  },
+  {
+    "call_order": 880,
+    "formula": "Tl1Ag1Br3",
+    "result": {
+      "Tl": 1,
+      "Ag": 1,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 881,
+    "formula": "Sr1Mg1In3",
+    "result": {
+      "Sr": 2,
+      "Mg": 2,
+      "In": -1
+    }
+  },
+  {
+    "call_order": 882,
+    "formula": "B1Ir1O3",
+    "result": {
+      "B": 3,
+      "Ir": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 883,
+    "formula": "K1Ca1Cl3",
+    "result": {
+      "K": 1,
+      "Ca": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 884,
+    "formula": "Li1Ce1O3",
+    "result": {
+      "Li": 1,
+      "Ce": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 885,
+    "formula": "Ac1Fe1O3",
+    "result": {
+      "Ac": 3,
+      "Fe": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 886,
+    "formula": "Sb1Au1O3",
+    "result": {
+      "Sb": 5,
+      "Au": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 887,
+    "formula": "Dy1Bi1O3",
+    "result": {
+      "Dy": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 888,
+    "formula": "Zn1N1F3",
+    "result": {
+      "Zn": 2,
+      "N": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 889,
+    "formula": "Sr1W1O3",
+    "result": {
+      "Sr": 2,
+      "W": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 890,
+    "formula": "Nb1O1F3",
+    "result": {
+      "Nb": 5,
+      "O": -2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 891,
+    "formula": "Na1P1Pt3",
+    "result": {
+      "Na": 1,
+      "P": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 892,
+    "formula": "Au1Eu1Ga3",
+    "result": {
+      "Au": 1,
+      "Eu": 2,
+      "Ga": -1
+    }
+  },
+  {
+    "call_order": 893,
+    "formula": "Sr1Rh1O3",
+    "result": {
+      "Sr": 2,
+      "Rh": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 894,
+    "formula": "Th1B1Rh3",
+    "result": {
+      "Th": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 895,
+    "formula": "U1B1O3",
+    "result": {
+      "U": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 896,
+    "formula": "Si1Pd1O3",
+    "result": {
+      "Si": 4,
+      "Pd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 897,
+    "formula": "P1Pb1Pt3",
+    "result": {
+      "P": -3,
+      "Pb": -1,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 898,
+    "formula": "Sr1Au1O3",
+    "result": {
+      "Sr": 2,
+      "Au": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 899,
+    "formula": "Cu1Pb1O3",
+    "result": {
+      "Cu": 2,
+      "Pb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 900,
+    "formula": "Sc1B1Rh3",
+    "result": {
+      "Sc": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 901,
+    "formula": "Cr1Ge1O3",
+    "result": {
+      "Cr": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 902,
+    "formula": "Sc1B1Pt3",
+    "result": {
+      "Sc": 1,
+      "B": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 903,
+    "formula": "Cs1Tl1Cl3",
+    "result": {
+      "Cs": 1,
+      "Tl": 3,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 904,
+    "formula": "C1Cd1Gd3",
+    "result": {
+      "C": -4,
+      "Cd": 2,
+      "Gd": 1
+    }
+  },
+  {
+    "call_order": 905,
+    "formula": "Np1Si1O3",
+    "result": {
+      "Np": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 906,
+    "formula": "Lu1U1O3",
+    "result": {
+      "Lu": 3,
+      "U": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 907,
+    "formula": "K1Mg1F3",
+    "result": {
+      "K": 1,
+      "Mg": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 908,
+    "formula": "Sc1B1Pd3",
+    "result": {
+      "Sc": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 909,
+    "formula": "Gd1Cd1O3",
+    "result": {
+      "Gd": 4,
+      "Cd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 910,
+    "formula": "Mn1N1F3",
+    "result": {
+      "Mn": 7,
+      "N": -3,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 911,
+    "formula": "Al1Sb1O3",
+    "result": {
+      "Al": 3,
+      "Sb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 912,
+    "formula": "Sr1Ag1O3",
+    "result": {
+      "Sr": 2,
+      "Ag": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 913,
+    "formula": "Eu1Ge1Pt3",
+    "result": {
+      "Eu": 2,
+      "Ge": -4,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 914,
+    "formula": "Ni1Sb1O3",
+    "result": {
+      "Ni": 2,
+      "Sb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 915,
+    "formula": "Cu1C1O3",
+    "result": {
+      "Cu": 2,
+      "C": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 916,
+    "formula": "Sb1Pb1O3",
+    "result": {
+      "Sb": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 917,
+    "formula": "Cs1Au1F3",
+    "result": {
+      "Cs": 1,
+      "Au": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 918,
+    "formula": "Yb1Nd1O3",
+    "result": {
+      "Yb": 3,
+      "Nd": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 919,
+    "formula": "Eu1B1Rh3",
+    "result": {
+      "Eu": 2,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 920,
+    "formula": "Tl1Ge1F3",
+    "result": {
+      "Tl": 1,
+      "Ge": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 921,
+    "formula": "Cs1Ca1I3",
+    "result": {
+      "Cs": 1,
+      "Ca": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 922,
+    "formula": "Zr1N1F3",
+    "result": {
+      "Zr": 4,
+      "N": -1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 923,
+    "formula": "Al1W1O3",
+    "result": {
+      "Al": 3,
+      "W": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 924,
+    "formula": "Cs1Au1Br3",
+    "result": {
+      "Cs": 1,
+      "Au": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 925,
+    "formula": "Pr1Bi1O3",
+    "result": {
+      "Pr": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 926,
+    "formula": "Tl1Ge1Br3",
+    "result": {
+      "Tl": 1,
+      "Ge": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 927,
+    "formula": "Hg1N1Cl3",
+    "result": {
+      "Hg": 2,
+      "N": -1,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 928,
+    "formula": "Zr1B1Rh3",
+    "result": {
+      "Zr": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 929,
+    "formula": "Al1Au1O3",
+    "result": {
+      "Al": 3,
+      "Au": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 930,
+    "formula": "K1Sc1O3",
+    "result": {
+      "K": 1,
+      "Sc": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 931,
+    "formula": "Cs1Sr1I3",
+    "result": {
+      "Cs": 1,
+      "Sr": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 932,
+    "formula": "Tb1V1O3",
+    "result": {
+      "Tb": 3,
+      "V": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 933,
+    "formula": "In1Cu1O3",
+    "result": {
+      "In": 3,
+      "Cu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 934,
+    "formula": "Zr1Tl1O3",
+    "result": {
+      "Zr": 4,
+      "Tl": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 935,
+    "formula": "Cs1Ag1Br3",
+    "result": {
+      "Cs": 1,
+      "Ag": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 936,
+    "formula": "K1Cu1F3",
+    "result": {
+      "K": 1,
+      "Cu": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 937,
+    "formula": "Hg1O1Sc3",
+    "result": {
+      "Hg": 2,
+      "O": -2,
+      "Sc": 1
+    }
+  },
+  {
+    "call_order": 938,
+    "formula": "Eu1B1Pd3",
+    "result": {
+      "Eu": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 939,
+    "formula": "Sc1B1Ir3",
+    "result": {
+      "Sc": 1,
+      "B": -3,
+      "Ir": 1
+    }
+  },
+  {
+    "call_order": 940,
+    "formula": "Nd1Np1O3",
+    "result": {
+      "Nd": 3,
+      "Np": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 941,
+    "formula": "Al1Ag1O3",
+    "result": {
+      "Al": 3,
+      "Ag": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 942,
+    "formula": "Cs1Gd1O3",
+    "result": {
+      "Cs": 1,
+      "Gd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 943,
+    "formula": "Cs1Hg1Cl3",
+    "result": {
+      "Cs": 1,
+      "Hg": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 944,
+    "formula": "Li1Gd1O3",
+    "result": {
+      "Li": 1,
+      "Gd": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 945,
+    "formula": "Cs1Rb1O3",
+    "result": {
+      "Cs": 1,
+      "Rb": 1,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 946,
+    "formula": "Hf1Np1O3",
+    "result": {
+      "Hf": 3,
+      "Np": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 947,
+    "formula": "Tb1Be1O3",
+    "result": {
+      "Tb": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 948,
+    "formula": "K1Au1Cl3",
+    "result": {
+      "K": 1,
+      "Au": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 949,
+    "formula": "Cs1Pb1F3",
+    "result": {
+      "Cs": 1,
+      "Pb": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 950,
+    "formula": "Ta1O1F3",
+    "result": {
+      "Ta": 5,
+      "O": -2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 951,
+    "formula": "Li1Er1O3",
+    "result": {
+      "Li": 1,
+      "Er": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 952,
+    "formula": "Cs1Pb1Br3",
+    "result": {
+      "Cs": 1,
+      "Pb": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 953,
+    "formula": "K1Ag1Cl3",
+    "result": {
+      "K": 1,
+      "Ag": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 954,
+    "formula": "Hg1Rh1O3",
+    "result": {
+      "Hg": 2,
+      "Rh": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 955,
+    "formula": "Ce1B1Rh3",
+    "result": {
+      "Ce": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 956,
+    "formula": "In1Si1O3",
+    "result": {
+      "In": 1,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 957,
+    "formula": "Cu1Bi1O3",
+    "result": {
+      "Cu": 2,
+      "Bi": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 958,
+    "formula": "Ce1Pu1O3",
+    "result": {
+      "Ce": 3,
+      "Pu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 959,
+    "formula": "Cu1B1O3",
+    "result": {
+      "Cu": 2,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 960,
+    "formula": "Ho1Ge1O3",
+    "result": {
+      "Ho": 3,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 961,
+    "formula": "Ce1B1Pt3",
+    "result": {
+      "Ce": 1,
+      "B": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 962,
+    "formula": "Mn1In1F3",
+    "result": {
+      "Mn": 2,
+      "In": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 963,
+    "formula": "Lu1Re1O3",
+    "result": {
+      "Lu": 3,
+      "Re": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 964,
+    "formula": "Co1Bi1O3",
+    "result": {
+      "Co": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 965,
+    "formula": "Co1B1O3",
+    "result": {
+      "Co": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 966,
+    "formula": "Yb1Cd1O3",
+    "result": {
+      "Yb": 4,
+      "Cd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 967,
+    "formula": "Fe1O1F3",
+    "result": {
+      "Fe": 5,
+      "O": -2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 968,
+    "formula": "Al1Pb1O3",
+    "result": {
+      "Al": 3,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 969,
+    "formula": "Sr1Pb1O3",
+    "result": {
+      "Sr": 2,
+      "Pb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 970,
+    "formula": "Cs1Sm1O3",
+    "result": {
+      "Cs": 1,
+      "Sm": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 971,
+    "formula": "Mn1Hg1O3",
+    "result": {
+      "Mn": 4,
+      "Hg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 972,
+    "formula": "Li1Sm1O3",
+    "result": {
+      "Li": 1,
+      "Sm": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 973,
+    "formula": "Cs1Tm1Cl3",
+    "result": {
+      "Cs": 1,
+      "Tm": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 974,
+    "formula": "Ni1Pb1O3",
+    "result": {
+      "Ni": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 975,
+    "formula": "Ce1B1Pd3",
+    "result": {
+      "Ce": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 976,
+    "formula": "K1Co1F3",
+    "result": {
+      "K": 1,
+      "Co": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 977,
+    "formula": "Cd1N1F3",
+    "result": {
+      "Cd": 2,
+      "N": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 978,
+    "formula": "Na1I1O3",
+    "result": {
+      "Na": 1,
+      "I": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 979,
+    "formula": "Eu1Hg1O3",
+    "result": {
+      "Eu": 4,
+      "Hg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 980,
+    "formula": "Na1Pa1O3",
+    "result": {
+      "Na": 1,
+      "Pa": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 981,
+    "formula": "Rb1Ac1O3",
+    "result": {
+      "Rb": 1,
+      "Ac": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 982,
+    "formula": "Ho1B1O3",
+    "result": {
+      "Ho": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 983,
+    "formula": "Ce1P1Pt3",
+    "result": {
+      "Ce": 3,
+      "P": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 984,
+    "formula": "B1Pt1O3",
+    "result": {
+      "B": 3,
+      "Pt": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 985,
+    "formula": "Cs1Na1O3",
+    "result": {
+      "Cs": 1,
+      "Na": 1,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 986,
+    "formula": "Cs1Ge1Br3",
+    "result": {
+      "Cs": 1,
+      "Ge": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 987,
+    "formula": "Zr1Hg1O3",
+    "result": {
+      "Zr": 4,
+      "Hg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 988,
+    "formula": "K1Cd1N3",
+    "result": {
+      "K": 1,
+      "Cd": 2,
+      "N": -1
+    }
+  },
+  {
+    "call_order": 989,
+    "formula": "Yb1Eu1O3",
+    "result": {
+      "Yb": 3,
+      "Eu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 990,
+    "formula": "Cs1Yb1F3",
+    "result": {
+      "Cs": 1,
+      "Yb": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 991,
+    "formula": "Cs1Nd1O3",
+    "result": {
+      "Cs": 1,
+      "Nd": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 992,
+    "formula": "K1Zn1O3",
+    "result": {
+      "K": 1,
+      "Zn": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 993,
+    "formula": "Lu1B1Rh3",
+    "result": {
+      "Lu": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 994,
+    "formula": "Li1Nd1O3",
+    "result": {
+      "Li": 1,
+      "Nd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 995,
+    "formula": "Cs1Yb1Br3",
+    "result": {
+      "Cs": 1,
+      "Yb": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 996,
+    "formula": "B1Lu1Pt3",
+    "result": {
+      "B": -3,
+      "Lu": 1,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 997,
+    "formula": "K1Mn1O3",
+    "result": {
+      "K": 1,
+      "Mn": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 998,
+    "formula": "U1O1F3",
+    "result": {
+      "U": 6,
+      "O": -2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 999,
+    "formula": "Cu1Ag1F3",
+    "result": {
+      "Cu": 2,
+      "Ag": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1000,
+    "formula": "K1Ge1Cl3",
+    "result": {
+      "K": 1,
+      "Ge": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 1001,
+    "formula": "Yb1In1O3",
+    "result": {
+      "Yb": 3,
+      "In": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1002,
+    "formula": "Co1Ag1F3",
+    "result": {
+      "Co": 2,
+      "Ag": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1003,
+    "formula": "Nb1B1Rh3",
+    "result": {
+      "Nb": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1004,
+    "formula": "Li1N1O3",
+    "result": {
+      "Li": 1,
+      "N": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1005,
+    "formula": "Lu1B1Pd3",
+    "result": {
+      "Lu": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1006,
+    "formula": "Cs1Os1O3",
+    "result": {
+      "Cs": 1,
+      "Os": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1007,
+    "formula": "C1Cd1Dy3",
+    "result": {
+      "C": -4,
+      "Cd": 2,
+      "Dy": 2
+    }
+  },
+  {
+    "call_order": 1008,
+    "formula": "Cs1Pb1I3",
+    "result": {
+      "Cs": 1,
+      "Pb": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 1009,
+    "formula": "Er1Be1O3",
+    "result": {
+      "Er": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1010,
+    "formula": "Gd1B1Rh3",
+    "result": {
+      "Gd": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1011,
+    "formula": "Sr1Li1O3",
+    "result": {
+      "Sr": 2,
+      "Li": 1,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1012,
+    "formula": "Ac1Ni1O3",
+    "result": {
+      "Ac": 3,
+      "Ni": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1013,
+    "formula": "Sr1C1O3",
+    "result": {
+      "Sr": 2,
+      "C": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1014,
+    "formula": "Eu1Tm1O3",
+    "result": {
+      "Eu": 3,
+      "Tm": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1015,
+    "formula": "C1Hg1Lu3",
+    "result": {
+      "C": -4,
+      "Hg": 1,
+      "Lu": 1
+    }
+  },
+  {
+    "call_order": 1016,
+    "formula": "Ac1Ag1Al3",
+    "result": {
+      "Ac": -3,
+      "Ag": 1,
+      "Al": 1
+    }
+  },
+  {
+    "call_order": 1017,
+    "formula": "Si1Ag1O3",
+    "result": {
+      "Si": 4,
+      "Ag": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1018,
+    "formula": "Gd1B1Pd3",
+    "result": {
+      "Gd": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1019,
+    "formula": "Tc1Sn1O3",
+    "result": {
+      "Tc": 4,
+      "Sn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1020,
+    "formula": "K1Ru1O3",
+    "result": {
+      "K": 1,
+      "Ru": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1021,
+    "formula": "Al1Bi1O3",
+    "result": {
+      "Al": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1022,
+    "formula": "Pu1Ir1O3",
+    "result": {
+      "Pu": 3,
+      "Ir": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1023,
+    "formula": "Mn1Tl1F3",
+    "result": {
+      "Mn": 2,
+      "Tl": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1024,
+    "formula": "Ni1Bi1O3",
+    "result": {
+      "Ni": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1025,
+    "formula": "In1N1Pm3",
+    "result": {
+      "In": 1,
+      "N": -3,
+      "Pm": 1
+    }
+  },
+  {
+    "call_order": 1026,
+    "formula": "Cs1Cd1O3",
+    "result": {
+      "Cs": 1,
+      "Cd": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1027,
+    "formula": "Ta1In1O3",
+    "result": {
+      "Ta": 5,
+      "In": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1028,
+    "formula": "Y1H1Pd3",
+    "result": {
+      "Y": 1,
+      "H": -1,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1029,
+    "formula": "Li1Cd1O3",
+    "result": {
+      "Li": 1,
+      "Cd": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1030,
+    "formula": "Mo1Pb1O3",
+    "result": {
+      "Mo": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1031,
+    "formula": "Tm1Sc1O3",
+    "result": {
+      "Tm": 3,
+      "Sc": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1032,
+    "formula": "Nd1H1Rh3",
+    "result": {
+      "Nd": 1,
+      "H": -1,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1033,
+    "formula": "Ac1Cr1O3",
+    "result": {
+      "Ac": 3,
+      "Cr": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1034,
+    "formula": "Np1Sn1O3",
+    "result": {
+      "Np": 4,
+      "Sn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1035,
+    "formula": "H1Hf1Rh3",
+    "result": {
+      "H": -1,
+      "Hf": -1,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1036,
+    "formula": "Cs1Ge1I3",
+    "result": {
+      "Cs": 1,
+      "Ge": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 1037,
+    "formula": "Hg1Ge1O3",
+    "result": {
+      "Hg": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1038,
+    "formula": "Yb1Re1O3",
+    "result": {
+      "Yb": 3,
+      "Re": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1039,
+    "formula": "B1Pd1O3",
+    "result": {
+      "B": 3,
+      "Pd": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1040,
+    "formula": "K1Sn1Br3",
+    "result": {
+      "K": 1,
+      "Sn": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1041,
+    "formula": "Nb1Tl1O3",
+    "result": {
+      "Nb": 5,
+      "Tl": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1042,
+    "formula": "Re1Sb1O3",
+    "result": {
+      "Re": 3,
+      "Sb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1043,
+    "formula": "Yb1B1Rh3",
+    "result": {
+      "Yb": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1044,
+    "formula": "Si1Pb1O3",
+    "result": {
+      "Si": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1045,
+    "formula": "K1Pt1O3",
+    "result": {
+      "K": 1,
+      "Pt": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1046,
+    "formula": "Ni1Ag1F3",
+    "result": {
+      "Ni": 2,
+      "Ag": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1047,
+    "formula": "Tl1Cd1F3",
+    "result": {
+      "Tl": 1,
+      "Cd": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1048,
+    "formula": "Cs1Eu1O3",
+    "result": {
+      "Cs": 1,
+      "Eu": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1049,
+    "formula": "Cd1N1Tm3",
+    "result": {
+      "Cd": 2,
+      "N": -3,
+      "Tm": 0
+    }
+  },
+  {
+    "call_order": 1050,
+    "formula": "Er1Ga1O3",
+    "result": {
+      "Er": 3,
+      "Ga": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1051,
+    "formula": "Li1Eu1O3",
+    "result": {
+      "Li": 1,
+      "Eu": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1052,
+    "formula": "Ni1P1O3",
+    "result": {
+      "Ni": 2,
+      "P": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1053,
+    "formula": "Li1Dy1O3",
+    "result": {
+      "Li": 1,
+      "Dy": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1054,
+    "formula": "Cs1U1O3",
+    "result": {
+      "Cs": 1,
+      "U": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1055,
+    "formula": "Pm1Ru1O3",
+    "result": {
+      "Pm": 3,
+      "Ru": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1056,
+    "formula": "Li1U1O3",
+    "result": {
+      "Li": 1,
+      "U": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1057,
+    "formula": "Yb1B1Pd3",
+    "result": {
+      "Yb": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1058,
+    "formula": "Sr1Ge1O3",
+    "result": {
+      "Sr": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1059,
+    "formula": "Sb1O1F3",
+    "result": {
+      "Sb": 5,
+      "O": -2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1060,
+    "formula": "Au1Cs1Sb3",
+    "result": {
+      "Au": 2,
+      "Cs": 1,
+      "Sb": -1
+    }
+  },
+  {
+    "call_order": 1061,
+    "formula": "Te1Pd1O3",
+    "result": {
+      "Te": 4,
+      "Pd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1062,
+    "formula": "C1Cd1Ho3",
+    "result": {
+      "C": -4,
+      "Cd": 2,
+      "Ho": 1
+    }
+  },
+  {
+    "call_order": 1063,
+    "formula": "Ho1Er1O3",
+    "result": {
+      "Ho": 3,
+      "Er": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1064,
+    "formula": "In1Pb1Cl3",
+    "result": {
+      "In": 1,
+      "Pb": 2,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 1065,
+    "formula": "Fe1As1O3",
+    "result": {
+      "Fe": 2,
+      "As": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1066,
+    "formula": "K1Zn1F3",
+    "result": {
+      "K": 1,
+      "Zn": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1067,
+    "formula": "K1Mn1F3",
+    "result": {
+      "K": 1,
+      "Mn": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1068,
+    "formula": "As1Eu1Pt3",
+    "result": {
+      "As": -3,
+      "Eu": 2,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 1069,
+    "formula": "Sn1Pb1O3",
+    "result": {
+      "Sn": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1070,
+    "formula": "Ti1Cd1O3",
+    "result": {
+      "Ti": 4,
+      "Cd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1071,
+    "formula": "Cs1As1O3",
+    "result": {
+      "Cs": 1,
+      "As": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1072,
+    "formula": "Al1O1F3",
+    "result": {
+      "Al": 3,
+      "O": -1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1073,
+    "formula": "Yb1Pu1O3",
+    "result": {
+      "Yb": 3,
+      "Pu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1074,
+    "formula": "Ge1Pd1O3",
+    "result": {
+      "Ge": 4,
+      "Pd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1075,
+    "formula": "Tb1Ge1O3",
+    "result": {
+      "Tb": 3,
+      "Ge": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1076,
+    "formula": "Sr1Yb1O3",
+    "result": {
+      "Sr": 2,
+      "Yb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1077,
+    "formula": "Ge1N1Cl3",
+    "result": {
+      "Ge": 4,
+      "N": -1,
+      "Cl": -1
+    }
+  },
+  {
+    "call_order": 1078,
+    "formula": "Dy1In1O3",
+    "result": {
+      "Dy": 3,
+      "In": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1079,
+    "formula": "K1Sn1I3",
+    "result": {
+      "K": 1,
+      "Sn": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 1080,
+    "formula": "Ru1Pb1O3",
+    "result": {
+      "Ru": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1081,
+    "formula": "Na1Tc1O3",
+    "result": {
+      "Na": 1,
+      "Tc": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1082,
+    "formula": "Li1Ho1O3",
+    "result": {
+      "Li": 1,
+      "Ho": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1083,
+    "formula": "Li1Lu1O3",
+    "result": {
+      "Li": 1,
+      "Lu": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1084,
+    "formula": "Cs1Cd1F3",
+    "result": {
+      "Cs": 1,
+      "Cd": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1085,
+    "formula": "V1Cu1O3",
+    "result": {
+      "V": 4,
+      "Cu": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1086,
+    "formula": "Si1Bi1O3",
+    "result": {
+      "Si": 4,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1087,
+    "formula": "Si1B1O3",
+    "result": {
+      "Si": 4,
+      "B": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1088,
+    "formula": "Cs1K1O3",
+    "result": {
+      "Cs": 1,
+      "K": 1,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1089,
+    "formula": "K1Pd1O3",
+    "result": {
+      "K": 1,
+      "Pd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1090,
+    "formula": "Dy1B1Rh3",
+    "result": {
+      "Dy": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1091,
+    "formula": "Cu1Ge1I3",
+    "result": {
+      "Cu": 1,
+      "Ge": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 1092,
+    "formula": "Cs1Cd1Br3",
+    "result": {
+      "Cs": 1,
+      "Cd": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1093,
+    "formula": "U1B1Rh3",
+    "result": {
+      "U": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1094,
+    "formula": "Ga1Ge1O3",
+    "result": {
+      "Ga": 3,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1095,
+    "formula": "H1Mn1Pd3",
+    "result": {
+      "H": -1,
+      "Mn": 2,
+      "Pd": 0
+    }
+  },
+  {
+    "call_order": 1096,
+    "formula": "Cs1Eu1F3",
+    "result": {
+      "Cs": 1,
+      "Eu": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1097,
+    "formula": "K1Y1O3",
+    "result": {
+      "K": 1,
+      "Y": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1098,
+    "formula": "Dy1B1Pd3",
+    "result": {
+      "Dy": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1099,
+    "formula": "Pu1Pt1O3",
+    "result": {
+      "Pu": 3,
+      "Pt": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1100,
+    "formula": "Cs1U1Br3",
+    "result": {
+      "Cs": 1,
+      "U": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1101,
+    "formula": "Tl1Cl1O3",
+    "result": {
+      "Tl": 1,
+      "Cl": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1102,
+    "formula": "Sn1Ge1O3",
+    "result": {
+      "Sn": 2,
+      "Ge": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1103,
+    "formula": "Cs1In1F3",
+    "result": {
+      "Cs": 1,
+      "In": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1104,
+    "formula": "Dy1P1Pt3",
+    "result": {
+      "Dy": 3,
+      "P": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 1105,
+    "formula": "Ga1Bi1O3",
+    "result": {
+      "Ga": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1106,
+    "formula": "Ac1Co1Si3",
+    "result": {
+      "Ac": 3,
+      "Co": 2,
+      "Si": -1
+    }
+  },
+  {
+    "call_order": 1107,
+    "formula": "Ga1B1O3",
+    "result": {
+      "Ga": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1108,
+    "formula": "Sr1Zn1In3",
+    "result": {
+      "Sr": 2,
+      "Zn": 2,
+      "In": -1
+    }
+  },
+  {
+    "call_order": 1109,
+    "formula": "Hg1N1Pm3",
+    "result": {
+      "Hg": 2,
+      "N": -3,
+      "Pm": 1
+    }
+  },
+  {
+    "call_order": 1110,
+    "formula": "Ac1Mg1O3",
+    "result": {
+      "Ac": 4,
+      "Mg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1111,
+    "formula": "Np1Ru1O3",
+    "result": {
+      "Np": 3,
+      "Ru": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1112,
+    "formula": "Cs1In1Br3",
+    "result": {
+      "Cs": 1,
+      "In": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1113,
+    "formula": "K1Ca1O3",
+    "result": {
+      "K": 1,
+      "Ca": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1114,
+    "formula": "Pa1Si1O3",
+    "result": {
+      "Pa": 2,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1115,
+    "formula": "Ta1Tl1O3",
+    "result": {
+      "Ta": 5,
+      "Tl": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1116,
+    "formula": "Pr1B1Rh3",
+    "result": {
+      "Pr": -1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1117,
+    "formula": "Np1Pd1Si3",
+    "result": {
+      "Np": 6,
+      "Pd": 4,
+      "Si": -4
+    }
+  },
+  {
+    "call_order": 1118,
+    "formula": "Cs1Tb1O3",
+    "result": {
+      "Cs": 1,
+      "Tb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1119,
+    "formula": "Pr1B1Pt3",
+    "result": {
+      "Pr": 2,
+      "B": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 1120,
+    "formula": "Tl1Hg1O3",
+    "result": {
+      "Tl": 3,
+      "Hg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1121,
+    "formula": "U1Re1O3",
+    "result": {
+      "U": 3,
+      "Re": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1122,
+    "formula": "In1Sn1Br3",
+    "result": {
+      "In": 1,
+      "Sn": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1123,
+    "formula": "Sn1B1O3",
+    "result": {
+      "Sn": 4,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1124,
+    "formula": "B1Sb1O3",
+    "result": {
+      "B": 3,
+      "Sb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1125,
+    "formula": "K1Sr1O3",
+    "result": {
+      "K": 1,
+      "Sr": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1126,
+    "formula": "K1V1O3",
+    "result": {
+      "K": 1,
+      "V": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1127,
+    "formula": "K1Ba1O3",
+    "result": {
+      "K": 1,
+      "Ba": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1128,
+    "formula": "Pr1B1Pd3",
+    "result": {
+      "Pr": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1129,
+    "formula": "Lu1Np1O3",
+    "result": {
+      "Lu": 3,
+      "Np": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1130,
+    "formula": "Cu1N1F3",
+    "result": {
+      "Cu": 2,
+      "N": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1131,
+    "formula": "P1Pr1Rh3",
+    "result": {
+      "P": -3,
+      "Pr": 1,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1132,
+    "formula": "Re1Bi1O3",
+    "result": {
+      "Re": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1133,
+    "formula": "K1Pd1F3",
+    "result": {
+      "K": 1,
+      "Pd": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1134,
+    "formula": "Co1N1F3",
+    "result": {
+      "Co": 4,
+      "N": -1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1135,
+    "formula": "K1Be1O3",
+    "result": {
+      "K": 1,
+      "Be": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1136,
+    "formula": "V1Co1O3",
+    "result": {
+      "V": 4,
+      "Co": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1137,
+    "formula": "P1Pr1Pt3",
+    "result": {
+      "P": -3,
+      "Pr": 3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 1138,
+    "formula": "B1Au1O3",
+    "result": {
+      "B": 3,
+      "Au": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1139,
+    "formula": "C1Pb1Pm3",
+    "result": {
+      "C": -4,
+      "Pb": -4,
+      "Pm": 2
+    }
+  },
+  {
+    "call_order": 1140,
+    "formula": "Bi1S1Br3",
+    "result": {
+      "Bi": 3,
+      "S": 4,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1141,
+    "formula": "Pa1Co1O3",
+    "result": {
+      "Pa": 4,
+      "Co": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1142,
+    "formula": "Ir1Np1Si3",
+    "result": {
+      "Ir": 4,
+      "Np": 6,
+      "Si": -4
+    }
+  },
+  {
+    "call_order": 1143,
+    "formula": "Ho1B1Rh3",
+    "result": {
+      "Ho": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1144,
+    "formula": "Cs1Pr1O3",
+    "result": {
+      "Cs": 1,
+      "Pr": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1145,
+    "formula": "Ac1Cu1O3",
+    "result": {
+      "Ac": 3,
+      "Cu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1146,
+    "formula": "Li1Pr1O3",
+    "result": {
+      "Li": 1,
+      "Pr": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1147,
+    "formula": "Cs1Tl1O3",
+    "result": {
+      "Cs": 1,
+      "Tl": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1148,
+    "formula": "K1Ca1F3",
+    "result": {
+      "K": 1,
+      "Ca": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1149,
+    "formula": "H1Lu1Rh3",
+    "result": {
+      "H": -1,
+      "Lu": 0,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1150,
+    "formula": "Tl1Hg1F3",
+    "result": {
+      "Tl": 1,
+      "Hg": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1151,
+    "formula": "K1Ca1Br3",
+    "result": {
+      "K": 1,
+      "Ca": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1152,
+    "formula": "K1V1F3",
+    "result": {
+      "K": 1,
+      "V": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1153,
+    "formula": "Hg1N1Tm3",
+    "result": {
+      "Hg": 1,
+      "N": -3,
+      "Tm": 1
+    }
+  },
+  {
+    "call_order": 1154,
+    "formula": "Ho1B1Pd3",
+    "result": {
+      "Ho": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1155,
+    "formula": "Au1K1Sn3",
+    "result": {
+      "Au": 1,
+      "K": 1,
+      "Sn": -1
+    }
+  },
+  {
+    "call_order": 1156,
+    "formula": "Eu1Tc1O3",
+    "result": {
+      "Eu": 3,
+      "Tc": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1157,
+    "formula": "Cs1Se1Br3",
+    "result": {
+      "Cs": 1,
+      "Se": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1158,
+    "formula": "Pm1Be1O3",
+    "result": {
+      "Pm": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1159,
+    "formula": "Ho1P1Pt3",
+    "result": {
+      "Ho": 3,
+      "P": -3,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 1160,
+    "formula": "Cs1Te1O3",
+    "result": {
+      "Cs": 1,
+      "Te": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1161,
+    "formula": "C1Pb1Pu3",
+    "result": {
+      "C": -4,
+      "Pb": -4,
+      "Pu": 2
+    }
+  },
+  {
+    "call_order": 1162,
+    "formula": "Ag1B1O3",
+    "result": {
+      "Ag": 2,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1163,
+    "formula": "C1Hg1Ho3",
+    "result": {
+      "C": -4,
+      "Hg": 1,
+      "Ho": 2
+    }
+  },
+  {
+    "call_order": 1164,
+    "formula": "Yb1Tm1O3",
+    "result": {
+      "Yb": 3,
+      "Tm": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1165,
+    "formula": "B1Pb1O3",
+    "result": {
+      "B": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1166,
+    "formula": "Ac1Si1O3",
+    "result": {
+      "Ac": 3,
+      "Si": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1167,
+    "formula": "Cs1Tl1F3",
+    "result": {
+      "Cs": 1,
+      "Tl": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1168,
+    "formula": "C1Cd1Er3",
+    "result": {
+      "C": -4,
+      "Cd": 2,
+      "Er": 2
+    }
+  },
+  {
+    "call_order": 1169,
+    "formula": "In1Pt1O3",
+    "result": {
+      "In": 3,
+      "Pt": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1170,
+    "formula": "Bi1C1Pm3",
+    "result": {
+      "Bi": -3,
+      "C": -4,
+      "Pm": 3
+    }
+  },
+  {
+    "call_order": 1171,
+    "formula": "Ni1N1F3",
+    "result": {
+      "Ni": 4,
+      "N": -1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1172,
+    "formula": "As1Pb1Pt3",
+    "result": {
+      "As": -3,
+      "Pb": 2,
+      "Pt": 1
+    }
+  },
+  {
+    "call_order": 1173,
+    "formula": "Tb1Er1O3",
+    "result": {
+      "Tb": 3,
+      "Er": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1174,
+    "formula": "Cs1Cl1O3",
+    "result": {
+      "Cs": 1,
+      "Cl": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1175,
+    "formula": "U1Tl1O3",
+    "result": {
+      "U": 5,
+      "Tl": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1176,
+    "formula": "Hg1Os1O3",
+    "result": {
+      "Hg": 2,
+      "Os": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1177,
+    "formula": "K1W1O3",
+    "result": {
+      "K": 1,
+      "W": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1178,
+    "formula": "K1Rh1O3",
+    "result": {
+      "K": 1,
+      "Rh": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1179,
+    "formula": "Pa1Ru1Si3",
+    "result": {
+      "Pa": 6,
+      "Ru": 4,
+      "Si": -4
+    }
+  },
+  {
+    "call_order": 1180,
+    "formula": "K1Au1O3",
+    "result": {
+      "K": 1,
+      "Au": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1181,
+    "formula": "Tl1I1O3",
+    "result": {
+      "Tl": 1,
+      "I": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1182,
+    "formula": "Cs1S1O3",
+    "result": {
+      "Cs": 1,
+      "S": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1183,
+    "formula": "Cs1Hg1F3",
+    "result": {
+      "Cs": 1,
+      "Hg": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1184,
+    "formula": "Bi1C1Pu3",
+    "result": {
+      "Bi": -3,
+      "C": -4,
+      "Pu": 3
+    }
+  },
+  {
+    "call_order": 1185,
+    "formula": "K1Au1F3",
+    "result": {
+      "K": 1,
+      "Au": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1186,
+    "formula": "Tl1H1Pd3",
+    "result": {
+      "Tl": 1,
+      "H": -1,
+      "Pd": 0
+    }
+  },
+  {
+    "call_order": 1187,
+    "formula": "Cs1Hg1Br3",
+    "result": {
+      "Cs": 1,
+      "Hg": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1188,
+    "formula": "K1Ag1O3",
+    "result": {
+      "K": 1,
+      "Ag": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1189,
+    "formula": "K1Au1Br3",
+    "result": {
+      "K": 1,
+      "Au": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1190,
+    "formula": "Al1In1O3",
+    "result": {
+      "Al": 3,
+      "In": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1191,
+    "formula": "K1Ag1F3",
+    "result": {
+      "K": 1,
+      "Ag": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1192,
+    "formula": "Tl1Br1O3",
+    "result": {
+      "Tl": 1,
+      "Br": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1193,
+    "formula": "Pr1Tl1O3",
+    "result": {
+      "Pr": 4,
+      "Tl": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1194,
+    "formula": "K1Ag1Br3",
+    "result": {
+      "K": 1,
+      "Ag": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1195,
+    "formula": "Ge1Pb1O3",
+    "result": {
+      "Ge": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1196,
+    "formula": "Ti1Te1O3",
+    "result": {
+      "Ti": 4,
+      "Te": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1197,
+    "formula": "Pm1W1O3",
+    "result": {
+      "Pm": 3,
+      "W": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1198,
+    "formula": "U1Hg1O3",
+    "result": {
+      "U": 4,
+      "Hg": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1199,
+    "formula": "Tb1B1Rh3",
+    "result": {
+      "Tb": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1200,
+    "formula": "Tm1Be1O3",
+    "result": {
+      "Tm": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1201,
+    "formula": "Tb1Os1O3",
+    "result": {
+      "Tb": 3,
+      "Os": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1202,
+    "formula": "K1Pb1O3",
+    "result": {
+      "K": 1,
+      "Pb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1203,
+    "formula": "Li1Tm1O3",
+    "result": {
+      "Li": 1,
+      "Tm": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1204,
+    "formula": "Cs1Tm1Br3",
+    "result": {
+      "Cs": 1,
+      "Tm": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1205,
+    "formula": "Ni1As1O3",
+    "result": {
+      "Ni": 2,
+      "As": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1206,
+    "formula": "Np1Be1O3",
+    "result": {
+      "Np": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1207,
+    "formula": "Ac1Ru1Si3",
+    "result": {
+      "Ac": 3,
+      "Ru": 6,
+      "Si": -4
+    }
+  },
+  {
+    "call_order": 1208,
+    "formula": "As1Pd1O3",
+    "result": {
+      "As": 5,
+      "Pd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1209,
+    "formula": "Pa1Ta1O3",
+    "result": {
+      "Pa": 3,
+      "Ta": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1210,
+    "formula": "Tb1B1Pd3",
+    "result": {
+      "Tb": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1211,
+    "formula": "Pa1Rh1Si3",
+    "result": {
+      "Pa": 5,
+      "Rh": 3,
+      "Si": -4
+    }
+  },
+  {
+    "call_order": 1212,
+    "formula": "V1Ir1O3",
+    "result": {
+      "V": 3,
+      "Ir": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1213,
+    "formula": "Ti1Hg1O3",
+    "result": {
+      "Ti": 4,
+      "Hg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1214,
+    "formula": "Pu1Ga1O3",
+    "result": {
+      "Pu": 3,
+      "Ga": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1215,
+    "formula": "Sr1Er1O3",
+    "result": {
+      "Sr": 2,
+      "Er": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1216,
+    "formula": "K1Li1O3",
+    "result": {
+      "K": 1,
+      "Li": 1,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1217,
+    "formula": "Cd1O1Tb3",
+    "result": {
+      "Cd": 2,
+      "O": -2,
+      "Tb": 0
+    }
+  },
+  {
+    "call_order": 1218,
+    "formula": "Pu1Sb1O3",
+    "result": {
+      "Pu": 4,
+      "Sb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1219,
+    "formula": "Ac1Co1Sn3",
+    "result": {
+      "Ac": 3,
+      "Co": 3,
+      "Sn": -1
+    }
+  },
+  {
+    "call_order": 1220,
+    "formula": "K1Ge1Br3",
+    "result": {
+      "K": 1,
+      "Ge": 2,
+      "Br": -1
+    }
+  },
+  {
+    "call_order": 1221,
+    "formula": "Dy1H1Rh3",
+    "result": {
+      "Dy": 0,
+      "H": -1,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1222,
+    "formula": "Co1Te1O3",
+    "result": {
+      "Co": 2,
+      "Te": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1223,
+    "formula": "Cs1Np1O3",
+    "result": {
+      "Cs": 1,
+      "Np": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1224,
+    "formula": "B1Pb1Pm3",
+    "result": {
+      "B": -3,
+      "Pb": 2,
+      "Pm": 1
+    }
+  },
+  {
+    "call_order": 1225,
+    "formula": "Er1B1Rh3",
+    "result": {
+      "Er": -1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1226,
+    "formula": "Cs1I1O3",
+    "result": {
+      "Cs": 1,
+      "I": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1227,
+    "formula": "Cs1Pa1O3",
+    "result": {
+      "Cs": 1,
+      "Pa": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1228,
+    "formula": "Li1Pa1O3",
+    "result": {
+      "Li": 1,
+      "Pa": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1229,
+    "formula": "Ge1Bi1O3",
+    "result": {
+      "Ge": 4,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1230,
+    "formula": "Ge1B1O3",
+    "result": {
+      "Ge": 4,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1231,
+    "formula": "Ir1Pa1Si3",
+    "result": {
+      "Ir": 4,
+      "Pa": 6,
+      "Si": -4
+    }
+  },
+  {
+    "call_order": 1232,
+    "formula": "Er1B1Pd3",
+    "result": {
+      "Er": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1233,
+    "formula": "V1Zn1O3",
+    "result": {
+      "V": 4,
+      "Zn": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1234,
+    "formula": "C1Cd1Pm3",
+    "result": {
+      "C": -4,
+      "Cd": 2,
+      "Pm": 1
+    }
+  },
+  {
+    "call_order": 1235,
+    "formula": "Sb1Te1O3",
+    "result": {
+      "Sb": 3,
+      "Te": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1236,
+    "formula": "Ac1Pt1Si3",
+    "result": {
+      "Ac": 3,
+      "Pt": 2,
+      "Si": -1
+    }
+  },
+  {
+    "call_order": 1237,
+    "formula": "Cs1Br1O3",
+    "result": {
+      "Cs": 1,
+      "Br": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1238,
+    "formula": "K1Bi1O3",
+    "result": {
+      "K": 1,
+      "Bi": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1239,
+    "formula": "Ac1Sc1O3",
+    "result": {
+      "Ac": 3,
+      "Sc": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1240,
+    "formula": "Cu1Hg1O3",
+    "result": {
+      "Cu": 2,
+      "Hg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1241,
+    "formula": "K1Yb1O3",
+    "result": {
+      "K": 1,
+      "Yb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1242,
+    "formula": "Ac1Pd1Si3",
+    "result": {
+      "Ac": 3,
+      "Pd": 4,
+      "Si": -4
+    }
+  },
+  {
+    "call_order": 1243,
+    "formula": "Ac1Os1Si3",
+    "result": {
+      "Ac": 3,
+      "Os": 6,
+      "Si": -4
+    }
+  },
+  {
+    "call_order": 1244,
+    "formula": "Ag1N1O3",
+    "result": {
+      "Ag": 1,
+      "N": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1245,
+    "formula": "Dy1Pa1O3",
+    "result": {
+      "Dy": 3,
+      "Pa": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1246,
+    "formula": "Pu1Pb1O3",
+    "result": {
+      "Pu": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1247,
+    "formula": "C1In1Pm3",
+    "result": {
+      "C": -4,
+      "In": 1,
+      "Pm": 1
+    }
+  },
+  {
+    "call_order": 1248,
+    "formula": "Ac1Ru1Sn3",
+    "result": {
+      "Ac": -3,
+      "Ru": 0,
+      "Sn": 2
+    }
+  },
+  {
+    "call_order": 1249,
+    "formula": "Ac1Cu1Ga3",
+    "result": {
+      "Ac": -3,
+      "Cu": 1,
+      "Ga": 1
+    }
+  },
+  {
+    "call_order": 1250,
+    "formula": "K1Ge1I3",
+    "result": {
+      "K": 1,
+      "Ge": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 1251,
+    "formula": "H1Ho1Rh3",
+    "result": {
+      "H": -1,
+      "Ho": 0,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1252,
+    "formula": "Tl1Tc1O3",
+    "result": {
+      "Tl": 1,
+      "Tc": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1253,
+    "formula": "Ac1Ir1Si3",
+    "result": {
+      "Ac": 3,
+      "Ir": 3,
+      "Si": -1
+    }
+  },
+  {
+    "call_order": 1254,
+    "formula": "Sr1Nd1O3",
+    "result": {
+      "Sr": 2,
+      "Nd": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1255,
+    "formula": "Yb1Tc1O3",
+    "result": {
+      "Yb": 3,
+      "Tc": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1256,
+    "formula": "C1Cd1Tm3",
+    "result": {
+      "C": -4,
+      "Cd": 2,
+      "Tm": 2
+    }
+  },
+  {
+    "call_order": 1257,
+    "formula": "In1Sb1O3",
+    "result": {
+      "In": 3,
+      "Sb": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1258,
+    "formula": "Au1K1Sb3",
+    "result": {
+      "Au": 2,
+      "K": 1,
+      "Sb": -1
+    }
+  },
+  {
+    "call_order": 1259,
+    "formula": "V1Pt1O3",
+    "result": {
+      "V": 4,
+      "Pt": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1260,
+    "formula": "C1In1Pu3",
+    "result": {
+      "C": -4,
+      "In": 1,
+      "Pu": 2
+    }
+  },
+  {
+    "call_order": 1261,
+    "formula": "Ac1Mn1O3",
+    "result": {
+      "Ac": 3,
+      "Mn": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1262,
+    "formula": "Sr1Os1O3",
+    "result": {
+      "Sr": 2,
+      "Os": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1263,
+    "formula": "Ac1Sn1Zn3",
+    "result": {
+      "Ac": -4,
+      "Sn": -4,
+      "Zn": 2
+    }
+  },
+  {
+    "call_order": 1264,
+    "formula": "Ac1Rh1Sn3",
+    "result": {
+      "Ac": 3,
+      "Rh": 3,
+      "Sn": -2
+    }
+  },
+  {
+    "call_order": 1265,
+    "formula": "Pu1B1O3",
+    "result": {
+      "Pu": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1266,
+    "formula": "In1Bi1F3",
+    "result": {
+      "In": 1,
+      "Bi": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1267,
+    "formula": "B1Os1O3",
+    "result": {
+      "B": 3,
+      "Os": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1268,
+    "formula": "K1Gd1O3",
+    "result": {
+      "K": 1,
+      "Gd": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1269,
+    "formula": "Tm1Ge1O3",
+    "result": {
+      "Tm": 3,
+      "Ge": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1270,
+    "formula": "K1Rb1O3",
+    "result": {
+      "K": 1,
+      "Rb": 1,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1271,
+    "formula": "K1Cd1F3",
+    "result": {
+      "K": 1,
+      "Cd": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1272,
+    "formula": "K1Er1O3",
+    "result": {
+      "K": 1,
+      "Er": 4,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1273,
+    "formula": "In1P1F3",
+    "result": {
+      "In": 1,
+      "P": 1,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1274,
+    "formula": "Np1B1O3",
+    "result": {
+      "Np": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1275,
+    "formula": "Li1Tc1O3",
+    "result": {
+      "Li": 1,
+      "Tc": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1276,
+    "formula": "Li1Pm1O3",
+    "result": {
+      "Li": 1,
+      "Pm": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1277,
+    "formula": "Ac1Ir1Sn3",
+    "result": {
+      "Ac": 3,
+      "Ir": 3,
+      "Sn": -1
+    }
+  },
+  {
+    "call_order": 1278,
+    "formula": "C1Hg1Pm3",
+    "result": {
+      "C": -4,
+      "Hg": 1,
+      "Pm": 2
+    }
+  },
+  {
+    "call_order": 1279,
+    "formula": "Tb1Te1O3",
+    "result": {
+      "Tb": 3,
+      "Te": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1280,
+    "formula": "K1Na1O3",
+    "result": {
+      "K": 1,
+      "Na": 1,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1281,
+    "formula": "Pm1Er1O3",
+    "result": {
+      "Pm": 3,
+      "Er": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1282,
+    "formula": "B1Pu1Rh3",
+    "result": {
+      "B": -3,
+      "Pu": 1,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1283,
+    "formula": "Ga1Te1O3",
+    "result": {
+      "Ga": 3,
+      "Te": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1284,
+    "formula": "U1Tc1O3",
+    "result": {
+      "U": 4,
+      "Tc": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1285,
+    "formula": "Tm1B1Rh3",
+    "result": {
+      "Tm": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1286,
+    "formula": "K1N1O3",
+    "result": {
+      "K": 1,
+      "N": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1287,
+    "formula": "Si1Hg1O3",
+    "result": {
+      "Si": 4,
+      "Hg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1288,
+    "formula": "Ac1Ge1Zn3",
+    "result": {
+      "Ac": -1,
+      "Ge": -4,
+      "Zn": 2
+    }
+  },
+  {
+    "call_order": 1289,
+    "formula": "K1Os1O3",
+    "result": {
+      "K": 1,
+      "Os": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1290,
+    "formula": "In1Bi1O3",
+    "result": {
+      "In": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1291,
+    "formula": "Tm1B1Pd3",
+    "result": {
+      "Tm": 2,
+      "B": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1292,
+    "formula": "Er1H1Rh3",
+    "result": {
+      "Er": -1,
+      "H": -1,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1293,
+    "formula": "Sr1Eu1O3",
+    "result": {
+      "Sr": 2,
+      "Eu": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1294,
+    "formula": "Pa1Be1O3",
+    "result": {
+      "Pa": 4,
+      "Be": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1295,
+    "formula": "Re1Te1O3",
+    "result": {
+      "Re": 4,
+      "Te": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1296,
+    "formula": "Sr1Dy1O3",
+    "result": {
+      "Sr": 2,
+      "Dy": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1297,
+    "formula": "Er1Tl1O3",
+    "result": {
+      "Er": 3,
+      "Tl": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1298,
+    "formula": "C1Hg1Tm3",
+    "result": {
+      "C": -4,
+      "Hg": 1,
+      "Tm": 2
+    }
+  },
+  {
+    "call_order": 1299,
+    "formula": "Cr1Tc1O3",
+    "result": {
+      "Cr": 3,
+      "Tc": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1300,
+    "formula": "K1Cd1O3",
+    "result": {
+      "K": 1,
+      "Cd": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1301,
+    "formula": "Ac1Pd1O3",
+    "result": {
+      "Ac": 3,
+      "Pd": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1302,
+    "formula": "B1In1Rh3",
+    "result": {
+      "B": -3,
+      "In": 1,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1303,
+    "formula": "Au1H1Pd3",
+    "result": {
+      "Au": -1,
+      "H": -1,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1304,
+    "formula": "Sn1Hg1O3",
+    "result": {
+      "Sn": 4,
+      "Hg": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1305,
+    "formula": "Ag1H1Pd3",
+    "result": {
+      "Ag": 1,
+      "H": -1,
+      "Pd": 0
+    }
+  },
+  {
+    "call_order": 1306,
+    "formula": "Sr1In1O3",
+    "result": {
+      "Sr": 2,
+      "In": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1307,
+    "formula": "K1Dy1O3",
+    "result": {
+      "K": 1,
+      "Dy": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1308,
+    "formula": "K1U1O3",
+    "result": {
+      "K": 1,
+      "U": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1309,
+    "formula": "H1Pb1I3",
+    "result": {
+      "H": 1,
+      "Pb": 2,
+      "I": -1
+    }
+  },
+  {
+    "call_order": 1310,
+    "formula": "K1In1O3",
+    "result": {
+      "K": 1,
+      "In": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1311,
+    "formula": "Ac1V1O3",
+    "result": {
+      "Ac": 3,
+      "V": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1312,
+    "formula": "Ag1Cl1O3",
+    "result": {
+      "Ag": 1,
+      "Cl": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1313,
+    "formula": "K1Hg1F3",
+    "result": {
+      "K": 1,
+      "Hg": 2,
+      "F": -1
+    }
+  },
+  {
+    "call_order": 1314,
+    "formula": "C1In1Pa3",
+    "result": {
+      "C": -4,
+      "In": 1,
+      "Pa": 2
+    }
+  },
+  {
+    "call_order": 1315,
+    "formula": "Pm1Eu1O3",
+    "result": {
+      "Pm": 3,
+      "Eu": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1316,
+    "formula": "Sr1As1O3",
+    "result": {
+      "Sr": 2,
+      "As": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1317,
+    "formula": "K1As1O3",
+    "result": {
+      "K": 1,
+      "As": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1318,
+    "formula": "K1Ti1O3",
+    "result": {
+      "K": 1,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1319,
+    "formula": "Pm1In1O3",
+    "result": {
+      "Pm": 3,
+      "In": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1320,
+    "formula": "K1Ho1O3",
+    "result": {
+      "K": 1,
+      "Ho": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1321,
+    "formula": "Pa1Ag1O3",
+    "result": {
+      "Pa": 5,
+      "Ag": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1322,
+    "formula": "K1Lu1O3",
+    "result": {
+      "K": 1,
+      "Lu": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1323,
+    "formula": "Ac1Cu1In3",
+    "result": {
+      "Ac": -1,
+      "Cu": 1,
+      "In": 1
+    }
+  },
+  {
+    "call_order": 1324,
+    "formula": "B1Pa1Ru3",
+    "result": {
+      "B": -3,
+      "Pa": 1,
+      "Ru": 1
+    }
+  },
+  {
+    "call_order": 1325,
+    "formula": "K1Re1O3",
+    "result": {
+      "K": 1,
+      "Re": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1326,
+    "formula": "Np1Os1O3",
+    "result": {
+      "Np": 3,
+      "Os": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1327,
+    "formula": "Sr1Ho1O3",
+    "result": {
+      "Sr": 2,
+      "Ho": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1328,
+    "formula": "Ac1Ga1Pt3",
+    "result": {
+      "Ac": -3,
+      "Ga": 3,
+      "Pt": 0
+    }
+  },
+  {
+    "call_order": 1329,
+    "formula": "V1Pb1O3",
+    "result": {
+      "V": 4,
+      "Pb": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1330,
+    "formula": "B1Te1O3",
+    "result": {
+      "B": 3,
+      "Te": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1331,
+    "formula": "Ac1Ga1O3",
+    "result": {
+      "Ac": 3,
+      "Ga": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1332,
+    "formula": "Sr1Re1O3",
+    "result": {
+      "Sr": 2,
+      "Re": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1333,
+    "formula": "Cs1Ac1O3",
+    "result": {
+      "Cs": 1,
+      "Ac": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1334,
+    "formula": "Li1Ac1O3",
+    "result": {
+      "Li": 1,
+      "Ac": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1335,
+    "formula": "Ac1Ag1Ga3",
+    "result": {
+      "Ac": -3,
+      "Ag": 1,
+      "Ga": 1
+    }
+  },
+  {
+    "call_order": 1336,
+    "formula": "K1Tb1O3",
+    "result": {
+      "K": 1,
+      "Tb": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1337,
+    "formula": "Pu1In1O3",
+    "result": {
+      "Pu": 5,
+      "In": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1338,
+    "formula": "Pm1Ti1O3",
+    "result": {
+      "Pm": 3,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1339,
+    "formula": "K1Pu1O3",
+    "result": {
+      "K": 1,
+      "Pu": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1340,
+    "formula": "B1Pa1Pt3",
+    "result": {
+      "B": -3,
+      "Pa": -3,
+      "Pt": 2
+    }
+  },
+  {
+    "call_order": 1341,
+    "formula": "Ac1Au1Ga3",
+    "result": {
+      "Ac": -3,
+      "Au": 1,
+      "Ga": 1
+    }
+  },
+  {
+    "call_order": 1342,
+    "formula": "In1Os1O3",
+    "result": {
+      "In": 1,
+      "Os": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1343,
+    "formula": "K1Tl1O3",
+    "result": {
+      "K": 1,
+      "Tl": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1344,
+    "formula": "Ge1Te1O3",
+    "result": {
+      "Ge": 4,
+      "Te": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1345,
+    "formula": "V1Bi1O3",
+    "result": {
+      "V": 3,
+      "Bi": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1346,
+    "formula": "Pa1B1O3",
+    "result": {
+      "Pa": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1347,
+    "formula": "Ag1Br1O3",
+    "result": {
+      "Ag": 1,
+      "Br": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1348,
+    "formula": "K1Te1O3",
+    "result": {
+      "K": 1,
+      "Te": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1349,
+    "formula": "Ac1B1Rh3",
+    "result": {
+      "Ac": 1,
+      "B": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1350,
+    "formula": "Ac1B1Pt3",
+    "result": {
+      "Ac": -3,
+      "B": -3,
+      "Pt": 2
+    }
+  },
+  {
+    "call_order": 1351,
+    "formula": "K1Cl1O3",
+    "result": {
+      "K": 1,
+      "Cl": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1352,
+    "formula": "Sr1Pu1O3",
+    "result": {
+      "Sr": 2,
+      "Pu": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1353,
+    "formula": "In1As1O3",
+    "result": {
+      "In": 3,
+      "As": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1354,
+    "formula": "Pu1Ti1O3",
+    "result": {
+      "Pu": 3,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1355,
+    "formula": "Ac1B1O3",
+    "result": {
+      "Ac": 3,
+      "B": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1356,
+    "formula": "Hg1O1Pm3",
+    "result": {
+      "Hg": 2,
+      "O": -2,
+      "Pm": 1
+    }
+  },
+  {
+    "call_order": 1357,
+    "formula": "Sr1Tl1O3",
+    "result": {
+      "Sr": 2,
+      "Tl": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1358,
+    "formula": "K1Tm1O3",
+    "result": {
+      "K": 1,
+      "Tm": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1359,
+    "formula": "K1Np1O3",
+    "result": {
+      "K": 1,
+      "Np": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1360,
+    "formula": "Np1Ti1O3",
+    "result": {
+      "Np": 3,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1361,
+    "formula": "K1I1O3",
+    "result": {
+      "K": 1,
+      "I": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1362,
+    "formula": "K1Pa1O3",
+    "result": {
+      "K": 1,
+      "Pa": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1363,
+    "formula": "K1Br1O3",
+    "result": {
+      "K": 1,
+      "Br": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1364,
+    "formula": "Np1Hg1O3",
+    "result": {
+      "Np": 4,
+      "Hg": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1365,
+    "formula": "V1Os1O3",
+    "result": {
+      "V": 3,
+      "Os": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1366,
+    "formula": "Pa1Os1O3",
+    "result": {
+      "Pa": 3,
+      "Os": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1367,
+    "formula": "H1Pa1Rh3",
+    "result": {
+      "H": -1,
+      "Pa": -3,
+      "Rh": 1
+    }
+  },
+  {
+    "call_order": 1368,
+    "formula": "Sr1Hg1O3",
+    "result": {
+      "Sr": 2,
+      "Hg": 2,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1369,
+    "formula": "Ac1Ag1In3",
+    "result": {
+      "Ac": -2,
+      "Ag": 1,
+      "In": 1
+    }
+  },
+  {
+    "call_order": 1370,
+    "formula": "V1Cd1O3",
+    "result": {
+      "V": 4,
+      "Cd": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1371,
+    "formula": "Ac1As1Pd3",
+    "result": {
+      "Ac": -2,
+      "As": -3,
+      "Pd": 1
+    }
+  },
+  {
+    "call_order": 1372,
+    "formula": "Ac1Au1In3",
+    "result": {
+      "Ac": -4,
+      "Au": 1,
+      "In": 1
+    }
+  },
+  {
+    "call_order": 1373,
+    "formula": "N1Cl1O3",
+    "result": {
+      "N": 3,
+      "Cl": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1374,
+    "formula": "K1Tc1O3",
+    "result": {
+      "K": 1,
+      "Tc": 5,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1375,
+    "formula": "Sr1Tm1O3",
+    "result": {
+      "Sr": 2,
+      "Tm": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1376,
+    "formula": "I1Cl1O3",
+    "result": {
+      "I": 3,
+      "Cl": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1377,
+    "formula": "Pa1Tl1O3",
+    "result": {
+      "Pa": 5,
+      "Tl": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1378,
+    "formula": "V1Te1O3",
+    "result": {
+      "V": 4,
+      "Te": 2,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1379,
+    "formula": "Np1Tc1O3",
+    "result": {
+      "Np": 3,
+      "Tc": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1380,
+    "formula": "V1Hg1O3",
+    "result": {
+      "V": 5,
+      "Hg": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1381,
+    "formula": "Pa1Hg1O3",
+    "result": {
+      "Pa": 5,
+      "Hg": 1,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1382,
+    "formula": "K1Ac1O3",
+    "result": {
+      "K": 1,
+      "Ac": 3,
+      "O": -1
+    }
+  },
+  {
+    "call_order": 1383,
+    "formula": "Sr1Tc1O3",
+    "result": {
+      "Sr": 2,
+      "Tc": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1384,
+    "formula": "Ac1Ti1O3",
+    "result": {
+      "Ac": 3,
+      "Ti": 3,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1385,
+    "formula": "SrTiO3",
+    "result": {
+      "Sr": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1386,
+    "formula": "Ba1Ti1O3",
+    "result": {
+      "Ba": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1387,
+    "formula": "SrTiO3",
+    "result": {
+      "Sr": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1388,
+    "formula": "Ba1Ti1O3",
+    "result": {
+      "Ba": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1389,
+    "formula": "SrTiO3",
+    "result": {
+      "Sr": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1390,
+    "formula": "Ba1Ti1O3",
+    "result": {
+      "Ba": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1391,
+    "formula": "SrTiO3",
+    "result": {
+      "Sr": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1392,
+    "formula": "Ba1Ti1O3",
+    "result": {
+      "Ba": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1393,
+    "formula": "SrTiO3",
+    "result": {
+      "Sr": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1394,
+    "formula": "Ba1Ti1O3",
+    "result": {
+      "Ba": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1395,
+    "formula": "SrTiO3",
+    "result": {
+      "Sr": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1396,
+    "formula": "Ba1Ti1O3",
+    "result": {
+      "Ba": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1397,
+    "formula": "SrTiO3",
+    "result": {
+      "Sr": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1398,
+    "formula": "Ba1Ti1O3",
+    "result": {
+      "Ba": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1399,
+    "formula": "SrTiO3",
+    "result": {
+      "Sr": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  },
+  {
+    "call_order": 1400,
+    "formula": "Ba1Ti1O3",
+    "result": {
+      "Ba": 2,
+      "Ti": 4,
+      "O": -2
+    }
+  }
+]

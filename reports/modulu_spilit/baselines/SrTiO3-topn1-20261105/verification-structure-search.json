@@ -1,0 +1,169 @@
+{
+  "python": "/home/taokuijun/.Structure-search/bin/python",
+  "python_version": "3.12.9 (main, Mar 17 2025, 21:01:58) [Clang 20.1.0 ]",
+  "packages": {
+    "pymatgen": "2025.10.7",
+    "numpy": "2.4.4"
+  },
+  "manifest_sha256": "51fa583533ae525155c60f04c33cf3d5a1d6b9cddab11efbf87f7b5008567083",
+  "provenance_sha256": "e7ad36d24ff00634d2bea9a98b61804707f2b081d68b187fcfed9994cc5eb264",
+  "candidate_count": 8,
+  "captured_artifact_hashes_match": true,
+  "capture_script_hash_matches": true,
+  "candidates": [
+    {
+      "candidate_id": "0001_mp-504715",
+      "checks": {
+        "cif_hash": true,
+        "sidecar_matches_manifest": true,
+        "composition": true,
+        "finite": true,
+        "positive_volume": true,
+        "ordered": true,
+        "minimum_distance_0_5_A": true,
+        "lattice_matches_capture": true,
+        "coordinates_match_capture": true,
+        "species_match_capture": true,
+        "independent_template_species_mapping": true,
+        "independent_template_lattice": true,
+        "independent_template_coordinates": true
+      },
+      "all_passed": true
+    },
+    {
+      "candidate_id": "0002_mp-5986",
+      "checks": {
+        "cif_hash": true,
+        "sidecar_matches_manifest": true,
+        "composition": true,
+        "finite": true,
+        "positive_volume": true,
+        "ordered": true,
+        "minimum_distance_0_5_A": true,
+        "lattice_matches_capture": true,
+        "coordinates_match_capture": true,
+        "species_match_capture": true,
+        "independent_template_species_mapping": true,
+        "independent_template_lattice": true,
+        "independent_template_coordinates": true
+      },
+      "all_passed": true
+    },
+    {
+      "candidate_id": "0003_mp-644497",
+      "checks": {
+        "cif_hash": true,
+        "sidecar_matches_manifest": true,
+        "composition": true,
+        "finite": true,
+        "positive_volume": true,
+        "ordered": true,
+        "minimum_distance_0_5_A": true,
+        "lattice_matches_capture": true,
+        "coordinates_match_capture": true,
+        "species_match_capture": true,
+        "independent_template_species_mapping": true,
+        "independent_template_lattice": true,
+        "independent_template_coordinates": true
+      },
+      "all_passed": true
+    },
+    {
+      "candidate_id": "0004_mp-19990",
+      "checks": {
+        "cif_hash": true,
+        "sidecar_matches_manifest": true,
+        "composition": true,
+        "finite": true,
+        "positive_volume": true,
+        "ordered": true,
+        "minimum_distance_0_5_A": true,
+        "lattice_matches_capture": true,
+        "coordinates_match_capture": true,
+        "species_match_capture": true,
+        "independent_template_species_mapping": true,
+        "independent_template_lattice": true,
+        "independent_template_coordinates": true
+      },
+      "all_passed": true
+    },
+    {
+      "candidate_id": "0005_mp-5777",
+      "checks": {
+        "cif_hash": true,
+        "sidecar_matches_manifest": true,
+        "composition": true,
+        "finite": true,
+        "positive_volume": true,
+        "ordered": true,
+        "minimum_distance_0_5_A": true,
+        "lattice_matches_capture": true,
+        "coordinates_match_capture": true,
+        "species_match_capture": true,
+        "independent_template_species_mapping": true,
+        "independent_template_lattice": true,
+        "independent_template_coordinates": true
+      },
+      "all_passed": true
+    },
+    {
+      "candidate_id": "0006_mp-1076932",
+      "checks": {
+        "cif_hash": true,
+        "sidecar_matches_manifest": true,
+        "composition": true,
+        "finite": true,
+        "positive_volume": true,
+        "ordered": true,
+        "minimum_distance_0_5_A": true,
+        "lattice_matches_capture": true,
+        "coordinates_match_capture": true,
+        "species_match_capture": true,
+        "independent_template_species_mapping": true,
+        "independent_template_lattice": true,
+        "independent_template_coordinates": true
+      },
+      "all_passed": true
+    },
+    {
+      "candidate_id": "0007_mp-5020",
+      "checks": {
+        "cif_hash": true,
+        "sidecar_matches_manifest": true,
+        "composition": true,
+        "finite": true,
+        "positive_volume": true,
+        "ordered": true,
+        "minimum_distance_0_5_A": true,
+        "lattice_matches_capture": true,
+        "coordinates_match_capture": true,
+        "species_match_capture": true,
+        "independent_template_species_mapping": true,
+        "independent_template_lattice": true,
+        "independent_template_coordinates": true
+      },
+      "all_passed": true
+    },
+    {
+      "candidate_id": "0008_mp-995191",
+      "checks": {
+        "cif_hash": true,
+        "sidecar_matches_manifest": true,
+        "composition": true,
+        "finite": true,
+        "positive_volume": true,
+        "ordered": true,
+        "minimum_distance_0_5_A": true,
+        "lattice_matches_capture": true,
+        "coordinates_match_capture": true,
+        "species_match_capture": true,
+        "independent_template_species_mapping": true,
+        "independent_template_lattice": true,
+        "independent_template_coordinates": true
+      },
+      "all_passed": true
+    }
+  ],
+  "all_passed": true,
+  "limitation": "Only structure reading, geometry/species and artifact integrity checked in project environment; no BERTOS inference."
+}

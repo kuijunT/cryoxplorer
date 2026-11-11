@@ -32,8 +32,10 @@ CLI run / resume
 | `ap.py` | 公共 AP 命令、实时日志、有界进程、超时/发散/环境失败、批次观测 |
 | `records.py` | 输入/输出哈希、严格 RES 校验、一次提交、进度重建与缓存 |
 | `execution.py` | 本地 formula 进程池、不重叠逻辑 CPU 槽位、取消与清理 |
-| `progress.py` | 本地执行与只读 status --watch 共用的两条进度条、轮播、限频普通摘要 |
-| `generation/registry.py`、`airss.py` | 延迟算法选择及 AIRSS seed 准备；不包含调度 |
+| `progress.py` | 本地执行与只读 status --watch 共用的进度条、活动 Spinner、轮播与限频摘要 |
+| `generation/registry.py`、`airss.py`、`tcsp/preparation.py` | 延迟选择 seed / candidates 准备；不包含调度 |
+| `config/generators.py`、`config/*.yaml` | Generator 专属 YAML 默认值、解析和校验；拒绝公共参数 |
+| `generation/worker.py`、`frozen.py` | 有界准备子进程及一次原子 CELL 快照；复用原 formula 循环 |
 | `relaxation/config.py` | Symmetrix/ASE/torch-sim 配置、能力参数和线程环境 |
 | `slurm/{scheduler,execution,status}.py` | array 提交、调度查询与观测；不判断候选是否收敛 |
 | `inputs.py`、`datasets/*` | 输入去重、来源快照；共享 schema 中唯一的 formula 规范化规则 |
@@ -42,6 +44,108 @@ CLI run / resume
 
 没有通用 DAG、消息队列、插件管理框架或新的空占位包。新增算法只能提供实际需要的 generator 实现；
 不能为了兼容旧调用重新引入 backend adapter、阶段 worker 和第二套执行路径。
+
+### 按实际执行机制展示进度（2026-11-08）
+
+复用 `progress.py` 的 Rich Live/Progress，AIRSS 显示已知尝试预算和独立生成/收敛结果；
+TCSP 未冻结前只显示准备 Spinner、formula、topn、阶段用时，冻结后按实际保留数量显示提交/弛豫处理。
+Replay 使用已知冻结库大小；并行公式尚有未知总数时隐藏累计结构百分比。首批新结果前不显示零速度。
+
+Workflow 在准备、校验冻结候选、提交和 AP 批次开始时，将可选 `activity`（name、started_at、batch_size）
+写入 progress.json。新增活动快照只更新缓存，不发布 summary，不进入候选记录、配置哈希或停止/恢复判断；
+终态清除活动。旧 worker 未上报活动时显示“阶段信息未上报”，不猜测内部进度。
+本地观察保留 worker 已报告的 STOPPED；Slurm 的可选 display_status 只用于渲染，原 status 仍保护重复提交。
+无心跳线程、新状态机或新的生成/弛豫调用；权威候选记录、调度逻辑和执行机制保持不变。
+
+### TCSP 独立核心提取（2026-11-05，3.2）
+
+2026-11-08 的局部修复：元素映射改为在已解析 Structure 副本上同时替换物种，不再顺序替换 CIF 文本。
+模板级/映射级失败通过 `candidate_errors` 和日志显式记录；部分成功的错误清单随已有 prepared.json 原子冻结并
+参与准备哈希，全部无有效候选则准备失败。未增加执行路径或状态机，不改变检索、BERTOS、映射排序及评分。
+
+`generation/tcsp` 提供只读外部资源配置和 `TCSPGenerator.generate`，返回未弛豫 Structure、来源元数据及检索/氧化态序列。
+保留 TCSP 正常价态路径与已知首行跳过；错误回退、错误组成和无效结构明确拒绝。模型按对象延迟加载并复用；
+不包含 CHGNet、子进程、临时 CSV、发布或调度，不注册到 registry，不改变 AIRSS/Workflow/CLI/AP。
+TCSP MIT 改编保留声明；推理通过官方 Transformers API 新实现，不导入/复制 GPLv3 BERTOS 脚本，资源不随包分发。
+初次 3.2 先复用 `.TCSP` 环境验证；随后在 `.Structure-search` 建立 4.57.6 兼容基并升级至 5.22.1，
+两版真实 8 候选、完整 1,400 次编码/预测均与原版一致。新推理用显式 vocab 字典保留原词表空格和 token ID，
+避免新版文件解析归一化改变模型输入；所有科学计算库保持原版本。本阶段不是 CELL/replay 集成，详见 `reports/modulu_spilit/tcsp-integration-analysis.md`。
+
+### TCSP CELL 导出与 replay（2026-11-05，3.3）
+
+`tcsp.export_candidates` 将现有生成结果写为普通 formula/generation/candidate_0001.cell 等，
+默认只导出 CELL；可选 JSON 不改变 CELL，不被 Workflow 读取。离线 ASE IO 写后验证几何，输出目录独占创建。
+直接复用 input_candidates、原批次/停止/恢复/AP relax/records 提交，无 library.json、metadata 冻结或新状态管理。
+此前强制来源清单设计已撤回；生成算法、BERTOS、依赖、registry、Workflow、AP、CLI、AIRSS 均不变。
+真实 8 候选完成 Mock replay，ASE/MACE 的一次两步真实调用产出 NONCONVERGED RES；Symmetrix 超时仍待独立定位。
+本节记录 3.3 当时的边界；后续阶段 4 已实施，见下节及总报告第 15 节。
+
+### TCSP 候选命名（2026-11-08）
+
+TCSP 新导出使用 `<规范化化学式>-<YYMMDD-HHMMSS>-<导出序号>-<uuid6>.cell`，例如
+`DyCu-261108-103015-0001-a1b2c3.cell`。化学式复用 datasets 的规范化规则，时间戳与 UUID 格式参考 AIRSS；
+仅使用标准库，不增加 AIRSSpy Python 依赖。一次导出共用时间戳，序号宽度至少四位、按整批数量扩展，
+使同一 formula 的文件字典序保持 TCSP 原始候选顺序。该序号不是 Workflow attempt。
+
+名字只在 `tcsp/export.py` 生成一次，CELL 与可选 sidecar 的 `cell_file` 共用；结构序列化保持原样。
+准备清单冻结路径、顺序和哈希后，现有 replay/AP/records/评估继续原样传递 stem，不再重命名。
+旧 `candidate_0001.cell` 清单和已提交记录仍按原名读取、恢复；不批量重命名、不重写历史哈希，
+也不在已有生产候选目录追加新命名文件。冻结前未完成的准备仍按既有规则重试；完成冻结后恢复不重新命名。
+目录独占创建、文件排他写入、发布意图和拒绝覆盖机制保持原样，未新增命名开关或记录 schema。
+
+### 公共执行接口与算法数量语义（2026-11-07，当前）
+
+新 run.spec 仅保存 num_structures、chunk_size、candidate_timeout、max_running_time 等实际执行参数，
+不再写入 max_attempts、target_successes、time_budget_seconds。AIRSS 的缺省数量在预检中解析为 1；
+TCSP/replay 缺省无额外上限。显式 TCSP 数量在原生算法返回后、导出前截取前 N 项，
+prepared.json 冻结的 CELL、消费顺序、进度 candidate_count 和结果记录保持一致。
+CLI --topn 默认 10，仅适用于直接 TCSP，冻结在有效 generator_config 中，不从 YAML 读取。
+
+资源配置：AIRSS seed_cell 进入 YAML，可被 --seed-cell 覆盖；TCSP 五类资源路径相对 resource_root 解析，
+集中在 config.generators.tcsp_resource_paths 校验。原核心、BERTOS、替换、CELL IO 和 records 提交算法不改。
+TCSP 纯生成不需要 AP，AP launcher/hash 可为空；所有纯生成均不检查弛豫模型、不准备 Symmetrix 缓存。
+CPU 线程与原 local/Slurm worker/进程组清理保持不变。时间参数仅改名 --max_running_time，预算语义不变。
+
+候选准备完成即将实际 candidate_count 写入可重建进度缓存，进度条从未知/上限更新为实际有限数量。
+Slurm 跳过完成任务前校验真实提交记录和冻结输入数量，不信任可选 metadata 或缓存宣称的完成数。
+历史 schema-2 spec 的数量/时间字段及显式成功目标仅在恢复时读取，继续使用原配置和未截断的历史冻结库；
+不改写旧 run.json、不重新调用生成算法，没有另建执行框架或旧 API 分派。
+后续各小节中先前的默认数量与 CLI 记录为历史演化背景，以本节及集成报告第 16 节为准。
+
+### 新运行统一固定数量（2026-11-07）
+
+公共 CLI 删除 --target-successes、--max-attempts，只使用 --num-structures，默认每个 formula 处理 1 个。
+RunOptions 缺省同步为 target_successes=None、max_attempts=1；chunk-size 不变。
+内部字段和已有成功目标判断保留用于历史冻结运行及显式 Python 调用，旧运行 resume 不重解释或改写参数。
+新任务完成次数预算即 DONE，不会为追求收敛数量补算；converged 计数仍独立记录。
+TCSP 核心仍准备其完整有限候选集，默认只消费一个，不改变模板选择或生成算法。
+
+### CLI 数量选项更名（2026-11-07）
+
+固定数量入口从 --stop-after-attempts 更名为 --num-structures，chunk-size 不变。
+仅改变 CLI 名称：仍映射到既有 RunOptions.max_attempts，并关闭隐式成功目标。
+不改变生成/批次/停止/失败计数、有限候选耗尽和结果提交规则；run.json 内部字段不迁移，resume 不受影响。
+
+### 统一 Generator 准备（2026-11-06，阶段 4）
+
+CLI 默认仍为 AIRSS；按 --generator 自动读取包内 src/cryoxplorer/config/同名.yaml，--generator-config 可换路径。
+公共运行/弛豫参数不进 YAML。使用 PyYAML safe_load 读取包内默认配置或自定义 YAML；
+有效配置仍冻结在 run.json，resume 不读取可变外部配置。YAML 随包分发；运行和结果 JSON 格式不变。
+registry 返回简单字典 kind=seed / candidates：AIRSS 仍准备 seed，由 AP search/buildcell 真正生成；
+TCSP 只调用原核心与 export_candidates，冻结全部 CELL，再复用原 replay 批次和 AP relax。
+保存用户原始 formula 用于 TCSP 检索；标准化 formula 仅作为任务键，冲突的不同原式明确拒绝合并。
+
+有界准备 child 由同一 formula worker 调用 ap.execute 的已有进程监控；使用公共 candidate_timeout 和总时间预算，
+沿用进程组终止、SIGTERM、CPU 分配及日志。没有第二套调度器或阶段执行循环。
+控制目录 FORMULA/.preparing 写完 prepared.json 后原子改名 .prepared；成功快照恢复时不重生成，
+未提交的中断准备可重试。该文件是 CELL 顺序/内容哈希、资源哈希及运行归属的内部检查点，
+不要求外部 library.json，也不读取可选模板/评分 JSON。已有提交与快照不符或快照丢失时拒绝重生成。
+
+原 replay 原样消费外部 CELL。有限 generate-only 直接用原 GENERATED 提交，不运行 AP；
+普通模式以原批次提交 RES。有限库耗尽时有成功目标则 STOPPED，无目标则 DONE/inputs_exhausted；
+不循环候选，也不把 topn 当作尝试预算。公开目录仍按原 records 的 intent/终态提交规则发布。
+可选 sidecar 留在 .prepared/candidates，不进入 records；records 只附加 preparation_hash 关联必要科学输入快照。
+不更改 TCSP 核心、BERTOS、CELL 转换、依赖或 AIRSS 科学生成行为。完整实测见总报告第 15 节。
 
 ### 离线匹配的阶段选择（2026-11-03）
 
@@ -94,7 +198,7 @@ AIRSS 复用原生 `ap run search --nmax B --code ml`；nmax 是尝试数，成�
 ### 文件与资源
 
 ```text
-<output>/<formula>/{<formula>.cell,generation/<native>.cell,generation-orig/<native>-orig.cell}
+<output>/<formula>/{<formula>.cell,generation/<native>.cell}
 <output>/<formula>/relax/<backend>/<run_id>/{<native>.res,fail/,ap.log,run.json,summary.json,packed.res}
 <control>/{run.json,inputs/,<formula>/{records/a<attempt>.json,progress.json,worker.log,.work/}}
 ```
@@ -103,7 +207,7 @@ AIRSS 复用原生 `ap run search --nmax B --code ml`；nmax 是尝试数，成�
 `--output-dir` 是结构根目录，`--run-dir` 是控制目录；两者同时支持本地和 Slurm，记录固定输出位置与 run_id。
 只生成时没有 relax 目录。成功输出平铺于所选 backend/run_id，非收敛/无效结果及输入进入 fail；
 summary 的 goal_reached 不把预算耗尽当成目标达成。packed.res 在停止/完成时从已提交成功记录重建，非每候选重写。
-原始输入同时保留 generation 与 generation-orig；extxyz/轨迹显式开启。不恢复阶段 worker、plan 或 shard/chunk 发布。
+新任务只在 generation 保存唯一初始输入；extxyz/轨迹显式开启。不恢复阶段 worker、plan 或 shard/chunk 发布。
 控制/候选 schema 升至 2；旧 schema-1 由显式离线脚本复制为只读副本，主循环不增加旧格式分派。
 迁移恢复 native_id、RES TITL 和路径/哈希，不重新计算；生产 L3_1000 不变。
 Symmetrix 模型转换缓存默认位于 run/.cache/models；2026-10-31 修正 NFS 回归后，JIT 缓存默认位于
@@ -153,3 +257,26 @@ RSS 为轮询采样值，不能当作精确峰值；中断前尚未提交候选�
 | generation 边界收敛 | 以 `GenerationBackend` Protocol 定义最小接口，AIRSS 实现移入独立 `airss.py`，入口统一经 backend factory 选择，CLI、Slurm 和 relaxation 共享候选扫描 | 保留原 API/CLI/目录布局，消除四套扫描规则和 Slurm 对 generation CLI 的业务依赖；未引入可变 registry/service |
 | generation 外围解耦 | `cryox generate` 只向所选 backend 传递专属参数；Slurm plan 固化 `generation_config`，worker 从 plan 经统一 factory 构造 backend | AIRSS 默认值和旧 plan 保持兼容；新增 backend 不再需要修改 worker，提交时也不能切换 plan 已冻结的生成方法 |
 | CryoXplorer 命名迁移 | 发行名和 Python 包名统一为 `cryoxplorer`，公共 CLI 收敛为 `cryox` 子命令 | 旧包名与六个旧 CLI 不再注册；业务模块和数据布局保持不变 |
+
+### 2026-11-09：新任务单份初始结构（schema 3）
+
+统一提交层只发布 generation/<native>.cell，记录 input_path/input_sha256；取消公开 original 字段和双副本校验。
+AIRSS 内部 *-orig.cell 发现、TCSP 冻结准备、发布锁/intent/原子提交和新任务中断恢复保持不变。
+run/candidate 共用 SCHEMA=3，主执行和分析入口拒绝旧版本；上述 schema-2 导入说明仅为历史设计记录。
+不提供兼容分派或历史迁移，不修改历史结构、记录和报告。新任务使用新控制目录及输出根；
+新任务间显式冻结重放仍可按原有哈希规则复用输入。独立分析校验器和未来报告模板同步新合同。
+
+### 2026-11-09：Symmetrix执行后端固定为配置要求的CPU
+
+设备选择由RelaxationConfig集中控制：Symmetrix子进程显式SYMMETRIX_BACKEND=cpu，覆盖父环境auto/CUDA；AIRSS与TCSP共享此规则。现有device=cpu纳入冻结配置哈希，无新schema或Workflow阶段。ap_start记录请求后端，不能据此冒充实际native加载证明；真实CPU单点由selected_backend核对。torch_sim设备/批处理保持原规则。
+
+### 2026-11-09：Symmetrix按device路由CPU/CUDA（取代同日固定CPU策略）
+
+RelaxationConfig支持Symmetrix的cpu/cuda：CPU明确映射cpu；CUDA延迟调用Symmetrix现有backend_loader.select_backend，验证返回cuda后将具体selector传给AP子进程。无兼容GPU或选择不明确时报错，禁止退回CPU。不加载native扩展进行选择，不新增CLI原生selector参数。环境请求优先于父环境，进程日志记录具体selector。纯生成和准备子进程不解析GPU；执行器复用uses_cuda的本地单worker、Slurm GPU资源门槛。Symmetrix暂不支持cuda:N，torch_sim不变。
+
+### 2026-11-11：CryoXplorer开发目录切换
+
+新工作树位于/home/taokuijun/cryoxplorer，保留同名Python包和cryox入口，主程序/算法模块不改名、不改逻辑。
+原airss-benchmark实验目录原位保留；只复制当前代码、必要静态模型/离线参考及测试基线，不搬迁运行记录。
+Shell脚本按自身位置定位项目根，L5/L8重放读取原真实候选目录，结果和控制目录使用新根，避免改写历史数据。
+GitHub远程改名必须以实际远端操作结果为准；仓库无法访问时保留原origin，不伪装已完成。

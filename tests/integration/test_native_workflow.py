@@ -24,7 +24,7 @@ def test_native_search_preserves_initial_candidate_and_convergence_metadata(tmp_
     seed = tmp_path / "seed.cell"
     seed.write_text("#VARVOL=20\n#MINSEP=1.5\n#NFORM=1\n#SYMMOPS=1\n")
     root = prepare_run(tmp_path / "run", get_relaxation_config(max_iterations=2, keep=True),
-                       RunOptions(target_successes=None, max_attempts=2, candidate_timeout=90),
+                       RunOptions(num_structures=2, candidate_timeout=90),
                        formulas=["Si"], seed_cell=seed, ap_executable=executable, output_dir=tmp_path / "structures")
     execute_local(root)
     records = candidate_records(root / "Si")

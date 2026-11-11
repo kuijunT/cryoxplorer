@@ -1,5 +1,8 @@
 # CryoXplorer
 
+当前开发目录：`/home/taokuijun/cryoxplorer`。Python 包名仍为 `cryoxplorer`，命令仍为 `cryox`。
+原 `/home/taokuijun/airss-benchmark` 保留历史实验及报告，新任务使用新目录；不要批量改写旧记录中的路径。
+
 CryoXplorer 提供晶体结构 benchmark 构建、AIRSS 候选生成、结构弛豫、低能筛选、参考结构匹配和 Slurm
 任务管理。安装后统一使用 `cryox` 命令：
 
@@ -84,16 +87,25 @@ python scripts/download_mp_references.py \
 ## 统一 Workflow（0.2）
 
 主任务是一个 formula 的“生成后立即弛豫”循环。只有完整、数值有效且明确标记收敛的结果才使成功数增加。
-达到成功目标后释放资源；达到尝试或时间预算但未达目标时标记 STOPPED，不能误报成功。
+新运行按固定数量执行，数量预算完成标记 DONE，时间限制或取消可提前停止；DONE 不代表结构已收敛。
+历史运行恢复时仍遵循原冻结的停止条件。
 DFT、训练和迭代生成的新接口不在本次实现范围内。
+
+`--num-structures N` 对 AIRSS 表示生成尝试次数，默认 1，失败也计数；
+对 TCSP 表示按原有顺序最多保留 N 个候选，未指定则保留全部。TCSP 先完成原生生成，再截取、导出和冻结；
+`--chunk-size` 仍只控制每批数量。旧选项 `--stop-after-attempts` 已更名，不再接受。
 
 ```bash
 source /home/taokuijun/.Structure-search/bin/activate
 
-# 新搜索：最多尝试 10000 个候选，取得 500 个收敛结果后停止。
+# 新搜索：每个 formula 处理 1000 个候选，分别记录是否收敛。
 cryox run --csv dataset.csv --output-dir data/csp_csv/search-001 --run-dir runs/search-001 \
-  --seed-cell ref_seed.cell --target-successes 500 --max-attempts 10000 \
+  --seed-cell ref_seed.cell --num-structures 1000 \
   --workers 20 --omp-threads 1 --chunk-size 1
+
+# TCSP：默认 topn=10、保留所有原生候选；只有需要截取时才传 --num-structures。
+cryox run --generator tcsp --formula SrTiO3 --topn 1 --generate-only \
+  --run-dir runs/tcsp-example --output-dir data/tcsp-example
 
 # 同一运行可以在本地或 Slurm 恢复；计算参数不会被静默更改。
 cryox resume runs/search-001 --workers 20
@@ -101,10 +113,10 @@ cryox status runs/search-001 --json
 
 # 冻结候选重放：同一内核，固定尝试预算，适用于公平比较。
 cryox run --formula Si --input-candidates data/csp_csv/L1_1000 \
-  --output-dir data/csp_csv/L1_1000 --run-dir runs/replay-001 --stop-after-attempts 1000 --workers 1
+  --output-dir data/csp_csv/L1_1000 --run-dir runs/replay-001 --num-structures 1000 --workers 1
 
 # 以固定尝试预算生成候选，仍使用同一个 worker。
-cryox run --formula Si --generate-only --stop-after-attempts 1000 \
+cryox run --formula Si --generate-only --num-structures 1000 \
   --seed-cell ref_seed.cell --output-dir data/csp_csv/candidates-001 --run-dir runs/candidates-001
 
 # Slurm：先预览，实际提交时去掉 --dry-run。
@@ -112,8 +124,13 @@ cryox resume runs/search-001 --executor slurm --workers 20 \
   --partition compute --cpus-per-task 1 --mem 4G --dry-run
 ```
 
-默认使用 Symmetrix、FIRE、fmax=0.1、200 步、0.001 GPa。`--model` 可指定本地模型；
+有弛豫的运行默认使用 Symmetrix、FIRE、fmax=0.1、200 步、0.001 GPa。
+纯生成不检查弛豫模型或初始化 Symmetrix 缓存，TCSP 纯生成不要求 AP。`--model` 可指定本地模型；
 `--calculator` 可指定完整 calculator，两者互斥。ASE/torch-sim preset 继续通过 `--backend` 显式选择。
+Symmetrix 按 `--device cpu|cuda` 选择原生后端（默认 cpu），覆盖父环境中的 `SYMMETRIX_BACKEND`。
+CPU 映射到 cpu；CUDA 复用 Symmetrix 的匹配选择，记录具体原生 selector，无兼容 CUDA 后端时明确报错，不退回 CPU。
+Symmetrix 暂不支持 `cuda:N`；torch_sim 仍支持该形式。纯生成不探测弛豫 GPU。
+首次 CPU JIT 编译可能较慢，AP 日志记录请求后端。选择 CUDA 不会自动修复 CUDA 动态库依赖。
 CUDA 仅允许本地 workers=1，Slurm 需要显式 `--gres`。`--batch-size` 是 torch-sim 重放时的进程内批大小上限。
 
 `--workers` 控制 formula 并发；`--omp-threads`、`--mkl-threads` 控制每任务线程数。
@@ -122,9 +139,11 @@ Slurm 使用该选项时必须指定 `--cpus-per-task`。恢复时修改并发�
 
 `--chunk-size` 控制一次 AP 调用最多处理的候选数，默认为 1，以退出进程的方式回收原生内存。
 AIRSS 搜索复用 `ap run search`，不分别启动 generation/relaxation 两套任务；`--nmax` 仍按尝试计数，
-成功目标由项目层验证。较大的 chunk 减少初始化开销，但需要先验证真实内存上限。
-`--candidate-timeout` 默认 600 秒/候选，`--time-budget-seconds` 可限制每公式累计运行时间。
-计数按候选 ID，不做晶体结构去重；500 个收敛结果不等于 500 种不同晶体。
+收敛状态由项目层验证和记录。较大的 chunk 减少初始化开销，但需要先验证真实内存上限。
+`--candidate-timeout` 默认 600 秒；AP 整批时限为该值乘批量，TCSP 整次准备使用一次该时限。`--max_running_time` 可限制每公式累计运行秒数。
+AIRSS 默认 seed 路径来自包内 airss.yaml，--seed-cell 可覆盖；TCSP 资源来自 tcsp.yaml，
+topn 只通过 CLI 设置，默认 10。
+计数按候选 ID，不做晶体结构去重；收敛结构数量不等于不同晶体的数量。
 
 Symmetrix JIT 默认缓存于本机 `/tmp/cryoxplorer-<uid>/symmetrix-jit`，目录权限 0700；
 模型转换 JSON 仍位于运行的 `.cache/models`。显式设置 `SYMMETRIX_JIT_CACHE` 时必须选择支持
@@ -133,10 +152,14 @@ Symmetrix JIT 默认缓存于本机 `/tmp/cryoxplorer-<uid>/symmetrix-jit`，目
 
 ### 终端进度与只读监视
 
-本地 `run` / `resume` 在交互终端自动显示两个 Rich 进度条：完成的 formula 数、全部 formula 的累计进度。
-只生成按尝试预算计数（失败也消耗尝试），同时显示实际生成数；成功目标模式只按已收敛数推进。
-冻结重放按候选数量与尝试预算的较小值显示总量。正在运行的 formula 每 5 秒轮播一行，不为每个并发任务创建进度条。
-界面每秒刷新；速度使用最近约 30 秒的增量，恢复/接入前的历史数量不计入速度，剩余时间是粗略估计。
+本地 `run` / `resume` 与 `status --watch` 共用 Rich 显示。公式“已结束”包括正常结束、失败和停止，摘要分别计数。
+AIRSS 按 `--num-structures` 显示尝试进度（失败也计数），另列成功生成数；生成＋弛豫分别显示候选数与收敛数。
+批次运行时显示活动动画、本批计划数量，计数仍在批次结果提交后更新。
+TCSP 准备阶段只显示“正在准备候选”、formula、topn 与阶段用时，不显示未知分母、百分比、速度或预计剩余时间。
+冻结后按实际保留候选数显示提交/弛豫处理进度；恢复时区分校验冻结候选和重新准备。
+Replay 直接显示已知候选处理进度。多 formula 总数未全部确定时暂不显示累计结构百分比。
+界面每秒刷新，运行公式每 5 秒轮播，优先展示候选准备；不为每个并发任务创建进度条。
+有新增结果后才显示处理速度，采用最近约 30 秒的增量，恢复/接入前的历史数量不计入速度。
 
 当前已运行的任务也可以在另一个终端查看，无需重启：
 
@@ -146,9 +169,9 @@ cryox status data/imported_runs/L5_1000/generation-run --watch
 
 参数中的路径是启动时打印的 `Prepared run` 控制目录。`status --watch` 只读已有快照，Ctrl-C 只退出监视器，
 不向计算进程发送信号；全部任务进入终态后自动退出（全部 DONE 返回 0，有 FAILED/STOPPED 返回 1）。
-`--json` 与 `--watch` 互斥。普通 `status --json` 行为保持不变。
+`--json` 与 `--watch` 互斥。JSON 中的 `status` 保留原调度含义；可选 `display_status` 仅提示已上报的终态。
 
-输出重定向时不输出终端控制符，开始、每 30 秒和结束各输出普通摘要；`--no-progress` 关闭进度显示。
+输出重定向时不输出终端控制符，开始、阶段/终态变化、每 30 秒和结束输出普通摘要；`--no-progress` 关闭进度显示。
 在本地 run/resume 中关闭后保留原有 formula 退出信息。AP 详细输出继续写入日志。
 监视每秒读取小型 progress.json，Slurm 调度查询最多每 10 秒一次；不扫描结构库、不启动 worker。
 
@@ -201,7 +224,6 @@ resume/status/select/match 使用这个明确的控制目录。
   <formula>/
     <formula>.cell
     generation/<native_id>.cell
-    generation-orig/<native_id>-orig.cell
     relax/<backend>/<run_id>/
       <native_id>.res               # 已校验收敛结果，保留原始 TITL
       fail/<native_id>.{cell,res}    # 失败输入及可用输出
@@ -221,10 +243,12 @@ resume/status/select/match 使用这个明确的控制目录。
 
 只生成时没有 relax 目录，AP 日志位于控制目录下的 `<formula>/generation.log`。
 文件沿用 AIRSS 名称（例如 `Si-261030-120000-abcdef.cell`），重放也保留输入名；不再改为 c00000001。
-`generation-orig` 保存原始输入备份。没有 tasks.tsv 或 chunk/shard 多层副本；extxyz/轨迹需显式 `--keep-trajectories`。
+`generation` 保存唯一的已提交初始候选，以 `input_path/input_sha256` 校验。没有 tasks.tsv 或 chunk/shard 多层副本；extxyz/轨迹需显式 `--keep-trajectories`。
 run_id 创建后固定，不随生成数量变化。`summary.json` 的 goal_reached 只在达到成功目标时为 true，
 达到尝试预算不代表弛豫成功。新搜索拒绝已有 formula 目录；同名结构即使内容相同也不静默覆盖。
 显式重放可复用同一冻结候选库，文件内容必须与冻结哈希一致。
+新任务使用 schema 3；旧 run 不支持在新版下继续执行或分析。历史数据及已有 `generation-orig` 原样保留，
+新任务请使用新的控制目录和输出根；AIRSS 内部 `*-orig.cell` 和 TCSP 冻结库仍保留。
 
 worker 验证候选记录后重建进度，已提交候选不会重计；环境错误停止公式，普通不收敛不增加成功数。
 SIGTERM/SIGINT 转发给 AP 并保留完整结果，resume 会对未完成的原始候选补做弛豫。

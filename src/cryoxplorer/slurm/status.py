@@ -29,6 +29,7 @@ def status(root: Path, *, squeue="squeue", sacct="sacct", scheduler_cache=None) 
     rows = []
     for index, formula in enumerate(record["spec"]["formulas"]):
         row = {"index": index, "formula": formula, **cached_progress(root / formula)}
+        cached_status = row["status"]
         # Workers hold exclusive locks. A shared probe works with read-only handles on NFS too.
         held = lock_is_held(root / ".locks" / f"{formula}.lock", shared=True)
         submission = latest.get(index)
@@ -47,5 +48,8 @@ def status(root: Path, *, squeue="squeue", sacct="sacct", scheduler_cache=None) 
                     row.update(status="STOPPED", reason=f"scheduler_{observed.lower()}")
         elif row["status"] == "RUNNING" and not held:
             row.update(status="STOPPED", reason="worker_not_running")
+        if not held and cached_status in {"FAILED", "STOPPED"} and row["status"] != cached_status:
+            # UI hint only: preserve the scheduler status used to guard against duplicate submission.
+            row["display_status"] = cached_status
         rows.append(row)
     return {"run_id": record["run_id"], "tasks": rows, "scheduler_errors": list(jobs.errors)}

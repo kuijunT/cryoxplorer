@@ -1,0 +1,18 @@
+{"active_project_processes": [], "related_slurm_jobs": []}
+Obtaining file:///home/taokuijun/cryoxplorer
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: cryoxplorer
+  Building editable for cryoxplorer (pyproject.toml): started
+  Building editable for cryoxplorer (pyproject.toml): finished with status 'done'
+  Created wheel for cryoxplorer: filename=cryoxplorer-0.2.0-0.editable-py3-none-any.whl size=15758 sha256=4cd3dc9f53c929454ef7568d26c435633745841c20db632316127b83c883170c
+  Stored in directory: /tmp/pip-ephem-wheel-cache-h1cfz53v/wheels/d6/38/6d/73a540aac95d2fbab8714ae65a708728418bf85a915e8cd4e0
+Successfully built cryoxplorer
+Installing collected packages: cryoxplorer
+  Attempting uninstall: cryoxplorer
+    Found existing installation: cryoxplorer 0.1.0
+    Uninstalling cryoxplorer-0.1.0:
+      Successfully uninstalled cryoxplorer-0.1.0
+Successfully installed cryoxplorer-0.2.0

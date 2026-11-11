@@ -2,7 +2,7 @@
 
 ## Scope and Completion
 
-- Keep project changes inside `/home/taokuijun/airss-benchmark/` unless the user explicitly names another target.
+- Keep project changes inside `/home/taokuijun/cryoxplorer/` unless the user explicitly names another target.
 - Preserve unrelated work in the existing worktree.
 - For an implementation request, continue through the requested change, affected validation, and required documentation updates before handing off.
 - Ask only when a missing choice would materially change the result or an irreversible action needs authorization.
@@ -43,7 +43,8 @@ Do not document formatting-only edits, comments, or temporary debugging. Keep du
 - Search, frozen-candidate replay, and fixed-count generation must share the same worker and execution loop. Do not recreate the old plan/shard/chunk publication system.
 - Local/Slurm execution parameters must not change a candidate's scientific identity. Preserve model/template/input hashes and effective parameters in the records.
 - Preserve logical CPU slot allocation, process cleanup, complete result validation, model immutability checks, and SIGTERM recovery tests.
-- Preserve the structure output layout `formula/{generation,generation-orig,relax/backend/run_id}` and original AIRSS filenames. Use `attempt` only as an internal counter.
+- Preserve all historical structures and records unchanged. New schema-3 runs use input_path/input_sha256 only; do not create public generation-orig directories or resume old runs.
+- Preserve the structure output layout `formula/{generation,relax/backend/run_id}` and original AIRSS filenames. Use `attempt` only as an internal counter.
 - `--output-dir` specifies the structure root directory, while `--run-dir` specifies the control directory (default: `output/.workflow/ID`). Do not mix candidate outputs with workflow state files again.
 - Persist publication intent before publishing structures, and commit the terminal result JSON last. Never overwrite an existing structure without an intent belonging to the current run, except when using the frozen replay library.
 - Evaluation must read only committed results from an explicitly specified run. It must not execute generation or relaxation, or select runs based on directory modification times.

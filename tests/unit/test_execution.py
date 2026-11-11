@@ -59,3 +59,22 @@ def test_local_executor_forwards_cancellation_and_reaps_ap_children(make_run, fa
         pid = json.loads(line)["pid"]
         with pytest.raises(ProcessLookupError):
             os.kill(pid, 0)
+
+
+def test_local_timeout_display_keeps_stopped_status(make_run, monkeypatch):
+    import cryoxplorer.progress as progress_module
+
+    root = make_run(target=None, max_attempts=2, max_running_time=0.2)
+    monkeypatch.setenv("FAKE_MODE", "slow")
+    observed = []
+    original = progress_module.ProgressDisplay
+
+    class Capture(original):
+        def update(self, rows, **kwargs):
+            observed.append([dict(row) for row in rows])
+            return super().update(rows, **kwargs)
+
+    monkeypatch.setattr(progress_module, "ProgressDisplay", Capture)
+    assert not execute_local(root, no_progress=True)
+    assert observed[-1][0]["status"] == "STOPPED"
+    assert observed[-1][0]["reason"] == "time_budget"

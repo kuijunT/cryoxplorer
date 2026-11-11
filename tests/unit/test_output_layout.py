@@ -1,5 +1,6 @@
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -10,13 +11,15 @@ from cryoxplorer.workflow import run_formula
 from scripts.restore_workflow_layout import restore_layout
 
 
-def test_generation_only_restores_names_seed_and_two_candidate_directories(make_run):
+def test_generation_only_preserves_names_seed_and_single_candidate_directory(make_run):
     root = make_run(target=None, max_attempts=2, generate_only=True)
     assert run_formula(root, "Si")["generated"] == 2
     output, relaxation = formula_paths(root / "Si")
     assert (output / "Si.cell").read_text().startswith("#FORMULA=Si\n")
     assert sorted(p.name for p in (output / "generation").iterdir()) == ["Si-1.cell", "Si-2.cell"]
-    assert sorted(p.name for p in (output / "generation-orig").iterdir()) == ["Si-1-orig.cell", "Si-2-orig.cell"]
+    assert not (output / "generation-orig").exists()
+    assert all("original_path" not in row and "original_sha256" not in row
+               for row in candidate_records(root / "Si"))
     assert not (output / "relax").exists()
     assert not (root / "Si/candidates").exists()
     assert not (root / "Si/results").exists()
@@ -82,7 +85,7 @@ def test_replay_reuses_frozen_library_in_same_output_and_preserves_names(make_ru
     output = formula_paths(generated / "Si")[0].parent
     before = {p: p.read_bytes() for p in (output / "Si").rglob("*.cell")}
     root = prepare_run(tmp_path / "replay", RelaxationConfig("ase", "ase:fake"),
-                       RunOptions(target_successes=None), formulas=["Si"], input_candidates=output,
+                       RunOptions(num_structures=2), formulas=["Si"], input_candidates=output,
                        output_dir=output, ap_executable=str(fake_ap[0]))
     assert run_formula(root, "Si")["converged"] == 2
     assert [row["candidate_id"] for row in candidate_records(root / "Si")] == ["Si-1", "Si-2"]
@@ -94,7 +97,7 @@ def test_cli_output_only_creates_hidden_control_directory(tmp_path, fake_ap):
     seed.write_text("#VARVOL=20\n")
     output = tmp_path / "L5"
     assert cli.main(["run", "--formula", "Si", "--output-dir", str(output), "--generate-only",
-                     "--stop-after-attempts", "1", "--seed-cell", str(seed),
+                     "--num-structures", "1", "--seed-cell", str(seed),
                      "--ap-executable", str(fake_ap[0])]) == 0
     manifests = list((output / ".workflow").glob("*/run.json"))
     assert len(manifests) == 1
@@ -103,7 +106,7 @@ def test_cli_output_only_creates_hidden_control_directory(tmp_path, fake_ap):
     assert cli.main(["resume", str(manifests[0].parent)]) == 0
     assert len(fake_ap[1].read_text().splitlines()) == 1
     assert cli.main(["run", "--formula", "Si", "--output-dir", str(output), "--generate-only",
-                     "--stop-after-attempts", "1", "--seed-cell", str(seed),
+                     "--num-structures", "1", "--seed-cell", str(seed),
                      "--ap-executable", str(fake_ap[0])]) == 1
     assert len(list((output / ".workflow").glob("*/run.json"))) == 1
 
@@ -116,7 +119,7 @@ def test_two_prepared_searches_cannot_append_to_each_others_library(tmp_path, fa
     seed.write_text("#VARVOL=20\n")
     output = tmp_path / "shared"
     roots = [prepare_run(tmp_path / name, RelaxationConfig("ase", "ase:fake"),
-                         RunOptions(target_successes=None, max_attempts=1),
+                         RunOptions(num_structures=1),
                          formulas=["Si"], seed_cell=seed, output_dir=output,
                          ap_executable=str(fake_ap[0]), generate_only=True) for name in ("first", "second")]
     assert run_formula(roots[0], "Si")["status"] == "DONE"
@@ -183,3 +186,90 @@ def test_migration_checks_array_task_state_even_without_parent_job(tmp_path, mon
         with pytest.raises(ValueError, match="terminal"):
             restore_layout(source, output)
         assert not output.exists()
+
+
+def test_resume_does_not_regenerate_corrupt_committed_input(make_run, fake_ap):
+    root = make_run(target=None, max_attempts=1, generate_only=True)
+    assert run_formula(root, "Si")["generated"] == 1
+    directory = root / "Si"
+    path = records.commit_path(directory, 1)
+    row = json.loads(path.read_text())
+    output, _ = records.formula_paths(directory)
+    before, calls = path.read_bytes(), fake_ap[1].read_bytes()
+    (output / row["input_path"]).write_bytes(b"corrupt committed input")
+    with pytest.raises(ValueError, match="hash mismatch"):
+        run_formula(root, "Si")
+    assert path.read_bytes() == before and fake_ap[1].read_bytes() == calls
+
+
+
+def test_old_run_is_rejected_without_writes(make_run):
+    root = make_run(target=None, max_attempts=1, generate_only=True)
+    path = root / "run.json"
+    manifest = json.loads(path.read_text())
+    manifest["schema_version"] = 2
+    records.write_json(path, manifest)
+    before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    with pytest.raises(ValueError, match="create a new run"):
+        run_formula(root, "Si")
+    assert before == {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def test_old_double_copy_intent_is_rejected_unchanged(result_store, tmp_path):
+    directory = result_store() / "Si"
+    raw = tmp_path / "native.cell"
+    raw.write_bytes(b"frozen input")
+    digest = records.digest(raw)
+    pending = directory / "records/.a00000001.json.pending"
+    records.write_json(pending, {"candidate_id": "native", "status": "GENERATED",
+                               "artifacts": {"generation/native.cell": digest,
+                                             "generation-orig/native-orig.cell": digest}})
+    before = pending.read_bytes()
+    with pytest.raises(ValueError, match="durable intent"):
+        records.commit_candidate(directory, 1, "GENERATED", raw=raw)
+    assert pending.read_bytes() == before
+    output, _ = formula_paths(directory)
+    assert not (output / "generation").exists()
+    assert not (output / "generation-orig").exists()
+    assert not records.commit_path(directory, 1).exists()
+
+
+def test_new_search_rejects_historical_output_without_touching_it(make_run, tmp_path):
+    from cryoxplorer.relaxation.config import RelaxationConfig
+    from cryoxplorer.workflow import RunOptions, prepare_run
+
+    root = make_run(target=None, max_attempts=1, generate_only=True)
+    output = Path(read_run(root)["spec"]["output_dir"])
+    historical = output / "Si"
+    (historical / "generation-orig").mkdir(parents=True)
+    (historical / "generation-orig/old-orig.cell").write_bytes(b"historical structure")
+    before = {p: p.read_bytes() for p in historical.rglob("*") if p.is_file()}
+    destination = tmp_path / "new-control"
+    with pytest.raises(FileExistsError, match="already exists"):
+        prepare_run(destination, RelaxationConfig("ase", "ase:fake"), RunOptions(num_structures=1),
+                    formulas=["Si"], output_dir=output,
+                    ap_executable=read_run(root)["spec"]["ap_executable"])
+    assert before == {p: p.read_bytes() for p in historical.rglob("*") if p.is_file()}
+    assert not destination.exists()
+
+
+def test_single_input_intent_recovers_before_publication(result_store, tmp_path, monkeypatch):
+    directory = result_store() / "Si"
+    raw = tmp_path / "native.cell"
+    raw.write_bytes(b"frozen input")
+    original = records.atomic_bytes
+
+    def interrupted(path, data):
+        if path.name == "native.cell":
+            raise RuntimeError("before input publication")
+        original(path, data)
+
+    monkeypatch.setattr(records, "atomic_bytes", interrupted)
+    with pytest.raises(RuntimeError, match="before input"):
+        records.commit_candidate(directory, 1, "GENERATED", raw=raw)
+    pending = directory / "records/.a00000001.json.pending"
+    assert json.loads(pending.read_text())["artifacts"] == {"generation/native.cell": records.digest(raw)}
+    monkeypatch.setattr(records, "atomic_bytes", original)
+    row = records.commit_candidate(directory, 1, "GENERATED", raw=raw)
+    records.validate_commit(directory, row)
+    assert not pending.exists()

@@ -1,4 +1,4 @@
-"""One formula loop for success-target search and immutable candidate replay."""
+"""One bounded formula loop for AIRSS attempts and frozen finite candidates."""
 
 from __future__ import annotations
 
@@ -14,32 +14,32 @@ from pathlib import Path
 from uuid import uuid4
 
 from cryoxplorer import ap
-from cryoxplorer.generation.registry import GENERATORS, prepare_generator
+from cryoxplorer.generation.registry import GENERATORS, GENERATOR_KINDS, generator_assets, prepare_generator
+from cryoxplorer.config.generators import load_generator_config
 from cryoxplorer.inputs import read_inputs
 from cryoxplorer.locking import file_lock
 from cryoxplorer.records import (
     SCHEMA, atomic_bytes, cached_progress, canonical, checkpoint, commit_candidate, digest, now, parse_res,
-    progress, read_run, write_json, commit_path, component, formula_paths, artifact_path,
+    progress, read_run, write_json, commit_path, component, formula_paths, artifact_path, structure_limit,
 )
 from cryoxplorer.relaxation.config import RelaxationConfig
 
 
 @dataclass(frozen=True)
 class RunOptions:
-    target_successes: int | None = 500
-    max_attempts: int = 10000
+    num_structures: int | None = None
     chunk_size: int = 1
     candidate_timeout: float = 600
-    time_budget_seconds: float | None = None
+    max_running_time: float | None = None
 
     def __post_init__(self):
-        for key in ("max_attempts", "chunk_size", "target_successes"):
+        for key in ("num_structures", "chunk_size"):
             value = getattr(self, key)
-            if value is None and key == "target_successes":
+            if value is None and key == "num_structures":
                 continue
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ValueError(f"{key} must be a positive integer")
-        for key in ("candidate_timeout", "time_budget_seconds"):
+        for key in ("candidate_timeout", "max_running_time"):
             value = getattr(self, key)
             if value is None and key == "candidate_timeout":
                 raise ValueError("candidate_timeout must be positive and finite")
@@ -51,11 +51,13 @@ class RunOptions:
 def prepare_run(
     destination: Path | None, config: RelaxationConfig, options: RunOptions = RunOptions(), *,
     formulas=None, csv_paths=None, seed_cell: Path | None = None, input_candidates: Path | None = None,
-    generator: str = "airss", ap_executable: str = "ap", generate_only: bool = False,
+    generator: str = "airss", generator_config: Path | None = None, ap_executable: str = "ap",
+    generate_only: bool = False, topn: int | None = None,
     workers: int = 1, auto_threads: bool = False, output_dir: Path = Path("data/airss_structures"),
 ) -> Path:
     """Validate everything before creating one immutable run; no scheduler-specific plan."""
-    names, rows, sources = read_inputs(formulas, csv_paths)
+    preserve_raw = input_candidates is None and GENERATOR_KINDS.get(generator) == "candidates"
+    names, rows, sources = read_inputs(formulas, csv_paths, preserve_raw=preserve_raw)
     if workers < 1:
         raise ValueError("workers must be positive")
     if auto_threads:
@@ -67,23 +69,43 @@ def prepare_run(
             raise ValueError("Insufficient CPUs for thread budget")
         config = replace(config, omp_num_threads=cpus // count)
     mode = "replay" if input_candidates is not None else "generate" if generate_only else "search"
-    if generate_only and (input_candidates is not None or options.target_successes is not None):
-        raise ValueError("Generation-only runs require a fixed attempt budget and no input library")
+    if generate_only and input_candidates is not None:
+        raise ValueError("Generation-only runs cannot use an input library")
     if generator not in GENERATORS:
         raise ValueError(f"Unknown generator: {generator}")
-    executable = shutil.which(ap_executable)
-    if executable is None:
+    if mode == "replay" and generator_config is not None:
+        raise ValueError("Generator configuration does not apply to frozen input_candidates")
+    settings = load_generator_config(generator, generator_config) if mode != "replay" else {}
+    kind = GENERATOR_KINDS[generator]
+    if topn is not None and (isinstance(topn, bool) or not isinstance(topn, int) or topn < 1):
+        raise ValueError("topn must be a positive integer")
+    if topn is not None and (mode == "replay" or kind != "candidates"):
+        raise ValueError("topn is only used by direct TCSP generation")
+    if mode != "replay" and kind == "candidates":
+        settings["topn"] = topn if topn is not None else 10
+    if mode != "replay" and kind == "seed" and options.num_structures is None:
+        options = replace(options, num_structures=1)
+    generation_formulas = dict.fromkeys(names)
+    for row in rows:
+        value = row["original_formula"] if preserve_raw else row["formula"]
+        if generation_formulas[row["formula"]] not in (None, value):
+            raise ValueError("Different original formulas normalize to the same generation task; submit separately")
+        generation_formulas[row["formula"]] = value
+    assets = generator_assets(generator, settings) if mode != "replay" else {}
+    needs_ap = not (mode == "generate" and kind == "candidates")
+    executable = shutil.which(ap_executable) if needs_ap else None
+    if needs_ap and executable is None:
         raise FileNotFoundError(f"AP executable not found: {ap_executable}")
     template = None
     libraries = {}
-    if mode != "replay":
-        if seed_cell is None:
-            raise ValueError("Search requires an AIRSS seed cell")
-        template = Path(seed_cell).expanduser().read_bytes()
+    if mode != "replay" and kind == "seed":
+        seed = Path(seed_cell).expanduser().resolve() if seed_cell is not None else Path(settings["seed_cell"])
+        settings["seed_cell"] = str(seed)
+        template = seed.read_bytes()
         if not template:
             raise ValueError("Empty generation template")
         template.decode()
-    else:
+    elif mode == "replay":
         root = Path(input_candidates).expanduser().resolve()
         for formula in names:
             directory = root / formula / "generation"
@@ -95,7 +117,7 @@ def prepare_run(
             if not files or any(p.is_symlink() or not p.is_file() or not p.stat().st_size for p in files):
                 raise ValueError(f"Missing or unsafe frozen candidate library: {directory}")
             libraries[formula] = [{"path": str(p.resolve()), "sha256": digest(p)} for p in files]
-    model = config.local_model_path()
+    model = config.local_model_path() if mode != "generate" else None
     if mode != "generate" and config.backend in {"symmetrix", "torch_sim"} and model is None:
         raise ValueError("Use a local model checkpoint, not a mutable/downloaded model alias")
     model_hashes = {str(model): digest(model)} if model is not None and mode != "generate" else {}
@@ -109,7 +131,7 @@ def prepare_run(
     output_dir = output_dir.resolve()
     for formula in names:
         directory = output_dir / formula
-        if any(path.is_symlink() for path in (directory, directory / "generation", directory / "generation-orig")):
+        if any(path.is_symlink() for path in (directory, directory / "generation")):
             raise ValueError("Structure directories cannot be symlinks")
         if mode != "replay" and directory.exists():
             raise FileExistsError(f"Formula output already exists; resume or choose another output root: {directory}")
@@ -120,8 +142,10 @@ def prepare_run(
     if destination.exists():
         raise FileExistsError(f"Run already exists; use cryox resume: {destination}")
     spec = {**asdict(options), "mode": mode, "generator": generator, "formulas": names,
+            "generator_config": settings, "generation_kind": kind, "generation_formulas": generation_formulas,
+            "generator_assets": assets,
             "output_dir": str(output_dir), "relaxation": config.to_dict(),
-            "ap_executable": str(Path(executable).resolve()),
+            "ap_executable": str(Path(executable).resolve()) if executable else None,
             "model_hashes": model_hashes, "libraries": libraries, "sources": sources, "input_rows": rows,
             "seed_sha256": hashlib.sha256(template).hexdigest() if template is not None else None}
     record = {"schema_version": SCHEMA, "kind": "workflow", "run_id": uuid4().hex,
@@ -135,7 +159,7 @@ def prepare_run(
             versions[package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:
             versions[package] = "unknown"
-    record["software"] = {**versions, "ap_launcher_sha256": digest(Path(executable))}
+    record["software"] = {**versions, "ap_launcher_sha256": digest(Path(executable)) if executable else None}
     # Freeze source CSV bytes as well as their parsed rows, without a parallel tasks.tsv.
     snapshots = [(f"source-{i:03d}.csv", Path(source["path"]).read_bytes()) for i, source in enumerate(sources)]
     if any(hashlib.sha256(data).hexdigest() != source["sha256"]
@@ -163,6 +187,9 @@ def verify_assets(root: Path, record: dict) -> None:
     for path, expected in record["spec"]["model_hashes"].items():
         if digest(Path(path)) != expected:
             raise ValueError(f"Model changed since run preparation: {path}")
+    for path, expected_hash in record["spec"].get("generator_assets", {}).items():
+        if digest(Path(path)) != expected_hash:
+            raise ValueError(f"Generator resource changed since run preparation: {path}")
     expected = record["spec"]["seed_sha256"]
     if expected is not None and digest(root / "inputs/seed.cell") != expected:
         raise ValueError("Frozen seed hash mismatch")
@@ -225,6 +252,8 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
         metadata = {"native_id": entry["native"], "reason": error or (outcome or {}).get("reason", ""),
                     "elapsed_seconds": (outcome or {}).get("elapsed_seconds", 0) / max(1, batch["size"]),
                     "cpu_seconds": (outcome or {}).get("cpu_seconds", 0) / max(1, batch["size"])}
+        if "preparation_hash" in batch:
+            metadata["preparation_hash"] = batch["preparation_hash"]
         new = commit_candidate(work.parent, attempt, status, raw=raw, result=result if parsed else None,
                                metadata=metadata, keep_trajectory=record["spec"]["relaxation"]["keep"],
                                failed_result=result if status == "INVALID" else None)
@@ -263,16 +292,16 @@ def _add_counter(counters: dict, new: dict) -> None:
     counters["ap_seconds"] += new.get("elapsed_seconds", 0)
 
 
-def _prepare_batch(root: Path, record: dict, formula: str, start: int, size: int) -> tuple[Path, dict]:
+def _prepare_batch(root: Path, record: dict, formula: str, start: int, size: int, library=None) -> tuple[Path, dict]:
     spec = record["spec"]
     work = root / formula / ".work"
     work.mkdir()
     try:
         batch = {"formula": formula, "start": start, "size": size, "operation": "search"}
-        if spec["mode"] == "replay":
+        if library is not None:
             batch.update(operation="relax", entries=[])
             (work / "inputs").mkdir()
-            for i, source in enumerate(spec["libraries"][formula][start - 1:start - 1 + size]):
+            for i, source in enumerate(library[start - 1:start - 1 + size]):
                 name = component(Path(source["path"]).stem)
                 destination = work / f"{name}.cell"
                 atomic_bytes(destination, Path(source["path"]).read_bytes())
@@ -282,7 +311,8 @@ def _prepare_batch(root: Path, record: dict, formula: str, start: int, size: int
                 batch["entries"].append({"attempt": start + i, "raw": destination.name, "native": name,
                                           "input_sha256": source["sha256"]})
         else:
-            prepare_generator(spec["generator"], formula, (root / "inputs/seed.cell").read_bytes(), work)
+            prepare_generator(spec["generator"], formula, (root / "inputs/seed.cell").read_bytes(), work,
+                              spec.get("generator_config", {}))
         write_json(work / "batch.json", batch)
     except BaseException:
         shutil.rmtree(work)
@@ -305,6 +335,9 @@ def run_formula(root: Path, formula: str, cancelled: threading.Event | None = No
 
 def _run_formula_locked(root, directory, formula, record, cancelled):
     spec = record["spec"]
+    limit = structure_limit(spec)
+    time_budget = spec.get("max_running_time", spec.get("time_budget_seconds"))
+    legacy_target = spec.get("target_successes")
     if directory.is_symlink() or (directory / ".work").is_symlink():
         raise ValueError("Formula workspace cannot be a symlink")
     directory.mkdir(exist_ok=True)
@@ -320,10 +353,20 @@ def _run_formula_locked(root, directory, formula, record, cancelled):
     work = directory / ".work"
     recovering = work.exists()
     model_stats = {}
+    asset_hashes = {**spec["model_hashes"], **spec.get("generator_assets", {})}
 
-    def save(status, reason=""):
+    library = None
+
+    def save(status, reason="", *, activity_name=None, batch_size=None, cache_only=False):
+        if library is not None:
+            counters["candidate_count"] = len(library) if limit is None else min(len(library), limit)
+        activity = None
+        if status == "RUNNING" and activity_name is not None:
+            activity = {"name": activity_name, "started_at": now()}
+            if batch_size is not None:
+                activity["batch_size"] = batch_size
         return checkpoint(directory, {**counters, "wall_seconds": elapsed_before + time.monotonic() - begin},
-                          status, reason)
+                          status, reason, activity=activity, cache_only=cache_only)
 
     def check_models():
         if (work / "invalidated.json").exists():
@@ -332,10 +375,10 @@ def _run_formula_locked(root, directory, formula, record, cancelled):
             current = Path(name).stat()
             if any(getattr(current, field) != getattr(old, field)
                    for field in ("st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")):
-                if digest(Path(name)) != spec["model_hashes"][name]:
+                if digest(Path(name)) != asset_hashes[name]:
                     if work.exists():
                         write_json(work / "invalidated.json", {"reason": "model_changed"})
-                    raise ValueError("Model changed during execution")
+                    raise ValueError("Model/generator resource changed during execution")
                 model_stats[name] = current
 
     try:
@@ -351,23 +394,47 @@ def _run_formula_locked(root, directory, formula, record, cancelled):
                 if owner.exists() and json.loads(owner.read_text())["run_id"] != record["run_id"]:
                     raise FileExistsError("Another search owns this formula output; choose a new output directory")
                 write_json(owner, {"run_id": record["run_id"], "control_run": str(root)})
-            # Publish the formula-specific seed once, using the same generator as AP batches.
-            seed_work = directory / ".seed"
-            if seed_work.is_symlink():
-                raise ValueError("Seed workspace cannot be a symlink")
-            seed_work.mkdir(exist_ok=True)
-            try:
-                seed = prepare_generator(spec["generator"], formula,
-                                         (root / "inputs/seed.cell").read_bytes(), seed_work)
-                destination = artifact_path(directory, f"{formula}.cell")
-                if destination.exists() and destination.read_bytes() != seed.read_bytes():
-                    raise FileExistsError(f"Formula seed differs from the frozen run: {destination}")
-                if not destination.exists():
-                    atomic_bytes(destination, seed.read_bytes())
-            finally:
-                shutil.rmtree(seed_work)
-        model_stats = {name: Path(name).stat() for name in spec["model_hashes"]}
+            if spec.get("generation_kind", "seed") == "seed":
+                # Publish the formula-specific seed once, using the same generator as AP batches.
+                seed_work = directory / ".seed"
+                if seed_work.is_symlink():
+                    raise ValueError("Seed workspace cannot be a symlink")
+                seed_work.mkdir(exist_ok=True)
+                try:
+                    seed = prepare_generator(spec["generator"], formula,
+                                             (root / "inputs/seed.cell").read_bytes(), seed_work,
+                                             spec.get("generator_config", {}))["seed"]
+                    destination = artifact_path(directory, f"{formula}.cell")
+                    if destination.exists() and destination.read_bytes() != seed.read_bytes():
+                        raise FileExistsError(f"Formula seed differs from the frozen run: {destination}")
+                    if not destination.exists():
+                        atomic_bytes(destination, seed.read_bytes())
+                finally:
+                    shutil.rmtree(seed_work)
+        model_stats = {name: Path(name).stat() for name in asset_hashes}
         save("RUNNING")
+        library = spec["libraries"].get(formula) if spec["mode"] == "replay" else None
+        preparation_hash = None
+        if spec["mode"] != "replay" and spec.get("generation_kind") == "candidates":
+            from cryoxplorer.generation.frozen import freeze_candidates
+
+            if cancelled.is_set():
+                return save("STOPPED", "interrupted")
+            remaining = None if time_budget is None else (
+                time_budget - elapsed_before - time.monotonic() + begin)
+            if remaining is not None and remaining <= 0:
+                return save("STOPPED", "time_budget")
+            frozen = (directory / ".prepared/prepared.json").is_file() or (directory / ".preparing/prepared.json").is_file()
+            save("RUNNING", activity_name="checking_candidates" if frozen else "preparing_candidates", cache_only=True)
+            library, preparation_hash, outcome = freeze_candidates(root, record, formula, cancelled,
+                                                                   time_limit=remaining)
+            if outcome is not None:
+                reason = outcome["reason"]
+                if reason in {"interrupted", "time_budget"}:
+                    return save("STOPPED", reason)
+                return save("FAILED", "generation_" + (reason or f"exit_{outcome['returncode']}"))
+            save("RUNNING", activity_name=(
+                "committing_candidates" if spec["mode"] == "generate" else "ready_candidates"))
         while True:
             check_models()
             if work.exists():
@@ -396,11 +463,12 @@ def _run_formula_locked(root, directory, formula, record, cancelled):
                     batch.update(operation="relax", size=len(batch["entries"]))
                     write_json(work / "batch.json", batch)
                     (work / "exit.json").unlink(missing_ok=True)
-                    remaining = None if spec["time_budget_seconds"] is None else (
-                        spec["time_budget_seconds"] - elapsed_before - time.monotonic() + begin
+                    remaining = None if time_budget is None else (
+                        time_budget - elapsed_before - time.monotonic() + begin
                     )
                     if remaining is not None and remaining <= 0:
                         return save("STOPPED", "time_budget")
+                    save("RUNNING", activity_name="relaxing", batch_size=len(pending), cache_only=True)
                     outcome = ap.execute(record, work, "relax", len(pending), cancelled, time_limit=remaining)
                     _ingest(work, batch, outcome, record, counters)
                     if outcome["interrupted"]:
@@ -416,25 +484,41 @@ def _run_formula_locked(root, directory, formula, record, cancelled):
                 save("RUNNING")
             if cancelled.is_set():
                 return save("STOPPED", "interrupted")
-            if spec["target_successes"] is not None and counters["converged"] >= spec["target_successes"]:
+            # Existing frozen success-target runs keep their original stopping rule.
+            if legacy_target is not None and counters["converged"] >= legacy_target:
                 return save("DONE", "target_reached")
-            if counters["attempted"] >= spec["max_attempts"]:
-                return save("DONE" if spec["target_successes"] is None else "STOPPED", "attempt_budget")
-            if (spec["time_budget_seconds"] is not None
-                    and elapsed_before + time.monotonic() - begin >= spec["time_budget_seconds"]):
+            if "num_structures" in spec and library is not None and counters["next_attempt"] > len(library):
+                return save("DONE" if legacy_target is None else "STOPPED", "inputs_exhausted")
+            if limit is not None and counters["attempted"] >= limit:
+                reason = "count_reached" if "num_structures" in spec else "attempt_budget"
+                return save("DONE" if legacy_target is None else "STOPPED", reason)
+            if (time_budget is not None
+                    and elapsed_before + time.monotonic() - begin >= time_budget):
                 return save("STOPPED", "time_budget")
             start = counters["next_attempt"]
-            size = min(spec["chunk_size"], spec["max_attempts"] - counters["attempted"])
-            if spec["target_successes"] is not None:
-                size = min(size, spec["target_successes"] - counters["converged"])
-            if spec["mode"] == "replay":
-                size = min(size, len(spec["libraries"][formula]) - start + 1)
+            size = spec["chunk_size"] if limit is None else min(spec["chunk_size"], limit - counters["attempted"])
+            if legacy_target is not None:
+                size = min(size, legacy_target - counters["converged"])
+            if library is not None:
+                size = min(size, len(library) - start + 1)
                 if size <= 0:
-                    return save("DONE" if spec["target_successes"] is None else "STOPPED", "inputs_exhausted")
-            work, batch = _prepare_batch(root, record, formula, start, size)
-            remaining = None if spec["time_budget_seconds"] is None else (
-                spec["time_budget_seconds"] - elapsed_before - time.monotonic() + begin
+                    return save("DONE" if legacy_target is None else "STOPPED", "inputs_exhausted")
+            work, batch = _prepare_batch(root, record, formula, start, size, library)
+            if preparation_hash is not None:
+                batch["preparation_hash"] = preparation_hash
+                write_json(work / "batch.json", batch)
+            if spec["mode"] == "generate" and library is not None:
+                save("RUNNING", activity_name="committing_candidates", batch_size=size, cache_only=True)
+                outcome = {"returncode": 0, "reason": "", "interrupted": False,
+                           "elapsed_seconds": 0, "cpu_seconds": 0}
+                write_json(work / "exit.json", outcome)
+                continue
+            remaining = None if time_budget is None else (
+                time_budget - elapsed_before - time.monotonic() + begin
             )
+            activity_name = "relaxing" if batch["operation"] == "relax" else (
+                "generating" if spec["mode"] == "generate" else "searching")
+            save("RUNNING", activity_name=activity_name, batch_size=size, cache_only=True)
             outcome = ap.execute(record, work, batch["operation"], size, cancelled, time_limit=remaining)
             if outcome["reason"] == "time_budget":
                 _ingest(work, batch, outcome, record, counters)

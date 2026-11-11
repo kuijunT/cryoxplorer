@@ -8,7 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from cryoxplorer.locking import file_lock
-from cryoxplorer.records import progress, read_run, write_json
+from cryoxplorer.records import progress, read_run, write_json, structure_limit
 from cryoxplorer.relaxation.config import RelaxationConfig
 from cryoxplorer.slurm.scheduler import _format_array_indices, submit_job
 from cryoxplorer.slurm.status import status
@@ -48,7 +48,7 @@ def submit(root: Path, workers: int = 1, options: SlurmOptions = SlurmOptions(),
     cpus = options.cpus_per_task or budget
     if cpus < budget:
         raise ValueError("Slurm CPU allocation is smaller than the thread budget")
-    if config.uses_cuda and not options.gres:
+    if config.uses_cuda and record["spec"]["mode"] != "generate" and not options.gres:
         raise ValueError("CUDA tasks require an explicit Slurm GPU resource request")
     activation = Path(options.activation_script).expanduser().resolve() if options.activation_script else None
     if activation is not None and not activation.is_file():
@@ -67,13 +67,25 @@ def submit(root: Path, workers: int = 1, options: SlurmOptions = SlurmOptions(),
         for row in observed["tasks"]:
             if row["status"] == "DONE":
                 actual = progress(root / row["formula"])
-                target = record["spec"]["target_successes"]
+                spec = record["spec"]
+                target = spec.get("target_successes")  # Only existing frozen runs have success targets.
                 if target is not None and actual["converged"] >= target:
                     continue
-                if target is None and (actual["attempted"] >= record["spec"]["max_attempts"] or
-                                       record["spec"]["mode"] == "replay" and actual["attempted"] >= len(
-                                           record["spec"]["libraries"][row["formula"]])):
-                    continue
+                limit = structure_limit(spec)
+                if target is None:
+                    if spec["mode"] == "replay":
+                        available = len(spec["libraries"][row["formula"]])
+                    elif spec.get("generation_kind") == "candidates":
+                        from cryoxplorer.generation.frozen import read_prepared
+
+                        frozen = root / row["formula"] / ".prepared"
+                        available = len(read_prepared(frozen, record, row["formula"])[0]) if frozen.exists() else None
+                    else:
+                        available = None
+                    if available is not None:
+                        limit = available if limit is None else min(limit, available)
+                    if limit is not None and actual["attempted"] >= limit:
+                        continue
             retries = sum(row["index"] in submission["indices"] for submission in prior)
             if retries > options.max_retries:
                 raise RuntimeError(f"Retry limit reached for {row['formula']}")

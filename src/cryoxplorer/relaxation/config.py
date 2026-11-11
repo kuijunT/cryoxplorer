@@ -45,12 +45,16 @@ class RelaxationConfig:
             value = getattr(self, key)
             if isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value):
                 raise ValueError(f"{key} must be finite")
-        if self.fmax <= 0 or self.backend != "torch_sim" and (self.batch_size != 1 or self.device != "cpu"):
-            raise ValueError("Only torch_sim supports device/batch options")
+        if self.fmax <= 0 or self.backend != "torch_sim" and self.batch_size != 1:
+            raise ValueError("Only torch_sim supports batch options")
+        if self.backend == "ase" and self.device != "cpu":
+            raise ValueError("The ASE preset only supports device=cpu")
+        if self.backend == "symmetrix" and self.device not in {"cpu", "cuda"}:
+            raise ValueError("Symmetrix supports device=cpu or cuda; indexed CUDA devices are not supported")
 
     @property
     def uses_cuda(self):
-        return self.backend == "torch_sim" and self.device.startswith("cuda")
+        return self.backend in {"symmetrix", "torch_sim"} and self.device.startswith("cuda")
 
     def to_dict(self):
         return asdict(self)
@@ -75,13 +79,25 @@ class RelaxationConfig:
             command.extend(["--device", self.device])
         return command
 
-    def environment(self):
+    def environment(self, *, for_relaxation=True):
         env = os.environ.copy()
         env.update(OMP_NUM_THREADS=str(self.omp_num_threads), MKL_NUM_THREADS=str(self.mkl_num_threads),
                    OPENBLAS_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1", OMP_PLACES="threads")
         for key in ("GOMP_CPU_AFFINITY", "KMP_AFFINITY"):
             env.pop(key, None)
         if self.backend == "symmetrix":
+            if for_relaxation:
+                selector = "cpu"
+                if self.device == "cuda":
+                    from symmetrix import __version__
+                    from symmetrix.backend_loader import select_backend
+
+                    selected = select_backend(__version__, request="auto")
+                    if selected.backend != "cuda":
+                        raise ValueError("Symmetrix device=cuda requires a compatible visible CUDA backend; "
+                                         "refusing CPU fallback")
+                    selector = selected.selector
+                env["SYMMETRIX_BACKEND"] = selector
             env["KOKKOS_NUM_THREADS"] = str(self.omp_num_threads)
             env.setdefault("OMP_PROC_BIND", "spread")
         if env.get("SLURM_ARRAY_JOB_ID") and env.get("SLURM_ARRAY_TASK_ID") is not None:

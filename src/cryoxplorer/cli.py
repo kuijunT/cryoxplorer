@@ -40,16 +40,20 @@ def _workflow_args(command, argv):
         parser.add_argument("--run-dir", type=Path, help="Control directory; defaults to OUTPUT/.workflow/ID")
         parser.add_argument("--output-dir", type=Path, default=Path("data/airss_structures"),
                             help="Public formula structure root (default: data/airss_structures)")
-        parser.add_argument("--seed-cell", type=Path, default=Path("ref_seed.cell"))
+        parser.add_argument("--seed-cell", type=Path, help="Override AIRSS YAML seed_cell")
         parser.add_argument("--input-candidates", type=Path)
+        from cryoxplorer.generation.registry import GENERATORS
+
+        parser.add_argument("--generator", choices=tuple(GENERATORS), default="airss")
+        parser.add_argument("--generator-config", type=Path,
+                            help="Algorithm YAML; defaults to cryoxplorer/config/GENERATOR.yaml")
         parser.add_argument("--generate-only", action="store_true")
-        stopping = parser.add_mutually_exclusive_group()
-        stopping.add_argument("--target-successes", type=int)
-        stopping.add_argument("--stop-after-attempts", type=int)
-        parser.add_argument("--max-attempts", type=int, default=10000)
+        parser.add_argument("--num-structures", type=int,
+                            help="AIRSS attempts (default 1); TCSP retained candidates (default all)")
+        parser.add_argument("--topn", type=int, help="TCSP template formula count (default 10)")
         parser.add_argument("--chunk-size", type=int, default=1)
         parser.add_argument("--candidate-timeout", type=float, default=600)
-        parser.add_argument("--time-budget-seconds", type=float)
+        parser.add_argument("--max_running_time", type=float, help="Total seconds per formula")
         parser.add_argument("--backend", choices=tuple(PRESETS), default="symmetrix")
         parser.add_argument("--calculator")
         parser.add_argument("--model", type=Path)
@@ -61,7 +65,8 @@ def _workflow_args(command, argv):
         threads.add_argument("--omp-threads", type=int, default=None)
         threads.add_argument("--auto-threads", action="store_true")
         parser.add_argument("--mkl-threads", type=int, default=1)
-        parser.add_argument("--device", default="cpu")
+        parser.add_argument("--device", default="cpu",
+                            help="cpu/cuda for Symmetrix; cpu/cuda/cuda:N for torch_sim (default: cpu)")
         parser.add_argument("--batch-size", type=int, default=1)
         parser.add_argument("--keep-trajectories", action="store_true")
         parser.add_argument("--ap-executable", default="ap")
@@ -105,7 +110,7 @@ def _workflow_main(command, argv):
             print(json.dumps(state, ensure_ascii=False, indent=2))
         else:
             for task in state["tasks"]:
-                print(f"{task['formula']}: {task['status']} converged={task.get('converged', 0)} "
+                print(f"{task['formula']}: {task.get('display_status', task['status'])} converged={task.get('converged', 0)} "
                       f"attempted={task.get('attempted', 0)} reason={task.get('reason', '')}")
         return 0
     if args.workers < 1:
@@ -135,9 +140,13 @@ def _workflow_main(command, argv):
                         omp_num_threads=args.omp_threads if args.omp_threads is not None else 1,
                         mkl_num_threads=args.mkl_threads, device=args.device, batch_size=args.batch_size,
                         keep=args.keep_trajectories)
-        config = (RelaxationConfig(args.backend, args.calculator, **settings) if args.calculator is not None
-                  else get_relaxation_config(
-                      args.backend, model=args.model.resolve() if args.model else None, **settings))
+        if args.generate_only:
+            config = RelaxationConfig("ase", "ase:unused", omp_num_threads=settings["omp_num_threads"],
+                                      mkl_num_threads=settings["mkl_num_threads"])
+        else:
+            config = (RelaxationConfig(args.backend, args.calculator, **settings) if args.calculator is not None
+                      else get_relaxation_config(
+                          args.backend, model=args.model.resolve() if args.model else None, **settings))
         automatic = args.auto_threads
         if automatic and args.executor == "slurm":
             if args.cpus_per_task is None:
@@ -149,15 +158,13 @@ def _workflow_main(command, argv):
         if slurm_options is not None and slurm_options.cpus_per_task is not None:
             if slurm_options.cpus_per_task < max(config.omp_num_threads, config.mkl_num_threads):
                 raise ValueError("Slurm CPU allocation is smaller than the effective thread budget")
-        target = args.target_successes
-        if target is None and args.stop_after_attempts is None and not args.input_candidates and not args.generate_only:
-            target = 500
-        attempts = args.stop_after_attempts if args.stop_after_attempts is not None else args.max_attempts
-        options = RunOptions(target, attempts,
-                             args.chunk_size, args.candidate_timeout, args.time_budget_seconds)
+        options = RunOptions(num_structures=args.num_structures,
+                             chunk_size=args.chunk_size, candidate_timeout=args.candidate_timeout,
+                             max_running_time=args.max_running_time)
         root = prepare_run(
             args.run_dir, config, options, formulas=args.formula, csv_paths=args.csv, seed_cell=args.seed_cell,
             input_candidates=args.input_candidates, ap_executable=args.ap_executable,
+            generator=args.generator, generator_config=args.generator_config, topn=args.topn,
             generate_only=args.generate_only, workers=args.workers, auto_threads=automatic, output_dir=args.output_dir,
         )
         print(f"Prepared run: {root}", flush=True)

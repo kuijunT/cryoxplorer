@@ -176,7 +176,7 @@ def test_canonical_formula_preserves_multidigit_stoichiometry():
     assert formulas == ["CaCd12P12"]
 
 
-@pytest.mark.parametrize("kwargs", [{"target_successes": 0}, {"max_attempts": False},
+@pytest.mark.parametrize("kwargs", [{"num_structures": 0}, {"num_structures": False},
                                    {"chunk_size": -1}, {"candidate_timeout": float("nan")}])
 def test_invalid_run_limits(kwargs):
     with pytest.raises(ValueError):

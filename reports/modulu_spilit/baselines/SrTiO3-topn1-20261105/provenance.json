@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "stage": "3.1",
+  "started_at": "2026-11-05T08:44:40.034790+00:00",
+  "input": {
+    "formula": "SrTiO3",
+    "topn": 1,
+    "tcsp_root": "/home/taokuijun/packages/TCSP",
+    "reference_directory": "/home/taokuijun/packages/TCSP/test_original_SrTiO3",
+    "threads": 1
+  },
+  "python_executable": "/home/taokuijun/packages/TCSP/.TCSP/bin/python",
+  "python_version": "3.9.23 (main, Jul 23 2025, 00:34:41) \n[Clang 20.1.4 ]",
+  "packages": {
+    "torch": "2.8.0",
+    "transformers": "4.57.6",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.7.0",
+    "numpy": "2.0.2",
+    "pandas": "2.3.3",
+    "pymatgen": "2024.8.9",
+    "chgnet": "0.3.8"
+  },
+  "tcsp_git_commit": "428dc70cf1844252f2e950796c5e96819911dcad",
+  "tcsp_git_status_before": " M similar_formulas.csv\n?? BERTOS/\n?? __pycache__/\n?? bertos.tar.gz\n?? data/data.csv\n?? data/mixed_data4/\n?? data/structures.tar.gz\n?? templateCandidates.csv\n?? test_original_SrTiO3/\n",
+  "resource_sha256": {
+    "main.py": "9771e5ccc7c12073f63776712f291b880905144051d0811c208e9d70cdcb40f1",
+    "utils.py": "2acca5f13d197ba018609e82d53335986c850bc7a20a94add115cd0003206fec",
+    "find_similarformula/find_compositionX_new3.py": "c37a4a798f9bfafb6e0197cec5e30e500333f5cd83228eaf873eb51db6acdfdd",
+    "BERTOS/bertos.py": "60cc9748fb071cf8f6e595826a6ed974030bda70bd7834b839b4b081af7d0405",
+    "BERTOS/tokenizer/vocab.txt": "705eed98b864cf992552c9d07b1d6a32bb7d79b4125a1c13113ae3025aa49879",
+    "BERTOS/trained_models/ICSD_CN/config.json": "fbdef1a2ee103588499dec8d4031d1dab988b3d81badeb3fa9706e8bf4bd78c2",
+    "BERTOS/trained_models/ICSD_CN/pytorch_model.bin": "e2f4d0db519eb3fd10e1e3c1427d7366b10778af2d0f970fcad0a975503997cc",
+    "data/data.csv": "1c6653f9e6f811d36b35b831ebd31e53e4eb3ce1f4f2c3013d28f324895fc6a6",
+    "data/matscholar-embedding.json": "b299272ebb3e59113006758b1a2f4056eb7df3fe28987b2d0a3de341c1247417",
+    "data/element_dissimilarity.pkl": "40999e03de2eed9e8704ce2e65f743e183a11bfb8856a54d435dc5b61615f37c",
+    "LICENSE": "21963915db302b838d7e6684092a4546cfdf8b911a5819c26f61b54cb387df95",
+    "BERTOS/LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  },
+  "script_path": "/home/taokuijun/airss-benchmark/scripts/analysis/tcsp_unrelaxed_baseline.py",
+  "script_sha256": "3840c55ea8610000febc4b24e102d738ba17f438048ac4ba6cd6ed09f72cf82b",
+  "argv": [
+    "scripts/analysis/tcsp_unrelaxed_baseline.py",
+    "--tcsp-root",
+    "/home/taokuijun/packages/TCSP",
+    "--formula",
+    "SrTiO3",
+    "--topn",
+    "1",
+    "--output-dir",
+    "reports/modulu_spilit/baselines/SrTiO3-topn1-20261105",
+    "--reference-dir",
+    "/home/taokuijun/packages/TCSP/test_original_SrTiO3"
+  ],
+  "trace_hooks": {
+    "constructor": 95,
+    "after_constructor": 98,
+    "capture": 116,
+    "cleanup": 120
+  },
+  "method": "Execute unchanged main.py; line-jump over unused optimizer initialization and from pre-relaxation capture to original temp-file cleanup. No algorithm fixes or BERTOS cache.",
+  "runtime_environment": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1"
+  }
+}

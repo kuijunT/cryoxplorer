@@ -99,12 +99,8 @@ def test_offline_cell_parser_and_integrity_failure(tmp_path):
     path.write_text("%BLOCK LATTICE_ABC\n4 4 4\n90 90 90\n%ENDBLOCK LATTICE_ABC\n"
                     "%BLOCK POSITIONS_FRAC\nNa 0 0 0\nCl .5 .5 .5\n%ENDBLOCK POSITIONS_FRAC\n")
     assert analysis.read_candidate(path).composition == crystal().composition
-    original = tmp_path / "generation-orig" / "fixture-orig.cell"
-    original.parent.mkdir()
-    original.write_bytes(path.read_bytes())
-    record = {"schema_version": 2, "candidate_id": "fixture", "status": "GENERATED",
-              "input_path": "generation/fixture.cell", "input_sha256": analysis.digest(path),
-              "original_path": "generation-orig/fixture-orig.cell", "original_sha256": analysis.digest(original)}
+    record = {"schema_version": analysis.SCHEMA, "candidate_id": "fixture", "status": "GENERATED",
+              "input_path": "generation/fixture.cell", "input_sha256": analysis.digest(path)}
     analysis.verify_record(record, tmp_path, "run", "symmetrix")
     path.write_text("changed fixture")
     with pytest.raises(ValueError, match="hash mismatch"):

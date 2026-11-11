@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ROOT="/home/taokuijun/airss-benchmark"
+PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 ACTIVATE_SCRIPT="/home/taokuijun/.Structure-search/bin/activate"
 
-# 修改这里；INPUT_DIR/OUTPUT_DIR 相同会复用原始候选，结果写入 formula/relax/backend/run_id。
+# 历史候选只读；新结果和控制记录写入当前项目，不恢复归档任务。
+ARCHIVE_ROOT="/home/taokuijun/airss-benchmark"
 CSV_PATH="$PROJECT_ROOT/data/benchmark/CSPbenchmark/csv/L5.csv"
-INPUT_DIR="$PROJECT_ROOT/data/csp_csv/L5_1000"
-OUTPUT_DIR="$INPUT_DIR"
-RUN_DIR="$PROJECT_ROOT/data/imported_runs/L5_1000"
+INPUT_DIR="$ARCHIVE_ROOT/data/AIRSS/csp_csv/L5_1000"
+OUTPUT_DIR="$PROJECT_ROOT/data/AIRSS/L5-relax"
+RUN_DIR="$PROJECT_ROOT/runs/relax-L5"
 MODEL_PATH="$PROJECT_ROOT/data/model/2023-12-03-mace-128-L1_epoch-199.model"
 
 ATTEMPTS_PER_FORMULA=1000
@@ -35,7 +36,7 @@ exec cryox run \
   --input-candidates "$INPUT_DIR" \
   --output-dir "$OUTPUT_DIR" \
   --run-dir "$RUN_DIR" \
-  --stop-after-attempts "$ATTEMPTS_PER_FORMULA" \
+  --num-structures "$ATTEMPTS_PER_FORMULA" \
   --backend symmetrix \
   --model "$MODEL_PATH" \
   --optimizer "$OPTIMIZER" \

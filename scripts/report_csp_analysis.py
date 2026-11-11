@@ -458,7 +458,6 @@ def make_report(destination, inventory, data, tasks, rates, transitions, diag, c
 data/csp_csv/L{{1,3,5,8}}_1000/<formula>/
   <formula>.cell                  # AIRSS 种子/模板，不是独立候选
   generation/<native_id>.cell    # 实际生成结构
-  generation-orig/*-orig.cell    # 保存的输入副本，不重复计数
   relax/symmetrix/<run_id>/
     <native_id>.res               # 显式收敛结果
     fail/<native_id>.res          # 未收敛/无效终态（可能缺失）
@@ -471,7 +470,7 @@ data/benchmark/CSPbenchmark/references/L*/ref_*.cif
 
 `.cell` 包含晶格（本批主要为 `LATTICE_ABC`）和分数坐标（`POSITIONS_FRAC`），用 ASE CASTEP-cell 离线读取器读取；禁止 CASTEP 关键词探测，不执行计算。
 `.res` 使用项目 `evaluation.matching.load_structure` 的 AIRSS 扩展解析，`records.parse_res` 校验总焓、原子数及明确收敛标记。JSON 字段包括 `candidate_id,attempt,status,input_path,result_path,*_sha256,energy_ev,atom_count,composition`。
-结构通过 **(等级, 规范化 formula, candidate_id)** 配对，绝不按文件顺序或修改时间配对；`generation-orig` 与已提交输入用哈希校验，无重复候选计数。
+结构通过 **(等级, 规范化 formula, candidate_id)** 配对，绝不按文件顺序或修改时间配对；`generation` 中的已提交输入用哈希校验，无重复候选计数。
 
 主评价只读取以下显式运行的已提交记录。L1/L3 为已经完成的一次性历史导入副本，历史 run 仍保留，不重复纳入。多运行目录记录在 `tasks_inventory.csv/other_relax_runs`。
 

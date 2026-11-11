@@ -67,3 +67,21 @@ def test_store_symlink_cannot_publish_outside_formula(tmp_path, result_store):
     with pytest.raises(ValueError, match="symlink"):
         commit_candidate(directory, 1, "GENERATED", raw=raw)
     assert list(outside.iterdir()) == []
+
+
+@pytest.mark.parametrize("mutation", ["old_schema", "missing_input", "missing_hash"])
+def test_single_input_contract_rejects_invalid_records(tmp_path, result_store, mutation):
+    from cryoxplorer.records import artifact_path
+
+    raw = tmp_path / "native.cell"
+    raw.write_bytes(b"initial candidate")
+    directory = result_store() / "Si"
+    record = commit_candidate(directory, 1, "GENERATED", raw=raw)
+    if mutation == "old_schema":
+        record["schema_version"] = 2
+    elif mutation == "missing_input":
+        artifact_path(directory, record["input_path"]).unlink()
+    else:
+        record.pop("input_sha256")
+    with pytest.raises((ValueError, OSError)):
+        validate_commit(directory, record)

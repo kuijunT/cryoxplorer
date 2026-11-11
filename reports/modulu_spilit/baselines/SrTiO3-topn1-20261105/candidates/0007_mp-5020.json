@@ -1,0 +1,110 @@
+{
+  "candidate_order": 7,
+  "candidate_id": "0007_mp-5020",
+  "cif_path": "candidates/0007_mp-5020.cif",
+  "cif_sha256": "4583a44a64fb702e0c46a67f2307157e256c72e3ff03bb6fbb73b596cf5f8269",
+  "template_id": "mp-5020",
+  "template_formula": "Ba1Ti1O3",
+  "template_path": "/home/taokuijun/packages/TCSP/data/mixed_data4/mp-5020.cif",
+  "template_sha256": "74f928682ea2191666b096bb142aedf022bd993c58b4d316575b97065644a922",
+  "source_database": [
+    "MP"
+  ],
+  "replacement_pairs_as_returned": [
+    [
+      "Sr",
+      "Ba"
+    ]
+  ],
+  "applied_template_to_query_pairs": [
+    [
+      "Ba",
+      "Sr"
+    ]
+  ],
+  "replacement_score": 0.47696110502104794,
+  "template_similarity": {
+    "rank": 2,
+    "formula": "Ba1Ti1O3",
+    "score": 0.47696110502104794
+  },
+  "spacegroup_before_relaxation": 160,
+  "composition": {
+    "Sr": 1.0,
+    "Ti": 1.0,
+    "O": 3.0
+  },
+  "atom_count": 5,
+  "lattice_matrix_angstrom": [
+    [
+      4.033790099935642,
+      0.0,
+      0.011520090455888808
+    ],
+    [
+      0.011485990473730272,
+      4.033773089704487,
+      0.011519157844572733
+    ],
+    [
+      0.0,
+      0.0,
+      4.03380615
+    ]
+  ],
+  "fractional_coordinates": [
+    [
+      0.99985396,
+      0.99985396,
+      0.99985396
+    ],
+    [
+      0.48666229,
+      0.48666229,
+      0.48666229
+    ],
+    [
+      0.02028337,
+      0.51104969,
+      0.51104969
+    ],
+    [
+      0.51104969,
+      0.51104969,
+      0.02028337
+    ],
+    [
+      0.51104969,
+      0.02028337,
+      0.51104969
+    ]
+  ],
+  "site_species": [
+    "Sr",
+    "Ti",
+    "O",
+    "O",
+    "O"
+  ],
+  "oxidation_call_count_at_capture": 1398,
+  "validation": {
+    "checks": {
+      "composition_matches_input": true,
+      "ordered_full_occupancy": true,
+      "finite_lattice_and_coordinates": true,
+      "positive_volume": true,
+      "minimum_distance_at_least_0_5_angstrom": true,
+      "template_lattice_preserved": true,
+      "template_fractional_coordinates_preserved": true,
+      "template_site_species_match_applied_mapping": true,
+      "saved_cif_roundtrip_species": true,
+      "saved_cif_roundtrip_lattice": true,
+      "saved_cif_roundtrip_fractional_coordinates": true
+    },
+    "all_passed": true,
+    "minimum_distance_angstrom": 1.8858733595045312,
+    "template_max_fractional_delta_modulo_period": 0.0,
+    "saved_max_fractional_delta_modulo_period": 0.0,
+    "volume_angstrom3": 65.6356490032866
+  }
+}

@@ -2,6 +2,193 @@
 
 本文件按模块记录对后续开发有影响的变更。日期以现有运行记录和 changelog 为准；更细的用户可见条目仍见 `CHANGELOG.md`。
 
+## 2026-11-08：按 AIRSS / TCSP 实际阶段展示进度
+
+- `progress.py` 复用 Rich 组件：AIRSS 已完成尝试/生成成功/失败分开统计；TCSP 准备使用 Spinner，
+  冻结后使用实际候选数，Replay 使用冻结库大小；准备期间隐藏未知分母、百分比、速度及 ETA。
+  公式条统计所有终态，摘要区分正常结束、运行、等待、失败、停止和未知；阶段变化即时输出普通摘要。
+- `workflow.py` / `records.py:checkpoint` 增加可选 activity 及仅写缓存的更新方式，仅供 UI；
+  活动不进入候选结果、summary、配置哈希或恢复决策。旧缓存没有活动字段仍可显示计数与真实状态。
+- `execution.py` 保留缓存 STOPPED 终态；`slurm/status.py` 增加可选 display_status 终态提示，
+  `cli.py` 和进度组件用它展示。JSON 原 status、Slurm 防重提交和退出判断保留，CLI 参数不变。
+- 更新 progress/execution/generator_workflow 测试及使用说明；相关回归 **161 passed**。
+  Mock 验证准备、冻结恢复、批次、失败/超时、多公式、Slurm、watch、无进度与普通终端输出，
+  不启动真实 BERTOS 或 AP。科学源码、结果收集/校验/提交函数和已安装依赖不变。
+  证据：`reports/modulu_spilit/progress-display-20261108/`。
+
+## 2026-11-08：TCSP 候选文件名与 AIRSS 风格统一
+
+- `generation/tcsp/export.py` 改用 `formula-YYMMDD-HHMMSS-order-uuid6.cell`；化学式复用现有规范化，
+  时间戳整批共用，序号至少四位并随批量扩展，保留同一 formula 候选的字典序。可选 JSON 文件名及
+  `cell_file` 引用同步更新；CELL 序列化、生成算法、候选顺序和科学 metadata 不变。
+- 新名称由已有冻结清单、AP 输入/输出、JSON 记录及 CSV 传递；不修改 Workflow/AP/Records 的命名处理。
+  历史 `candidate_0001.cell` 仍可读取和恢复，不改写已有结构、清单或记录；独占目录和拒绝覆盖机制保留。
+  CLI、配置、AIRSS 与其他生成路径沿用原行为，新导出名称为本次有意的输出格式变化。
+- 更新 `test_tcsp_export.py`、`test_generator_workflow.py` 及 TCSP 集成测试，覆盖排序/唯一性、1 万候选序号、
+  字节一致、生成/弛豫/CSV 衔接、发布中断和旧命名恢复。验证命令和结果见
+  `reports/fixes/tcsp-naming-20261108/README.md`。
+- 验证：全量单元 337 passed，真实基准导出/ASE 弛豫 2 passed，真实 TCSP 推理接 Mock AP 1 passed；
+  生产 TCSP 目录 737 个文件的路径和哈希不变。额外的 TCSP/AIRSS 原生 Symmetrix 检查均在首次 FIRE 前超时，
+  未验证通过，限制和原始记录保留在报告中。
+
+## 2026-11-08：TCSP 结构级元素替换与候选错误记录
+
+- `generation/tcsp/core.py` 将内部 `element_replace` 改为 Structure → Structure：复制模板并一次调用
+  pymatgen `replace_species`，保持原始位点顺序、晶格、坐标、周期边界和属性；不再修改 CIF 文本。
+- 保留模板检索、排名、氧化态预测/分组、映射排列与评分、topn 首行跳过及自匹配跳过顺序。
+  坏模板或坏映射记录目标 formula、模板 ID/路径、映射、异常类型与原因，继续后续候选；结果新增 `candidate_errors`。
+  所有选中模板都没有有效候选时明确抛出 ValueError，不再返回空列表；不从 topn 之外补选模板。
+- `tcsp/preparation.py` 传递错误详情；`generation/worker.py` 在存在错误时将其写入 `prepared.json`，
+  纳入原准备哈希。可选 metadata 关闭时仍可追溯；旧冻结记录继续可读，成功准备的恢复不重新生成。
+- 新增两个实际 MP CIF 的只读测试副本，以及物种/位点/几何/CIF 往返、坏模板隔离、纯生成提交和恢复测试。
+  不修改 BERTOS、评分、CLI、AIRSS、生产结构或已有运行。正常模板的候选顺序/评分不变；此前被错误替换阻断的
+  formula 现在可产生有效候选，单个坏候选不再导致整个 formula 中止。
+- 验证结果及复现命令见 `reports/fixes/tcsp-species-replacement-20261108/README.md`。
+
+
+## 2026-11-07：AIRSS/TCSP 原生数量与公共执行参数适配
+
+- CLI 保留 num-structures/chunk-size；AIRSS 未指定数量时尝试 1 次，TCSP 未指定时保留全部候选，
+  显式数量在原生生成后按顺序截取并只导出/冻结保留项。新增 topn（默认 10，仅 TCSP），从 YAML 移除。
+- time-budget-seconds 改名 max_running_time，仍为每个 formula 的总秒数预算。candidate-timeout 行为保留。
+- RunOptions/spec 改用 num_structures/max_running_time，不恢复已删除的三个 CLI 参数；
+  旧 schema-2 字段和成功目标仅用于历史冻结运行的只读恢复。
+- AIRSS YAML 保存 seed_cell，显式 CLI 可覆盖；TCSP YAML 保存各资源路径，统一按 resource_root 解析校验。
+- TCSP 准备适配/worker、Workflow、进度、Slurm 同步实际保留数量，修复有限候选耗尽后重复提交判断。
+  纯生成 TCSP 不要求 AP；纯生成跳过弛豫模型/缓存，CPU 槽位与进程清理保持原机制。
+- 主要文件：cli.py、workflow.py、config/*、generation/{registry,worker,tcsp/preparation}.py、
+  records.py 的数量读取辅助函数、progress.py、slurm/execution.py、ap.py、execution.py，以及受影响测试/文档。
+  不更改 AIRSS seed 构造、TCSP core/BERTOS/export 或 records 校验与提交算法；不安装/升级依赖。
+- 验证：最终回归 205 passed；真实 TCSP/原始 8 候选 + Mock AP CLI 集成 1 passed。
+  科学源码、结果收集函数、包版本及原始基准哈希保持不变，详见总报告第 16 节。
+
+
+## 2026-11-07：移除成功目标和次数上限 CLI，数量默认 1
+
+- CLI 移除 --target-successes 与 --max-attempts；--num-structures 默认 1，chunk-size 保持不变。
+- 删除新任务隐式 500/10000 策略；RunOptions 默认 None/1，与 CLI 一致。
+- 内部冻结字段 max_attempts/target_successes 和历史运行恢复规则保留，避免改写既有数据。
+- 更新 run_local.sh、README、架构和集成报告；校验默认生成/弛豫一次、非收敛不补算、
+  TCSP 自动 YAML 配置默认消费一次、旧选项拒绝与恢复不重算。
+- 验证：73 项 CLI/Workflow/布局/Slurm/执行/进度回归及 1 项 TCSP CLI Mock 检查通过，
+  脚本语法与差异检查通过；原有历史成功目标恢复测试继续有效。
+
+
+## 2026-11-07：固定数量选项更名为 --num-structures
+
+- cli.py 将 --stop-after-attempts 改为 --num-structures；旧拼写不再接受，--chunk-size 保持不变。
+- 数量继续映射到内部 max_attempts，显式指定时不启用默认 500 个成功目标；
+  失败计数、TCSP 有限候选耗尽、AP 调用、运行 schema 与 resume 行为不变。
+- 更新现有 L5/L8 执行脚本、README、集成报告示例和相关测试；保留历史运行/日志原样。
+- 新增数量与分批独立、完成后恢复不重算、参数帮助/互斥/非法数量的 CLI 验证。
+- 验证：CLI/输出布局/Slurm 回归 35 项、TCSP 自动配置 CLI Mock 检查 1 项通过；
+  两个更新脚本 bash -n 与 git diff --check 通过。未运行真实生成或弛豫。
+
+
+## 2026-11-07：Generator 参数配置改用 YAML
+
+- config/{airss,tcsp}.json 转为同目录 .yaml，配置值保持不变；generators.py 使用 PyYAML safe_load。
+- 自动同名加载、自定义 --generator-config、相对资源路径、缺失配置及参数验证语义保留；
+  支持 YAML 注释/空配置，拒绝非 mapping、非字符串键、无效语法及不安全的 Python 标签。
+- CLI 帮助、包数据、配置说明和测试同步改用 .yaml；依赖声明增加 PyYAML>=6.0，
+  直接使用 .Structure-search 已安装的 6.0.3，没有安装或升级软件包。
+- 运行快照、终态记录、可选 metadata 的 JSON 格式及 resume 不重新读配置的行为不变。
+- 验证：82 项配置/生成/Workflow/CLI/Slurm Mock 回归通过；离线 wheel 与项目外默认加载通过，
+  依赖包版本未改变。完整记录见集成报告第 15.9 节。
+
+
+## 2026-11-07：Generator JSON 合并到配置包
+
+- 将根 configs/{airss,tcsp}.json 与说明移至 src/cryoxplorer/config/，移除空的根目录。
+- config/generators.py 默认读取模块同目录；CLI 帮助、架构与集成报告同步更新。
+- pyproject.toml 声明 cryoxplorer.config 的 JSON 包数据，安装后默认配置同样可用。
+- 配置值、自定义 --generator-config、相对资源路径与既有冻结 run/resume 的行为不变。
+- 验证：24 项配置/CLI 测试通过；临时副本离线构建 wheel，确认 JSON 入包及项目外默认读取成功，未安装依赖。
+
+
+## 2026-11-06：阶段 4 Generator 配置、注册与正式 Workflow 集成
+
+- 新增 config/generators.py、configs/{airss,tcsp}.json 及配置说明。新增 --generator（默认 airss）和
+  --generator-config，默认按名称读项目 JSON；拒绝 JSON 覆盖公共参数。有效配置及资源哈希冻结在 run.json。
+- registry 的 prepare_generator 返回 kind=seed / candidates 字典；新增 tcsp/preparation.py 复用原核心/导出。
+  AIRSS seed 函数本身不变。inputs 仅在直接候选生成时保存原式，TCSP 检索不使用规范化目录名。
+- generation/{worker,frozen}.py 只负责一次有界准备和原子 CELL 快照；ap.py 复用已有进程组监控管理准备 child，
+  不改变 AP search/relax 命令及弛豫实现。workflow.py 复用原 replay 切片、停止、恢复和 GENERATED 提交。
+- 新增运行 spec 字段 generator_config、generation_kind、generation_formulas、generator_assets；
+  直接候选的 batch/record 增加 preparation_hash。没有强制候选 library.json、metadata 透传或新的 records schema。
+- 成功快照恢复不再生成；失败/中断准备可重试；CELL/资源/快照校验失败明确停止，既有提交丢失快照拒绝重生成。
+  finite generate-only 不执行 AP；可选 JSON 不参与执行及恢复。外部 replay 不加载 Generator 配置。
+- 新增配置与自动生成/Mock AP 测试、显式 opt-in 的真实 TCSP CLI 基准集成；验证记录及精确统计见
+  reports/modulu_spilit/tcsp-integration-analysis.md 第 15 节与 stage4/ 日志：最终回归 177 passed，
+  真实 TCSP 两种配置各 8 候选 + Mock AP CLI 集成 1 passed，完整科学对照通过。
+- 兼容影响：原 CLI 选项、AIRSS 默认、seed、文件名、输出布局、原 replay、本地/Slurm worker 不变；
+  prepare_generator 的内部返回值由 seed Path 改为上述字典，Workflow 两处调用同步调整。
+  TCSP core/BERTOS/export、依赖和原始基准不变；未增加 MatterGen/CrystalFlow 或新的执行框架。
+
+## 2026-11-05：TCSP 3.3 简化 CELL 导出与原 replay 桥接
+
+- 新增 `generation/tcsp/export.py:export_candidates`，并在包入口导出；默认仅写有序 candidate_0001.cell 等，
+  save_metadata=True 仅增加同名 JSON。ASE 离线、分数坐标、16 位写入及 1e-8 写后往返校验，拒绝覆盖旧目录。
+- 不创建 library.json，不增加候选管理/状态体系，Workflow 不读 JSON；core/BERTOS/依赖及
+  workflow/records/registry/AP/CLI/AIRSS 无改动。报告第 13 节撤回先前的强制清单与 metadata 透传建议。
+- 新增 `test_tcsp_export.py`，现有 Mock AP 可显式启用 CELL 实读；新增显式 opt-in 的 3.1 基准集成测试。
+  受影响回归 97 项、额外真实基准导出集成 1 项通过。真实 TCSP 8 候选两种模式 CELL 字节一致，
+  与基准晶格/周期坐标差最大约 4.82e-17 Å / 2.22e-16；两套原 replay Mock 批次均为 [3,3,2]。
+- 真实 AP/ASE/MACE 1 候选/2 步产出有效 NONCONVERGED RES；Symmetrix 尝试 60 秒超时并记 INVALID，
+  不把固定尝试 DONE 或 Mock 收敛标志当作真实收敛。完整证据在 `reports/modulu_spilit/stage3.3/`。
+- 兼容影响：只新增独立导出 API/可选 JSON，无新 Generator 注册或 CLI 算法选择，尚未实施阶段 4。
+
+## 2026-11-05：TCSP 分析报告合并为单一入口
+
+- 合并两份报告，保留 `reports/modulu_spilit/tcsp-integration-analysis.md`；删除 docs 下重复副本。
+  保留历史分析、3.1、3.2 和升级记录，补齐 Python 调用示例、验证边界及历史测试诊断。
+- 架构/模块文档及升级简报引用统一指向保留报告；简报 README 的校验项同步更新。
+- 仅调整文档和文档校验项，源码、环境、候选/预测、模型、基准及其校验值不变。
+
+## 2026-11-05：TCSP Transformers 4.57.6 → 5.22.1，项目环境完整验证
+
+- `tcsp/bertos.py` 改用 v5 正式 BertTokenizer 及保留行尾空格的 vocab 字典，维持原词表 token/ID；
+  增加词表/检查点大小校验。模型加载仍延迟、仅本地，不变更编码序列、输出规则或权重。
+- `pyproject.toml` 锁定 Transformers 5.22.1、tokenizers 0.23.1、safetensors 0.8.0、Hub 1.31.0、
+  Click 8.4.2；regex/hf-xet 改由上游约束管理。现有 torch/NumPy/pymatgen 等版本不变，
+  仅共享 Click 因 Hub 的强制要求从 8.3.1 升至 8.4.2，两个 CLI 的 help 冒烟测试通过。
+- `compare_tcsp_generation.py` 对模板分数使用绝对 1e-12 容差，其余离散字段/顺序严格相等；
+  原因是 Python 3.12 sum 精度变化（最大约 8.9e-16），未修改算法来重现 Python 3.9 的求和误差。
+- 测试新增空格词表、加载错误、词表大小、默认 AIRSS 惰性导入及比较器严格性覆盖；27 项通过，无跳过。
+- 旧版和新版均在 `.Structure-search` 生成 SrTiO3 的 8 个结构并匹配 3.1；升级前后完整检索、
+  1,400 次编码/预测、候选元数据精确相同，晶格/坐标差为 0。初次 v5 默认词表加载造成 34 次编码、
+  11 次预测变化，已定位并保留失败证据；适配原始词表解析后消除，未改词表或算法。
+- 完整快照/校验/结果保存在 `reports/modulu_spilit/transformers-upgrade-20261105/`；
+  `reports/modulu_spilit/tcsp-integration-analysis.md` 更新当前命令、依赖与历史试验。原源码、3.1 基准和核心执行接口不变。
+
+**兼容影响**：TCSP 可选环境目标切换为 Transformers 5.22.1，仅支持原版 vocab.txt 词表约定；
+未增加版本兼容分派，也未将 TCSP 注册到 AIRSS/Workflow/CLI/AP。
+
+## 2026-11-05：TCSP 3.2 独立生成核心
+
+- 新增 `generation/tcsp/{__init__,core,bertos}.py` 和 TCSP MIT 声明，公开 `TCSPResources`、
+  `TCSPGenerator.generate`，返回未弛豫 Structure/来源、完整检索和预测序列；路径显式配置，模型延迟复用。
+- 原正常价态算法和顺序保留；不支持的原错误回退、单元素分组及非法候选明确报错，无 CHGNet/外部执行。
+  新推理使用官方 Transformers API，不复制/导入 GPLv3 BERTOS 源码；不打包权重/模板库。
+- `pyproject.toml` 添加可选 tcsp 推理依赖及 MIT 声明包数据；按用户后续建议暂用原环境对照，未安装或升级包。
+- `scripts/analysis/compare_tcsp_generation.py`、`tests/unit/test_tcsp_generation.py` 与
+  `reports/modulu_spilit/tcsp-integration-analysis.md` 记录验证接口、测试及限制；产物在 `reports/modulu_spilit/stage3.2/`。
+- 验证：`.TCSP` 下真实检索/筛选、1,400 次预测和全部 8 候选与 3.1 一致，评分/晶格/坐标最大差均 0；
+  `.Structure-search` 只验证单元逻辑和 8 个 CIF 读写，缺推理依赖的一项测试明确跳过，真实推理未验证。
+- 兼容影响：只新增独立 Python API/可选依赖，不修改 registry、AIRSS、Workflow、CLI、AP 或候选 schema。
+
+## 2026-11-05：TCSP 3.1 原版未弛豫候选基准
+
+- 新增 `scripts/analysis/tcsp_unrelaxed_baseline.py`，在已有 TCSP 环境中执行原 main.py，通过行跟踪
+  捕获弛豫入口的全部候选，并跳过 CHGNet；保留原检索、氧化态、替换、评分与顺序，不修复原算法缺陷。
+- 分析工具要求显式原码/参考/新输出目录，输出 CIF、逐候选 JSON、检索/氧化态序列和资源哈希；
+  既有目录拒绝覆盖，原 TCSP 源码、资源、共享 CSV 及既有结果不变。正式 Generator/Workflow 无改动。
+- `reports/modulu_spilit/tcsp-integration-analysis.md` 第 10 节记录实现、复跑方式、结果和范围；
+  基准位于该目录的 `baselines/SrTiO3-topn1-20261105/`。
+- 验证：真实 SrTiO3/topn=1 捕获 8 个未弛豫 CIF，与原 8 个结果的模板来源、取整评分及空间群标记一致；
+  原环境和项目环境各 8/8 结构几何检查通过；5 个隔离单元测试通过。未执行弛豫、安装或下载。
+- 兼容影响：仅新增分析脚本及工件，不改变正式 API、CLI、候选 schema 或科学参数。
+
 ## 2026-11-03：match 支持 generation/relax/both 与阶段汇总
 
 - `evaluation/matching.py`、`matching_cli.py`、`evaluation/__init__.py`：增加 `--stage`，默认 relax，
@@ -818,3 +1005,43 @@ Slurm shard 和 CUDA 路径保持原资源调度。运行中的旧进程需重�
 ### 验证
 - <测试、计划 ID、输出完整性或性能证据>
 ```
+
+## 2026-11-09：generation 单份初始候选
+
+- records.py、workflow.py：公开初始结构仅 generation；移除 original_path/original_sha256 双写、校验和重放副本复用，保留原发布事务与锁。
+- run/candidate SCHEMA 升至3，拒绝旧版本；无旧任务兼容或迁移。已有历史数据完全不改。
+- analyze_csp.py、report_csp_analysis.py：新版本单输入校验，移除 original_files 和双目录模板说明；匹配/选择算法不变。
+- 更新记录、布局、TCSP、分析fixture及回归测试，取消旧双副本兼容测试；README、AGENTS和架构说明同步。
+- 兼容影响：新版不再支持旧 run 的执行/分析；新任务使用新的控制和输出目录。AIRSS 内部 orig、TCSP 冻结库与新任务恢复保留。
+
+本项验证：主回归162通过，执行/CLI/进度补充77通过；最终布局17、记录11、TCSP纯生成重放1通过（分组重叠）。验证使用临时目录及fake AP，日志见 reports/fixes/generation-single-source-20261109；未运行真实后端弛豫。
+
+## 2026-11-09：修复Symmetrix CPU配置实际选中CUDA
+
+- relaxation/config.py：Symmetrix子进程明确设置SYMMETRIX_BACKEND=cpu，配置优先于父环境；不修改全局环境，其他preset不变。
+- ap.py、cli.py、README：记录请求后端并明确设备支持范围；保留无优化证据保护，不将finalize提示单独判为失败。
+- 测试：父环境auto/CUDA覆盖、环境隔离、正常结果伴随finalize提示、AP日志与生成/恢复回归。
+- 兼容影响：新执行不再由Symmetrix自动选择GPU；不修改历史配置或自动resume旧任务。无schema、停止规则或科学算法变更。
+- AIRSSpy日志依赖补丁0.1.4+cryoxlog20261109已独立构建，修复日志阈值和优化异常堆栈；安装状态及验证见reports/fixes/symmetrix-cpu-runtime-20261109，不覆盖历史wheel。
+
+本项验证：116项回归通过，AIRSS/TCSP真实单候选短步数全流程与重复恢复均通过；AIRSSpy日志wheel作为可选附件保留，不安装。现有AIRSSpy环境未改变。
+
+## 2026-11-09：Symmetrix支持device配置选择CPU/CUDA
+
+- relaxation/config.py：Symmetrix允许cpu/cuda，CUDA采用已安装Symmetrix选择API并验证类型，具体selector通过子进程环境传递；拒绝CPU回退和Symmetrix cuda:N。
+- execution.py、ap.py：纯生成/准备不探测弛豫GPU；uses_cuda扩展到Symmetrix，复用现有本地workers=1和Slurm gres限制，无新增调度分支。
+- cli.py、README、架构说明同步；取代同日固定CPU策略，不安装AIRSSpy日志wheel，不修改历史任务或schema。
+- 兼容性：默认CPU行为保持；新建Symmetrix CUDA任务需要可见且匹配的GPU插件及可用CUDA运行库，参数传递不自动修复运行库缺陷。
+
+本项验证：配置/执行/Slurm/Workflow等83项通过，最终配置与TCSP生成恢复71项通过（分组重叠）；GPU可见选择cuda13-sm89，无GPU拒绝CPU回退，未运行GPU模型计算。日志见reports/fixes/symmetrix-device-routing-20261109。
+
+## 2026-11-11：CryoXplorer开发根及启动脚本
+
+- 新工作副本/home/taokuijun/cryoxplorer保留Git历史和未提交代码；Python分发、包、worker入口与CLI名称不变。
+- scripts/run_local.sh、relax_L5_1000_local.sh、relax_L8_1000_local.sh按脚本位置求项目根；L5/L8历史输入只读，新输出和控制记录位于新工作根。
+- 配置文档、README、AGENTS范围同步；独立分析报错文字去除目录名硬编码。科学模块、schema、哈希与资源规则不变。
+- 兼容影响：日常editable安装需要切换到新根，历史实验/JSON/报告原样保留，不自动恢复旧任务。GitHub结果与测试见reports/fixes/project-rename-cryoxplorer-20261111。
+
+- 隔离wheel验收发现AIRSS包内seed未打包，pyproject的cryoxplorer.config数据声明增加*.cell；不改seed内容或算法。
+
+本项验收：修改前149项基线通过，新根完整单测364项与新增脚本5项通过；隔离安装及实际安装后13模块/CLI/匹配检查通过，AIRSS/TCSP真实单候选短步数流程和重复恢复通过。仅本项目editable切换到新根，其他依赖不变。GitHub因访问/接口限制未改名，origin暂留原URL；详见交付报告。

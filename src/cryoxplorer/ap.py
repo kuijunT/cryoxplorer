@@ -1,4 +1,4 @@
-"""Bound AP child processes; reuse AP science code and keep native memory out of workers."""
+"""Bound preparation/AP children; reuse science code and keep native memory out of formula workers."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import signal
 import stat
 import tempfile
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -58,6 +59,9 @@ def prepare_symmetrix_cache(environment: dict, work: Path) -> None:
                           f"set SYMMETRIX_JIT_CACHE to a private local /tmp directory: {jit}")
 
 def command(record: dict, work: Path, operation: str, size: int) -> list[str]:
+    if operation == "prepare":
+        return [sys.executable, "-m", "cryoxplorer.generation.worker", str(work.parent.parent),
+                work.parent.name, str(work)]
     config = RelaxationConfig(**record["spec"]["relaxation"])
     argv = [record["spec"]["ap_executable"], "run", operation]
     if operation == "search":
@@ -86,14 +90,14 @@ def active_process(work: Path) -> bool:
 def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, time_limit=None) -> dict:
     config = RelaxationConfig(**record["spec"]["relaxation"])
     argv = command(record, work, operation, size)
-    environment = config.environment()
-    if config.backend == "symmetrix":
+    environment = config.environment(for_relaxation=operation != "prepare" and record["spec"]["mode"] != "generate")
+    if config.backend == "symmetrix" and operation != "prepare" and record["spec"]["mode"] != "generate":
         prepare_symmetrix_cache(environment, work)
     from cryoxplorer.records import artifact_path, formula_paths
 
-    log_path = (work.parent / "generation.log" if record["spec"]["mode"] == "generate"
+    log_path = (work.parent / "generation.log" if operation == "prepare" or record["spec"]["mode"] == "generate"
                 else formula_paths(work.parent)[1] / "ap.log")
-    if record["spec"]["mode"] != "generate":
+    if record["spec"]["mode"] != "generate" and operation != "prepare":
         output, _ = formula_paths(work.parent)
         artifact_path(work.parent, log_path.relative_to(output).as_posix())
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -109,7 +113,7 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
     optimization_seen = False
     with log_path.open("a", encoding="utf-8") as log:
         runtime = {key: environment.get(key) for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "KOKKOS_NUM_THREADS",
-                   "OMP_PROC_BIND", "SYMMETRIX_JIT_CACHE", "AIRSSPY_SYMMETRIX_CACHE")}
+                   "OMP_PROC_BIND", "SYMMETRIX_BACKEND", "SYMMETRIX_JIT_CACHE", "AIRSSPY_SYMMETRIX_CACHE")}
         log.write(json.dumps({"event": "ap_start", "at": now(), "command": argv,
                               "cpu_affinity": sorted(os.sched_getaffinity(0)), "environment": runtime}) + "\n")
         log.flush()
@@ -174,12 +178,13 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
             optimization_seen |= bool(re.search(r"^(?:FIRE|BFGS):", tail, re.MULTILINE))
             # Some AP versions suppress calculator exceptions while still returning zero.
             # Do not burn the attempt budget on an opaque failure before optimization began.
-            formula = json.loads((work / "batch.json").read_text())["formula"]
+            formula = work.parent.name if operation == "prepare" else (
+                json.loads((work / "batch.json").read_text())["formula"])
             has_candidate = any(p.stem != formula for p in work.glob("*.cell"))
             expected = ([p.stem for p in (work / "inputs").glob("*.cell")] if operation == "relax"
                         else [p.name.removesuffix("-orig.cell") for p in work.glob("*-orig.cell")])
             has_result = any((work / f"{name}.res").is_file() for name in expected)
-            if (not reason and returncode == 0 and record["spec"]["mode"] != "generate"
+            if (operation != "prepare" and not reason and returncode == 0 and record["spec"]["mode"] != "generate"
                     and has_candidate and not optimization_seen and not has_result):
                 reason = "environment_error"
                 log.write("AP produced no optimization evidence or result; refusing silent retries.\n")

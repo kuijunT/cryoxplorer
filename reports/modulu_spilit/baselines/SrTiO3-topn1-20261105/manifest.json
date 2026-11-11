@@ -1,0 +1,985 @@
+{
+  "status": "passed",
+  "candidate_count": 8,
+  "elapsed_seconds": 66.25558167486452,
+  "chgnet_optimizer_constructions": 0,
+  "skipped_unused_optimizer_initializations": 1,
+  "resources_references_templates_and_original_csv_unchanged": true,
+  "reference_comparison": {
+    "reference_directory": "/home/taokuijun/packages/TCSP/test_original_SrTiO3",
+    "reference_count": 8,
+    "candidate_count": 8,
+    "unparsed_reference_files": [],
+    "template_id_formula_multiset_matches": true,
+    "rounded_scores_and_spacegroups_match_filenames": true,
+    "all_passed": true,
+    "reference_results": [
+      {
+        "path": "/home/taokuijun/packages/TCSP/test_original_SrTiO3/0.477_-5.63_sg221_Ba1Ti1O3_mp-504715.cif",
+        "sha256": "c2acabb2647c90c66afddbe5fa1856a530f4c0bd86bc5f9746f57cb8c334ce47",
+        "template_id": "mp-504715",
+        "template_formula": "Ba1Ti1O3",
+        "rounded_replacement_score": 0.477,
+        "filename_energy_not_recomputed": -5.63,
+        "filename_spacegroup": 221
+      },
+      {
+        "path": "/home/taokuijun/packages/TCSP/test_original_SrTiO3/0.477_-6.53_sg123_Ba1Ti1O3_mp-19990.cif",
+        "sha256": "5f4d90f719e8f1b214211d59c8421bc861483fb39f688f3ce978219147b7873d",
+        "template_id": "mp-19990",
+        "template_formula": "Ba1Ti1O3",
+        "rounded_replacement_score": 0.477,
+        "filename_energy_not_recomputed": -6.53,
+        "filename_spacegroup": 123
+      },
+      {
+        "path": "/home/taokuijun/packages/TCSP/test_original_SrTiO3/0.477_-7.51_sg38_Ba1Ti1O3_mp-1076932.cif",
+        "sha256": "5f1e02595c4434849e1a98234607e898370d02aba376feca182c54d8395adbf6",
+        "template_id": "mp-1076932",
+        "template_formula": "Ba1Ti1O3",
+        "rounded_replacement_score": 0.477,
+        "filename_energy_not_recomputed": -7.51,
+        "filename_spacegroup": 38
+      },
+      {
+        "path": "/home/taokuijun/packages/TCSP/test_original_SrTiO3/0.477_-7.73_sg38_Ba1Ti1O3_mp-644497.cif",
+        "sha256": "8d8f5e09fbb1af3bcb139c9eecaffb0677b3b25077d4f748a409a14872060c79",
+        "template_id": "mp-644497",
+        "template_formula": "Ba1Ti1O3",
+        "rounded_replacement_score": 0.477,
+        "filename_energy_not_recomputed": -7.73,
+        "filename_spacegroup": 38
+      },
+      {
+        "path": "/home/taokuijun/packages/TCSP/test_original_SrTiO3/0.477_-8.00_sg38_Ba1Ti1O3_mp-995191.cif",
+        "sha256": "52ab9c3126ed43ed01d4d4f22205574cb58f610f42f8a0a502b04d27a37f0598",
+        "template_id": "mp-995191",
+        "template_formula": "Ba1Ti1O3",
+        "rounded_replacement_score": 0.477,
+        "filename_energy_not_recomputed": -8.0,
+        "filename_spacegroup": 38
+      },
+      {
+        "path": "/home/taokuijun/packages/TCSP/test_original_SrTiO3/0.477_-8.42_sg160_Ba1Ti1O3_mp-5020.cif",
+        "sha256": "04333d395f4cc76220dada64bd3515ddcb8ba75296d632e84dfb10e60794601c",
+        "template_id": "mp-5020",
+        "template_formula": "Ba1Ti1O3",
+        "rounded_replacement_score": 0.477,
+        "filename_energy_not_recomputed": -8.42,
+        "filename_spacegroup": 160
+      },
+      {
+        "path": "/home/taokuijun/packages/TCSP/test_original_SrTiO3/0.477_-8.42_sg38_Ba1Ti1O3_mp-5777.cif",
+        "sha256": "9ece52cb743753cf71d2ee996fe71a31c5f8ccd85fa438bec2457801fac1802e",
+        "template_id": "mp-5777",
+        "template_formula": "Ba1Ti1O3",
+        "rounded_replacement_score": 0.477,
+        "filename_energy_not_recomputed": -8.42,
+        "filename_spacegroup": 38
+      },
+      {
+        "path": "/home/taokuijun/packages/TCSP/test_original_SrTiO3/0.477_-8.42_sg99_Ba1Ti1O3_mp-5986.cif",
+        "sha256": "698293fff9b4136f9b8438913cadbac5399f25088bc5f2a970b99fbd5c97b201",
+        "template_id": "mp-5986",
+        "template_formula": "Ba1Ti1O3",
+        "rounded_replacement_score": 0.477,
+        "filename_energy_not_recomputed": -8.42,
+        "filename_spacegroup": 99
+      }
+    ],
+    "limitation": "Reference CIFs are already relaxed; their coordinates/energy are not unrelaxed truth."
+  },
+  "candidates": [
+    {
+      "candidate_order": 1,
+      "candidate_id": "0001_mp-504715",
+      "cif_path": "candidates/0001_mp-504715.cif",
+      "cif_sha256": "bb04f27b7b91acf2827d32be4fe84497a2be82f84216b5ff45aeaaef3974c974",
+      "template_id": "mp-504715",
+      "template_formula": "Ba1Ti1O3",
+      "template_path": "/home/taokuijun/packages/TCSP/data/mixed_data4/mp-504715.cif",
+      "template_sha256": "b96037d4e3878a98851a5c7fa60256a66cc8b590abb6abbebab3ce1556457d85",
+      "source_database": [
+        "MP"
+      ],
+      "replacement_pairs_as_returned": [
+        [
+          "Sr",
+          "Ba"
+        ]
+      ],
+      "applied_template_to_query_pairs": [
+        [
+          "Ba",
+          "Sr"
+        ]
+      ],
+      "replacement_score": 0.47696110502104794,
+      "template_similarity": {
+        "rank": 2,
+        "formula": "Ba1Ti1O3",
+        "score": 0.47696110502104794
+      },
+      "spacegroup_before_relaxation": 221,
+      "composition": {
+        "Sr": 1.0,
+        "Ti": 1.0,
+        "O": 3.0
+      },
+      "atom_count": 5,
+      "lattice_matrix_angstrom": [
+        [
+          4.649145,
+          0.0,
+          2.8467802715109607e-16
+        ],
+        [
+          7.476395376130886e-16,
+          4.649145,
+          2.8467802715109607e-16
+        ],
+        [
+          0.0,
+          0.0,
+          4.649145
+        ]
+      ],
+      "fractional_coordinates": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5,
+          0.0
+        ]
+      ],
+      "site_species": [
+        "Sr",
+        "Ti",
+        "O",
+        "O",
+        "O"
+      ],
+      "oxidation_call_count_at_capture": 1386,
+      "validation": {
+        "checks": {
+          "composition_matches_input": true,
+          "ordered_full_occupancy": true,
+          "finite_lattice_and_coordinates": true,
+          "positive_volume": true,
+          "minimum_distance_at_least_0_5_angstrom": true,
+          "template_lattice_preserved": true,
+          "template_fractional_coordinates_preserved": true,
+          "template_site_species_match_applied_mapping": true,
+          "saved_cif_roundtrip_species": true,
+          "saved_cif_roundtrip_lattice": true,
+          "saved_cif_roundtrip_fractional_coordinates": true
+        },
+        "all_passed": true,
+        "minimum_distance_angstrom": 2.3245725,
+        "template_max_fractional_delta_modulo_period": 0.0,
+        "saved_max_fractional_delta_modulo_period": 0.0,
+        "volume_angstrom3": 100.48917348467371
+      }
+    },
+    {
+      "candidate_order": 2,
+      "candidate_id": "0002_mp-5986",
+      "cif_path": "candidates/0002_mp-5986.cif",
+      "cif_sha256": "a0579de6181e530a50cbba3ac62885d1623e8716ee64de9b1eafec271521a29e",
+      "template_id": "mp-5986",
+      "template_formula": "Ba1Ti1O3",
+      "template_path": "/home/taokuijun/packages/TCSP/data/mixed_data4/mp-5986.cif",
+      "template_sha256": "8e2a8dce1d06969908ea5659889ea077f07fa21b35025502bbe9a27c55cc6680",
+      "source_database": [
+        "MP"
+      ],
+      "replacement_pairs_as_returned": [
+        [
+          "Sr",
+          "Ba"
+        ]
+      ],
+      "applied_template_to_query_pairs": [
+        [
+          "Ba",
+          "Sr"
+        ]
+      ],
+      "replacement_score": 0.47696110502104794,
+      "template_similarity": {
+        "rank": 2,
+        "formula": "Ba1Ti1O3",
+        "score": 0.47696110502104794
+      },
+      "spacegroup_before_relaxation": 99,
+      "composition": {
+        "Sr": 1.0,
+        "Ti": 1.0,
+        "O": 3.0
+      },
+      "atom_count": 5,
+      "lattice_matrix_angstrom": [
+        [
+          3.99037921,
+          0.0,
+          2.443402563455322e-16
+        ],
+        [
+          6.417019188399763e-16,
+          3.99037921,
+          2.443402563455322e-16
+        ],
+        [
+          0.0,
+          0.0,
+          4.10265539
+        ]
+      ],
+      "fractional_coordinates": [
+        [
+          0.5,
+          0.5,
+          0.58254146
+        ],
+        [
+          0.0,
+          0.0,
+          0.1000427
+        ],
+        [
+          0.0,
+          0.5,
+          0.06422054
+        ],
+        [
+          0.5,
+          0.0,
+          0.06422054
+        ],
+        [
+          0.0,
+          0.0,
+          0.54897175
+        ]
+      ],
+      "site_species": [
+        "Sr",
+        "Ti",
+        "O",
+        "O",
+        "O"
+      ],
+      "oxidation_call_count_at_capture": 1388,
+      "validation": {
+        "checks": {
+          "composition_matches_input": true,
+          "ordered_full_occupancy": true,
+          "finite_lattice_and_coordinates": true,
+          "positive_volume": true,
+          "minimum_distance_at_least_0_5_angstrom": true,
+          "template_lattice_preserved": true,
+          "template_fractional_coordinates_preserved": true,
+          "template_site_species_match_applied_mapping": true,
+          "saved_cif_roundtrip_species": true,
+          "saved_cif_roundtrip_lattice": true,
+          "saved_cif_roundtrip_fractional_coordinates": true
+        },
+        "all_passed": true,
+        "minimum_distance_angstrom": 1.8418011867100792,
+        "template_max_fractional_delta_modulo_period": 0.0,
+        "saved_max_fractional_delta_modulo_period": 0.0,
+        "volume_angstrom3": 65.32709969254628
+      }
+    },
+    {
+      "candidate_order": 3,
+      "candidate_id": "0003_mp-644497",
+      "cif_path": "candidates/0003_mp-644497.cif",
+      "cif_sha256": "bd5a81f1645be58a9ba3417ff2f852ce129b646c19f9ffd64ffcc88bd429b55f",
+      "template_id": "mp-644497",
+      "template_formula": "Ba1Ti1O3",
+      "template_path": "/home/taokuijun/packages/TCSP/data/mixed_data4/mp-644497.cif",
+      "template_sha256": "1cbee6d6399839965bd67a948f0d97ed13f209317526f78d490534a9c5b2cd77",
+      "source_database": [
+        "MP"
+      ],
+      "replacement_pairs_as_returned": [
+        [
+          "Sr",
+          "Ba"
+        ]
+      ],
+      "applied_template_to_query_pairs": [
+        [
+          "Ba",
+          "Sr"
+        ]
+      ],
+      "replacement_score": 0.47696110502104794,
+      "template_similarity": {
+        "rank": 2,
+        "formula": "Ba1Ti1O3",
+        "score": 0.47696110502104794
+      },
+      "spacegroup_before_relaxation": 38,
+      "composition": {
+        "Sr": 1.0,
+        "Ti": 1.0,
+        "O": 3.0
+      },
+      "atom_count": 5,
+      "lattice_matrix_angstrom": [
+        [
+          5.55577662,
+          0.0,
+          3.40193202723035e-16
+        ],
+        [
+          -1.6488287637372334,
+          5.305470531367728,
+          3.40193202723035e-16
+        ],
+        [
+          0.0,
+          0.0,
+          3.78421
+        ]
+      ],
+      "fractional_coordinates": [
+        [
+          0.644134,
+          0.644134,
+          0.0
+        ],
+        [
+          0.105801,
+          0.105801,
+          0.5
+        ],
+        [
+          0.382081,
+          0.382081,
+          0.5
+        ],
+        [
+          0.788963,
+          0.099021,
+          0.5
+        ],
+        [
+          0.099021,
+          0.788963,
+          0.5
+        ]
+      ],
+      "site_species": [
+        "Sr",
+        "Ti",
+        "O",
+        "O",
+        "O"
+      ],
+      "oxidation_call_count_at_capture": 1390,
+      "validation": {
+        "checks": {
+          "composition_matches_input": true,
+          "ordered_full_occupancy": true,
+          "finite_lattice_and_coordinates": true,
+          "positive_volume": true,
+          "minimum_distance_at_least_0_5_angstrom": true,
+          "template_lattice_preserved": true,
+          "template_fractional_coordinates_preserved": true,
+          "template_site_species_match_applied_mapping": true,
+          "saved_cif_roundtrip_species": true,
+          "saved_cif_roundtrip_lattice": true,
+          "saved_cif_roundtrip_fractional_coordinates": true
+        },
+        "all_passed": true,
+        "minimum_distance_angstrom": 1.7494719356277344,
+        "template_max_fractional_delta_modulo_period": 0.0,
+        "saved_max_fractional_delta_modulo_period": 0.0,
+        "volume_angstrom3": 111.5434085335711
+      }
+    },
+    {
+      "candidate_order": 4,
+      "candidate_id": "0004_mp-19990",
+      "cif_path": "candidates/0004_mp-19990.cif",
+      "cif_sha256": "322666795d4907be52d68e9e2d66871d7d5717c2017a2eff6027087f7cd8f7d5",
+      "template_id": "mp-19990",
+      "template_formula": "Ba1Ti1O3",
+      "template_path": "/home/taokuijun/packages/TCSP/data/mixed_data4/mp-19990.cif",
+      "template_sha256": "7165fd88d09f673406be0f77eb1e45d98afb8ee051b5ebfd1810786a1763df28",
+      "source_database": [
+        "MP"
+      ],
+      "replacement_pairs_as_returned": [
+        [
+          "Sr",
+          "Ba"
+        ]
+      ],
+      "applied_template_to_query_pairs": [
+        [
+          "Ba",
+          "Sr"
+        ]
+      ],
+      "replacement_score": 0.47696110502104794,
+      "template_similarity": {
+        "rank": 2,
+        "formula": "Ba1Ti1O3",
+        "score": 0.47696110502104794
+      },
+      "spacegroup_before_relaxation": 123,
+      "composition": {
+        "Sr": 1.0,
+        "Ti": 1.0,
+        "O": 3.0
+      },
+      "atom_count": 5,
+      "lattice_matrix_angstrom": [
+        [
+          4.112467,
+          0.0,
+          2.5181597740745587e-16
+        ],
+        [
+          6.613351328747727e-16,
+          4.112467,
+          2.5181597740745587e-16
+        ],
+        [
+          0.0,
+          0.0,
+          5.035613
+        ]
+      ],
+      "fractional_coordinates": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          0.0,
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.5
+        ]
+      ],
+      "site_species": [
+        "Sr",
+        "Ti",
+        "O",
+        "O",
+        "O"
+      ],
+      "oxidation_call_count_at_capture": 1392,
+      "validation": {
+        "checks": {
+          "composition_matches_input": true,
+          "ordered_full_occupancy": true,
+          "finite_lattice_and_coordinates": true,
+          "positive_volume": true,
+          "minimum_distance_at_least_0_5_angstrom": true,
+          "template_lattice_preserved": true,
+          "template_fractional_coordinates_preserved": true,
+          "template_site_species_match_applied_mapping": true,
+          "saved_cif_roundtrip_species": true,
+          "saved_cif_roundtrip_lattice": true,
+          "saved_cif_roundtrip_fractional_coordinates": true
+        },
+        "all_passed": true,
+        "minimum_distance_angstrom": 2.0562335,
+        "template_max_fractional_delta_modulo_period": 0.0,
+        "saved_max_fractional_delta_modulo_period": 0.0,
+        "volume_angstrom3": 85.16422489125648
+      }
+    },
+    {
+      "candidate_order": 5,
+      "candidate_id": "0005_mp-5777",
+      "cif_path": "candidates/0005_mp-5777.cif",
+      "cif_sha256": "4e80b0934df0b332f328a19ade15ff3b4b5caef8402aecf282e23784106ce400",
+      "template_id": "mp-5777",
+      "template_formula": "Ba1Ti1O3",
+      "template_path": "/home/taokuijun/packages/TCSP/data/mixed_data4/mp-5777.cif",
+      "template_sha256": "c4243688eb1bb828d54c5d091e13f1d6ef10b827d4d3bdf404f3ca9de098b8b3",
+      "source_database": [
+        "MP"
+      ],
+      "replacement_pairs_as_returned": [
+        [
+          "Sr",
+          "Ba"
+        ]
+      ],
+      "applied_template_to_query_pairs": [
+        [
+          "Ba",
+          "Sr"
+        ]
+      ],
+      "replacement_score": 0.47696110502104794,
+      "template_similarity": {
+        "rank": 2,
+        "formula": "Ba1Ti1O3",
+        "score": 0.47696110502104794
+      },
+      "spacegroup_before_relaxation": 38,
+      "composition": {
+        "Sr": 1.0,
+        "Ti": 1.0,
+        "O": 3.0
+      },
+      "atom_count": 5,
+      "lattice_matrix_angstrom": [
+        [
+          3.98333387,
+          0.0,
+          2.4390885369153694e-16
+        ],
+        [
+          6.524640221791771e-16,
+          4.057302608792778,
+          -0.018023291749439268
+        ],
+        [
+          0.0,
+          0.0,
+          4.05734236
+        ]
+      ],
+      "fractional_coordinates": [
+        [
+          0.0,
+          0.00341385,
+          0.99658615
+        ],
+        [
+          0.5,
+          0.51850382,
+          0.48149618
+        ],
+        [
+          0.5,
+          0.4913519,
+          0.02157433
+        ],
+        [
+          0.5,
+          0.97842567,
+          0.5086481
+        ],
+        [
+          0.0,
+          0.48820476,
+          0.51179524
+        ]
+      ],
+      "site_species": [
+        "Sr",
+        "Ti",
+        "O",
+        "O",
+        "O"
+      ],
+      "oxidation_call_count_at_capture": 1394,
+      "validation": {
+        "checks": {
+          "composition_matches_input": true,
+          "ordered_full_occupancy": true,
+          "finite_lattice_and_coordinates": true,
+          "positive_volume": true,
+          "minimum_distance_at_least_0_5_angstrom": true,
+          "template_lattice_preserved": true,
+          "template_fractional_coordinates_preserved": true,
+          "template_site_species_match_applied_mapping": true,
+          "saved_cif_roundtrip_species": true,
+          "saved_cif_roundtrip_lattice": true,
+          "saved_cif_roundtrip_fractional_coordinates": true
+        },
+        "all_passed": true,
+        "minimum_distance_angstrom": 1.868820832589465,
+        "template_max_fractional_delta_modulo_period": 0.0,
+        "saved_max_fractional_delta_modulo_period": 0.0,
+        "volume_angstrom3": 65.57310737347517
+      }
+    },
+    {
+      "candidate_order": 6,
+      "candidate_id": "0006_mp-1076932",
+      "cif_path": "candidates/0006_mp-1076932.cif",
+      "cif_sha256": "032951ae69fca57a85777ebc07d845145b748f40e116913cc2c716ed220f9ddc",
+      "template_id": "mp-1076932",
+      "template_formula": "Ba1Ti1O3",
+      "template_path": "/home/taokuijun/packages/TCSP/data/mixed_data4/mp-1076932.cif",
+      "template_sha256": "61db86a012c7d653fb82280abcb5827699be4e0cbaf75c43a28a1a379b6c67a6",
+      "source_database": [
+        "MP"
+      ],
+      "replacement_pairs_as_returned": [
+        [
+          "Sr",
+          "Ba"
+        ]
+      ],
+      "applied_template_to_query_pairs": [
+        [
+          "Ba",
+          "Sr"
+        ]
+      ],
+      "replacement_score": 0.47696110502104794,
+      "template_similarity": {
+        "rank": 2,
+        "formula": "Ba1Ti1O3",
+        "score": 0.47696110502104794
+      },
+      "spacegroup_before_relaxation": 38,
+      "composition": {
+        "Sr": 1.0,
+        "Ti": 1.0,
+        "O": 3.0
+      },
+      "atom_count": 5,
+      "lattice_matrix_angstrom": [
+        [
+          3.76440197,
+          0.0,
+          2.3050314116322454e-16
+        ],
+        [
+          -0.014092613552927739,
+          3.7643755909822723,
+          2.3050314116322454e-16
+        ],
+        [
+          0.0,
+          0.0,
+          8.881493
+        ]
+      ],
+      "fractional_coordinates": [
+        [
+          0.987343,
+          0.012657,
+          0.0
+        ],
+        [
+          0.028319,
+          0.971681,
+          0.5
+        ],
+        [
+          0.488553,
+          0.511447,
+          0.0
+        ],
+        [
+          0.493737,
+          0.018752,
+          0.5
+        ],
+        [
+          0.981248,
+          0.506263,
+          0.5
+        ]
+      ],
+      "site_species": [
+        "Sr",
+        "Ti",
+        "O",
+        "O",
+        "O"
+      ],
+      "oxidation_call_count_at_capture": 1396,
+      "validation": {
+        "checks": {
+          "composition_matches_input": true,
+          "ordered_full_occupancy": true,
+          "finite_lattice_and_coordinates": true,
+          "positive_volume": true,
+          "minimum_distance_at_least_0_5_angstrom": true,
+          "template_lattice_preserved": true,
+          "template_fractional_coordinates_preserved": true,
+          "template_site_species_match_applied_mapping": true,
+          "saved_cif_roundtrip_species": true,
+          "saved_cif_roundtrip_lattice": true,
+          "saved_cif_roundtrip_fractional_coordinates": true
+        },
+        "all_passed": true,
+        "minimum_distance_angstrom": 1.7602979756577737,
+        "template_max_fractional_delta_modulo_period": 0.0,
+        "saved_max_fractional_delta_modulo_period": 0.0,
+        "volume_angstrom3": 125.85628800773614
+      }
+    },
+    {
+      "candidate_order": 7,
+      "candidate_id": "0007_mp-5020",
+      "cif_path": "candidates/0007_mp-5020.cif",
+      "cif_sha256": "4583a44a64fb702e0c46a67f2307157e256c72e3ff03bb6fbb73b596cf5f8269",
+      "template_id": "mp-5020",
+      "template_formula": "Ba1Ti1O3",
+      "template_path": "/home/taokuijun/packages/TCSP/data/mixed_data4/mp-5020.cif",
+      "template_sha256": "74f928682ea2191666b096bb142aedf022bd993c58b4d316575b97065644a922",
+      "source_database": [
+        "MP"
+      ],
+      "replacement_pairs_as_returned": [
+        [
+          "Sr",
+          "Ba"
+        ]
+      ],
+      "applied_template_to_query_pairs": [
+        [
+          "Ba",
+          "Sr"
+        ]
+      ],
+      "replacement_score": 0.47696110502104794,
+      "template_similarity": {
+        "rank": 2,
+        "formula": "Ba1Ti1O3",
+        "score": 0.47696110502104794
+      },
+      "spacegroup_before_relaxation": 160,
+      "composition": {
+        "Sr": 1.0,
+        "Ti": 1.0,
+        "O": 3.0
+      },
+      "atom_count": 5,
+      "lattice_matrix_angstrom": [
+        [
+          4.033790099935642,
+          0.0,
+          0.011520090455888808
+        ],
+        [
+          0.011485990473730272,
+          4.033773089704487,
+          0.011519157844572733
+        ],
+        [
+          0.0,
+          0.0,
+          4.03380615
+        ]
+      ],
+      "fractional_coordinates": [
+        [
+          0.99985396,
+          0.99985396,
+          0.99985396
+        ],
+        [
+          0.48666229,
+          0.48666229,
+          0.48666229
+        ],
+        [
+          0.02028337,
+          0.51104969,
+          0.51104969
+        ],
+        [
+          0.51104969,
+          0.51104969,
+          0.02028337
+        ],
+        [
+          0.51104969,
+          0.02028337,
+          0.51104969
+        ]
+      ],
+      "site_species": [
+        "Sr",
+        "Ti",
+        "O",
+        "O",
+        "O"
+      ],
+      "oxidation_call_count_at_capture": 1398,
+      "validation": {
+        "checks": {
+          "composition_matches_input": true,
+          "ordered_full_occupancy": true,
+          "finite_lattice_and_coordinates": true,
+          "positive_volume": true,
+          "minimum_distance_at_least_0_5_angstrom": true,
+          "template_lattice_preserved": true,
+          "template_fractional_coordinates_preserved": true,
+          "template_site_species_match_applied_mapping": true,
+          "saved_cif_roundtrip_species": true,
+          "saved_cif_roundtrip_lattice": true,
+          "saved_cif_roundtrip_fractional_coordinates": true
+        },
+        "all_passed": true,
+        "minimum_distance_angstrom": 1.8858733595045312,
+        "template_max_fractional_delta_modulo_period": 0.0,
+        "saved_max_fractional_delta_modulo_period": 0.0,
+        "volume_angstrom3": 65.6356490032866
+      }
+    },
+    {
+      "candidate_order": 8,
+      "candidate_id": "0008_mp-995191",
+      "cif_path": "candidates/0008_mp-995191.cif",
+      "cif_sha256": "7776fc07615b449e121f2571cfb191a5a7de8879e11e14965fcf82e2a63d204d",
+      "template_id": "mp-995191",
+      "template_formula": "Ba1Ti1O3",
+      "template_path": "/home/taokuijun/packages/TCSP/data/mixed_data4/mp-995191.cif",
+      "template_sha256": "faa04d0d29f34fbdf1e590f3584d98733720585bb22b64a80a882b86403d19c6",
+      "source_database": [
+        "MP"
+      ],
+      "replacement_pairs_as_returned": [
+        [
+          "Sr",
+          "Ba"
+        ]
+      ],
+      "applied_template_to_query_pairs": [
+        [
+          "Ba",
+          "Sr"
+        ]
+      ],
+      "replacement_score": 0.47696110502104794,
+      "template_similarity": {
+        "rank": 2,
+        "formula": "Ba1Ti1O3",
+        "score": 0.47696110502104794
+      },
+      "spacegroup_before_relaxation": 38,
+      "composition": {
+        "Sr": 1.0,
+        "Ti": 1.0,
+        "O": 3.0
+      },
+      "atom_count": 5,
+      "lattice_matrix_angstrom": [
+        [
+          4.12088306,
+          0.0,
+          2.523313124544775e-16
+        ],
+        [
+          -0.02925140899210731,
+          4.120779240540185,
+          2.523313124544775e-16
+        ],
+        [
+          0.0,
+          0.0,
+          5.032511
+        ]
+      ],
+      "fractional_coordinates": [
+        [
+          0.003352,
+          0.996648,
+          0.0
+        ],
+        [
+          0.508998,
+          0.491002,
+          0.5
+        ],
+        [
+          0.99033,
+          0.00967,
+          0.5
+        ],
+        [
+          0.48883,
+          0.01231,
+          0.5
+        ],
+        [
+          0.98769,
+          0.51117,
+          0.5
+        ]
+      ],
+      "site_species": [
+        "Sr",
+        "Ti",
+        "O",
+        "O",
+        "O"
+      ],
+      "oxidation_call_count_at_capture": 1400,
+      "validation": {
+        "checks": {
+          "composition_matches_input": true,
+          "ordered_full_occupancy": true,
+          "finite_lattice_and_coordinates": true,
+          "positive_volume": true,
+          "minimum_distance_at_least_0_5_angstrom": true,
+          "template_lattice_preserved": true,
+          "template_fractional_coordinates_preserved": true,
+          "template_site_species_match_applied_mapping": true,
+          "saved_cif_roundtrip_species": true,
+          "saved_cif_roundtrip_lattice": true,
+          "saved_cif_roundtrip_fractional_coordinates": true
+        },
+        "all_passed": true,
+        "minimum_distance_angstrom": 1.9737942427860695,
+        "template_max_fractional_delta_modulo_period": 0.0,
+        "saved_max_fractional_delta_modulo_period": 0.0,
+        "volume_angstrom3": 85.4583242298577
+      }
+    }
+  ],
+  "artifacts_sha256": {
+    "selection.json": "a167eef4169ffa1cf5a9c2c3441049f9c5a74d358214f6ecd2668c613d24081b",
+    "work/templateCandidates.csv": "e86b0997b19a5910e60a1f001f7ffec1807ef56fcaefcbd34e411582bd796596",
+    "work/similar_formulas.csv": "3cbb6eb6e842dd507001f0c1232b049b9ddeb3e41a3a84cb1841a7849ec023e5",
+    "work/find_similarformula/find_compositionX_new3.py": "c37a4a798f9bfafb6e0197cec5e30e500333f5cd83228eaf873eb51db6acdfdd"
+  },
+  "limitations": [
+    "Only this formula/topn and original normal oxidation-state path were exercised.",
+    "Reference generation order is unavailable; compare source multisets, not file sort order.",
+    "No relaxation, energy validation, CELL conversion or Generator integration was performed."
+  ]
+}

@@ -1,10 +1,11 @@
 import json
+import hashlib
 import sys
 from pathlib import Path
 
 import pytest
 
-from cryoxplorer.records import canonical, write_json
+from cryoxplorer.records import SCHEMA, canonical, write_json, read_run
 from cryoxplorer.relaxation.config import get_relaxation_config
 from cryoxplorer.workflow import RunOptions, prepare_run
 
@@ -75,6 +76,20 @@ for name, attempt in candidates:
     symbol = batch['formula']
     text = f'TITL {{name}} 0.001 64 -1 0 0 1 (P1)\\nREM ML Relax converged {{converged}}\\n'
     text += f'CELL 1 4 4 4 90 90 90\\nSFAC {{symbol}}\\n{{symbol}} 1 0 0 0 1\\nEND\\n'
+    if os.environ.get('FAKE_PARSE_CELL') == '1':
+        from ase.io import read
+        atoms = read(work / 'inputs' / (name + '.cell'), format='castep-cell',
+                     calculator_args={{'keyword_tolerance': 3}})
+        symbols = atoms.get_chemical_symbols()
+        species = list(dict.fromkeys(symbols))
+        text = f'TITL {{name}} 0.001 {{atoms.get_volume():.16g}} -1 0 0 {{len(atoms)}} (P1)\\n'
+        text += f'REM ML Relax converged {{converged}}\\nCELL 1 '
+        text += ' '.join(f'{{value:.16g}}' for value in atoms.cell.cellpar()) + '\\n'
+        text += 'SFAC ' + ' '.join(species) + '\\n'
+        for index, (symbol, position) in enumerate(zip(symbols, atoms.get_scaled_positions()), 1):
+            coords = ' '.join(f'{{value:.16g}}' for value in position)
+            text += f'{{symbol}}{{index}} {{species.index(symbol) + 1}} {{coords}} 1\\n'
+        text += 'END\\n'
     (work / (name + '.res')).write_text(text)
     (work / (name + '.extxyz')).write_text('kept final structure')
     print('FIRE: 0 00:00:00 -1 0.05', flush=True)
@@ -94,10 +109,19 @@ def make_run(tmp_path, fake_ap):
         config = get_relaxation_config("symmetrix", model=model)
         index = len(list(tmp_path.glob("run-*")))
         root = tmp_path / f"run-{index}"
-        options = RunOptions(target, max_attempts, chunk, kwargs.pop("candidate_timeout", 10),
-                             kwargs.pop("time_budget_seconds", None))
+        options = RunOptions(max_attempts, chunk, kwargs.pop("candidate_timeout", 10),
+                             kwargs.pop("max_running_time", kwargs.pop("time_budget_seconds", None)))
         prepare_run(root, config, options, formulas=formulas or ["Si"], seed_cell=seed,
                     ap_executable=str(executable), output_dir=tmp_path / f"structures-{index}", **kwargs)
+        if target is not None:
+            # Disposable fixture: exercise unchanged success-target stopping semantics.
+            record = read_run(root)
+            spec = record["spec"]
+            spec["target_successes"] = target
+            spec["max_attempts"] = spec.pop("num_structures")
+            spec["time_budget_seconds"] = spec.pop("max_running_time")
+            record["config_hash"] = hashlib.sha256(canonical(spec).encode()).hexdigest()
+            write_json(root / "run.json", record)
         return root
     return create
 
@@ -111,7 +135,7 @@ def result_store(tmp_path):
         root = tmp_path / "store"
         spec = {"formulas": list(formulas), "output_dir": str(tmp_path / "structures"),
                 "relaxation": {"backend": "symmetrix"}, "mode": "search"}
-        write_json(root / "run.json", {"schema_version": 2, "kind": "workflow", "spec": spec,
+        write_json(root / "run.json", {"schema_version": SCHEMA, "kind": "workflow", "spec": spec,
                                       "run_id": "fixture", "config_hash": hashlib.sha256(canonical(spec).encode()).hexdigest()})
         return root
     return create

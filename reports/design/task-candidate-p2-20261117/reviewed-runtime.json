@@ -1,0 +1,14 @@
+{
+  "versions": {
+    "airsspy": "0.1.4",
+    "pymatgen": "2025.10.7",
+    "ase": "3.26.0",
+    "pytest": "9.1.1",
+    "numpy": "2.4.4",
+    "PyYAML": "6.0.3"
+  },
+  "read_only_source": {
+    "/home/taokuijun/.Structure-search/lib/python3.12/site-packages/airsspy/cli/cmd_run.py": "86ec780ca4f9217bc0c7dc9505e183206b9a25f4a87136c3465555419911573e",
+    "/home/taokuijun/.Structure-search/lib/python3.12/site-packages/airsspy/jf/ml_runners.py": "51adbdbbdc5f702081974e54dec4af63789116bf6dae4dbee23952483d4f8fdf"
+  }
+}

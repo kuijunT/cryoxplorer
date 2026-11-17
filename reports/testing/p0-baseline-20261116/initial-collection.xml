@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="13.413" timestamp="2026-11-16T23:51:09.962608+08:00" hostname="catapult01"><testcase classname="" name="tests.unit.test_tcsp_export" time="0.000"><error message="collection failure">import file mismatch:
+imported module 'test_tcsp_export' has this __file__ attribute:
+  /home/taokuijun/cryoxplorer/tests/integration/test_tcsp_export.py
+which is not the same as the test file we want to collect:
+  /home/taokuijun/cryoxplorer/tests/unit/test_tcsp_export.py
+HINT: remove __pycache__ / .pyc files and/or use a unique basename for your test file modules</error></testcase></testsuite></testsuites>

@@ -14,9 +14,11 @@ from pathlib import Path
 from uuid import uuid4
 
 from cryoxplorer import ap
-from cryoxplorer.generation.registry import GENERATORS, GENERATOR_KINDS, generator_assets, prepare_generator
+from cryoxplorer.generation.registry import generator_kind, generator_assets, prepare_generator
 from cryoxplorer.config.generators import load_generator_config
 from cryoxplorer.inputs import read_inputs
+from cryoxplorer.tasks import TASK_SCHEMA, execution_ids, fixed_formula, generation_formula, identity_field, load_task_config
+from cryoxplorer.candidates import inspect_input
 from cryoxplorer.locking import file_lock
 from cryoxplorer.records import (
     SCHEMA, atomic_bytes, cached_progress, canonical, checkpoint, commit_candidate, digest, now, parse_res,
@@ -48,20 +50,61 @@ class RunOptions:
                 raise ValueError(f"{key} must be positive and finite")
 
 
+def validate_run_paths(destination: Path, output_dir: Path, names, mode: str):
+    """Read-only checks shared by CLI preflight and immutable run creation."""
+    output_dir = output_dir.expanduser().absolute()
+    if any(path.is_symlink() for path in (output_dir, *output_dir.parents)):
+        raise ValueError("Output directory cannot contain a symlink")
+    output_dir = output_dir.resolve()
+    for formula in names:
+        directory = output_dir / formula
+        if any(path.is_symlink() for path in (directory, *directory.parents, directory / "generation")):
+            raise ValueError("Structure directories cannot be symlinks")
+        if mode != "replay" and directory.exists():
+            raise FileExistsError(f"Formula output already exists; resume or choose another output root: {directory}")
+    destination = destination.expanduser().absolute()
+    if any(path.is_symlink() for path in (destination, *destination.parents)):
+        raise ValueError("Control directory cannot contain a symlink")
+    destination = destination.resolve()
+    if any(destination == output_dir / formula or destination.is_relative_to(output_dir / formula)
+           for formula in names):
+        raise ValueError("Control directory must be outside public formula directories")
+    if destination.exists():
+        raise FileExistsError(f"Run already exists; use cryox resume: {destination}")
+    for target in (destination, output_dir):
+        ancestor = target
+        while not ancestor.exists():
+            ancestor = ancestor.parent
+        if not ancestor.is_dir() or not os.access(ancestor, os.W_OK | os.X_OK):
+            raise ValueError(f"Task path has no writable directory ancestor: {target}")
+    return destination, output_dir
+
+
 def prepare_run(
     destination: Path | None, config: RelaxationConfig, options: RunOptions = RunOptions(), *,
     formulas=None, csv_paths=None, seed_cell: Path | None = None, input_candidates: Path | None = None,
-    generator: str = "airss", generator_config: Path | None = None, ap_executable: str = "ap",
+    task_config: Path | None = None, generator: str = "airss", generator_config: Path | None = None, ap_executable: str = "ap",
     generate_only: bool = False, topn: int | None = None,
-    workers: int = 1, auto_threads: bool = False, output_dir: Path = Path("data/airss_structures"),
+    workers: int = 1, auto_threads: bool = False, output_dir: Path | None = None, run_id: str | None = None,
 ) -> Path:
     """Validate everything before creating one immutable run; no scheduler-specific plan."""
-    preserve_raw = input_candidates is None and GENERATOR_KINDS.get(generator) == "candidates"
-    names, rows, sources = read_inputs(formulas, csv_paths, preserve_raw=preserve_raw)
+    task_input = None
+    if task_config is not None:
+        if (formulas or csv_paths or input_candidates is not None or seed_cell is not None
+                or generator_config is not None or topn is not None or generator != "airss"):
+            raise ValueError("task_config cannot be combined with formula/CSV/seed/replay/generator options")
+        task_input = load_task_config(task_config)
+        generator = task_input["generator"]
+    kind = generator_kind(generator)
+    preserve_raw = input_candidates is None and kind == "candidates"
+    if task_input is None:
+        names, rows, sources = read_inputs(formulas, csv_paths, preserve_raw=preserve_raw)
+    else:
+        names, rows, sources = execution_ids(task_input), [], []
     if workers < 1:
         raise ValueError("workers must be positive")
     if auto_threads:
-        if config.uses_cuda:
+        if config.uses_cuda and not generate_only:
             raise ValueError("Automatic CPU threads do not apply to CUDA")
         cpus = len(os.sched_getaffinity(0))
         count = min(workers, len(names), cpus // config.mkl_num_threads)
@@ -71,18 +114,13 @@ def prepare_run(
     mode = "replay" if input_candidates is not None else "generate" if generate_only else "search"
     if generate_only and input_candidates is not None:
         raise ValueError("Generation-only runs cannot use an input library")
-    if generator not in GENERATORS:
-        raise ValueError(f"Unknown generator: {generator}")
-    if mode == "replay" and generator_config is not None:
-        raise ValueError("Generator configuration does not apply to frozen input_candidates")
-    settings = load_generator_config(generator, generator_config) if mode != "replay" else {}
-    kind = GENERATOR_KINDS[generator]
-    if topn is not None and (isinstance(topn, bool) or not isinstance(topn, int) or topn < 1):
-        raise ValueError("topn must be a positive integer")
-    if topn is not None and (mode == "replay" or kind != "candidates"):
-        raise ValueError("topn is only used by direct TCSP generation")
-    if mode != "replay" and kind == "candidates":
-        settings["topn"] = topn if topn is not None else 10
+    if mode == "replay" and (generator_config is not None or topn is not None):
+        raise ValueError("Generator configuration does not apply to frozen input_candidates (including topn)")
+    # Keep the public topn argument as a forwarding alias; only the Adapter assigns its meaning.
+    runtime_options = {"topn": topn} if topn is not None else {}
+    settings = (task_input["generator_config"] if task_input is not None else
+                load_generator_config(generator, generator_config, runtime_options=runtime_options)
+                if mode != "replay" else {})
     if mode != "replay" and kind == "seed" and options.num_structures is None:
         options = replace(options, num_structures=1)
     generation_formulas = dict.fromkeys(names)
@@ -125,22 +163,17 @@ def prepare_run(
         prefix = {"symmetrix": "ase:symmetrix:", "torch_sim": "torch-sim:mace:"}.get(config.backend)
         calculator = prefix + str(model) if prefix else config.calculator.rsplit("@", 1)[0] + "@" + str(model)
         config = replace(config, calculator=calculator)
-    output_dir = output_dir.expanduser().absolute()
-    if any(path.is_symlink() for path in (output_dir, *output_dir.parents)):
-        raise ValueError("Output directory cannot contain a symlink")
-    output_dir = output_dir.resolve()
-    for formula in names:
-        directory = output_dir / formula
-        if any(path.is_symlink() for path in (directory, directory / "generation")):
-            raise ValueError("Structure directories cannot be symlinks")
-        if mode != "replay" and directory.exists():
-            raise FileExistsError(f"Formula output already exists; resume or choose another output root: {directory}")
-    destination = (destination or output_dir / ".workflow" / uuid4().hex).expanduser().resolve()
-    if any(destination == output_dir / formula or destination.is_relative_to(output_dir / formula)
-           for formula in names):
-        raise ValueError("Control directory must be outside public formula directories")
-    if destination.exists():
-        raise FileExistsError(f"Run already exists; use cryox resume: {destination}")
+    run_id = run_id or uuid4().hex
+    task_root = Path(task_config).expanduser().resolve().parent if task_input else Path.cwd()
+    if csv_paths:
+        task_root = Path(csv_paths[0]).expanduser().resolve().parent
+    elif seed_cell is not None and mode != "replay" and kind == "seed":
+        task_root = Path(seed_cell).expanduser().resolve().parent
+    destination, output_dir = validate_run_paths(
+        destination or task_root / "runs" / run_id,
+        output_dir if output_dir is not None else task_root / "outputs" / run_id,
+        ["tasks/" + key for key in names] if task_input else names, mode,
+    )
     spec = {**asdict(options), "mode": mode, "generator": generator, "formulas": names,
             "generator_config": settings, "generation_kind": kind, "generation_formulas": generation_formulas,
             "generator_assets": assets,
@@ -148,7 +181,15 @@ def prepare_run(
             "ap_executable": str(Path(executable).resolve()) if executable else None,
             "model_hashes": model_hashes, "libraries": libraries, "sources": sources, "input_rows": rows,
             "seed_sha256": hashlib.sha256(template).hexdigest() if template is not None else None}
-    record = {"schema_version": SCHEMA, "kind": "workflow", "run_id": uuid4().hex,
+    if task_input is not None:
+        spec.pop("formulas")
+        spec.pop("generation_formulas")
+        spec.update(tasks=task_input["tasks"], task_source=task_input["source"])
+    from cryoxplorer.generation.runtime import validate_configuration
+
+    validate_configuration(spec)
+    record = {"schema_version": TASK_SCHEMA if task_input else SCHEMA,
+              "kind": "generation-tasks" if task_input else "workflow", "run_id": run_id,
               "created_at": now(), "spec": spec, "config_hash": hashlib.sha256(canonical(spec).encode()).hexdigest()}
     import importlib.metadata
     import platform
@@ -165,6 +206,11 @@ def prepare_run(
     if any(hashlib.sha256(data).hexdigest() != source["sha256"]
            for (_, data), source in zip(snapshots, sources)):
         raise ValueError("CSV changed during preparation")
+    if task_input is not None:
+        task_bytes = Path(task_input["source"]["path"]).read_bytes()
+        if hashlib.sha256(task_bytes).hexdigest() != task_input["source"]["sha256"]:
+            raise ValueError("Task config changed during preparation")
+        snapshots.append(("tasks.yaml", task_bytes))
     destination.parent.mkdir(parents=True, exist_ok=True)
     import tempfile
 
@@ -181,6 +227,9 @@ def prepare_run(
 
 
 def verify_assets(root: Path, record: dict) -> None:
+    from cryoxplorer.generation.runtime import verify_runtime
+
+    verify_runtime(record["spec"])
     launcher_hash = record.get("software", {}).get("ap_launcher_sha256")
     if launcher_hash and digest(Path(record["spec"]["ap_executable"])) != launcher_hash:
         raise ValueError("AP launcher changed since run preparation")
@@ -190,6 +239,9 @@ def verify_assets(root: Path, record: dict) -> None:
     for path, expected_hash in record["spec"].get("generator_assets", {}).items():
         if digest(Path(path)) != expected_hash:
             raise ValueError(f"Generator resource changed since run preparation: {path}")
+    if "task_source" in record["spec"]:
+        if digest(root / "inputs/tasks.yaml") != record["spec"]["task_source"]["sha256"]:
+            raise ValueError("Frozen task configuration hash mismatch")
     expected = record["spec"]["seed_sha256"]
     if expected is not None and digest(root / "inputs/seed.cell") != expected:
         raise ValueError("Frozen seed hash mismatch")
@@ -234,16 +286,23 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
         result = work / f"{entry['native']}.res"
         parsed = None
         error = ""
-        if record["spec"]["mode"] == "generate":
+        info, input_error = inspect_input(raw, record["spec"], work.parent.name)
+        if input_error:
+            status, error = "INVALID", input_error
+        elif record["spec"]["mode"] == "generate":
             status = "GENERATED"
         else:
             try:
                 parsed = parse_res(result, entry["native"])
-                if (Composition(parsed["composition"]).reduced_composition
-                        != Composition(batch["formula"]).reduced_composition):
+                constraint = fixed_formula(record["spec"], work.parent.name)
+                if (constraint is not None and Composition(parsed["composition"]).reduced_composition
+                        != Composition(constraint).reduced_composition):
                     raise ValueError("Result composition disagrees with formula")
+                if "tasks" in record["spec"] and parsed["composition"] != info["composition"]:
+                    raise ValueError("Result composition disagrees with actual input")
                 status = "CONVERGED" if parsed["converged"] else "NONCONVERGED"
             except (OSError, ValueError, IndexError) as exception:
+                parsed = None
                 error = str(exception)
                 if not final:
                     pending.append(entry)
@@ -297,7 +356,10 @@ def _prepare_batch(root: Path, record: dict, formula: str, start: int, size: int
     work = root / formula / ".work"
     work.mkdir()
     try:
-        batch = {"formula": formula, "start": start, "size": size, "operation": "search"}
+        search_formula = generation_formula(spec, formula) if library is None else formula
+        batch = {"formula": None if "tasks" in spec and library is not None else search_formula, "start": start, "size": size, "operation": "search"}
+        if "tasks" in spec:
+            batch["task_id"] = formula
         if library is not None:
             batch.update(operation="relax", entries=[])
             (work / "inputs").mkdir()
@@ -307,11 +369,13 @@ def _prepare_batch(root: Path, record: dict, formula: str, start: int, size: int
                 atomic_bytes(destination, Path(source["path"]).read_bytes())
                 if digest(destination) != source["sha256"]:
                     raise ValueError("Frozen replay input hash mismatch")
-                shutil.copyfile(destination, work / "inputs" / destination.name)
+                _, error = inspect_input(destination, spec, formula)
+                if not error:
+                    shutil.copyfile(destination, work / "inputs" / destination.name)
                 batch["entries"].append({"attempt": start + i, "raw": destination.name, "native": name,
                                           "input_sha256": source["sha256"]})
         else:
-            prepare_generator(spec["generator"], formula, (root / "inputs/seed.cell").read_bytes(), work,
+            prepare_generator(spec["generator"], search_formula, (root / "inputs/seed.cell").read_bytes(), work,
                               spec.get("generator_config", {}))
         write_json(work / "batch.json", batch)
     except BaseException:
@@ -325,12 +389,23 @@ def run_formula(root: Path, formula: str, cancelled: threading.Event | None = No
     record = read_run(root)
     if record.get("imported"):
         raise ValueError("Imported historical runs are read-only; replay their candidates into a new run")
+    if "tasks" in record["spec"]:
+        raise ValueError("Use run_task for a task-identity run")
     if formula not in record["spec"]["formulas"]:
         raise ValueError("Formula is not in this run")
     cancelled = cancelled or threading.Event()
     directory = root / formula
     with file_lock(root / ".locks" / f"{formula}.lock", blocking=False):
         return _run_formula_locked(root, directory, formula, record, cancelled)
+
+
+def run_task(root: Path, task_id: str, cancelled: threading.Event | None = None) -> dict:
+    root = root.expanduser().resolve()
+    record = read_run(root)
+    if "tasks" not in record["spec"] or task_id not in record["spec"]["tasks"]:
+        raise ValueError("Task ID is not in this task run")
+    with file_lock(root / ".locks" / f"{task_id}.lock", blocking=False):
+        return _run_formula_locked(root, root / task_id, task_id, record, cancelled or threading.Event())
 
 
 def _run_formula_locked(root, directory, formula, record, cancelled):
@@ -356,10 +431,15 @@ def _run_formula_locked(root, directory, formula, record, cancelled):
     asset_hashes = {**spec["model_hashes"], **spec.get("generator_assets", {})}
 
     library = None
+    preparation_counts = {}
 
     def save(status, reason="", *, activity_name=None, batch_size=None, cache_only=False):
         if library is not None:
             counters["candidate_count"] = len(library) if limit is None else min(len(library), limit)
+        if "tasks" in spec:
+            counters.update(requested_count=limit, committed_count=counters["attempted"],
+                            converged_count=counters["converged"])
+            counters.update(preparation_counts)
         activity = None
         if status == "RUNNING" and activity_name is not None:
             activity = {"name": activity_name, "started_at": now()}
@@ -401,7 +481,7 @@ def _run_formula_locked(root, directory, formula, record, cancelled):
                     raise ValueError("Seed workspace cannot be a symlink")
                 seed_work.mkdir(exist_ok=True)
                 try:
-                    seed = prepare_generator(spec["generator"], formula,
+                    seed = prepare_generator(spec["generator"], generation_formula(spec, formula),
                                              (root / "inputs/seed.cell").read_bytes(), seed_work,
                                              spec.get("generator_config", {}))["seed"]
                     destination = artifact_path(directory, f"{formula}.cell")
@@ -432,7 +512,13 @@ def _run_formula_locked(root, directory, formula, record, cancelled):
                 reason = outcome["reason"]
                 if reason in {"interrupted", "time_budget"}:
                     return save("STOPPED", reason)
-                return save("FAILED", "generation_" + (reason or f"exit_{outcome['returncode']}"))
+                return save("FAILED", reason if reason.startswith("generation_") else
+                            "generation_" + (reason or f"exit_{outcome['returncode']}"))
+            if "tasks" in spec:
+                state = json.loads((directory / ".prepared/prepared.json").read_text())
+                preparation_counts.update(produced_count=len(state["entries"]),
+                    valid_candidate_count=sum(not e.get("input_error") for e in state["entries"]),
+                    generator_reported_count=state["generated_count"])
             save("RUNNING", activity_name=(
                 "committing_candidates" if spec["mode"] == "generate" else "ready_candidates"))
         while True:
@@ -513,13 +599,19 @@ def _run_formula_locked(root, directory, formula, record, cancelled):
                            "elapsed_seconds": 0, "cpu_seconds": 0}
                 write_json(work / "exit.json", outcome)
                 continue
+            if library is not None and not list((work / "inputs").glob("*.cell")):
+                write_json(work / "exit.json", {"returncode": 0, "reason": "", "interrupted": False,
+                                                "elapsed_seconds": 0, "cpu_seconds": 0})
+                continue
             remaining = None if time_budget is None else (
                 time_budget - elapsed_before - time.monotonic() + begin
             )
             activity_name = "relaxing" if batch["operation"] == "relax" else (
                 "generating" if spec["mode"] == "generate" else "searching")
             save("RUNNING", activity_name=activity_name, batch_size=size, cache_only=True)
-            outcome = ap.execute(record, work, batch["operation"], size, cancelled, time_limit=remaining)
+            outcome = ap.execute(record, work, batch["operation"],
+                                 len(list((work / "inputs").glob("*.cell"))) if library is not None else size,
+                                 cancelled, time_limit=remaining)
             if outcome["reason"] == "time_budget":
                 _ingest(work, batch, outcome, record, counters)
                 return save("STOPPED", "time_budget")

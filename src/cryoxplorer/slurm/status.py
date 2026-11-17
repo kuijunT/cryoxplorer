@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 from cryoxplorer.locking import lock_is_held
+from cryoxplorer.tasks import execution_ids, identity_field
 from cryoxplorer.records import cached_progress, read_run
 from cryoxplorer.slurm.scheduler import query_jobs
 
@@ -27,8 +28,8 @@ def status(root: Path, *, squeue="squeue", sacct="sacct", scheduler_cache=None) 
         for index in submission["indices"]:
             latest[index] = submission
     rows = []
-    for index, formula in enumerate(record["spec"]["formulas"]):
-        row = {"index": index, "formula": formula, **cached_progress(root / formula)}
+    for index, formula in enumerate(execution_ids(record["spec"])):
+        row = {"index": index, identity_field(record["spec"]): formula, **cached_progress(root / formula)}
         cached_status = row["status"]
         # Workers hold exclusive locks. A shared probe works with read-only handles on NFS too.
         held = lock_is_held(root / ".locks" / f"{formula}.lock", shared=True)

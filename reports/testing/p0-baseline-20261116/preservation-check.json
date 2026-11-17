@@ -1,0 +1,6 @@
+{
+  "protected_existing_files": 118,
+  "changed_existing_files": [],
+  "allowed_new_test": "tests/unit/test_p0_contracts.py",
+  "new_report_directory": "/home/taokuijun/cryoxplorer/reports/testing/p0-baseline-20261116"
+}

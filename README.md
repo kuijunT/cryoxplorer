@@ -1,15 +1,19 @@
 # CryoXplorer
 
 CryoXplorer runs crystal-structure generation, relaxation, and reference matching through the `cryox` command.
-It supports single compositions, CSV batches, local execution, and Slurm formula-level jobs.
+It supports single compositions, CSV batches, local execution, and Slurm jobs.
+An explicit [task configuration](docs/task-contract.md) also supports independent task IDs and Generator-declared
+conditions; AIRSS and TCSP remain formula-only, while multi-composition Core behavior is validated with test Adapters.
 
 ## Features
 
 - **AIRSS:** generate random structures with external AIRSS `buildcell` through AIRSSpy.
 - **TCSP:** generate a finite, ordered candidate library using template substitution and local BERTOS inference.
+  This adapts third-party research from the University of South Carolina; see [attribution and citations](docs/references.md#tcsp-20-template-based-crystal-structure-prediction).
 - **Relaxation:** Symmetrix, ASE/MACE, and torch-sim presets using a local model checkpoint.
 - **Evaluation:** rank converged structures and match committed candidates against local reference structures.
 - **Run management:** separate structure outputs from control records; inspect progress and resume interrupted runs.
+- **Generator runtime:** optional [independent generation resources and Python](docs/generator-runtime.md); existing commands need no changes.
 
 This is a source-checkout workflow, not a complete bundled scientific environment.
 Installing CryoXplorer does **not** install AIRSS, AIRSSpy, relaxation backends, model weights, or TCSP data.
@@ -94,7 +98,8 @@ TCSP pure generation needs neither `ap` nor a relaxation model. It does need loc
 | Prepare local references | `cryox dataset build --help` |
 | Build a reference benchmark | `cryox benchmark --help` |
 
-For generation plus relaxation, omit `--generate-only` and provide the backend and local model described in the
+Without `--backend`, `cryox run` generates structures only; `--generate-only` is an optional explicit declaration.
+For generation plus relaxation, explicitly provide `--backend` and the local model described in the
 [usage guide](docs/usage.md#2-generate-and-relax).
 
 ## Counts and results
@@ -106,7 +111,11 @@ For generation plus relaxation, omit `--generate-only` and provide the backend a
 - `DONE` means the run met its stopping condition; it does not mean every candidate converged or matched.
 
 Structures are saved under `--output-dir`; run configuration, records, and progress live under `--run-dir`.
-If omitted, the control directory defaults to `OUTPUT/.workflow/ID`.
+Default directories are `TASK_ROOT/outputs/RUN_ID` and `TASK_ROOT/runs/RUN_ID`, sharing the manifest ID.
+`TASK_ROOT` is each CSV's actual parent, otherwise an explicit AIRSS seed's actual parent, otherwise the launch
+directory. Repeated `--csv` inputs create independent runs, executed sequentially locally. Explicit output/control
+paths are exact for one run; for multiple CSVs they are containers with one `RUN_ID` child per CSV.
+Existing runs are never implicitly resumed. Use the printed control path with `status`, `resume`, and `match`.
 
 ```text
 outputs/example/Si/
@@ -126,6 +135,7 @@ old schema runs are not supported by the current execution/evaluation path.
 
 ## Documentation
 
+- [References and attribution](docs/references.md): third-party scientific methods, provenance and citation guidance.
 - [Installation](docs/installation.md): external software, TCSP resources, models, and environment checks.
 - [Usage](docs/usage.md): generation, relaxation, CSVs, matching, Slurm, outputs, and recovery.
 - [Troubleshooting records](docs/troubleshooting-fixes.md): existing technical notes, partly in Chinese.

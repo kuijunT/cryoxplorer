@@ -1,0 +1,38 @@
+ M AGENTS.md
+ M README.md
+ M docs/architecture-evolution.md
+ M docs/installation.md
+ M docs/module-change-history.md
+ M docs/troubleshooting-fixes.md
+ M docs/usage.md
+ M src/cryoxplorer/cli.py
+ M src/cryoxplorer/config/generators.py
+ M src/cryoxplorer/execution.py
+ M src/cryoxplorer/generation/airss.py
+ M src/cryoxplorer/generation/registry.py
+ M src/cryoxplorer/generation/tcsp/export.py
+ M src/cryoxplorer/generation/tcsp/preparation.py
+ M src/cryoxplorer/progress.py
+ M src/cryoxplorer/workflow.py
+ M tests/unit/test_execution.py
+ M tests/unit/test_generator_config.py
+ M tests/unit/test_generator_workflow.py
+ M tests/unit/test_output_layout.py
+ M tests/unit/test_tcsp_export.py
+ M tests/unit/test_workflow_cli.py
+?? docs/generator-contract.md
+?? docs/references.md
+?? reports/design/
+?? reports/fixes/cancellation-deadline-20261117/
+?? reports/fixes/task-root-defaults-20261111/
+?? reports/testing/
+?? src/cryoxplorer/generation/export.py
+?? src/cryoxplorer/generation/tcsp/config.py
+?? tests/fixtures/generation-export/
+?? tests/fixtures/generators/
+?? tests/unit/test_cancellation_deadline.py
+?? tests/unit/test_fake_generator.py
+?? tests/unit/test_generator_registry.py
+?? tests/unit/test_p0_contracts.py
+?? tests/unit/test_shared_export.py
+?? tests/unit/test_task_defaults.py

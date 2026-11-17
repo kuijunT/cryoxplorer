@@ -73,7 +73,7 @@ def test_export_only_cells_and_optional_metadata_are_identical_offline(tmp_path,
 
 
 def test_names_keep_order_across_seconds_and_repeated_random_tokens(tmp_path, sr_candidates, monkeypatch):
-    import cryoxplorer.generation.tcsp.export as module
+    import cryoxplorer.generation.export as module
 
     ticks = iter(["261108-103015", "261108-103016"])
     monkeypatch.setattr(module, "strftime", lambda fmt: next(ticks))

@@ -14,6 +14,7 @@ from rich.spinner import Spinner
 from rich.text import Text
 
 from cryoxplorer.records import read_run, structure_limit
+from cryoxplorer.tasks import execution_ids, identity_field
 
 
 ACTIVITIES = {
@@ -34,7 +35,7 @@ def _prepares_candidates(spec):
 
 def progress_totals(spec: dict) -> dict[str, int | None]:
     totals = {}
-    for formula in spec["formulas"]:
+    for formula in execution_ids(spec):
         if spec["mode"] == "replay":
             limit = structure_limit(spec)
             size = len(spec["libraries"][formula])
@@ -52,6 +53,8 @@ class ProgressDisplay:
 
     def __init__(self, spec: dict, *, enabled=True, console=None, clock=time.monotonic, wall_clock=time.time):
         self.spec = spec
+        self.identity = identity_field(spec)
+        self.unit = "任务" if "tasks" in spec else "公式"
         self.tcsp = _prepares_candidates(spec)
         self.finite = self.tcsp or spec["mode"] == "replay"
         self.totals = progress_totals(spec)
@@ -73,7 +76,7 @@ class ProgressDisplay:
         self.spinner = Spinner("dots")
         self.bars = Progress(TextColumn("{task.description}"), BarColumn(), TextColumn("{task.fields[counts]}"),
                              console=self.console, auto_refresh=False)
-        self.formulas_task = self.bars.add_task("公式已结束", total=len(self.totals), counts=f"0/{len(self.totals)}")
+        self.formulas_task = self.bars.add_task(self.unit + "已结束", total=len(self.totals), counts=f"0/{len(self.totals)}")
         total = sum(self.totals.values()) if all(n is not None for n in self.totals.values()) else None
         self.structures_task = self.bars.add_task(self.label, total=total, visible=not self.tcsp,
                                                  counts="" if total is None else f"0/{total}")
@@ -86,15 +89,15 @@ class ProgressDisplay:
 
     def _detail(self, row, elapsed):
         status = row.get("status", "PENDING")
-        parts = [f"当前查看：{row['formula']}", status]
+        parts = [f"当前查看：{row[self.identity]}", status]
         activity = row.get("activity")
         activity = activity if isinstance(activity, dict) else {}
         name = activity.get("name")
         name = name if isinstance(name, str) else None
-        goal = self.totals[row["formula"]]
+        goal = self.totals[row[self.identity]]
         if status == "RUNNING":
             title = ACTIVITIES.get(name, "运行中（阶段信息未上报）")
-            parts.append(("TCSP " if self.tcsp else "") + title)
+            parts.append((self.spec.get("generator", "tcsp").upper() + " " if self.tcsp else "") + title)
             if self.tcsp and (goal is None or name in {"preparing_candidates", "checking_candidates"}):
                 topn = self.spec.get("generator_config", {}).get("topn")
                 if topn is not None:
@@ -136,14 +139,14 @@ class ProgressDisplay:
                 available = row.get("candidate_count")
                 if isinstance(available, int) and not isinstance(available, bool) and available >= 0:
                     limit = structure_limit(self.spec)
-                    self.totals[row["formula"]] = available if limit is None else min(limit, available)
+                    self.totals[row[self.identity]] = available if limit is None else min(limit, available)
         current = self.clock()
         elapsed = max(0, current - self.begin)
         counts = Counter(row.get("status", "PENDING") for row in rows)
         ended = counts["DONE"] + counts["FAILED"] + counts["STOPPED"]
         running = [row for row in rows if row.get("status") == "RUNNING"]
         preparing = [row for row in running if self.tcsp and (
-            self.totals[row["formula"]] is None or isinstance(row.get("activity"), dict)
+            self.totals[row[self.identity]] is None or isinstance(row.get("activity"), dict)
             and row["activity"].get("name") in ("preparing_candidates", "checking_candidates"))]
         total = sum(self.totals.values()) if all(n is not None for n in self.totals.values()) else None
         show_count = total is not None and not preparing
@@ -170,7 +173,7 @@ class ProgressDisplay:
         if self.finite:
             if self.tcsp:
                 known = sum(value is not None for value in self.totals.values())
-                self.summary += f" · 候选数量已确定 {known}/{len(self.totals)} 个公式"
+                self.summary += f" · 候选数量已确定 {known}/{len(self.totals)} 个{self.unit}"
             if any(value is not None for value in self.totals.values()) or completed:
                 action = "已提交" if self.spec["mode"] == "generate" else "已处理"
                 self.summary += f" · {action} {sum(row.get('attempted', 0) for row in rows)}"
@@ -214,7 +217,7 @@ class ProgressDisplay:
                              refresh=True)
         elif final or self.last_print is None or view != self.last_view or current - self.last_print >= 30:
             counter = f" · {self.label} {self.fraction}" if show_count else ""
-            self.console.print(f"公式已结束 {ended}/{len(self.totals)}{counter} · {self.detail} · {self.summary}",
+            self.console.print(f"{self.unit}已结束 {ended}/{len(self.totals)}{counter} · {self.detail} · {self.summary}",
                                markup=False, highlight=False, soft_wrap=True)
             self.last_print = current
             self.last_view = view

@@ -570,7 +570,7 @@ def test_default_topn_and_runtime_selection_are_frozen(tcsp_setup, fake_ap, tmp_
 def test_local_cli_pure_tcsp_needs_no_ap(tcsp_setup, fake_ap, tmp_path, limit, expected):
     _, calls, config, _ = tcsp_setup
     root = tmp_path / "local-no-ap"
-    args = ["run", "--generator", "tcsp", "--formula", "SrTiO3", "--generate-only",
+    args = ["run", "--generator", "tcsp", "--formula", "SrTiO3",
             "--generator-config", str(config), "--ap-executable", "not-installed", "--max_running_time", "30",
             "--run-dir", str(root), "--output-dir", str(tmp_path / "local-output"), "--no-progress"]
     if limit is not None:
@@ -632,3 +632,23 @@ def test_progress_activity_tracks_preparation_commit_and_frozen_resume_only(tcsp
     assert "checking_candidates" in names and "preparing_candidates" not in names
     assert len(calls.read_text().splitlines()) == 1
     assert frozen.read_bytes() == checkpoint and (root / "run.json").read_bytes() == before
+
+
+@pytest.mark.parametrize("topn", [None, 1])
+def test_tcsp_task_entry_preserves_native_pool_and_formula(tcsp_setup, tmp_path, fake_ap, topn):
+    create, calls, config, _ = tcsp_setup
+    task_file = tmp_path / "tcsp-tasks.yaml"
+    task_file.write_text(yaml.safe_dump({"version": 1, "generator": "tcsp", "generator_config": str(config),
+        "generator_options": {"topn": topn} if topn is not None else {},
+        "tasks": [{"task_id": "independent-template-task", "generation_mode": "formula",
+                   "conditions": {"formula": "Sr1Ti1O3"}}]}))
+    root = prepare_run(tmp_path / "task-run", RelaxationConfig("ase", "ase:fake"), RunOptions(num_structures=2),
+                       task_config=task_file, generate_only=True, output_dir=tmp_path / "task-output")
+    from cryoxplorer.workflow import run_task
+
+    result = run_task(root, "independent-template-task")
+    assert result["status"] == "DONE" and result["generated"] == result["produced_count"] == 2
+    assert result["generator_reported_count"] == 8
+    assert json.loads(calls.read_text()) == {"formula": "Sr1Ti1O3", "topn": topn if topn is not None else 10}
+    assert all(row["composition"] == {"Sr": 1, "Ti": 1, "O": 3}
+               for row in candidate_records(root / "independent-template-task"))

@@ -68,10 +68,13 @@ class StructureMatch:
     stage: str = "relax"
     relax_status: str | None = None
     evaluation: str = "evaluated"
+    task_id: str | None = None
 
     def to_dict(self) -> dict[str, object]:
         """Return a CSV/JSON-safe representation."""
         record = asdict(self)
+        if self.task_id is None:
+            record.pop("task_id")
         record["reference_path"] = str(self.reference_path) if self.reference_path else ""
         record["candidate_path"] = str(self.candidate_path) if self.candidate_path else ""
         record["saved_candidate_path"] = str(self.saved_candidate_path) if self.saved_candidate_path else ""
@@ -174,7 +177,7 @@ def match_lowest_energy_structures(
 
 def match_benchmark_csv(
     csv_path: Path, run: Path, n: int | None = None, config: StructureMatchConfig | None = None,
-    *, stage: str = "relax",
+    *, stage: str = "relax", task_id: str | None = None,
 ) -> list[StructureMatch]:
     """Compare committed inputs and/or converged endpoints; None means all candidates.
 
@@ -187,6 +190,19 @@ def match_benchmark_csv(
         raise ValueError("n 必须大于 0，或使用 None 匹配全部候选。")
     if stage != "relax" and n is not None:
         raise ValueError("数值 --top-n 仅用于 --stage relax；generation/both 必须匹配全部候选。")
+    run = run.expanduser().resolve()
+    manifest, run_error = None, None
+    try:
+        manifest = read_run(run)
+    except Exception as error:
+        run_error = str(error)  # Preserve legacy report semantics for malformed manifests.
+    if manifest is not None and "tasks" in manifest["spec"]:
+        from cryoxplorer.evaluation.tasks import match_task_run
+
+        return match_task_run(csv_path, run, n=n, config=config, stage=stage, task_id=task_id,
+                              manifest=manifest)
+    if csv_path is None or task_id is not None:
+        raise ValueError("Formula matching requires --csv; --task-id is only for task runs")
     csv_path, run = csv_path.expanduser().resolve(), run.expanduser().resolve()
     with csv_path.open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
@@ -198,12 +214,6 @@ def match_benchmark_csv(
         raise ValueError("benchmark CSV 没有数据行。")
     stages = ("generation", "relax") if stage == "both" else (stage,)
     results, seen = [], set()
-    manifest = None
-    run_error = None
-    try:
-        manifest = read_run(run)
-    except Exception as error:
-        run_error = str(error)
     for row in rows:
         formula = (row.get("formula") or "").strip()
         reference_text = (row.get("reference_cif") or "").strip()
@@ -319,7 +329,7 @@ def _failed_system_match(
 
 def sort_match_results(results: Iterable[StructureMatch]) -> list[StructureMatch]:
     return sorted(results, key=lambda item: (
-        item.formula, str(item.reference_path or ""), {"generation": 0, "relax": 1}[item.stage],
+        item.task_id or "", item.formula, str(item.reference_path or ""), {"generation": 0, "relax": 1}[item.stage],
         item.enthalpy_per_atom_ev if item.stage == "relax" and item.enthalpy_per_atom_ev is not None else float("inf"),
         item.candidate_id,
     ))
@@ -328,13 +338,13 @@ def sort_match_results(results: Iterable[StructureMatch]) -> list[StructureMatch
 def match_summary(results: Iterable[StructureMatch]) -> list[dict]:
     grouped = {}
     for result in sort_match_results(results):
-        grouped.setdefault((result.formula, str(result.reference_path or ""), result.stage), []).append(result)
+        grouped.setdefault((result.task_id, result.formula, str(result.reference_path or ""), result.stage), []).append(result)
     summaries = []
-    for (formula, reference, stage), group in grouped.items():
+    for (task_id, formula, reference, stage), group in grouped.items():
         matched = sum(item.is_match is True for item in group)
         errors = sum(item.is_match is None for item in group)
         status = "success" if matched else "unknown" if errors else "fail"
-        summaries.append({"formula": formula, "reference_path": reference, "stage": stage,
+        summaries.append({**({"task_id": task_id} if task_id is not None else {}), "formula": formula, "reference_path": reference, "stage": stage,
                           "candidate_count": sum(bool(item.candidate_id) for item in group),
                           "evaluated_count": sum(item.is_match is not None for item in group),
                           "match_count": matched, "mismatch_count": sum(item.is_match is False for item in group),
@@ -350,6 +360,8 @@ def write_formula_summary_csv(results: Iterable[StructureMatch], output_path: Pa
               "mismatch_count", "error_count", "status")
     output_path = output_path.expanduser().resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    if any("task_id" in row for row in rows):
+        fields = (*fields, "task_id")
     with output_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
@@ -362,9 +374,11 @@ def write_match_csv(results: Iterable[StructureMatch], output_path: Path) -> Pat
     output_path = output_path.expanduser().resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=MATCH_FIELDS)
+        results = sort_match_results(results)
+        fields = (*MATCH_FIELDS, "task_id") if any(item.task_id is not None for item in results) else MATCH_FIELDS
+        writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(item.to_dict() for item in sort_match_results(results))
+        writer.writerows(item.to_dict() for item in results)
     return output_path
 
 
@@ -373,10 +387,11 @@ def write_match_split_csv(
 ) -> tuple[Path, Path]:
     """Group by formula/reference/stage; unknown groups remain in the main report and summary."""
     results = sort_match_results(results)
-    statuses = {(row["formula"], row["reference_path"], row["stage"]): row["status"] for row in match_summary(results)}
+    statuses = {(row.get("task_id"), row["formula"], row["reference_path"], row["stage"]): row["status"]
+                for row in match_summary(results)}
     classified = {"success": [], "fail": []}
     for result in results:
-        status = statuses[(result.formula, str(result.reference_path or ""), result.stage)]
+        status = statuses[(result.task_id, result.formula, str(result.reference_path or ""), result.stage)]
         if status in classified:
             classified[status].append((result, status))
 
@@ -384,7 +399,8 @@ def write_match_split_csv(
     for status, output_path in output_paths.items():
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with output_path.open("w", encoding="utf-8", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=(*MATCH_FIELDS, "status"))
+            extra = ("task_id",) if any(item.task_id is not None for item in results) else ()
+            writer = csv.DictWriter(handle, fieldnames=(*MATCH_FIELDS, *extra, "status"))
             writer.writeheader()
             writer.writerows({**item.to_dict(), "status": row_status} for item, row_status in classified[status])
     return output_paths["success"], output_paths["fail"]
@@ -404,7 +420,12 @@ def save_matched_structures(results: Iterable[StructureMatch], output_dir: Path)
         if not source.is_file():
             raise FileNotFoundError(f"找不到匹配结构文件：{source}")
         formula = re.sub(r"[^A-Za-z0-9._-]+", "_", result.formula).strip("._-") or "unknown"
-        target_dir = output_dir / result.stage / formula
+        target_dir = output_dir / result.stage
+        if result.task_id is not None:
+            from cryoxplorer.records import component
+
+            target_dir = target_dir / component(result.task_id)
+        target_dir = target_dir / formula
         target = target_dir / source.name
         if target.exists() and (not target.is_file() or not filecmp.cmp(source, target, shallow=False)):
             raise FileExistsError(f"保存目标已存在且内容不同：{target}")

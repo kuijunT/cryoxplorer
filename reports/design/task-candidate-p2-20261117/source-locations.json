@@ -1,0 +1,96 @@
+{
+  "src/cryoxplorer/tasks.py": {
+    "execution_ids": 7,
+    "identity_field": 11,
+    "fixed_formula": 15,
+    "generation_formula": 22,
+    "load_task_config": 26
+  },
+  "src/cryoxplorer/candidates.py": {
+    "candidate_info": 6,
+    "check_conditions": 23,
+    "inspect_input": 42
+  },
+  "src/cryoxplorer/workflow.py": {
+    "RunOptions": 31,
+    "validate_run_paths": 53,
+    "prepare_run": 83,
+    "verify_assets": 226,
+    "_map_outputs": 247,
+    "_ingest": 264,
+    "_add_counter": 337,
+    "_prepare_batch": 348,
+    "run_formula": 381,
+    "run_task": 396,
+    "_run_formula_locked": 405
+  },
+  "src/cryoxplorer/records.py": {
+    "now": 21,
+    "canonical": 25,
+    "digest": 29,
+    "component": 37,
+    "atomic_bytes": 43,
+    "write_json": 60,
+    "read_run": 64,
+    "structure_limit": 90,
+    "parse_res": 95,
+    "formula_paths": 143,
+    "artifact_path": 157,
+    "commit_path": 170,
+    "commit_candidate": 174,
+    "validate_commit": 292,
+    "candidate_records": 343,
+    "progress": 360,
+    "checkpoint": 371,
+    "cached_progress": 402
+  },
+  "src/cryoxplorer/generation/registry.py": {
+    "GeneratorSpec": 9,
+    "generator_kind": 28,
+    "generator_adapter": 34,
+    "prepare_generator": 39,
+    "_validate_preparation": 44,
+    "hash_resource_files": 58,
+    "generator_assets": 64,
+    "normalize_conditions": 68,
+    "prepare_task": 88
+  },
+  "src/cryoxplorer/generation/worker.py": {
+    "main": 11
+  },
+  "src/cryoxplorer/generation/frozen.py": {
+    "read_prepared": 12,
+    "freeze_candidates": 58
+  },
+  "src/cryoxplorer/evaluation/tasks.py": {
+    "match_task_run": 13,
+    "task_match_summary": 77
+  },
+  "src/cryoxplorer/evaluation/selection.py": {
+    "RankedStructure": 16,
+    "select_lowest_energy_structures": 32,
+    "copy_selected_structures": 51,
+    "select_task_structures": 79
+  },
+  "src/cryoxplorer/evaluation/matching.py": {
+    "StructureMatchConfig": 33,
+    "StructureMatch": 55,
+    "load_structure": 84,
+    "match_structures": 108,
+    "_match_loaded_structures": 123,
+    "match_ranked_structures": 134,
+    "_evaluate_candidate": 153,
+    "match_lowest_energy_structures": 170,
+    "match_benchmark_csv": 178,
+    "_failed_system_match": 321,
+    "sort_match_results": 330,
+    "match_summary": 338,
+    "write_formula_summary_csv": 357,
+    "write_match_csv": 372,
+    "write_match_split_csv": 385,
+    "save_matched_structures": 409,
+    "_read_airss_res": 439,
+    "_parse_sfac": 473,
+    "_resolve_reference_path": 486
+  }
+}

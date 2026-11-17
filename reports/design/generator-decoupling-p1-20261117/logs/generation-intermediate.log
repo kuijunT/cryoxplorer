@@ -1,0 +1,85 @@
+F....................................................F.................. [ 73%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+____________ test_registration_only_freeze_commit_and_resume[True] _____________
+
+tmp_path = PosixPath('/tmp/cryox-p1-generation-v2/test_registration_only_freeze_0')
+fake_generator = (PosixPath('/tmp/cryox-p1-generation-v2/test_registration_only_freeze_0/fake.yaml'), PosixPath('/tmp/cryox-p1-generati...ly_freeze_0/generator-calls.jsonl'), PosixPath('/tmp/cryox-p1-generation-v2/test_registration_only_freeze_0/resource'))
+fake_ap = (PosixPath('/tmp/cryox-p1-generation-v2/test_registration_only_freeze_0/ap'), PosixPath('/tmp/cryox-p1-generation-v2/test_registration_only_freeze_0/calls.jsonl'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7efd5491c890>
+generate_only = True
+
+    @pytest.mark.parametrize("generate_only", [True, False])
+    def test_registration_only_freeze_commit_and_resume(tmp_path, fake_generator, fake_ap, monkeypatch, generate_only):
+        config, calls, resource = fake_generator
+        root = workflow.prepare_run(
+            tmp_path / "run", RelaxationConfig("ase", "ase:fake"),
+            workflow.RunOptions(num_structures=3, chunk_size=2, candidate_timeout=20),
+            formulas=["Na1Cl1"], generator="p1-fake", generator_config=config,
+            generate_only=generate_only, ap_executable=str(fake_ap[0]), output_dir=tmp_path / "output")
+        before = records.read_run(root)
+        assert "topn" not in before["spec"]["generator_config"]
+        assert before["spec"]["generator_assets"] == {str(resource): records.digest(resource)}
+        assert before["spec"]["generation_formulas"] == {"NaCl": "Na1Cl1"}
+        original = records.commit_candidate
+    
+        def interrupt_after_first(*args, **kwargs):
+            result = original(*args, **kwargs)
+            if args[1] == 1:
+                raise RuntimeError("P1 fault after durable first commit")
+            return result
+    
+        monkeypatch.setattr(workflow, "commit_candidate", interrupt_after_first)
+        assert workflow.run_formula(root, "NaCl")["status"] == "FAILED"
+        directory = root / "NaCl"
+        assert (directory / ".prepared/prepared.json").is_file()
+        first, = records.candidate_records(directory)
+        assert first["status"] == ("GENERATED" if generate_only else "CONVERGED")
+        frozen_bytes = (directory / ".prepared/prepared.json").read_bytes()
+        first_bytes = (directory / "records/a00000001.json").read_bytes()
+        assert len(calls.read_text().splitlines()) == 1
+        config.unlink()  # Resume must use the saved effective configuration, not the YAML.
+        monkeypatch.setattr(workflow, "commit_candidate", original)
+        result = workflow.run_formula(root, "NaCl")
+        assert (result["status"], result["attempted"]) == ("DONE", 3)
+        rows = records.candidate_records(directory)
+        assert [row["attempt"] for row in rows] == [1, 2, 3]
+>       assert all(row["composition"] == {"Na": 1, "Cl": 1} for row in rows)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fake_generator.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7ef84e975510>
+
+>   assert all(row["composition"] == {"Na": 1, "Cl": 1} for row in rows)
+               ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'composition'
+
+tests/unit/test_fake_generator.py:70: KeyError
+_______________ test_explicit_generator_yaml_rejected_for_replay _______________
+
+tcsp_setup = (<function tcsp_setup.<locals>.create at 0x7ef7c5436d40>, PosixPath('/tmp/cryox-p1-generation-v2/test_explicit_generat...icit_generator_yaml_r0/tcsp.yaml'), PosixPath('/tmp/cryox-p1-generation-v2/test_explicit_generator_yaml_r0/resources'))
+fake_ap = (PosixPath('/tmp/cryox-p1-generation-v2/test_explicit_generator_yaml_r0/ap'), PosixPath('/tmp/cryox-p1-generation-v2/test_explicit_generator_yaml_r0/calls.jsonl'))
+
+    def test_explicit_generator_yaml_rejected_for_replay(tcsp_setup, fake_ap):
+        create, _, config, _ = tcsp_setup
+        root = create(generate_only=True)
+        assert run_formula(root, "SrTiO3")["generated"] == 8
+>       with pytest.raises(ValueError, match="does not apply"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'does not apply'
+E         Actual message: 'Generator configuration and topn do not apply to frozen input_candidates'
+
+tests/unit/test_generator_workflow.py:489: AssertionError
+=============================== warnings summary ===============================
+tests/unit/test_tcsp_generation.py::test_candidate_rejects_incorrect_composition_in_generation
+  /home/taokuijun/cryoxplorer/src/cryoxplorer/generation/tcsp/core.py:95: UserWarning: Some species to be substituted are not present in structure. Pls check your input. Species to be substituted = {Element Ba}; Species in structure = {Element Ca, Element O, Element Ti}
+    return structure.copy().replace_species(dict(applied_pairs))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_fake_generator.py::test_registration_only_freeze_commit_and_resume[True]
+FAILED tests/unit/test_generator_workflow.py::test_explicit_generator_yaml_rejected_for_replay
+2 failed, 96 passed, 1 warning in 289.76s (0:04:49)

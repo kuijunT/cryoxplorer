@@ -92,14 +92,14 @@ def test_replay_reuses_frozen_library_in_same_output_and_preserves_names(make_ru
     assert all(p.read_bytes() == data for p, data in before.items())
 
 
-def test_cli_output_only_creates_hidden_control_directory(tmp_path, fake_ap):
+def test_cli_output_only_creates_task_root_control_directory(tmp_path, fake_ap):
     seed = tmp_path / "seed.cell"
     seed.write_text("#VARVOL=20\n")
     output = tmp_path / "L5"
     assert cli.main(["run", "--formula", "Si", "--output-dir", str(output), "--generate-only",
                      "--num-structures", "1", "--seed-cell", str(seed),
                      "--ap-executable", str(fake_ap[0])]) == 0
-    manifests = list((output / ".workflow").glob("*/run.json"))
+    manifests = list((tmp_path / "runs").glob("*/run.json"))
     assert len(manifests) == 1
     assert read_run(manifests[0].parent)["spec"]["output_dir"] == str(output)
     assert (output / "Si/generation/Si-1.cell").is_file()
@@ -108,7 +108,7 @@ def test_cli_output_only_creates_hidden_control_directory(tmp_path, fake_ap):
     assert cli.main(["run", "--formula", "Si", "--output-dir", str(output), "--generate-only",
                      "--num-structures", "1", "--seed-cell", str(seed),
                      "--ap-executable", str(fake_ap[0])]) == 1
-    assert len(list((output / ".workflow").glob("*/run.json"))) == 1
+    assert len(list((tmp_path / "runs").glob("*/run.json"))) == 1
 
 
 def test_two_prepared_searches_cannot_append_to_each_others_library(tmp_path, fake_ap):

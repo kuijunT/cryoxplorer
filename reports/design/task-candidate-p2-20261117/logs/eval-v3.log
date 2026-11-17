@@ -1,0 +1,17 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+______________ test_actual_composition_matching_and_no_reference _______________
+
+task_setup = (<function task_setup.<locals>.create at 0x7f64d54923e0>, PosixPath('/tmp/cryox-p2-eval-v3/test_actual_composition_mat...t_actual_composition_matchi0/resource'), PosixPath('/tmp/cryox-p2-eval-v3/test_actual_composition_matchi0/tasks.yaml'))
+tmp_path = PosixPath('/tmp/cryox-p2-eval-v3/test_actual_composition_matchi0')
+
+    def test_actual_composition_matching_and_no_reference(task_setup, tmp_path):
+        create, _, _, _ = task_setup
+        root = create(generate_only=False, compositions=["Li2O", "LiO", "Li4O2"])
+>       assert workflow.run_task(root, "sample-001")["converged"] == 3
+E       assert 0 == 3
+
+tests/unit/test_task_evaluation.py:15: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_task_evaluation.py::test_actual_composition_matching_and_no_reference
+1 failed, 1 passed in 7.67s

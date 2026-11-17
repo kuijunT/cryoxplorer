@@ -26,7 +26,8 @@ def top_n(value: str) -> int | None:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Match committed generation/relaxation structures to references.")
-    parser.add_argument("--csv", type=Path, required=True, help="Benchmark CSV containing formula and reference_cif.")
+    parser.add_argument("--csv", type=Path, help="Benchmark CSV containing formula and reference_cif.")
+    parser.add_argument("--task-id", help="Restrict schema-4 matching to one task")
     parser.add_argument("--run", type=Path, required=True, help="Explicit workflow run directory.")
     parser.add_argument("--output", type=Path, required=True, help="Path for the matching-result CSV.")
     parser.add_argument(
@@ -66,13 +67,29 @@ def main(argv: list[str] | None = None) -> int:
         if len(set(paths)) != len(paths):
             raise ValueError("主报告、success、fail 和 formula_summary 的路径必须不同。")
         results = match_benchmark_csv(
-            csv_path=args.csv, run=args.run, n=args.top_n, config=config, stage=args.stage
+            csv_path=args.csv, run=args.run, n=args.top_n, config=config, stage=args.stage,
+            **({"task_id": args.task_id} if args.task_id is not None else {})
         )
+        task_rows = None
+        task_path = output_path.with_name("task_summary.csv")
+        if any(item.task_id is not None for item in results):
+            from cryoxplorer.evaluation.tasks import task_match_summary
+
+            if task_path in paths:
+                raise ValueError("task_summary.csv must differ from other report paths")
+            task_rows = task_match_summary(results)
         if args.structures_output_dir is not None:
             results = save_matched_structures(results, args.structures_output_dir)
         output_path = write_match_csv(results, output_path)
         success_path, fail_path = write_match_split_csv(results, success_path, fail_path)
         summary_path = write_formula_summary_csv(results, summary_path)
+        if task_rows is not None:
+            import csv
+
+            with task_path.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(stream, fieldnames=tuple(task_rows[0]))
+                writer.writeheader()
+                writer.writerows(task_rows)
     except (OSError, RuntimeError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

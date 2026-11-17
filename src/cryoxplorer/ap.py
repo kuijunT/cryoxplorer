@@ -59,7 +59,14 @@ def prepare_symmetrix_cache(environment: dict, work: Path) -> None:
                           f"set SYMMETRIX_JIT_CACHE to a private local /tmp directory: {jit}")
 
 def command(record: dict, work: Path, operation: str, size: int) -> list[str]:
+    if operation == "finalize":
+        return [sys.executable, "-m", "cryoxplorer.generation.worker", str(work.parent.parent),
+                work.parent.name, str(work), "--external-result"]
     if operation == "prepare":
+        runtime = record["spec"].get("generator_config", {}).get("runtime", {})
+        if runtime.get("python"):
+            return [runtime["python"], "-I", str(Path(__file__).parent / "generation/bridge.py"),
+                    str(work / "bridge-request.json")]
         return [sys.executable, "-m", "cryoxplorer.generation.worker", str(work.parent.parent),
                 work.parent.name, str(work)]
     config = RelaxationConfig(**record["spec"]["relaxation"])
@@ -87,25 +94,81 @@ def active_process(work: Path) -> bool:
         return False
 
 
+def _subreaper(enabled):
+    """External workers may orphan group members; adopt them in the existing supervisor on Linux."""
+    if not enabled:
+        return None
+    libc = ctypes.CDLL(None, use_errno=True)
+    old = ctypes.c_int()
+    if libc.prctl(37, ctypes.byref(old), 0, 0, 0) or libc.prctl(36, 1, 0, 0, 0):
+        raise OSError(ctypes.get_errno(), "Cannot supervise external Generator descendants")
+    return old.value
+
+
+def _reap_generation_group(pgid, killed_at):
+    """Clean only this owned group, keeping the existing inner five-second termination grace."""
+    deadline = (killed_at if killed_at is not None else time.monotonic()) + 5
+    try:
+        os.killpg(pgid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    while True:
+        try:
+            pid, _ = os.waitpid(-pgid, os.WNOHANG)
+            if pid:
+                continue
+        except ChildProcessError:
+            return
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(0.02)
+    try:
+        os.killpg(pgid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    # Bound post-KILL reaping too, so an uninterruptible OS process cannot consume the outer deadline.
+    deadline = time.monotonic() + 1
+    while True:
+        try:
+            pid, _ = os.waitpid(-pgid, os.WNOHANG)
+            if pid:
+                continue
+        except ChildProcessError:
+            return
+        if time.monotonic() >= deadline:
+            raise RuntimeError("External Generator descendants did not exit after SIGKILL")
+        time.sleep(0.02)
+
+
+
 def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, time_limit=None) -> dict:
     config = RelaxationConfig(**record["spec"]["relaxation"])
     argv = command(record, work, operation, size)
-    environment = config.environment(for_relaxation=operation != "prepare" and record["spec"]["mode"] != "generate")
-    if config.backend == "symmetrix" and operation != "prepare" and record["spec"]["mode"] != "generate":
+    generation = operation in {"prepare", "finalize"} or record["spec"]["mode"] == "generate"
+    if generation:
+        from cryoxplorer.generation.runtime import environment as generation_environment
+        environment = generation_environment(record["spec"], for_core=operation == "finalize")
+    else:
+        environment = config.environment(for_relaxation=True)
+    if config.backend == "symmetrix" and operation not in {"prepare", "finalize"} and record["spec"]["mode"] != "generate":
         prepare_symmetrix_cache(environment, work)
     from cryoxplorer.records import artifact_path, formula_paths
 
-    log_path = (work.parent / "generation.log" if operation == "prepare" or record["spec"]["mode"] == "generate"
+    log_path = (work.parent / "generation.log" if operation in {"prepare", "finalize"} or record["spec"]["mode"] == "generate"
                 else formula_paths(work.parent)[1] / "ap.log")
-    if record["spec"]["mode"] != "generate" and operation != "prepare":
+    if record["spec"]["mode"] != "generate" and operation not in {"prepare", "finalize"}:
         output, _ = formula_paths(work.parent)
         artifact_path(work.parent, log_path.relative_to(output).as_posix())
     log_path.parent.mkdir(parents=True, exist_ok=True)
     begin = time.monotonic()
     usage_start = resource.getrusage(resource.RUSAGE_CHILDREN)
     timeout = record["spec"]["candidate_timeout"] * size
+    generation_timeout = record["spec"].get("generator_config", {}).get("runtime", {}).get("timeout")
+    if generation and operation != "finalize" and generation_timeout is not None:
+        timeout = generation_timeout
     limited_by_budget = time_limit is not None and time_limit < timeout
     timeout = min(timeout, time_limit) if time_limit is not None else timeout
+    external = operation == "prepare" and bool(record["spec"].get("generator_config", {}).get("runtime", {}).get("python"))
     reason = ""
     interrupted = False
     killed_at = None
@@ -113,13 +176,25 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
     optimization_seen = False
     with log_path.open("a", encoding="utf-8") as log:
         runtime = {key: environment.get(key) for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "KOKKOS_NUM_THREADS",
-                   "OMP_PROC_BIND", "SYMMETRIX_BACKEND", "SYMMETRIX_JIT_CACHE", "AIRSSPY_SYMMETRIX_CACHE")}
+                   "OMP_PROC_BIND", "CUDA_VISIBLE_DEVICES", "CRYOX_GENERATOR_DEVICE", "SYMMETRIX_BACKEND", "SYMMETRIX_JIT_CACHE", "AIRSSPY_SYMMETRIX_CACHE")}
         log.write(json.dumps({"event": "ap_start", "at": now(), "command": argv,
                               "cpu_affinity": sorted(os.sched_getaffinity(0)), "environment": runtime}) + "\n")
         log.flush()
         offset = log_path.stat().st_size
-        process = subprocess.Popen(argv, cwd=work, env=environment, stdout=log,
-                                   stderr=subprocess.STDOUT, start_new_session=True)
+        subreaper = _subreaper(external)
+        try:
+            process = subprocess.Popen(argv, cwd=work, env=environment, stdout=log,
+                                       stderr=subprocess.STDOUT, start_new_session=True)
+        except OSError as error:
+            if subreaper is not None:
+                ctypes.CDLL(None).prctl(36, subreaper, 0, 0, 0)
+            if not external:
+                raise
+            outcome = {"returncode": 127, "reason": "startup_error", "interrupted": False,
+                       "elapsed_seconds": time.monotonic() - begin, "cpu_seconds": 0}
+            log.write(f"External Generator startup_error: {error}\n")
+            write_json(work / "exit.json", outcome)
+            return outcome
         try:
             token = Path(f"/proc/{process.pid}/stat").read_text().rsplit(")", 1)[1].split()[19]
         except OSError:
@@ -148,7 +223,8 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
                     if cancelled.is_set():
                         reason, interrupted = "interrupted", True
                     elif not reason and time.monotonic() - begin > timeout:
-                        reason = "time_budget" if limited_by_budget else "candidate_timeout"
+                        reason = "time_budget" if limited_by_budget else (
+                            "generation_timeout" if generation and operation != "finalize" and generation_timeout is not None else "candidate_timeout")
                         interrupted = limited_by_budget
                     if reason and killed_at is None:
                         try:
@@ -178,13 +254,13 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
             optimization_seen |= bool(re.search(r"^(?:FIRE|BFGS):", tail, re.MULTILINE))
             # Some AP versions suppress calculator exceptions while still returning zero.
             # Do not burn the attempt budget on an opaque failure before optimization began.
-            formula = work.parent.name if operation == "prepare" else (
+            formula = work.parent.name if operation in {"prepare", "finalize"} else (
                 json.loads((work / "batch.json").read_text())["formula"])
             has_candidate = any(p.stem != formula for p in work.glob("*.cell"))
             expected = ([p.stem for p in (work / "inputs").glob("*.cell")] if operation == "relax"
                         else [p.name.removesuffix("-orig.cell") for p in work.glob("*-orig.cell")])
             has_result = any((work / f"{name}.res").is_file() for name in expected)
-            if (operation != "prepare" and not reason and returncode == 0 and record["spec"]["mode"] != "generate"
+            if (operation not in {"prepare", "finalize"} and not reason and returncode == 0 and record["spec"]["mode"] != "generate"
                     and has_candidate and not optimization_seen and not has_result):
                 reason = "environment_error"
                 log.write("AP produced no optimization evidence or result; refusing silent retries.\n")
@@ -195,6 +271,12 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
                 pass
             process.wait()
             raise
+        finally:
+            if subreaper is not None:
+                try:
+                    _reap_generation_group(process.pid, killed_at)
+                finally:
+                    ctypes.CDLL(None).prctl(36, subreaper, 0, 0, 0)
         usage_end = resource.getrusage(resource.RUSAGE_CHILDREN)
         cpu_seconds = usage_end.ru_utime + usage_end.ru_stime - usage_start.ru_utime - usage_start.ru_stime
         outcome = {"returncode": returncode, "reason": reason, "interrupted": interrupted,

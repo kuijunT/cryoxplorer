@@ -8,7 +8,7 @@ import time
 import pytest
 
 from cryoxplorer.execution import execute_local
-from cryoxplorer.records import cached_progress
+from cryoxplorer.records import cached_progress, candidate_records
 
 
 def test_local_workers_keep_disjoint_cpu_slots_across_process_restarts(make_run, fake_ap):
@@ -59,6 +59,19 @@ def test_local_executor_forwards_cancellation_and_reaps_ap_children(make_run, fa
         pid = json.loads(line)["pid"]
         with pytest.raises(ProcessLookupError):
             os.kill(pid, 0)
+    # Completed commits survive cancellation; only the unfinished input is replayed.
+    commits = root / "Si/records"
+    first_commit = (commits / "a00000001.json").read_bytes()
+    rows = candidate_records(root / "Si")
+    assert len(rows) == 1 and rows[0]["status"] == "CONVERGED"
+    assert (root / "Si/.work").is_dir()
+    monkeypatch.setenv("FAKE_MODE", "good")
+    assert execute_local(root, no_progress=True)
+    assert (commits / "a00000001.json").read_bytes() == first_commit
+    assert [row["status"] for row in candidate_records(root / "Si")] == ["CONVERGED"] * 3
+    calls = [json.loads(line) for line in fake_ap[1].read_text().splitlines()]
+    assert sum(1 in call["attempts"] for call in calls) == 1
+    assert [call["operation"] for call in calls] == ["search", "search", "relax", "search"]
 
 
 def test_local_timeout_display_keeps_stopped_status(make_run, monkeypatch):

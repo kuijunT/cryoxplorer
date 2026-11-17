@@ -1,0 +1,138 @@
+{
+  "head": "9bc17e8285cad44e90951e7b562ac83b0bbe42de",
+  "changed_initial_files": {
+    "src/cryoxplorer/records.py": {
+      "before": "cc7df077e52b78e2c53d9a16566825fab0915db73935433eeffcb25788b7f093",
+      "after": "e96ac06f42db96d8f577b717fc61a7477f4a8e13438a2c9f7875ac3be31bbd0e"
+    },
+    "src/cryoxplorer/cli.py": {
+      "before": "53dadc3632158e288293bfacf2318c3bba0e5fce3d6d60bb1d8e02bd9da772d8",
+      "after": "b5533d4f6942fab5844e375521002dd976244dcc194ad9bc393e519fd2ac10c3"
+    },
+    "src/cryoxplorer/worker.py": {
+      "before": "ae3f4872f80a904bc9e195097f99fc1db468b1e8fa2a5846136643b713954184",
+      "after": "ed9355a9b2e57e5f5b8e72ff4e4f0c918aaf9146991c2bba9afa056bb0e4c713"
+    },
+    "src/cryoxplorer/progress.py": {
+      "before": "fe87cede2a30c61da552cb9451b17d78616af576d7cc8089cff48df9d37c8880",
+      "after": "d6149e9256cea262d8660a0d782752ac468c65dffbbd15cadc238c97b70efb66"
+    },
+    "src/cryoxplorer/execution.py": {
+      "before": "55383fee60152aa68746714d86b0a8ca8e90d6a0c4a6afeb2c4fba1697b3755b",
+      "after": "229b1279ceb8ffb014b3b946f56ff5f16f914ab3e586d3ff3f72f702edcf36b3"
+    },
+    "src/cryoxplorer/workflow.py": {
+      "before": "deaf13cdc35bd744314d13c14c255f4714190831978a0e174ada52f7ba13c25e",
+      "after": "d4cd00a952111a84f3e79d608a9bc6136cb87bb5094029d7ddb1a5117d773f6e"
+    },
+    "src/cryoxplorer/evaluation/selection_cli.py": {
+      "before": "7778becf106fb3b97f284e9e9faa24696b1e186277501dc06f26cc93ea14163e",
+      "after": "3b6ecad76a1ddb3af29514b885af7dafbfbd07c978b12b2cd146e4d0a21eb283"
+    },
+    "src/cryoxplorer/evaluation/__init__.py": {
+      "before": "963ac7ac3fd869b7961ca00116248040f677cfa108bbfe11d6dbd6cda0b28879",
+      "after": "9521c919247387e50df68e3294e4d0e7f3a86b918f3e4e6b95278a4d4043152e"
+    },
+    "src/cryoxplorer/evaluation/matching_cli.py": {
+      "before": "9cb4fa8544d8bdb949463184d7deb3465c600d0cd1414568144ad3f4d4b36af8",
+      "after": "11abe7fe4c3e10552d235a4fab19038fdf0c489d5e818347c2900c29fe8f451f"
+    },
+    "src/cryoxplorer/evaluation/matching.py": {
+      "before": "72913e7085ca05a1696be69ab20fd17b0f7a14079b3d2f7b33f3ad285299e83c",
+      "after": "6b9eb6c8d6d5772a87d65cd0d0ad061ae891cde47e778de8c2b8f91c44dd51d2"
+    },
+    "src/cryoxplorer/evaluation/selection.py": {
+      "before": "7b0fc95324a8052467f430af61734dc05e6f81a8707cab096c2da4f57b7138db",
+      "after": "c8392c3d1ac4e6846c6d01e251ab081123dfabfb1bf269f7b248e475127b961a"
+    },
+    "src/cryoxplorer/generation/frozen.py": {
+      "before": "27a71095c8a0a880d29b80f7a700b6c2e70c4f8ab4be1f0f269cc11e17817ecd",
+      "after": "b81309d0c0b2d9b82428bdcf83a2132e75efd6f82b40dcd2b120264bed38295f"
+    },
+    "src/cryoxplorer/generation/registry.py": {
+      "before": "f0801229eb76337320cb26b5e0497ddc0ef9b71f00f0b9e0534ea599ffcba947",
+      "after": "65374e8f34009c73a166ee11aa253b1717db1425af90f7e06d79dbcf109d937b"
+    },
+    "src/cryoxplorer/generation/worker.py": {
+      "before": "4e9a0aa81cc25d099398bbe9fb9c179d3706ee982d3e9db5ad3ab817fbe8749a",
+      "after": "b31c9196c710afaf1a6d8f53a977b1d26bdf66e1cf4bb1feb2f1ac32741a0320"
+    },
+    "src/cryoxplorer/slurm/execution.py": {
+      "before": "b5e5bff8ee03eb2cbf682dafdc829251c52c84ba924fdce22a5ee14e444c4d9e",
+      "after": "9e4c181596666bedf6d92386a99fef9aebf60714545c30c6c1c954257ea329f1"
+    },
+    "src/cryoxplorer/slurm/status.py": {
+      "before": "80ccc03fc2099d5be8d9e9680dfb22656ea85d3b007acf50d05f55ef0a97feb4",
+      "after": "cd1f1336961f6d991f4ae09bfbe2ff5707575eb02470c7855d432ec6ed9867d0"
+    },
+    "tests/unit/test_generator_workflow.py": {
+      "before": "5f3b7340b42a0abfbcf082f6127e3d01a4ebefd85ff612a5d177e3adedd7b293",
+      "after": "31a521f003ea363b5d3cae13d35f89e1aff85b3d18e4f2afe60195ca7bf2597a"
+    },
+    "tests/unit/test_p0_contracts.py": {
+      "before": "34c4356a8f51381a52a402889540dffe32d1e2291ed787db8628b6631e4b3e2a",
+      "after": "47fbb5a4265fb50e643072f846b18fc34f0cd474316b903821864d8decfa1d8d"
+    },
+    "tests/unit/conftest.py": {
+      "before": "8106d7e5635347ac48993a4bcb5b75e0505026ffda0df6cafee7e7a9427c3481",
+      "after": "1d01748244cbbf9d3789356ffc6121897de134ef8a135a4cc32cf592910de94c"
+    },
+    "docs/usage.md": {
+      "before": "f598deb0c1ea1f64afd805c20181a1e7b75f4b78d2c7c6df31046be20cf5613b",
+      "after": "ca439f5675807849a62da871758026613a7db852f4aa30706e785c772f1ff60e"
+    },
+    "docs/architecture-evolution.md": {
+      "before": "678b6035e55cbd3f866788ec090d8c3e2fb09b0e649e70fd7ab3719c7272d963",
+      "after": "9d8ed178b87cebfc9a6e7d4e980646d978a22a525d0dc5c926dd193fdba1afde"
+    },
+    "docs/module-change-history.md": {
+      "before": "48118fef1c1f7bfb029aa4e99b2f01ad13403d389a806001ed11fcee2b3374e0",
+      "after": "ff3fbce35e950571d90190f122468f1ac3f4a0e801b815fd06e6a7ad7ea2c251"
+    },
+    "docs/generator-contract.md": {
+      "before": "d48e30bec8b3f9527260fb7edb10fe21d38280dff2e88431376dbc72a604b798",
+      "after": "4650583abc0df6e78109e4614efef8bcf4c10d9cd7af177d46be665e3849f91f"
+    },
+    "README.md": {
+      "before": "68bb8e4820bf5092a72827c7d805de2cef3f111db3c7425f1e50e9b0ace019da",
+      "after": "06b3c73d6872c456d58310a463cfa4c12081be0842bd60069abde1250a3583e9"
+    }
+  },
+  "new_files": [
+    "src/cryoxplorer/tasks.py",
+    "src/cryoxplorer/candidates.py",
+    "src/cryoxplorer/evaluation/tasks.py",
+    "tests/unit/test_tasks.py",
+    "tests/unit/test_task_recovery.py",
+    "tests/unit/test_task_evaluation.py",
+    "tests/unit/test_task_workflow.py",
+    "tests/unit/test_candidate_validation.py",
+    "tests/unit/test_task_execution.py",
+    "tests/unit/test_task_boundaries.py",
+    "tests/fixtures/generators/p2_fake_adapter.py",
+    "docs/task-contract.md"
+  ],
+  "protected_checks": {
+    "src/cryoxplorer/ap.py": true,
+    "src/cryoxplorer/locking.py": true,
+    "src/cryoxplorer/generation/airss.py": true,
+    "src/cryoxplorer/generation/export.py": true,
+    "src/cryoxplorer/generation/tcsp/core.py": true,
+    "src/cryoxplorer/generation/tcsp/bertos.py": true,
+    "src/cryoxplorer/generation/tcsp/config.py": true,
+    "src/cryoxplorer/generation/tcsp/preparation.py": true,
+    "src/cryoxplorer/slurm/scheduler.py": true,
+    "tests/unit/test_execution.py": true,
+    "tests/unit/test_cancellation_deadline.py": true,
+    "pyproject.toml": true,
+    "AGENTS.md": true,
+    "src/cryoxplorer/relaxation/__init__.py": true,
+    "src/cryoxplorer/relaxation/config.py": true,
+    "execution_ast:cancel": true,
+    "execution_ast:CpuSlot": true,
+    "execution_ast:LocalCpuSlots": true,
+    "execution_cancel_deadline_wait_loop_ast": true,
+    "original_prefix:tests/unit/conftest.py": true,
+    "original_prefix:tests/unit/test_generator_workflow.py": true
+  }
+}

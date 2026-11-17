@@ -1,5 +1,97 @@
 # Architecture Evolution（项目架构演化）
 
+## 2026-11-17: P3 optional Generator runtime, unchanged execution kernel
+
+One optional runtime block is extracted by the existing Generator config loader. Default generation stays in Core
+Python with its legacy thread settings; device defaults to CPU independently of relaxation. Local/Slurm validate
+the maximum sequential-stage CPU budget and CUDA request; no new executor or GPU allocator is added.
+
+For explicitly declared external finite Adapters, the same AP supervisor runs a stdlib-only bridge with the selected
+Python, then a bounded Core generation worker finalizer. This keeps actual structure validation cancellable without
+installing Core in the external environment. Both paths write the same prepared.json and use existing freeze,
+Records and resume. The temporary bridge request/response is IPC, not another checkpoint/state machine.
+AP additionally reaps owned external descendants after cancellation or leader exit. The outer first-cancel 15s
+rule is unchanged. AIRSS combined seed/search retains its original coupled relaxation resources.
+
+Contract and limits: [Generator runtime](generator-runtime.md). Research decisions, file/line deltas and test evidence:
+[P3 report](../reports/design/generator-runtime-p3-20261117/report.md). No new dependency, scientific algorithm,
+Task/Records schema, model download or automatic environment management is introduced.
+
+## 2026-11-17: P2 explicit task identity and actual candidate composition
+
+The formula/CSV entry retains schema-3 manifests and public formula directories. `run --task-config` adds
+schema-4 `generation-tasks` with independent task IDs, Adapter-declared modes and normalized conditions.
+One Generator/resource configuration serves the tasks in a run. Identity helpers route both schemas through
+the same local/Slurm worker, locked Workflow loop, AP, frozen candidate store and Records transaction.
+New public paths are `OUTPUT/tasks/TASK_ID`; no placeholder formula is used for chemistry constraints.
+
+A shared candidate inspector reads actual CELL composition and geometry. Finite inputs are checked before
+AP; both generate/search result ingestion reject invalid or wrong-composition inputs. This intentionally
+closes the former generation-only composition gap. Schema-3 valid record shapes remain unchanged; schema-4
+records retain actual composition and enforce endpoint atom-count preservation. Task intents bind run/task/config.
+The P0 cancellation deadline, optimizers, AP commands and scientific AIRSS/TCSP code remain unchanged.
+
+```mermaid
+flowchart TD
+    CLI[Formula / CSV or explicit task YAML] --> PREP[Shared prepare_run: immutable schema 3 or 4]
+    PREP --> EX[Existing local or Slurm executor and worker]
+    EX --> LOOP[run_formula or run_task: same locked loop]
+    LOOP --> REG[One lazy Generator registry]
+    REG --> SEED[Existing AIRSS seed / AP Search]
+    REG --> POOL[Finite candidates / existing prepare and freeze]
+    POOL --> CHECK[Actual structure and Adapter condition checks]
+    CHECK --> AP[Existing AP Relax or generation commit]
+    SEED --> INGEST[Shared ingestion validation]
+    AP --> INGEST
+    INGEST --> REC[One Records transaction / schema-specific identity and paths]
+    REC --> EVAL[Composition-scoped matching and selection]
+```
+
+Full contracts, count semantics and limits: [Task contract](task-contract.md).
+Implementation and test evidence: [P2 report](../reports/design/task-candidate-p2-20261117/report.md).
+There is no production unconditional/property model, cross-composition energy ranking, new scheduler or data migration.
+
+## 2026-11-17: P1 Generator Adapter boundaries
+
+The static registry now owns protocol lookup and lazy Adapter routing. The common YAML loader delegates
+algorithm fields, defaults and resource declarations to AIRSS/TCSP Adapters. TCSP alone assigns and validates
+`topn`; Workflow retains the public forwarding argument without assuming candidates imply TCSP.
+`generation/export.py` owns the unchanged Structure-to-CELL implementation; the TCSP import remains an alias.
+Finite candidates continue through the same bounded preparation child, frozen checkpoint and formula loop.
+AP, Records, execution, cancellation, Slurm and schema are unchanged. A test-only Adapter exercises this path
+without TCSP options or modifications to the loop. Only the progress prefix reads the selected generator name;
+existing AIRSS/TCSP wording remains unchanged.
+
+```mermaid
+flowchart TD
+    CLI[CLI / local or Slurm / formula worker] --> W[Workflow: fixed formula, budgets, recovery]
+    W --> R[Static registry: seed or candidates]
+    YAML[Common YAML loader] --> R
+    R --> A[AIRSS Adapter: seed configuration and preparation]
+    R --> T[TCSP Adapter: topn, resources, finite preparation]
+    T --> X[Shared Structure to CELL]
+    A --> S[Existing AP Search / build-only]
+    T --> F[Existing preparation worker and frozen library]
+    F --> B[Existing batch loop: commit generation or AP Relax]
+    S --> REC[Existing Records: intent, hashes, terminal commit]
+    B --> REC
+```
+
+See [Generator contract](generator-contract.md) for signatures, resource identity, error/recovery rules and
+fixed-formula limits; the [P1 report](../reports/design/generator-decoupling-p1-20261117/report.md) records
+before/after dependencies and verification evidence.
+
+## 2026-11-11: New-run CLI defaults and directory ownership
+
+The CLI selects generation unless a backend is explicit. It preflights all CSV inputs and target paths, then
+prepares one immutable run per CSV using the existing worker/executor chain. Local runs execute sequentially;
+Slurm arrays remain independent, with additive concurrency. There is no cross-run scheduler or rollback.
+New default directories share the manifest ID: `ROOT/outputs/ID` and `ROOT/runs/ID`; explicit single-run paths
+stay exact, while multi-CSV explicit paths are containers. The CLI determines roots from CSV parent, explicit
+AIRSS seed parent without CSV/replay, or launch cwd. Preparation freezes final absolute paths; resume and
+compute-node workers read them without root inference. Locks, input hashes, publication intents and result
+commit semantics are unchanged. Historical files are not migrated or rewritten.
+
 ## 当前基线：0.2 统一 Workflow（2026-10-30）
 
 2026-11-02 本地四等级数据整理：L1/L3/L5/L8 的结构根目录统一为 `data/csp_csv/L*_1000`，

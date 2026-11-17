@@ -2,6 +2,78 @@
 
 本文件按模块记录对后续开发有影响的变更。日期以现有运行记录和 changelog 为准；更细的用户可见条目仍见 `CHANGELOG.md`。
 
+## 2026-11-17: P3 Generator resources and opt-in external Python
+
+- New `generation/runtime.py` normalizes one optional resource/runtime YAML block, stage environment and resource
+  requirements. Existing config loader/registry route it separately from scientific options; default snapshots stay unchanged.
+- New `generation/bridge.py` is standalone stdlib code for declared external finite Adapters; Core need not be installed
+  there. Existing worker finalization/freeze is reused, with a supervised Core validation child after external sampling.
+- `ap.py` handles generation-specific environment/timeout and external process-group/subreaper cleanup; startup,
+  dependency and abnormal exit diagnostics stay in generation.log. The P0 outer 15s deadline remains unchanged.
+- Local/Slurm check the maximum stage thread budget and either-stage CUDA requirements. AIRSS/TCSP remain CPU-only
+  for generation; coupled AIRSS Search rejects independent runtime overrides, without changing its scientific path.
+- No schema/data migration, dependency installation or old run rewrites. New runtime fields apply only when configured;
+  explicit interpreter/bridge identities are frozen and checked on resume. Per-file line counts and full tests are in
+  `reports/design/generator-runtime-p3-20261117/report.md`.
+
+## 2026-11-17: P2 independent generation tasks and composition-aware candidates
+
+- New `tasks.py` and `run --task-config`: explicit version-1 YAML, task IDs, declared modes/conditions and
+  Generator-owned options. P1 Registry gains optional condition/prepare callbacks; AIRSS/TCSP remain formula-only.
+- `workflow.py` shares preparation/loop/budgets/recovery via `run_task`; `candidates.py` validates actual periodic
+  inputs in both generation and relaxation. Invalid finite inputs are recorded without sending them to AP.
+- `records.py` keeps schema-3 records and adds schema-4 identity/actual composition, `OUTPUT/tasks/TASK_ID`,
+  stronger task-bound intents and artifact/metadata verification using the same commit code. No historical rewrites.
+- Worker, execution, progress and Slurm read explicit task identities; CPU slots and cancellation deadline are unchanged.
+- Matching groups applicable references by actual composition and emits unknown/no_reference and task summaries.
+  Selection rejects mixed-composition energy ranking without a composition filter. Legacy CSV fields stay unchanged.
+- Intentional correction: wrong-composition/malformed generate-only inputs become INVALID, with the P0
+  characterization replaced by equally strict assertions for both modes; valid historical commits remain readable.
+- Added mixed-composition fake tests, record fault injection, cancellation/recovery and evaluation/CLI contracts.
+  Evidence and compatibility limits: `reports/design/task-candidate-p2-20261117/report.md`.
+
+## 2026-11-17: P1 fixed-formula Generator decoupling
+
+- `generation/registry.py`: one static `GeneratorSpec` mapping replaces callable/kind parallel mappings;
+  lazy lookup, basic return-contract validation and shared resource hashing route to Adapter functions.
+- `config/generators.py`, `generation/airss.py`, `generation/tcsp/{config,preparation}.py`: YAML loading stays
+  generic; algorithm fields, paths, defaults and resource declarations move to the selected Adapter.
+  `tcsp_resource_paths` and `resource_hashes` retain forwarding entries.
+- `workflow.py` forwards explicit `topn` without candidates-wide injection; TCSP retains effective default 10.
+  `cli.py` reads protocol from the registry. Existing CLI flags, run snapshots, result schema and loops stay intact.
+- `generation/export.py` mechanically receives CELL conversion; `tcsp/export.py` preserves the public alias.
+  `progress.py` uses the selected name for candidate preparation, preserving AIRSS/TCSP text.
+- Compatibility: direct configuration loading now includes normalized TCSP `topn`; frozen run effective values
+  remain unchanged. Internal registry consumers must use `GeneratorSpec` instead of raw callable assignment.
+  Existing current-schema frozen runs still use saved configuration. No historical migration or P2 model added.
+- Added protocol/resource/lazy-import, pre-P1 byte fixture and test-only Adapter recovery tests. The intentional
+  P0 candidates-to-topn characterization is replaced by rejection/non-injection assertions, not removed.
+  Details and final test counts: `reports/design/generator-decoupling-p1-20261117/report.md`.
+
+## 2026-11-17：修正本地取消宽限期竞态
+
+- `execution.py:execute_local`：首次取消固定monotonic截止时间，wait使用剩余宽限，达到截止点才SIGKILL；
+  修复取消前已启动wait(1)超时后立即强杀worker的问题，15秒数值、正常执行和AP参数不变。
+- 新增 `test_cancellation_deadline.py` 的虚拟时钟/真实fake AP升级回归；`test_execution.py` 保留原关键
+  断言并补充取消后候选JSON不变、恢复只重放未完成输入。没有修改AIRSS/TCSP/Workflow/Records。
+- 兼容影响：只纠正本地取消等待，CLI、schema、结构布局、候选身份与科学结果不变；
+  详细前后验证、P0历史失败及残余风险见 `reports/fixes/cancellation-deadline-20261117/report.md`。
+
+## 2026-11-11: Explicit relaxation and independent task directories
+
+- `cli.py`: omitted backend means generation only; explicit backend enables relaxation and is required for replay.
+  Reject backend/generate-only conflicts and relaxation-only options without a backend. Resume uses saved configuration.
+- Repeated CSVs now create independent runs after read-only input/path preflight; local execution is sequential,
+  Slurm submission remains per run, and workers apply per run. Duplicate resolved CSV inputs are rejected.
+- `workflow.py`: shared path checks and one manifest ID for default `ROOT/outputs/ID` and `ROOT/runs/ID`.
+  CSV actual parent wins, otherwise explicit AIRSS seed parent (except replay), otherwise launch cwd.
+  Single-run explicit paths remain exact; multi-CSV explicit paths are containers. No worker root inference added.
+- Updated README, installation/usage guides, CLI/output-layout tests and new task-default tests.
+  Existing runs, structures and reports are untouched. Commands relying on implicit relaxation must add a backend;
+  callers relying on omitted preparation paths receive the new default layout. Direct API mode selection is unchanged.
+- Verification: 42 baseline tests and 403 full regression tests passed; evidence and commands are recorded in
+  `reports/fixes/task-root-defaults-20261111/verification.md`.
+
 ## 2026-11-08：按 AIRSS / TCSP 实际阶段展示进度
 
 - `progress.py` 复用 Rich 组件：AIRSS 已完成尝试/生成成功/失败分开统计；TCSP 准备使用 Spinner，

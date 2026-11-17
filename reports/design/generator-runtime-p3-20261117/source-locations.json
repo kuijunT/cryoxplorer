@@ -1,0 +1,71 @@
+{
+  "src/cryoxplorer/ap.py": {
+    "prepare_symmetrix_cache": 28,
+    "command": 61,
+    "active_process": 87,
+    "_subreaper": 97,
+    "_reap_generation_group": 108,
+    "execute": 144
+  },
+  "src/cryoxplorer/config/generators.py": {
+    "load_generator_config": 12,
+    "tcsp_resource_paths": 38
+  },
+  "src/cryoxplorer/execution.py": {
+    "CpuSlot": 15,
+    "LocalCpuSlots": 29,
+    "execute_local": 64
+  },
+  "src/cryoxplorer/generation/bridge.py": {
+    "digest": 12,
+    "main": 20
+  },
+  "src/cryoxplorer/generation/frozen.py": {
+    "read_prepared": 12,
+    "freeze_candidates": 58
+  },
+  "src/cryoxplorer/generation/registry.py": {
+    "GeneratorSpec": 9,
+    "generator_kind": 32,
+    "generator_adapter": 38,
+    "algorithm_config": 43,
+    "prepare_generator": 47,
+    "_validate_preparation": 52,
+    "hash_resource_files": 66,
+    "generator_assets": 72,
+    "normalize_conditions": 76,
+    "prepare_task": 96
+  },
+  "src/cryoxplorer/generation/runtime.py": {
+    "normalize_runtime": 15,
+    "settings": 48,
+    "resource_requirements": 55,
+    "validate_cuda": 65,
+    "environment": 86,
+    "validate_configuration": 114,
+    "verify_runtime": 144,
+    "write_external_request": 153,
+    "finish_external": 168
+  },
+  "src/cryoxplorer/generation/worker.py": {
+    "main": 11,
+    "write_prepared": 35
+  },
+  "src/cryoxplorer/slurm/execution.py": {
+    "SlurmOptions": 20,
+    "submit": 44
+  },
+  "src/cryoxplorer/workflow.py": {
+    "RunOptions": 31,
+    "validate_run_paths": 53,
+    "prepare_run": 83,
+    "verify_assets": 229,
+    "_map_outputs": 253,
+    "_ingest": 270,
+    "_add_counter": 343,
+    "_prepare_batch": 354,
+    "run_formula": 387,
+    "run_task": 402,
+    "_run_formula_locked": 411
+  }
+}

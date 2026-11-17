@@ -1,0 +1,932 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="27" skipped="0" tests="27" time="2.041" timestamp="2026-11-17T12:29:03.192120+08:00" hostname="catapult01"><testcase classname="tests.unit.test_task_recovery" name="test_task_publication_fault_recovery[True-intent]" time="0.003"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a972f84a0&gt;, PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re0/p...-d/test_task_publication_fault_re0/resource'), PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re0/tasks.yaml'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f80237a2d80&gt;
+fault = 'intent', generate_only = True
+
+    @pytest.mark.parametrize("fault", ["intent", "artifact", "terminal", "after_commit"])
+    @pytest.mark.parametrize("generate_only", [True, False])
+    def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generate_only):
+        create, calls, _, _ = task_setup
+&gt;       root = create(generate_only=generate_only)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_task_publication_fault_recovery[True-artifact]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735c220&gt;, PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re1/p...-d/test_task_publication_fault_re1/resource'), PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re1/tasks.yaml'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7a973e1310&gt;
+fault = 'artifact', generate_only = True
+
+    @pytest.mark.parametrize("fault", ["intent", "artifact", "terminal", "after_commit"])
+    @pytest.mark.parametrize("generate_only", [True, False])
+    def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generate_only):
+        create, calls, _, _ = task_setup
+&gt;       root = create(generate_only=generate_only)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_task_publication_fault_recovery[True-terminal]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735c5e0&gt;, PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re2/p...-d/test_task_publication_fault_re2/resource'), PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re2/tasks.yaml'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7a97f83ce0&gt;
+fault = 'terminal', generate_only = True
+
+    @pytest.mark.parametrize("fault", ["intent", "artifact", "terminal", "after_commit"])
+    @pytest.mark.parametrize("generate_only", [True, False])
+    def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generate_only):
+        create, calls, _, _ = task_setup
+&gt;       root = create(generate_only=generate_only)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_task_publication_fault_recovery[True-after_commit]" time="0.015"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735c900&gt;, PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re3/p...-d/test_task_publication_fault_re3/resource'), PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re3/tasks.yaml'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7a972c7e00&gt;
+fault = 'after_commit', generate_only = True
+
+    @pytest.mark.parametrize("fault", ["intent", "artifact", "terminal", "after_commit"])
+    @pytest.mark.parametrize("generate_only", [True, False])
+    def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generate_only):
+        create, calls, _, _ = task_setup
+&gt;       root = create(generate_only=generate_only)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_task_publication_fault_recovery[False-intent]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735cc20&gt;, PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re4/p...-d/test_task_publication_fault_re4/resource'), PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re4/tasks.yaml'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7a972c7440&gt;
+fault = 'intent', generate_only = False
+
+    @pytest.mark.parametrize("fault", ["intent", "artifact", "terminal", "after_commit"])
+    @pytest.mark.parametrize("generate_only", [True, False])
+    def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generate_only):
+        create, calls, _, _ = task_setup
+&gt;       root = create(generate_only=generate_only)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = False
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_task_publication_fault_recovery[False-artifact]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735d580&gt;, PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re5/p...-d/test_task_publication_fault_re5/resource'), PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re5/tasks.yaml'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7a972c69c0&gt;
+fault = 'artifact', generate_only = False
+
+    @pytest.mark.parametrize("fault", ["intent", "artifact", "terminal", "after_commit"])
+    @pytest.mark.parametrize("generate_only", [True, False])
+    def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generate_only):
+        create, calls, _, _ = task_setup
+&gt;       root = create(generate_only=generate_only)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = False
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_task_publication_fault_recovery[False-terminal]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735d4e0&gt;, PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re6/p...-d/test_task_publication_fault_re6/resource'), PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re6/tasks.yaml'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7a972da090&gt;
+fault = 'terminal', generate_only = False
+
+    @pytest.mark.parametrize("fault", ["intent", "artifact", "terminal", "after_commit"])
+    @pytest.mark.parametrize("generate_only", [True, False])
+    def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generate_only):
+        create, calls, _, _ = task_setup
+&gt;       root = create(generate_only=generate_only)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = False
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_task_publication_fault_recovery[False-after_commit]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735df80&gt;, PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re7/p...-d/test_task_publication_fault_re7/resource'), PosixPath('/tmp/cryox-p2-d/test_task_publication_fault_re7/tasks.yaml'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7a972da8d0&gt;
+fault = 'after_commit', generate_only = False
+
+    @pytest.mark.parametrize("fault", ["intent", "artifact", "terminal", "after_commit"])
+    @pytest.mark.parametrize("generate_only", [True, False])
+    def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generate_only):
+        create, calls, _, _ = task_setup
+&gt;       root = create(generate_only=generate_only)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = False
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_corrupt_progress_rebuilds_and_duplicate_commit_is_strict" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735dc60&gt;, PosixPath('/tmp/cryox-p2-d/test_corrupt_progress_rebuilds0/p...-d/test_corrupt_progress_rebuilds0/resource'), PosixPath('/tmp/cryox-p2-d/test_corrupt_progress_rebuilds0/tasks.yaml'))
+
+    def test_corrupt_progress_rebuilds_and_duplicate_commit_is_strict(task_setup):
+        create, calls, _, _ = task_setup
+&gt;       root = create()
+               ^^^^^^^^
+
+tests/unit/test_task_recovery.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_corruption_is_not_regenerated[resource]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735cc20&gt;, PosixPath('/tmp/cryox-p2-d/test_corruption_is_not_regener0/p...-d/test_corruption_is_not_regener0/resource'), PosixPath('/tmp/cryox-p2-d/test_corruption_is_not_regener0/tasks.yaml'))
+corruption = 'resource'
+
+    @pytest.mark.parametrize("corruption", ["resource", "frozen", "committed", "identity"])
+    def test_corruption_is_not_regenerated(task_setup, corruption):
+        create, calls, resource, _ = task_setup
+&gt;       root = create()
+               ^^^^^^^^
+
+tests/unit/test_task_recovery.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_corruption_is_not_regenerated[frozen]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735e340&gt;, PosixPath('/tmp/cryox-p2-d/test_corruption_is_not_regener1/p...-d/test_corruption_is_not_regener1/resource'), PosixPath('/tmp/cryox-p2-d/test_corruption_is_not_regener1/tasks.yaml'))
+corruption = 'frozen'
+
+    @pytest.mark.parametrize("corruption", ["resource", "frozen", "committed", "identity"])
+    def test_corruption_is_not_regenerated(task_setup, corruption):
+        create, calls, resource, _ = task_setup
+&gt;       root = create()
+               ^^^^^^^^
+
+tests/unit/test_task_recovery.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_corruption_is_not_regenerated[committed]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735eac0&gt;, PosixPath('/tmp/cryox-p2-d/test_corruption_is_not_regener2/p...-d/test_corruption_is_not_regener2/resource'), PosixPath('/tmp/cryox-p2-d/test_corruption_is_not_regener2/tasks.yaml'))
+corruption = 'committed'
+
+    @pytest.mark.parametrize("corruption", ["resource", "frozen", "committed", "identity"])
+    def test_corruption_is_not_regenerated(task_setup, corruption):
+        create, calls, resource, _ = task_setup
+&gt;       root = create()
+               ^^^^^^^^
+
+tests/unit/test_task_recovery.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_corruption_is_not_regenerated[identity]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735ea20&gt;, PosixPath('/tmp/cryox-p2-d/test_corruption_is_not_regener3/p...-d/test_corruption_is_not_regener3/resource'), PosixPath('/tmp/cryox-p2-d/test_corruption_is_not_regener3/tasks.yaml'))
+corruption = 'identity'
+
+    @pytest.mark.parametrize("corruption", ["resource", "frozen", "committed", "identity"])
+    def test_corruption_is_not_regenerated(task_setup, corruption):
+        create, calls, resource, _ = task_setup
+&gt;       root = create()
+               ^^^^^^^^
+
+tests/unit/test_task_recovery.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_task_lock_and_cancelled_preparation" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735e980&gt;, PosixPath('/tmp/cryox-p2-d/test_task_lock_and_cancelled_p0/p...-d/test_task_lock_and_cancelled_p0/resource'), PosixPath('/tmp/cryox-p2-d/test_task_lock_and_cancelled_p0/tasks.yaml'))
+
+    def test_task_lock_and_cancelled_preparation(task_setup):
+        create, calls, _, _ = task_setup
+&gt;       root = create()
+               ^^^^^^^^
+
+tests/unit/test_task_recovery.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_pool_counts_and_preparation_failures[partial]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735e340&gt;, PosixPath('/tmp/cryox-p2-d/test_pool_counts_and_preparati0/p...-d/test_pool_counts_and_preparati0/resource'), PosixPath('/tmp/cryox-p2-d/test_pool_counts_and_preparati0/tasks.yaml'))
+case = 'partial'
+
+    @pytest.mark.parametrize("case", ["partial", "all_invalid", "empty", "failure"])
+    def test_pool_counts_and_preparation_failures(task_setup, case):
+        create, calls, _, _ = task_setup
+        pool = {"partial": ["Li2O"], "all_invalid": ["Si", "broken"], "empty": []}.get(case)
+&gt;       root = create(compositions=pool, num_structures=5, fail=case == "failure")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = ['Li2O'], mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = 5, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_pool_counts_and_preparation_failures[all_invalid]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735d6c0&gt;, PosixPath('/tmp/cryox-p2-d/test_pool_counts_and_preparati1/p...-d/test_pool_counts_and_preparati1/resource'), PosixPath('/tmp/cryox-p2-d/test_pool_counts_and_preparati1/tasks.yaml'))
+case = 'all_invalid'
+
+    @pytest.mark.parametrize("case", ["partial", "all_invalid", "empty", "failure"])
+    def test_pool_counts_and_preparation_failures(task_setup, case):
+        create, calls, _, _ = task_setup
+        pool = {"partial": ["Li2O"], "all_invalid": ["Si", "broken"], "empty": []}.get(case)
+&gt;       root = create(compositions=pool, num_structures=5, fail=case == "failure")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = ['Si', 'broken'], mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = 5, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_pool_counts_and_preparation_failures[empty]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735f740&gt;, PosixPath('/tmp/cryox-p2-d/test_pool_counts_and_preparati2/p...-d/test_pool_counts_and_preparati2/resource'), PosixPath('/tmp/cryox-p2-d/test_pool_counts_and_preparati2/tasks.yaml'))
+case = 'empty'
+
+    @pytest.mark.parametrize("case", ["partial", "all_invalid", "empty", "failure"])
+    def test_pool_counts_and_preparation_failures(task_setup, case):
+        create, calls, _, _ = task_setup
+        pool = {"partial": ["Li2O"], "all_invalid": ["Si", "broken"], "empty": []}.get(case)
+&gt;       root = create(compositions=pool, num_structures=5, fail=case == "failure")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = [], mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = 5, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_pool_counts_and_preparation_failures[failure]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735fb00&gt;, PosixPath('/tmp/cryox-p2-d/test_pool_counts_and_preparati3/p...-d/test_pool_counts_and_preparati3/resource'), PosixPath('/tmp/cryox-p2-d/test_pool_counts_and_preparati3/tasks.yaml'))
+case = 'failure'
+
+    @pytest.mark.parametrize("case", ["partial", "all_invalid", "empty", "failure"])
+    def test_pool_counts_and_preparation_failures(task_setup, case):
+        create, calls, _, _ = task_setup
+        pool = {"partial": ["Li2O"], "all_invalid": ["Si", "broken"], "empty": []}.get(case)
+&gt;       root = create(compositions=pool, num_structures=5, fail=case == "failure")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_recovery.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = 5, chunk_size = 2, fail = True
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_recovery" name="test_frozen_checkpoint_survives_interruption_before_promotion" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735fec0&gt;, PosixPath('/tmp/cryox-p2-d/test_frozen_checkpoint_survive0/p...-d/test_frozen_checkpoint_survive0/resource'), PosixPath('/tmp/cryox-p2-d/test_frozen_checkpoint_survive0/tasks.yaml'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7a971dbd40&gt;
+
+    def test_frozen_checkpoint_survives_interruption_before_promotion(task_setup, monkeypatch):
+        from pathlib import Path
+        create, calls, _, _ = task_setup
+&gt;       root = create()
+               ^^^^^^^^
+
+tests/unit/test_task_recovery.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_evaluation" name="test_actual_composition_matching_and_no_reference" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a971f4220&gt;, PosixPath('/tmp/cryox-p2-d/test_actual_composition_matchi0/p...-d/test_actual_composition_matchi0/resource'), PosixPath('/tmp/cryox-p2-d/test_actual_composition_matchi0/tasks.yaml'))
+tmp_path = PosixPath('/tmp/cryox-p2-d/test_actual_composition_matchi0')
+
+    def test_actual_composition_matching_and_no_reference(task_setup, tmp_path):
+        create, _, _, _ = task_setup
+&gt;       root = create(generate_only=False, compositions=["Li2O", "LiO", "Li4O2"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_evaluation.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = ['Li2O', 'LiO', 'Li4O2'], mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = False
+ids = ('sample-001',), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_evaluation" name="test_wrong_reference_and_task_summary_are_not_false_failures" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735f740&gt;, PosixPath('/tmp/cryox-p2-d/test_wrong_reference_and_task_0/p...-d/test_wrong_reference_and_task_0/resource'), PosixPath('/tmp/cryox-p2-d/test_wrong_reference_and_task_0/tasks.yaml'))
+tmp_path = PosixPath('/tmp/cryox-p2-d/test_wrong_reference_and_task_0')
+
+    def test_wrong_reference_and_task_summary_are_not_false_failures(task_setup, tmp_path):
+        create, _, _, _ = task_setup
+&gt;       root = create(ids=("one", "two"), compositions=["Li2O"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_evaluation.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = ['Li2O'], mode = 'chemical_system'
+conditions = {'chemical_system': 'Li-O'}, generate_only = True
+ids = ('one', 'two'), num_structures = None, chunk_size = 2, fail = False
+kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_workflow" name="test_mixed_compositions_share_existing_loop[True]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a971f4680&gt;, PosixPath('/tmp/cryox-p2-d/test_mixed_compositions_share_0/p...-d/test_mixed_compositions_share_0/resource'), PosixPath('/tmp/cryox-p2-d/test_mixed_compositions_share_0/tasks.yaml'))
+fake_ap = (PosixPath('/tmp/cryox-p2-d/test_mixed_compositions_share_0/ap'), PosixPath('/tmp/cryox-p2-d/test_mixed_compositions_share_0/calls.jsonl'))
+generate_only = True
+
+    @pytest.mark.parametrize("generate_only", [True, False])
+    def test_mixed_compositions_share_existing_loop(task_setup, fake_ap, generate_only):
+        create, calls, resource, task_file = task_setup
+&gt;       root = create(generate_only=generate_only, compositions=["Li2O", "LiO", "Li4O2", "Si", "broken"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_workflow.py:16: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = ['Li2O', 'LiO', 'Li4O2', 'Si', 'broken']
+mode = 'chemical_system', conditions = {'chemical_system': 'Li-O'}
+generate_only = True, ids = ('sample-001',), num_structures = None
+chunk_size = 2, fail = False, kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_workflow" name="test_mixed_compositions_share_existing_loop[False]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a971f4ae0&gt;, PosixPath('/tmp/cryox-p2-d/test_mixed_compositions_share_1/p...-d/test_mixed_compositions_share_1/resource'), PosixPath('/tmp/cryox-p2-d/test_mixed_compositions_share_1/tasks.yaml'))
+fake_ap = (PosixPath('/tmp/cryox-p2-d/test_mixed_compositions_share_1/ap'), PosixPath('/tmp/cryox-p2-d/test_mixed_compositions_share_1/calls.jsonl'))
+generate_only = False
+
+    @pytest.mark.parametrize("generate_only", [True, False])
+    def test_mixed_compositions_share_existing_loop(task_setup, fake_ap, generate_only):
+        create, calls, resource, task_file = task_setup
+&gt;       root = create(generate_only=generate_only, compositions=["Li2O", "LiO", "Li4O2", "Si", "broken"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_workflow.py:16: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = ['Li2O', 'LiO', 'Li4O2', 'Si', 'broken']
+mode = 'chemical_system', conditions = {'chemical_system': 'Li-O'}
+generate_only = False, ids = ('sample-001',), num_structures = None
+chunk_size = 2, fail = False, kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_workflow" name="test_supported_modes[unconditional-conditions0]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a971f5080&gt;, PosixPath('/tmp/cryox-p2-d/test_supported_modes_unconditi0/p...-d/test_supported_modes_unconditi0/resource'), PosixPath('/tmp/cryox-p2-d/test_supported_modes_unconditi0/tasks.yaml'))
+mode = 'unconditional', conditions = {}
+
+    @pytest.mark.parametrize("mode,conditions", [("unconditional", {}), ("property", {"max_atoms": 3}),
+                                                  ("formula", {"formula": "Li2O"})])
+    def test_supported_modes(task_setup, mode, conditions):
+        create, calls, _, _ = task_setup
+&gt;       root = create(mode=mode, conditions=conditions)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_workflow.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'unconditional', conditions = {}
+generate_only = True, ids = ('sample-001',), num_structures = None
+chunk_size = 2, fail = False, kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_workflow" name="test_supported_modes[property-conditions1]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a971f54e0&gt;, PosixPath('/tmp/cryox-p2-d/test_supported_modes_property_0/p...-d/test_supported_modes_property_0/resource'), PosixPath('/tmp/cryox-p2-d/test_supported_modes_property_0/tasks.yaml'))
+mode = 'property', conditions = {'max_atoms': 3}
+
+    @pytest.mark.parametrize("mode,conditions", [("unconditional", {}), ("property", {"max_atoms": 3}),
+                                                  ("formula", {"formula": "Li2O"})])
+    def test_supported_modes(task_setup, mode, conditions):
+        create, calls, _, _ = task_setup
+&gt;       root = create(mode=mode, conditions=conditions)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_workflow.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'property', conditions = {'max_atoms': 3}
+generate_only = True, ids = ('sample-001',), num_structures = None
+chunk_size = 2, fail = False, kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_workflow" name="test_supported_modes[formula-conditions2]" time="0.002"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a971f56c0&gt;, PosixPath('/tmp/cryox-p2-d/test_supported_modes_formula_c0/p...-d/test_supported_modes_formula_c0/resource'), PosixPath('/tmp/cryox-p2-d/test_supported_modes_formula_c0/tasks.yaml'))
+mode = 'formula', conditions = {'formula': 'Li2O'}
+
+    @pytest.mark.parametrize("mode,conditions", [("unconditional", {}), ("property", {"max_atoms": 3}),
+                                                  ("formula", {"formula": "Li2O"})])
+    def test_supported_modes(task_setup, mode, conditions):
+        create, calls, _, _ = task_setup
+&gt;       root = create(mode=mode, conditions=conditions)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_task_workflow.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'formula', conditions = {'formula': 'Li2O'}
+generate_only = True, ids = ('sample-001',), num_structures = None
+chunk_size = 2, fail = False, kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase><testcase classname="tests.unit.test_task_workflow" name="test_property_and_conflicting_conditions_rejected" time="0.015"><failure message="NameError: name 'workflow' is not defined">task_setup = (&lt;function task_setup.&lt;locals&gt;.create at 0x7f7a9735e980&gt;, PosixPath('/tmp/cryox-p2-d/test_property_and_conflicting_0/p...-d/test_property_and_conflicting_0/resource'), PosixPath('/tmp/cryox-p2-d/test_property_and_conflicting_0/tasks.yaml'))
+
+    def test_property_and_conflicting_conditions_rejected(task_setup):
+        create, _, _, _ = task_setup
+        with pytest.raises(ValueError, match="conditions"):
+&gt;           create(mode="property", conditions={"band_gap": 2})
+
+tests/unit/test_task_workflow.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+compositions = None, mode = 'property', conditions = {'band_gap': 2}
+generate_only = True, ids = ('sample-001',), num_structures = None
+chunk_size = 2, fail = False, kwargs = {}
+
+    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
+               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, **kwargs):
+        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
+                                         **({"compositions": compositions} if compositions is not None else {})}))
+        if conditions is None:
+            conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
+        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
+            "generator_config": "generator.yaml", "tasks": [
+                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        index = len(list(tmp_path.glob("run-*")))
+&gt;       return workflow.prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
+               ^^^^^^^^
+            workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
+            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]), **kwargs)
+E       NameError: name 'workflow' is not defined
+
+tests/unit/conftest.py:181: NameError</failure></testcase></testsuite></testsuites>

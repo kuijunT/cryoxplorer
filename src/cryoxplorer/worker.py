@@ -6,7 +6,8 @@ import threading
 from pathlib import Path
 
 from cryoxplorer.records import read_run
-from cryoxplorer.workflow import run_formula
+from cryoxplorer.tasks import execution_ids
+from cryoxplorer.workflow import run_formula, run_task
 
 
 def main(argv=None):
@@ -19,11 +20,11 @@ def main(argv=None):
         signal.signal(signum, lambda *_: cancelled.set())
     try:
         record = read_run(args.run)
-        formulas = record["spec"]["formulas"]
+        formulas = execution_ids(record["spec"])
         if not 0 <= args.index < len(formulas):
             raise ValueError("Worker index out of range")
         formula = formulas[args.index]
-        result = run_formula(args.run, formula, cancelled)
+        result = (run_task if "tasks" in record["spec"] else run_formula)(args.run, formula, cancelled)
         print(f"{formula}: {result['status']} converged={result['converged']} attempted={result['attempted']} "
               f"reason={result['reason']}", flush=True)
         return 0 if result["status"] == "DONE" else 130 if result["reason"] == "interrupted" else 1

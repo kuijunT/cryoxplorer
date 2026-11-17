@@ -2,6 +2,24 @@
 
 本文件只保留可迁移的诊断知识；作业号和计划号用于追溯，完整现场日志仍在 `ERRO_solve.md` 和 `run-*.md`。
 
+## 2026-11-17：取消后 worker 被提前强杀，progress 仍为 RUNNING
+
+**症状/证据**：P0 全集曾出现顶层退出130、worker返回-9、progress仍为RUNNING；单用例可通过。
+新增虚拟时钟回归证明：取消在旧wait(1)中到达时，旧超时仅因cancelled已设置就立即SIGKILL，
+例如取消后0.25秒便强杀，而非等待已有15秒宽限。端到端fake AP忽略TERM、要求监督层走原有5秒升级时，
+旧实现同样失败。因此不是用延长测试等待解决的问题，也不需要假设某个特定锁或I/O阻塞。
+
+**根因/修复**：`execution.execute_local` 以首次取消的monotonic截止时间管理剩余15秒宽限；旧wait超时
+只有达到该截止点才强杀。重复信号不重置截止时间，正常wait(1)及AP自身5秒升级保持不变。
+让现有worker完成AP回收、已完成候选收集和STOPPED checkpoint；不由父进程伪造缓存终态。
+
+**验证**：新增截止时间与真实fake-AP升级测试，强化原取消用例的已提交记录不变/恢复不重复断言；
+专项、重复测试和两轮P0完整回归的实际结果见
+`reports/fixes/cancellation-deadline-20261117/report.md`。不执行真实模型/Slurm/DFT。
+
+**边界**：确实卡住超过宽限、断电或外部SIGKILL仍不能保证主动落盘；保留既有Records/恢复协议。
+仅修复本地取消时限，未修改Workflow/AP/Records科学或提交语义，未进行P1/P2。
+
 ## 2026-11-08：TCSP 候选准备长时间显示 0/? 与零速度
 
 **症状与证据**：TCSP 多 formula 纯生成在候选尚未冻结时显示“生成进度 0/?”、“0.00 个/秒”，
@@ -500,3 +518,16 @@ shard 顺序启动 100 次 AP。`DyPb3`
 - 根因：目录切换不会自动更新editable；config package-data只声明yaml，漏了ref_seed.cell。
 - 修复：新目录独立验证后重装同名项目以更新editable；打包声明增加*.cell。原包名/CLI/worker和seed字节不变。
 - 验证及状态：见reports/fixes/project-rename-cryoxplorer-20261111；原实验数据/运行记录保留原位，不以软链接或JSON改写修补历史路径。
+
+
+## 2026-11-17: Generator environment isolation and orphan cleanup (P3)
+
+- Symptom/evidence: generation used RelaxationConfig environment/timeout and Core Python; independent sampling
+  could not run in a Core-free environment. A leader exiting before its children escaped the old leader-only wait.
+- Root cause: resource configuration was stage-coupled; AP session supervision stopped polling when its leader exited.
+- Fix: optional Generator runtime, standalone file bridge and supervised Core finalization; Linux external-only
+  subreaper/group cleanup within AP. Keep Records/frozen and the outer 15s cancellation deadline.
+- Verification: real temporary no-pip venv without Core, actual fake child trees/TERM escalation, corruption/resume,
+  mocked GPU inventory and Slurm dry-run; full evidence and counts in the [P3 report](../reports/design/generator-runtime-p3-20261117/report.md).
+- Limits: no real CUDA/model/Slurm validation, exclusive GPU lease or detached-daemon support. Missing/invalid Python
+  and unsupported device/backend declarations are explicit errors. Runtime never creates or installs environments.

@@ -1,15 +1,20 @@
 """Workflow preparation adapter; TCSP's scientific generation and export stay unchanged."""
 
-from cryoxplorer.config.generators import tcsp_resource_paths as resource_paths
-from cryoxplorer.records import digest
+from cryoxplorer.generation.tcsp.config import normalize_config, tcsp_resource_paths as resource_paths
 
 
-def resource_hashes(config):
+def resource_files(config):
     paths = resource_paths(config)
     files = [paths["database"], paths["embeddings"]]
     for key in ("model_dir", "tokenizer_dir"):
         files.extend(p for p in sorted(paths[key].iterdir()) if p.is_file())
-    return {str(path): digest(path) for path in files}
+    return files
+
+
+def resource_hashes(config):
+    from cryoxplorer.generation.registry import hash_resource_files
+
+    return hash_resource_files(resource_files(config))
 
 
 def prepare(formula, template, workdir, config, num_structures=None):

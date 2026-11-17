@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import time
 from contextlib import contextmanager
 from dataclasses import dataclass
 from queue import Queue
@@ -72,6 +73,7 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
     from cryoxplorer.records import cached_progress, read_run, write_json
     from cryoxplorer.relaxation.config import RelaxationConfig
     from cryoxplorer.progress import ProgressDisplay
+    from cryoxplorer.tasks import execution_ids, identity_field
 
     root = root.expanduser().resolve()
     record = read_run(root)
@@ -79,26 +81,36 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
         raise ValueError("Imported runs are read-only")
     config = RelaxationConfig(**record["spec"]["relaxation"])
     # Workers reconcile commits rather than trusting an editable progress cache.
-    tasks = list(enumerate(record["spec"]["formulas"]))
+    tasks = list(enumerate(execution_ids(record["spec"])))
+    label = identity_field(record["spec"])
     if workers < 1:
         raise ValueError("workers must be positive")
     if not tasks:
         return True
-    uses_cuda = config.uses_cuda and record["spec"]["mode"] != "generate"
+    from cryoxplorer.generation.runtime import resource_requirements
+
+    resources = resource_requirements(record["spec"])
+    uses_cuda = resources["uses_cuda"]
+    if resources["threads"] > len(os.sched_getaffinity(0)):
+        raise ValueError("Generator/relaxation thread budget exceeds available logical CPUs")
     if uses_cuda and workers != 1:
         raise ValueError("A local single GPU run requires workers=1")
     pool = None if uses_cuda else LocalCpuSlots(
-        len(tasks), workers, max(config.omp_num_threads, config.mkl_num_threads)
+        len(tasks), workers, resources["threads"]
     )
     active = set()
     guard = threading.Lock()
     cancelled = threading.Event()
+    cancel_deadline = None
     previous = {}
-    environment = config.environment(for_relaxation=record["spec"]["mode"] != "generate")
+    environment = config.environment(for_relaxation=False)
     for key in ("SLURM_JOB_ID", "SLURM_ARRAY_JOB_ID", "SLURM_ARRAY_TASK_ID"):
         environment.pop(key, None)
 
     def cancel(*_):
+        nonlocal cancel_deadline
+        if cancel_deadline is None:
+            cancel_deadline = time.monotonic() + 15
         cancelled.set()
         with guard:
             for process in active:
@@ -111,7 +123,7 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
         index, formula = task
         with pool.acquire() if pool is not None else nullcontext(None) as slot:
             if cancelled.is_set():
-                return {"formula": formula, "returncode": 130}
+                return {label: formula, "returncode": 130}
             argv = [sys.executable, "-m", "cryoxplorer.worker", str(root), "--index", str(index)]
             if slot is not None:
                 argv = slot.wrap_command(argv)
@@ -120,16 +132,18 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
             with (directory / "worker.log").open("a") as log:
                 with guard:
                     if cancelled.is_set():
-                        return {"formula": formula, "returncode": 130}
+                        return {label: formula, "returncode": 130}
                     process = subprocess.Popen(argv, env=environment, stdout=log, stderr=subprocess.STDOUT,
                                                start_new_session=True)
                     active.add(process)
                 try:
                     while process.poll() is None:
                         try:
-                            process.wait(timeout=15 if cancelled.is_set() else 1)
+                            timeout = 1 if cancel_deadline is None else max(0, cancel_deadline - time.monotonic())
+                            process.wait(timeout=timeout)
                         except subprocess.TimeoutExpired:
-                            if cancelled.is_set():
+                            # A one-second wait may have started before cancellation.
+                            if cancel_deadline is not None and time.monotonic() >= cancel_deadline:
                                 os.killpg(process.pid, signal.SIGKILL)
                     returncode = process.wait()
                 finally:
@@ -137,7 +151,7 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
                         active.discard(process)
             if no_progress:
                 print(f"{formula}: exit={returncode}; progress={directory / 'progress.json'}", flush=True)
-            return {"formula": formula, "returncode": returncode}
+            return {label: formula, "returncode": returncode}
 
     if threading.current_thread() is threading.main_thread():
         for signum in (signal.SIGTERM, signal.SIGINT):
@@ -152,7 +166,7 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
                 def refresh(final=False):
                     rows = []
                     for _, formula in tasks:
-                        row = {**cached_progress(root / formula), "formula": formula}
+                        row = {**cached_progress(root / formula), label: formula}
                         if (formula in results and results[formula]["returncode"] != 0
                                 and row.get("status") not in {"FAILED", "STOPPED"}):
                             row["status"] = "STOPPED" if cancelled.is_set() else "FAILED"
@@ -164,7 +178,7 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
                     completed, pending = wait(pending, timeout=1, return_when=FIRST_COMPLETED)
                     for future in completed:
                         result = future.result()
-                        results[result["formula"]] = result
+                        results[result[label]] = result
                     refresh(final=not pending)
                 results = [results[formula] for _, formula in tasks]
     finally:

@@ -27,7 +27,7 @@ def test_automatic_and_custom_configuration(tmp_path, resource_root, monkeypatch
     config = generators.load_generator_config("tcsp")
     assert config["database"] == str(resource_root / "data/data.csv")
     assert config["model_dir"] == str(resource_root / "BERTOS/trained_models/ICSD_CN")
-    assert "topn" not in config and config["save_metadata"] is False
+    assert config["topn"] == 10 and config["save_metadata"] is False
     custom = tmp_path / "custom.yaml"
     custom.write_text(yaml.safe_dump({"resource_root": str(resource_root), "save_metadata": True}))
     assert generators.load_generator_config("tcsp", custom)["save_metadata"] is True

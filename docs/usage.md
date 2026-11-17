@@ -43,7 +43,7 @@ instead cause a preparation failure; inspect `generation.log`.
 
 ## 2. Generate and relax
 
-Omit `--generate-only`. With `MODEL_PATH` pointing to a compatible local checkpoint:
+Select `--backend` explicitly and omit `--generate-only`. With `MODEL_PATH` pointing to a compatible local checkpoint:
 
 ```bash
 cryox run --generator airss --formula Si \
@@ -106,13 +106,19 @@ cryox run --csv examples/formulas.csv --generator airss \
 
 Choose seed constraints suitable for the listed compositions; a silicon demonstration seed is not a universal
 chemistry prescription. The command accepts repeated `--csv` paths or repeated `--formula` values, but these two
-input modes cannot be mixed. Formula tasks are normalized and deduplicated. Count limits apply **per formula**,
+input modes cannot be mixed. Each CSV creates an independent run; formulas are normalized and deduplicated
+within that CSV, never across CSVs. Repeated actual CSV paths (including aliases through symlinks) are rejected.
+All CSVs and basic target paths are checked before creating any run. Count limits apply **per formula**,
 not to the whole CSV.
 
 Use the same CSV interface for TCSP by selecting `--generator tcsp --generator-config configs/tcsp.yaml`.
 For full relaxation, omit `--generate-only` and add a prepared backend/model.
 
-`--workers` controls formula concurrency. OMP/MKL settings control each task's thread budget;
+Local CSV runs execute in command-line order; `--workers` controls formula concurrency within the current run.
+A completed run reporting failure does not prevent execution of the next CSV. Preparation errors or interruptions
+stop the command; previously created runs/results are retained, without cross-run rollback.
+Slurm submits each CSV independently: `--workers` applies per run, so total resource concurrency can add up.
+OMP/MKL settings control each task's thread budget;
 ensure the machine has enough permitted CPUs and memory. `--auto-threads` is an optional CPU allocation mode,
 not a way to change the frozen configuration of an existing run.
 
@@ -124,6 +130,9 @@ See [Installation](installation.md) for path resolution. Unknown keys are reject
 
 Generation count, `--topn`, relaxation settings, and execution settings belong on the CLI, not in Generator YAML.
 Effective configuration and input/resource hashes are frozen when the run is prepared.
+Adapter authors can use the [Generator contract](generator-contract.md); existing AIRSS/TCSP commands are unchanged.
+For independent task IDs and Adapter-declared conditions, use the separate [task-config interface](task-contract.md).
+Generation resources and opt-in external Python use the resource YAML [runtime block](generator-runtime.md).
 Changing the external YAML afterward does not change `resume`.
 
 To relax an existing frozen library in a **new** run:
@@ -137,7 +146,8 @@ cryox run --formula Si --input-candidates outputs/si-generation \
 The normal library layout is `LIBRARY_ROOT/FORMULA/generation/*.cell`.
 A supported workflow control directory can also identify its generation outputs.
 Replay freezes file hashes and preserves candidate names; it does not regenerate candidates or load Generator YAML.
-Do not combine `--input-candidates` with `--generate-only`, `--topn`, or `--generator-config`.
+`--input-candidates` requires an explicit `--backend`; it relaxes frozen candidates without generation.
+Do not combine it with `--generate-only`, `--topn`, or `--generator-config`.
 
 ## 5. Structure matching and result interpretation
 
@@ -316,7 +326,48 @@ CONTROL/
     .work/                               # temporary execution/recovery workspace
 ```
 
-`--output-dir` and `--run-dir` select different roots. The default control root is `OUTPUT/.workflow/ID`.
+`--output-dir` and `--run-dir` select different roots. New runs use this default layout:
+
+```text
+TASK_ROOT/
+  outputs/RUN_ID/FORMULA/...
+  runs/RUN_ID/run.json
+```
+
+The same `RUN_ID` is stored in the manifest and used for both default directories. Root selection:
+
+| Input | Default task root |
+|---|---|
+| One or repeated `--formula` | Launch working directory |
+| One `--csv` | Resolved CSV file's parent |
+| Repeated `--csv` | Each resolved CSV's own parent, one run per CSV |
+| Explicit AIRSS `--seed-cell`, without CSV or replay | Resolved seed file's parent |
+
+CSV takes priority over an explicit seed. A seed supplied only through YAML does not anchor directories.
+TCSP configuration, models and replay libraries do not anchor directories. Relative explicit paths are interpreted
+from the launch directory; `~` is expanded. CSV/seed symlinks use the actual input file's parent.
+
+| Explicit directories (one CSV or a formula list) | Structures | Control |
+|---|---|---|
+| Neither | `TASK_ROOT/outputs/ID` | `TASK_ROOT/runs/ID` |
+| Output only | Exact `--output-dir` | `TASK_ROOT/runs/ID` |
+| Run only | `TASK_ROOT/outputs/ID` | Exact `--run-dir` |
+| Both | Exact `--output-dir` | Exact `--run-dir` |
+
+For multiple CSVs, each explicit directory is a container: append each run's independent ID to it. For example:
+
+```bash
+cryox run --csv datasets/a.csv --csv datasets/b.csv --num-structures 1
+# datasets/outputs/ID_A and datasets/runs/ID_A; likewise ID_B (two independent runs)
+cryox run --csv datasets/a.csv --csv datasets/b.csv --output-dir outputs --run-dir runs
+# outputs/ID_A, runs/ID_A, outputs/ID_B, runs/ID_B (relative to launch directory)
+```
+
+Normal existing parent directories are allowed; conflicting run or formula directories and unsafe paths are
+rejected. Nothing is overwritten, merged or implicitly resumed. `--dry-run` still creates the validated control
+run and freezes its inputs; it skips local execution or previews Slurm submission. Use the printed control path
+with `status`, `resume`, `select` and `match`. Recovery and workers use saved absolute paths and frozen mode/config;
+they do not infer new directories from their current working directory.
 For non-generation runs, `ap.log` belongs to the public relaxation run directory.
 For pure generation and TCSP preparation, `generation.log` is in the formula's control directory.
 A candidate becomes committed only when its result JSON exists; arbitrary files left in workspaces are not evaluation inputs.
@@ -329,6 +380,14 @@ Keep old records and structures unchanged; moving a project/data root can invali
 Structure output paths containing symlinks are rejected by current integrity checks.
 
 ## 8. Parameters and common confusions
+
+Without `--backend`, generation is the default; `--generate-only` is optional and conflicts with `--backend`.
+`--model`, `--calculator`, `--optimizer`, `--fmax`, `--max-iterations`, `--pressure`, `--device`, `--batch-size`
+and `--keep-trajectories` require an explicit backend, even when their supplied value equals the relaxation default.
+OMP/MKL, workers and generation budgets remain usable without a backend.
+
+**Behavior changes:** old commands relying on implicit relaxation must add `--backend`; repeated CSVs now create
+independent runs rather than one merged formula list. Existing run configurations are unchanged by `resume`.
 
 | Option/concept | Actual meaning |
 |---|---|

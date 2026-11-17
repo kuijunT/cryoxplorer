@@ -12,6 +12,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+from cryoxplorer.tasks import TASK_SCHEMA, execution_ids, identity_field
+
 SCHEMA = 3
 TERMINAL = {"CONVERGED", "NONCONVERGED", "INVALID", "GENERATION_FAILED", "GENERATED"}
 
@@ -63,12 +65,21 @@ def read_run(root: Path) -> dict:
     if (root / "run.json").is_symlink():
         raise ValueError("Run manifest cannot be a symlink")
     record = json.loads((root / "run.json").read_text())
-    if record.get("schema_version") != SCHEMA or record.get("kind") != "workflow":
-        raise ValueError(f"Only schema-{SCHEMA} workflows are supported; create a new run in a new output root.")
+    if (record.get("schema_version"), record.get("kind")) not in {(SCHEMA, "workflow"), (TASK_SCHEMA, "generation-tasks")}:
+        raise ValueError(f"Only schema-{SCHEMA} workflows and schema-{TASK_SCHEMA} generation-tasks are supported; create a new run in a new output root.")
     expected = hashlib.sha256(canonical(record["spec"]).encode()).hexdigest()
     if record.get("config_hash") != expected:
         raise ValueError("Run configuration hash mismatch")
-    formulas = record["spec"]["formulas"]
+    if record["schema_version"] == TASK_SCHEMA:
+        tasks = record["spec"].get("tasks")
+        if not isinstance(tasks, dict) or "formulas" in record["spec"]:
+            raise ValueError("Task run requires tasks, not formula identities")
+        for key, request in tasks.items():
+            if request.get("task_id") != key or request.get("generator") != record["spec"]["generator"]:
+                raise ValueError("Task identity/generator mismatch")
+    elif "tasks" in record["spec"]:
+        raise ValueError("Formula schema cannot contain task identities")
+    formulas = execution_ids(record["spec"])
     if not formulas or len(set(formulas)) != len(formulas):
         raise ValueError("Run formulas must be nonempty and unique")
     for formula in formulas:
@@ -130,12 +141,13 @@ def parse_res(path: Path, expected_id: str | None = None) -> dict:
 
 
 def formula_paths(directory: Path, *, manifest: dict | None = None) -> tuple[Path, Path]:
-    """Resolve the public structure store and fixed relaxation run from the control manifest."""
+    """Resolve schema-3 formula or schema-4 task output paths from the control manifest."""
     manifest = read_run(directory.parent) if manifest is None else manifest
     formula = component(directory.name)
-    if formula not in manifest["spec"]["formulas"]:
+    if formula not in execution_ids(manifest["spec"]):
         raise ValueError("Formula is not in this run")
-    output = Path(manifest["spec"]["output_dir"]) / formula
+    root = Path(manifest["spec"]["output_dir"])
+    output = root / "tasks" / formula if "tasks" in manifest["spec"] else root / formula
     if any(path.is_symlink() for path in (output, *output.parents)):
         raise ValueError("Structure directory cannot contain a symlink")
     backend = component(manifest["spec"]["relaxation"]["backend"])
@@ -171,15 +183,30 @@ def commit_candidate(
     for path in (formula_dir, formula_dir / "records"):
         if path.is_symlink():
             raise ValueError("Candidate store directories cannot be symlinks")
+    manifest = read_run(formula_dir.parent)
+    task_run = manifest["schema_version"] == TASK_SCHEMA
+    reserved = {"composition", "atom_count", "reduced_formula", "input_composition", "input_error",
+                "task_id", "run_id", "generator", "generation_mode", "generator_assets", "task_config_hash"}
+    if task_run and any(key in reserved or key.endswith(("_path", "_sha256")) for key in metadata or {}):
+        raise ValueError("Candidate metadata cannot declare reserved identity/composition fields")
     target = commit_path(formula_dir, attempt)
     if target.exists():
         stored = json.loads(target.read_text())
         validate_commit(formula_dir, stored)
+        if task_run and (stored["status"] != status or (raw is not None and digest(raw) != stored.get("input_sha256"))
+                         or ((metadata or {}).get("native_id") not in (None, stored["candidate_id"]))):
+            raise ValueError("Duplicate candidate submission disagrees with committed identity")
         return stored
     candidate_id = component((metadata or {}).get("native_id") or (raw.stem if raw else f"attempt-{attempt}"))
     output, relaxation = formula_paths(formula_dir)
-    record = {**(metadata or {}), "schema_version": SCHEMA, "candidate_id": candidate_id,
+    record = {**(metadata or {}), "schema_version": manifest["schema_version"], "candidate_id": candidate_id,
               "attempt": attempt, "status": status, "committed_at": now()}
+    if task_run:
+        request = manifest["spec"]["tasks"][formula_dir.name]
+        record.update(task_id=formula_dir.name, run_id=manifest["run_id"],
+                      task_config_hash=hashlib.sha256(canonical(request).encode()).hexdigest(),
+                      generator=request["generator"],
+                      generation_mode=request["generation_mode"], generator_assets=manifest["spec"]["generator_assets"])
     artifacts = {}
 
     def add(key, destination, data):
@@ -190,8 +217,17 @@ def commit_candidate(
         artifacts[relative] = data
 
     if raw is not None:
-        if raw.is_symlink() or not raw.is_file() or not raw.stat().st_size:
+        if raw.is_symlink() or not raw.is_file() or (not raw.stat().st_size and not (task_run and status == "INVALID")):
             raise ValueError("Candidate input must be a nonempty regular file")
+        if task_run:
+            from cryoxplorer.candidates import inspect_input
+
+            info, error = inspect_input(raw, manifest["spec"], formula_dir.name)
+            if error and status != "INVALID":
+                raise ValueError(error)
+            record.update(info)
+            record["input_composition"] = info.get("composition")
+            record["input_error"] = error
         data = raw.read_bytes()
         add("input", output / "generation" / f"{candidate_id}.cell", data)
     elif status != "GENERATION_FAILED":
@@ -210,6 +246,8 @@ def commit_candidate(
         parsed = parse_res(result, candidate_id)
         if status in {"CONVERGED", "NONCONVERGED"} and parsed["converged"] != (status == "CONVERGED"):
             raise ValueError("Candidate status disagrees with explicit convergence")
+        if task_run and parsed["composition"] != record.get("input_composition"):
+            raise ValueError("Relaxation changed candidate composition or atom count")
         record.update(parsed)
         add("result", result_dir / f"{candidate_id}.res", result.read_bytes())
         for suffix in (".extxyz", ".traj") if keep_trajectory else ():
@@ -221,6 +259,8 @@ def commit_candidate(
     intent_path = target.with_name("." + target.name + ".pending")
     intent = {"candidate_id": candidate_id, "status": status,
               "artifacts": {name: hashlib.sha256(data).hexdigest() for name, data in artifacts.items()}}
+    if task_run:
+        intent.update(task_id=formula_dir.name, run_id=manifest["run_id"], config_hash=manifest["config_hash"])
     lock = output.parent / ".workflow" / ".locks" / f"{output.name}.publish.lock"
     if any(path.is_symlink() for path in (lock, *lock.parents)):
         raise ValueError("Publication lock cannot contain a symlink")
@@ -253,7 +293,7 @@ def validate_commit(formula_dir: Path, record: dict, *, manifest: dict | None = 
     """Validate every committed artifact; callers may reuse a manifest already verified by read_run."""
     manifest = read_run(formula_dir.parent) if manifest is None else manifest
     candidate_id = component(record["candidate_id"])
-    if (record.get("schema_version") != SCHEMA or record["status"] not in TERMINAL
+    if (record.get("schema_version") != manifest["schema_version"] or record["status"] not in TERMINAL
             or not isinstance(record["attempt"], int) or record["attempt"] < 1):
         raise ValueError("Invalid candidate commit")
     output, relaxation = formula_paths(formula_dir, manifest=manifest)
@@ -272,6 +312,24 @@ def validate_commit(formula_dir: Path, record: dict, *, manifest: dict | None = 
                 raise ValueError(f"Committed artifact hash mismatch: {path}")
     if record["status"] != "GENERATION_FAILED" and "input_sha256" not in record:
         raise ValueError("Candidate commit lacks its input hash")
+    if manifest["schema_version"] == TASK_SCHEMA:
+        from cryoxplorer.candidates import inspect_input
+
+        request = manifest["spec"]["tasks"][formula_dir.name]
+        if (record.get("task_id") != formula_dir.name or record.get("run_id") != manifest["run_id"]
+                or record.get("task_config_hash") != hashlib.sha256(canonical(request).encode()).hexdigest()
+                or record.get("generator") != request["generator"]
+                or record.get("generation_mode") != request["generation_mode"]
+                or record.get("generator_assets") != manifest["spec"]["generator_assets"]):
+            raise ValueError("Candidate task/resource identity mismatch")
+        if "input_path" in record:
+            info, error = inspect_input(artifact_path(formula_dir, record["input_path"], manifest=manifest),
+                                        manifest["spec"], formula_dir.name)
+            if ((error and record["status"] != "INVALID") or info.get("composition") != record.get("input_composition")
+                    or error != record.get("input_error", "")):
+                raise ValueError("Candidate composition/validation disagrees with input")
+            if info and any(record.get(k) != value for k, value in info.items()):
+                raise ValueError("Candidate metadata disagrees with actual structure")
     if record["status"] in {"CONVERGED", "NONCONVERGED"}:
         parsed = parse_res(artifact_path(formula_dir, record["result_path"], manifest=manifest), candidate_id)
         if parsed["converged"] != (record["status"] == "CONVERGED"):
@@ -293,6 +351,9 @@ def candidate_records(formula_dir: Path, *, verify: bool = True) -> list[dict]:
         if verify:
             validate_commit(formula_dir, record)
         records.append(record)
+    if records and records[0]["schema_version"] == TASK_SCHEMA:
+        if len({row["candidate_id"] for row in records}) != len(records):
+            raise ValueError("Duplicate committed candidate identity")
     return records
 
 
@@ -319,7 +380,7 @@ def checkpoint(
     if manifest["spec"].get("mode") != "generate":
         output, relaxation = formula_paths(formula_dir)
         artifact_path(formula_dir, (relaxation / "summary.json").relative_to(output).as_posix())
-        summary = {**record, "formula": formula_dir.name, "run_id": manifest["run_id"],
+        summary = {**record, identity_field(manifest["spec"]): formula_dir.name, "run_id": manifest["run_id"],
                    "backend": manifest["spec"]["relaxation"]["backend"],
                    "input_count": record.get("attempted", 0) - record.get("statuses", {}).get("GENERATION_FAILED", 0),
                    "output_count": record.get("converged", 0),

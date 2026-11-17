@@ -1,0 +1,182 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+__________ test_cancel_during_running_wait_honors_full_deadline[True] __________
+
+make_run = <function make_run.<locals>.create at 0x7f8e44ba4d60>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e44cbb320>
+cleanup_finishes = True
+
+    @pytest.mark.parametrize("cleanup_finishes", [True, False])
+    def test_cancel_during_running_wait_honors_full_deadline(make_run, monkeypatch, cleanup_finishes):
+        import time
+        from cryoxplorer.progress import ProgressDisplay
+    
+        root = make_run(target=1)
+        handlers, signals, waits = {}, [], []
+        clock = [99.25]
+        monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+        monkeypatch.setattr(signal, "signal", lambda signum, handler: handlers.setdefault(signum, handler))
+        monkeypatch.setattr(ProgressDisplay, "update", lambda *args, **kwargs: None)
+    
+        class Worker:
+            pid = 900001
+            returncode = None
+    
+            def poll(self):
+                return self.returncode
+    
+            def wait(self, timeout=None):
+                waits.append(timeout)
+                if len(waits) == 1:
+                    assert timeout == 1
+                    # SIGTERM arrives while the pre-cancellation one-second wait is outstanding.
+                    clock[0] += 0.75
+                    handlers[signal.SIGTERM]()
+                    clock[0] += 0.25
+                    raise subprocess.TimeoutExpired("p0-fake-worker", timeout)
+                if self.returncode is None:
+                    if cleanup_finishes:
+                        clock[0] += 2
+                        self.returncode = 130
+                    else:
+                        clock[0] += timeout
+                        raise subprocess.TimeoutExpired("p0-fake-worker", timeout)
+                return self.returncode
+    
+        worker = Worker()
+        monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: worker)
+    
+        def killpg(pid, signum):
+            assert pid == worker.pid
+            signals.append((signum, clock[0]))
+            if signum == signal.SIGKILL:
+                worker.returncode = -signal.SIGKILL
+    
+        monkeypatch.setattr("os.killpg", killpg)
+        with pytest.raises(KeyboardInterrupt):
+            execute_local(root, no_progress=True)
+        assert signals[0] == (signal.SIGTERM, 100.0)
+        if cleanup_finishes:
+>           assert signals == [(signal.SIGTERM, 100.0)]
+E           assert [(<Signals.SI...: 9>, 100.25)] == [(<Signals.SI...: 15>, 100.0)]
+E             
+E             Left contains one more item: (<Signals.SIGKILL: 9>, 100.25)
+E             Use -v to get more diff
+
+tests/unit/test_cancellation_deadline.py:63: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Si: exit=-9; progress=/tmp/cryox-cancel-proven-before/test_cancel_during_running_wai0/run-0/Si/progress.json
+_________ test_cancel_during_running_wait_honors_full_deadline[False] __________
+
+make_run = <function make_run.<locals>.create at 0x7f8e44ba4e00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f894df5d910>
+cleanup_finishes = False
+
+    @pytest.mark.parametrize("cleanup_finishes", [True, False])
+    def test_cancel_during_running_wait_honors_full_deadline(make_run, monkeypatch, cleanup_finishes):
+        import time
+        from cryoxplorer.progress import ProgressDisplay
+    
+        root = make_run(target=1)
+        handlers, signals, waits = {}, [], []
+        clock = [99.25]
+        monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+        monkeypatch.setattr(signal, "signal", lambda signum, handler: handlers.setdefault(signum, handler))
+        monkeypatch.setattr(ProgressDisplay, "update", lambda *args, **kwargs: None)
+    
+        class Worker:
+            pid = 900001
+            returncode = None
+    
+            def poll(self):
+                return self.returncode
+    
+            def wait(self, timeout=None):
+                waits.append(timeout)
+                if len(waits) == 1:
+                    assert timeout == 1
+                    # SIGTERM arrives while the pre-cancellation one-second wait is outstanding.
+                    clock[0] += 0.75
+                    handlers[signal.SIGTERM]()
+                    clock[0] += 0.25
+                    raise subprocess.TimeoutExpired("p0-fake-worker", timeout)
+                if self.returncode is None:
+                    if cleanup_finishes:
+                        clock[0] += 2
+                        self.returncode = 130
+                    else:
+                        clock[0] += timeout
+                        raise subprocess.TimeoutExpired("p0-fake-worker", timeout)
+                return self.returncode
+    
+        worker = Worker()
+        monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: worker)
+    
+        def killpg(pid, signum):
+            assert pid == worker.pid
+            signals.append((signum, clock[0]))
+            if signum == signal.SIGKILL:
+                worker.returncode = -signal.SIGKILL
+    
+        monkeypatch.setattr("os.killpg", killpg)
+        with pytest.raises(KeyboardInterrupt):
+            execute_local(root, no_progress=True)
+        assert signals[0] == (signal.SIGTERM, 100.0)
+        if cleanup_finishes:
+            assert signals == [(signal.SIGTERM, 100.0)]
+            assert worker.returncode == 130
+        else:
+>           assert signals == [(signal.SIGTERM, 100.0), (signal.SIGKILL, 115.0)]
+E           assert [(<Signals.SI...: 9>, 100.25)] == [(<Signals.SI...L: 9>, 115.0)]
+E             
+E             At index 1 diff: (<Signals.SIGKILL: 9>, 100.25) != (<Signals.SIGKILL: 9>, 115.0)
+E             Use -v to get more diff
+
+tests/unit/test_cancellation_deadline.py:66: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Si: exit=-9; progress=/tmp/cryox-cancel-proven-before/test_cancel_during_running_wai1/run-0/Si/progress.json
+__________ test_cancel_allows_ap_supervisor_to_escalate_and_save_stop __________
+
+tmp_path = PosixPath('/tmp/cryox-cancel-proven-before/test_cancel_allows_ap_supervis0')
+fake_ap = (PosixPath('/tmp/cryox-cancel-proven-before/test_cancel_allows_ap_supervis0/ap'), PosixPath('/tmp/cryox-cancel-proven-before/test_cancel_allows_ap_supervis0/calls.jsonl'))
+make_run = <function make_run.<locals>.create at 0x7f893dc111c0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f893de16630>
+
+    def test_cancel_allows_ap_supervisor_to_escalate_and_save_stop(tmp_path, fake_ap, make_run, monkeypatch):
+        """Real fake-AP process ignores TERM; its supervisor must get its existing 5s grace."""
+        import json
+        import os
+        import sys
+        import time
+    
+        from cryoxplorer.records import cached_progress
+    
+        executable, calls = fake_ap
+        script = executable.read_text().replace("import json, os, sys, time", "import json, os, sys, time, signal")
+        script = script.replace("if mode == 'interrupt' and attempt == 2:",
+                                "if mode == 'interrupt' and attempt == 2:\n        signal.signal(signal.SIGTERM, signal.SIG_IGN)")
+        executable.write_text(script)  # Before prepare_run freezes the launcher hash.
+        root = make_run(target=3)
+        marker = tmp_path / "ap-ready"
+        monkeypatch.setenv("FAKE_MODE", "interrupt")
+        monkeypatch.setenv("FAKE_MARKER", str(marker))
+        process = subprocess.Popen([sys.executable, "-m", "cryoxplorer", "resume", str(root)],
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            deadline = time.monotonic() + 15
+            while not marker.exists() and process.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.02)
+            assert marker.exists()
+            process.send_signal(signal.SIGTERM)
+            output, _ = process.communicate(timeout=20)
+            assert process.returncode == 130, output
+            saved = json.loads((root / "local-execution.json").read_text())
+>           assert saved["results"][0]["returncode"] == 130
+E           assert -9 == 130
+
+tests/unit/test_cancellation_deadline.py:99: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_cancellation_deadline.py::test_cancel_during_running_wait_honors_full_deadline[True]
+FAILED tests/unit/test_cancellation_deadline.py::test_cancel_during_running_wait_honors_full_deadline[False]
+FAILED tests/unit/test_cancellation_deadline.py::test_cancel_allows_ap_supervisor_to_escalate_and_save_stop
+3 failed in 4.28s

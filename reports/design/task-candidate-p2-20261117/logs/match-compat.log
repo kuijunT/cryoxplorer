@@ -1,0 +1,8 @@
+..............................................                           [100%]
+=============================== warnings summary ===============================
+tests/unit/test_task_evaluation.py::test_actual_composition_matching_and_no_reference
+  /home/taokuijun/.Structure-search/lib/python3.12/site-packages/pymatgen/core/structure.py:3109: UserWarning: Issues encountered while parsing CIF: 2 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+    struct = parser.parse_structures(primitive=primitive)[0]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+46 passed, 1 warning in 15.86s

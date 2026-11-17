@@ -13,7 +13,7 @@ def test_cli_runs_and_resumes_one_workflow(tmp_path, fake_ap):
     model.write_bytes(b"weights")
     root = tmp_path / "run"
     args = ["run", "--formula", "Si", "--num-structures", "2", "--run-dir", str(root), "--output-dir", str(tmp_path / "structures"),
-            "--seed-cell", str(seed), "--model", str(model), "--ap-executable", str(fake_ap[0])]
+            "--seed-cell", str(seed), "--backend", "symmetrix", "--model", str(model), "--ap-executable", str(fake_ap[0])]
     assert cli.main(args) == 0
     assert cli.main(["resume", str(root)]) == 0
     assert len(fake_ap[1].read_text().splitlines()) == 2
@@ -64,7 +64,7 @@ def test_num_structures_preserves_total_chunking_and_resume(tmp_path, fake_ap):
     root = tmp_path / "run"
     assert cli.main(["run", "--formula", "Si", "--generator", "airss", "--generate-only",
                      "--num-structures", "5", "--chunk-size", "2", "--seed-cell", str(seed),
-                     "--backend", "ase", "--calculator", "ase:fake", "--ap-executable", str(fake_ap[0]),
+                     "--ap-executable", str(fake_ap[0]),
                      "--run-dir", str(root), "--output-dir", str(tmp_path / "structures"), "--no-progress"]) == 0
     spec = read_run(root)["spec"]
     assert spec["num_structures"] == 5 and "target_successes" not in spec and spec["chunk_size"] == 2
@@ -102,9 +102,9 @@ def test_default_count_one_does_not_retry_for_convergence(tmp_path, fake_ap, mon
     seed.write_text("#VARVOL=20\n")
     root = tmp_path / "run"
     args = ["run", "--formula", "Si", "--seed-cell", str(seed), "--run-dir", str(root),
-            "--output-dir", str(tmp_path / "structures"), "--backend", "ase", "--calculator", "ase:fake",
+            "--output-dir", str(tmp_path / "structures"),
             "--ap-executable", str(fake_ap[0]), "--no-progress"]
-    assert cli.main([*args, *(["--generate-only"] if generate_only else [])]) == 0
+    assert cli.main([*args, *(["--generate-only"] if generate_only else ["--backend", "ase", "--calculator", "ase:fake"])]) == 0
     rows = candidate_records(root / "Si")
     assert len(rows) == 1
     assert rows[0]["status"] == ("GENERATED" if generate_only else "NONCONVERGED")
@@ -159,7 +159,7 @@ def test_pure_airss_skips_relaxation_model_and_cache(tmp_path, fake_ap, monkeypa
     monkeypatch.setattr(RelaxationConfig, "local_model_path", forbidden)
     monkeypatch.setattr(ap, "prepare_symmetrix_cache", forbidden)
     root = tmp_path / "run"
-    assert cli.main(["run", "--formula", "Si", "--generate-only", "--model", str(tmp_path / "missing-model"),
+    assert cli.main(["run", "--formula", "Si", "--generate-only",
                      "--run-dir", str(root), "--output-dir", str(tmp_path / "output"),
                      "--ap-executable", str(fake_ap[0]), "--no-progress"]) == 0
     assert read_run(root)["spec"]["model_hashes"] == {}

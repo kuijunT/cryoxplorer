@@ -1,6 +1,7 @@
 """Submit only formula workers; no generation/relaxation phases or plan schemas."""
 
 import json
+import re
 import shlex
 import sys
 from dataclasses import dataclass
@@ -8,6 +9,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from cryoxplorer.locking import file_lock
+from cryoxplorer.tasks import identity_field
 from cryoxplorer.records import progress, read_run, write_json, structure_limit
 from cryoxplorer.relaxation.config import RelaxationConfig
 from cryoxplorer.slurm.scheduler import _format_array_indices, submit_job
@@ -43,12 +45,16 @@ def submit(root: Path, workers: int = 1, options: SlurmOptions = SlurmOptions(),
     if workers < 1 or options.array_batch_size < 1 or options.max_retries < 0:
         raise ValueError("Invalid concurrency, array size or retry limit")
     record = read_run(root)
+    label = identity_field(record["spec"])
     config = RelaxationConfig(**record["spec"]["relaxation"])
-    budget = max(config.omp_num_threads, config.mkl_num_threads)
+    from cryoxplorer.generation.runtime import resource_requirements
+
+    resources = resource_requirements(record["spec"])
+    budget = resources["threads"]
     cpus = options.cpus_per_task or budget
     if cpus < budget:
         raise ValueError("Slurm CPU allocation is smaller than the thread budget")
-    if config.uses_cuda and record["spec"]["mode"] != "generate" and not options.gres:
+    if resources["uses_cuda"] and not re.search(r"(?:^|,)gpu(?::[^,:]+)?:[1-9][0-9]*(?:,|$)", options.gres or ""):
         raise ValueError("CUDA tasks require an explicit Slurm GPU resource request")
     activation = Path(options.activation_script).expanduser().resolve() if options.activation_script else None
     if activation is not None and not activation.is_file():
@@ -66,7 +72,7 @@ def submit(root: Path, workers: int = 1, options: SlurmOptions = SlurmOptions(),
         eligible = []
         for row in observed["tasks"]:
             if row["status"] == "DONE":
-                actual = progress(root / row["formula"])
+                actual = progress(root / row[label])
                 spec = record["spec"]
                 target = spec.get("target_successes")  # Only existing frozen runs have success targets.
                 if target is not None and actual["converged"] >= target:
@@ -74,12 +80,12 @@ def submit(root: Path, workers: int = 1, options: SlurmOptions = SlurmOptions(),
                 limit = structure_limit(spec)
                 if target is None:
                     if spec["mode"] == "replay":
-                        available = len(spec["libraries"][row["formula"]])
+                        available = len(spec["libraries"][row[label]])
                     elif spec.get("generation_kind") == "candidates":
                         from cryoxplorer.generation.frozen import read_prepared
 
-                        frozen = root / row["formula"] / ".prepared"
-                        available = len(read_prepared(frozen, record, row["formula"])[0]) if frozen.exists() else None
+                        frozen = root / row[label] / ".prepared"
+                        available = len(read_prepared(frozen, record, row[label])[0]) if frozen.exists() else None
                     else:
                         available = None
                     if available is not None:
@@ -88,7 +94,7 @@ def submit(root: Path, workers: int = 1, options: SlurmOptions = SlurmOptions(),
                         continue
             retries = sum(row["index"] in submission["indices"] for submission in prior)
             if retries > options.max_retries:
-                raise RuntimeError(f"Retry limit reached for {row['formula']}")
+                raise RuntimeError(f"Retry limit reached for {row[label]}")
             eligible.append(row["index"])
         if not eligible:
             return []

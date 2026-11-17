@@ -107,6 +107,8 @@ Do not edit installed package files just to choose a seed.
 
 The adapter is based on [upstream TCSP](https://github.com/usccolumbia/TCSP).
 CryoXplorer supplies the adapter code, not the upstream resource collection.
+For original authorship, the adapted TCSP revision and TCSP/BERTOS paper citations, see
+[References and attribution](references.md#tcsp-20-template-based-crystal-structure-prediction).
 
 Install the optional Python dependencies:
 
@@ -162,7 +164,9 @@ still requires `ap` and the selected calculator. Start with one retained candida
 ## 4. Relaxation backends and model files
 
 All Workflow relaxation requires AIRSSpy's `ap` ML interface and a separately prepared calculator environment.
-The project defaults to Symmetrix, FIRE, `fmax=0.1 eV/angstrom`, 200 steps, and `pressure=0.001 GPa`.
+Runs default to generation only. Select relaxation explicitly with `--backend symmetrix` (or another supported
+backend). Relaxation defaults are CPU, FIRE, `fmax=0.1 eV/angstrom`, 200 steps, and `pressure=0.001 GPa`.
+A model or other relaxation-only argument without `--backend` is an error; it does not enable relaxation.
 
 ### Model preparation
 
@@ -275,3 +279,12 @@ supply a license declaration for the entire project. Maintainers should resolve 
 an independently reproducible public release. Existing local CPU tests are not a substitute for that validation.
 
 Return to the [homepage](../README.md) or continue with [Usage](usage.md).
+
+
+## Optional Generator Python environment
+
+Existing generators continue using the installed Core environment. P3 can use an **already prepared** external
+Python for a finite-candidate Adapter that declares external support; it never installs packages, creates an
+environment or downloads weights. The target need not contain CryoXplorer. See [runtime configuration and
+Adapter requirements](generator-runtime.md). Current AIRSS/TCSP registrations retain their same-environment CPU
+paths; no generic MatterGen/Flow Matching installation or model integration is supplied.

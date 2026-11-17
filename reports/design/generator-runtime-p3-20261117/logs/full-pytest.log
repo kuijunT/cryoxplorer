@@ -1,0 +1,24 @@
+ssss.................................................................... [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 51%]
+........................................................................ [ 64%]
+........................................................................ [ 77%]
+........................................................................ [ 90%]
+...................................................                      [100%]
+=============================== warnings summary ===============================
+tests/unit/test_task_evaluation.py::test_actual_composition_matching_and_no_reference
+  /home/taokuijun/.Structure-search/lib/python3.12/site-packages/pymatgen/core/structure.py:3109: UserWarning: Issues encountered while parsing CIF: 2 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+    struct = parser.parse_structures(primitive=primitive)[0]
+
+tests/unit/test_tcsp_generation.py::test_candidate_rejects_incorrect_composition_in_generation
+  /home/taokuijun/cryoxplorer/src/cryoxplorer/generation/tcsp/core.py:95: UserWarning: Some species to be substituted are not present in structure. Pls check your input. Species to be substituted = {Element Ba}; Species in structure = {Element Ca, Element O, Element Ti}
+    return structure.copy().replace_species(dict(applied_pairs))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_native_workflow.py:17: Requires explicit native opt-in
+SKIPPED [1] tests/integration/test_tcsp_export.py:16: Requires explicit opt-in to read the TCSP baseline
+SKIPPED [1] tests/integration/test_tcsp_export.py:51: Requires explicit opt-in for native AP/ASE relaxation
+SKIPPED [1] tests/integration/test_tcsp_workflow.py:18: Requires explicit opt-in for local TCSP model/database inference
+551 passed, 4 skipped, 2 warnings in 475.85s (0:07:55)

@@ -11,7 +11,7 @@ from typing import TextIO
 
 from cryoxplorer.evaluation.selection import (
     RankedStructure, copy_selected_structures,
-    select_lowest_energy_structures,
+    select_lowest_energy_structures, select_task_structures,
 )
 
 
@@ -20,7 +20,10 @@ FIELDS = ("rank", "candidate_id", "result_path", "enthalpy_ev", "atom_count", "e
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Rank verified converged results from an explicit workflow run.")
-    parser.add_argument("--formula", required=True)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--formula")
+    inputs.add_argument("--task-id")
+    parser.add_argument("--composition", help="Reduced composition filter for task selection")
     parser.add_argument("--top-n", type=int, default=1)
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--output", type=Path, help="CSV output path; defaults to standard output.")
@@ -29,22 +32,28 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def write_selection_csv(selected: Iterable[RankedStructure], handle: TextIO) -> None:
-    writer = csv.DictWriter(handle, fieldnames=FIELDS)
+    selected = list(selected)
+    task_rows = any(item.task_id is not None for item in selected)
+    writer = csv.DictWriter(handle, fieldnames=(*FIELDS, "task_id", "composition") if task_rows else FIELDS)
     writer.writeheader()
     for rank, item in enumerate(selected, start=1):
         writer.writerow({
             "rank": rank, "candidate_id": item.candidate_id, "result_path": str(item.result_path),
             "enthalpy_ev": item.enthalpy_ev, "atom_count": item.atom_count,
             "enthalpy_per_atom_ev": item.enthalpy_per_atom_ev,
+            **({"task_id": item.task_id, "composition": item.composition} if task_rows else {}),
         })
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
-        selected = select_lowest_energy_structures(
-            formula=args.formula, n=args.top_n, run=args.run
-        )
+        if args.task_id is not None:
+            selected = select_task_structures(args.task_id, args.top_n, args.run, composition=args.composition)
+        else:
+            if args.composition is not None:
+                raise ValueError("--composition requires --task-id")
+            selected = select_lowest_energy_structures(formula=args.formula, n=args.top_n, run=args.run)
         copied = copy_selected_structures(selected, args.cp) if args.cp is not None else []
         if args.output is None:
             write_selection_csv(selected, sys.stdout)

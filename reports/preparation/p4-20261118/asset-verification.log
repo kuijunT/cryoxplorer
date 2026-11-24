@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/taokuijun/cryoxplorer/reports/preparation/p4-20261118/verify_assets.py", line 45, in <module>
+    assert path.stat().st_size == asset["size"], f"Incomplete ZIP: {path}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Incomplete ZIP: /home/taokuijun/packages/crystalflow/ckpt-v1.0.0.zip.download

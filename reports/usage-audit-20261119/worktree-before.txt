@@ -1,0 +1,24 @@
+ M README.md
+ M docs/architecture-evolution.md
+ M docs/generator-contract.md
+ M docs/generator-runtime.md
+ M docs/installation.md
+ M docs/module-change-history.md
+ M docs/references.md
+ M docs/usage.md
+ M pyproject.toml
+ M src/cryoxplorer/generation/registry.py
+ M src/cryoxplorer/generation/runtime.py
+?? examples/
+?? external/
+?? reports/design/P4/
+?? reports/implementation/
+?? reports/preparation/
+?? reports/usage-audit-20261119/
+?? src/cryoxplorer/generation/crystalflow.py
+?? src/cryoxplorer/generation/deep_resources.py
+?? src/cryoxplorer/generation/mattergen.py
+?? src/cryoxplorer/generation/pyxtal.py
+?? tests/integration/test_pyxtal_workflow.py
+?? tests/unit/test_deep_generators.py
+?? tests/unit/test_pyxtal_adapter.py

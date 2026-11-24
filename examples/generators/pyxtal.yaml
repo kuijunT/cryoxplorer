@@ -1,0 +1,9 @@
+# NaCl conventional cell: NaCl x 4 = Na4Cl4 (8 atoms), space group Fm-3m.
+space_group: 225
+formula_units: 4
+seed: 2718
+max_count: 10
+runtime:
+  device: cpu
+  omp_threads: 1
+  mkl_threads: 1

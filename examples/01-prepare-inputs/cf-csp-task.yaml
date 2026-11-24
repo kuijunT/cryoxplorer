@@ -1,0 +1,8 @@
+generator: crystalflow
+generator_config: cf-csp.yaml
+tasks:
+- conditions:
+    formula: Na4Cl4
+  generation_mode: formula
+  task_id: cf-csp
+version: 1

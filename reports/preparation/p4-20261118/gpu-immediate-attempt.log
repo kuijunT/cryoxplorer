@@ -1,0 +1,2 @@
+srun: job 628185 queued and waiting for resources
+srun: error: Unable to allocate resources: Requested nodes are busy

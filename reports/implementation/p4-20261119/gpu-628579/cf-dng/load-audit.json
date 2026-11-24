@@ -1,0 +1,12 @@
+{
+  "checkpoint": "/home/taokuijun/packages/crystalflow/ckpt-v1.0.0/DNG-mp-20/epoch=2694-step=72765.ckpt",
+  "pred_type": true,
+  "missing": [],
+  "extra": [],
+  "mismatched": [],
+  "scaler_attributes": {
+    "lattice_scaler": "StandardScalerTorch(means: [2.401434898376465, 2.7058041095733643, 3.676969528198242, 88.37274169921875, 85.68238830566406, 85.91968536376953], stds: [0.5723806023597717, 0.5707358121871948, 1.5512971878051758, 18.71425437927246, 16.426631927490234, 18.95488739013672])",
+    "scalers": "[StandardScalerTorch(means: -1.219802737236023, stds: 1.0293837785720825)]",
+    "scaler": "StandardScalerTorch(means: -1.219802737236023, stds: 1.0293837785720825)"
+  }
+}

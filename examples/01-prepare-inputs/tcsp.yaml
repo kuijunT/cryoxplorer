@@ -1,0 +1,7 @@
+resource_root: /path/to/TCSP
+database: data/data.csv
+template_dir: data/mixed_data4
+embeddings: data/matscholar-embedding.json
+model_dir: BERTOS/trained_models/ICSD_CN
+tokenizer_dir: BERTOS/tokenizer
+save_metadata: false

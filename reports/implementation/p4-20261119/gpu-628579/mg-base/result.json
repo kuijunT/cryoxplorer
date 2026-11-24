@@ -1,0 +1,62 @@
+{
+  "mode": "mg-base",
+  "job_id": "628579",
+  "python": "3.10.18 (main, Jul 23 2025, 00:36:45) [Clang 20.1.4 ]",
+  "torch": "2.2.1+cu121",
+  "cuda": "12.1",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "seed": 2718,
+  "requested": 2,
+  "model": "/home/taokuijun/packages/mattergen/checkpoints/mattergen_base",
+  "nvidia_smi": "Thu Nov 19 11:28:55 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 610.43.02              KMD Version: 610.43.02     CUDA UMD Version: 13.3     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA GeForce RTX 4090        Off |   00000000:46:00.0 Off |                  Off |\n| 30%   34C    P8             19W /  450W |       4MiB /  49140MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "structures": [
+    {
+      "file": "/home/taokuijun/cryoxplorer/reports/implementation/p4-20261119/gpu-628579/mg-base/structure-00.cif",
+      "formula": "Cs2 As2 Pb2 S6",
+      "composition": {
+        "S": 6.0,
+        "As": 2.0,
+        "Cs": 2.0,
+        "Pb": 2.0
+      },
+      "num_atoms": 12,
+      "volume": 354.33205748989224,
+      "lengths": [
+        3.9816284837238807,
+        7.287876218328461,
+        12.293888092041016
+      ],
+      "angles": [
+        96.65984022165094,
+        90.02991190526582,
+        89.9935001642009
+      ],
+      "minimum_distance": 2.2103502157302453
+    },
+    {
+      "file": "/home/taokuijun/cryoxplorer/reports/implementation/p4-20261119/gpu-628579/mg-base/structure-01.cif",
+      "formula": "Ca1 H6 Rh1",
+      "composition": {
+        "H": 6.0,
+        "Ca": 1.0,
+        "Rh": 1.0
+      },
+      "num_atoms": 8,
+      "volume": 84.11920770717505,
+      "lengths": [
+        4.202874523199298,
+        4.802943964790102,
+        4.808403015136719
+      ],
+      "angles": [
+        119.92887560385913,
+        89.95505302805725,
+        90.12578726593179
+      ],
+      "minimum_distance": 1.6430489411215699
+    }
+  ],
+  "actual": 2,
+  "seconds": 56.81301689893007,
+  "peak_cuda_bytes": 565140480
+}

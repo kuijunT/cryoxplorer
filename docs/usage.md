@@ -1,5 +1,7 @@
 # Usage
 
+[中文](usage.zh-CN.md) · [Four hands-on lessons](README.md)
+
 Install the required generator/runtime first: [Installation](installation.md).
 Run examples from a source checkout and use fresh output/control directories for each new run.
 Examples with `MODEL_PATH`, resource YAMLs, or reference CIFs require those files to be prepared beforehand.
@@ -8,11 +10,11 @@ Examples with `MODEL_PATH`, resource YAMLs, or reference CIFs require those file
 
 ### AIRSS
 
-Create the [Quick Start seed](../README.md#quick-start-one-airss-candidate), then run:
+Use the [included example seed](../examples/01-prepare-inputs/si.cell), then run:
 
 ```bash
 cryox run --generator airss --formula Si \
-  --seed-cell examples/inputs/si.cell \
+  --seed-cell examples/01-prepare-inputs/si.cell \
   --generate-only --num-structures 5 \
   --output-dir outputs/airss-si --run-dir runs/airss-si
 ```
@@ -41,13 +43,122 @@ A finite library can have fewer than the requested candidates. `inputs_exhausted
 not an instruction to generate replacement candidates. Unsupported chemistry or exhausted invalid templates may
 instead cause a preparation failure; inspect `generation.log`.
 
+### PyXtal
+
+Install the optional extra described in [Installation](installation.md#pyxtal-generator-optional), then use the
+[NaCl example](../examples/generators/pyxtal.yaml):
+
+```bash
+cryox run --generator pyxtal --generator-config examples/generators/pyxtal.yaml \
+  --formula NaCl --num-structures 3 --run-dir runs/pyxtal-nacl --output-dir outputs/pyxtal-nacl
+cryox status runs/pyxtal-nacl --json
+cryox resume runs/pyxtal-nacl
+```
+
+This configuration requests space group 225, seed 2718 and four formula units: each accepted candidate contains
+four Na and four Cl atoms. A supplied `Na4Cl4` with `formula_units: 1` means the same cell counts; using that formula
+with `formula_units: 4` instead requests Na16Cl16. Original formula counts are retained even when the public formula
+directory uses the reduced name. Formula-mode task YAML and CSV inputs use the same Adapter.
+
+`space_group` (1–230) and `seed` (0–2^32−1) are required. `formula_units` defaults to 1 and `max_count` to 10;
+both must be positive integers. No `topn` override is supported. `max_count` bounds each upstream construction call.
+No `--num-structures` means one construction request; N means N calls, not a promise of N accepted structures.
+Failed searches, wrong composition and symmetry rejections can leave a shorter pool. A nonempty pool uses the existing
+`inputs_exhausted` rule; a completely rejected pool fails with its sample indices and reasons.
+
+The Adapter checks the **exact** identified group at `symprec=0.01 Å` and angle tolerance `5°`, including rejecting a
+higher group. These tolerances and the installed PyXtal version are saved in effective settings. Implementation and
+symmetry/element-table hashes are checked on recovery. Fully frozen candidates are reused without resampling.
+
+To relax a new run, provide a prepared local model and the existing backend options:
+
+```bash
+cryox run --generator pyxtal --generator-config examples/generators/pyxtal.yaml \
+  --formula NaCl --num-structures 1 --backend symmetrix --model "$MODEL_PATH" \
+  --fmax 0.1 --max-iterations 200 --workers 1 --omp-threads 1 --mkl-threads 1 \
+  --run-dir runs/pyxtal-nacl-relax --output-dir outputs/pyxtal-nacl-relax
+```
+
+Pure generation needs no AP; relaxation needs the same AP/backend/model installation as other Candidates generators.
+Use fresh directories for each new run. `DONE` alone does not mean relaxed, converged or reference-matched.
+
+### External model Generators
+
+Prepare the two independent environments as described in [Installation](installation.md#pyxtal-generator-optional).
+Do not run model inference on a login node. All paths below are placeholders to replace with your local assets.
+Each model configuration declares its source checkout, dependency inventory and external Python:
+
+```yaml
+# mattergen.yaml
+model_dir: /path/to/mattergen/checkpoints/mattergen_base
+source_root: /path/to/mattergen
+environment_file: /path/to/mg-environment.json
+seed: 2718
+sampling_batch_size: 2
+runtime:
+  python: /path/to/mattergen-env/bin/python
+  device: cuda
+  omp_threads: 2
+  mkl_threads: 1
+  timeout: 1800
+```
+
+```yaml
+# mattergen-task.yaml
+version: 1
+generator: mattergen
+generator_config: mattergen.yaml
+tasks:
+  - task_id: mg-base
+    generation_mode: unconditional
+    conditions: {}
+```
+
+```bash
+# Run within your formal GPU allocation; N=3 exercises a two-sample batch plus a one-sample remainder.
+cryox run --task-config mattergen-task.yaml --num-structures 3 --workers 1 --omp-threads 2 \
+  --run-dir runs/mg-base --output-dir outputs/mg-base
+cryox status runs/mg-base --json
+cryox resume runs/mg-base
+```
+
+MatterGen base supports empty unconditional conditions. For chemical-system generation, use a separate configuration
+pointing to `checkpoints/chemical_system`, add `diffusion_guidance_factor: 2.0`, and use
+`generation_mode: chemical_system` with `conditions: {elements: [Li, O]}`. Core records an endpoint lacking either
+requested element as INVALID; this condition does not fix Li/O ratios. Fixed-formula MatterGen is not supported.
+Sampling uses the native 1000-step configuration, disables trajectories, and gives a remainder call an independent
+deterministic child seed. No invalid endpoints are replenished automatically.
+The seed records sampling initialization, not a guarantee of identical independent GPU runs. The exercised
+pure-generation and generation-plus-relaxation runs produced differing initial endpoints with the same seed/batch
+size; the cause has not been isolated. Frozen resume was verified to reuse the original candidates without sampling.
+
+For CrystalFlow, the resource YAML uses the same fields, with its own Python, source and inventory; set
+`model_dir: /path/to/crystalflow/ckpt-v1.0.0/CSP-mp-20` and add `ode_steps: 100`.
+Exactly one checkpoint and all three scaler files are required. Then, within a GPU allocation:
+
+```bash
+cryox run --generator crystalflow --generator-config crystalflow.yaml --formula Na4Cl4 \
+  --num-structures 3 --workers 1 --omp-threads 2 --run-dir runs/cf-csp --output-dir outputs/cf-csp
+```
+
+Na4Cl4 is passed as eight atoms, never reduced to a two-atom model input. Formula task YAML uses the same constraint.
+DNG uses a separate YAML selecting `DNG-mp-20`, a task file with `generator: crystalflow`,
+`generation_mode: unconditional`, and empty conditions. Its native MP-20 atom-count prior is preserved.
+No chemical-system/property guidance is offered for CrystalFlow in this integration.
+
+Both Generators hand ordinary CELL files to the existing freeze/Records/AP path. Add the usual `--backend` and
+local `--model` to relax, or replay frozen candidates without resampling. GPU requirements apply to generation
+independently of relaxation's device. Local CUDA requires one worker. Slurm resource configuration remains the
+existing executor configuration. Check [the latest report](../reports/implementation/p4-deep-generators-20261119/report.md)
+for actual native/CLI/AP results and any unverified cases.
+
 ## 2. Generate and relax
 
 Select `--backend` explicitly and omit `--generate-only`. With `MODEL_PATH` pointing to a compatible local checkpoint:
 
 ```bash
 cryox run --generator airss --formula Si \
-  --seed-cell examples/inputs/si.cell --num-structures 1 \
+  --seed-cell examples/01-prepare-inputs/si.cell --num-structures 1 \
   --backend symmetrix --model "$MODEL_PATH" --device cpu \
   --optimizer FIRE --fmax 0.1 --max-iterations 200 \
   --workers 1 --omp-threads 1 --mkl-threads 1 \
@@ -71,11 +182,11 @@ Defaults are FIRE, `fmax=0.1 eV/angstrom`, 200 optimizer steps, and `--pressure 
 Other supported presets, after separately installing their runtimes:
 
 ```bash
-cryox run --formula Si --seed-cell examples/inputs/si.cell --num-structures 1 \
+cryox run --formula Si --seed-cell examples/01-prepare-inputs/si.cell --num-structures 1 \
   --backend ase --model "$MODEL_PATH" \
   --output-dir outputs/si-ase --run-dir runs/si-ase
 
-cryox run --formula Si --seed-cell examples/inputs/si.cell --num-structures 1 \
+cryox run --formula Si --seed-cell examples/01-prepare-inputs/si.cell --num-structures 1 \
   --backend torch_sim --model "$MODEL_PATH" --device cpu \
   --output-dir outputs/si-torchsim --run-dir runs/si-torchsim
 ```
@@ -91,15 +202,8 @@ Neither selecting a CUDA backend nor displaying its name validates CUDA runtime/
 Generation needs a CSV with a `formula` header:
 
 ```bash
-mkdir -p examples
-cat > examples/formulas.csv <<'CSV'
-formula
-Si
-C
-CSV
-
-cryox run --csv examples/formulas.csv --generator airss \
-  --seed-cell examples/inputs/si.cell --generate-only --num-structures 2 \
+cryox run --csv examples/01-prepare-inputs/formulas.csv --generator airss \
+  --seed-cell examples/01-prepare-inputs/si.cell --generate-only --num-structures 2 \
   --workers 2 --omp-threads 1 --mkl-threads 1 \
   --output-dir outputs/batch-generation --run-dir runs/batch-generation
 ```
@@ -130,9 +234,12 @@ See [Installation](installation.md) for path resolution. Unknown keys are reject
 
 Generation count, `--topn`, relaxation settings, and execution settings belong on the CLI, not in Generator YAML.
 Effective configuration and input/resource hashes are frozen when the run is prepared.
-Adapter authors can use the [Generator contract](generator-contract.md); existing AIRSS/TCSP commands are unchanged.
-For independent task IDs and Adapter-declared conditions, use the separate [task-config interface](task-contract.md).
-Generation resources and opt-in external Python use the resource YAML [runtime block](generator-runtime.md).
+Adapter authors can use the [Generator contract](../reports/design/generator-contract.md); existing AIRSS/TCSP commands are unchanged.
+For independent task IDs and Generator conditions, choose a paired model/task YAML in [lesson 01](../examples/01-prepare-inputs/README.md).
+Each version-1 task row specifies a unique `task_id`, a supported `generation_mode` and its `conditions`.
+The task reads `generator_config` relative to its own directory. The model YAML resolves local assets and
+`runtime.python` against its own directory. Use `runtime.device` for sampling and CLI `--device` for relaxation.
+Generation resources and opt-in external Python use the resource YAML [runtime block](../reports/design/generator-runtime.md).
 Changing the external YAML afterward does not change `resume`.
 
 To relax an existing frozen library in a **new** run:
@@ -160,14 +267,14 @@ formula,reference_cif
 Si,references/Si.cif
 ```
 
-For a CSV at `examples/references.csv`, this relative CIF path means `examples/references/Si.cif`.
+For this custom Si example, create `examples/references.csv` and provide its CIF before using the commands below. In that CSV, this relative CIF path means `examples/references/Si.cif`.
 Prepare a real reference structure; CryoXplorer does not create a scientific reference merely from a formula.
 Duplicate normalized formula/reference pairs are rejected.
 
 For an offline standard dataset, after preparing local reference CIFs:
 
 ```bash
-cryox dataset build examples/formulas.csv \
+cryox dataset build examples/01-prepare-inputs/formulas.csv \
   --reference-dir examples/references --output-dir datasets/local
 ```
 
@@ -276,7 +383,7 @@ Do not start two writers for the same formula.
 Preview a new generation run without starting workers:
 
 ```bash
-cryox run --generator airss --formula Si --seed-cell examples/inputs/si.cell \
+cryox run --generator airss --formula Si --seed-cell examples/01-prepare-inputs/si.cell \
   --generate-only --num-structures 1 --dry-run \
   --output-dir outputs/si-preview --run-dir runs/si-preview
 ```

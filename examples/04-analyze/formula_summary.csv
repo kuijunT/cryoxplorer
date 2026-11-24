@@ -1,0 +1,3 @@
+formula,reference_path,stage,candidate_count,evaluated_count,match_count,mismatch_count,error_count,status
+NaCl,../01-prepare-inputs/NaCl.cif,generation,1,1,1,0,0,success
+NaCl,../01-prepare-inputs/NaCl.cif,relax,1,1,1,0,0,success

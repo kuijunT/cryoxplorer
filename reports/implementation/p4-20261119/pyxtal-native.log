@@ -1,0 +1,35 @@
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_native_pyxtal_generation_and_ap_relaxation ________________
+
+tmp_path = PosixPath('/tmp/cryox-p4-native-20261119/test_native_pyxtal_generation_0')
+
+    @pytest.mark.skipif(os.environ.get("CRYOX_RUN_AP_INTEGRATION") != "1", reason="Requires real AP/model opt-in")
+    def test_native_pyxtal_generation_and_ap_relaxation(tmp_path):
+        from cryoxplorer.relaxation.config import DEFAULT_MODEL_PATH
+        assert DEFAULT_MODEL_PATH.is_file(), "Prepare the local relaxation model before native validation"
+        executable = Path(os.environ.get("CRYOX_AP", Path(os.sys.executable).parent / "ap"))
+        assert executable.is_file(), "Prepare AP before native validation"
+        config = write_config(tmp_path)
+        root, output = tmp_path / "run", tmp_path / "structures"
+        assert cli.main(["run", "--generator", "pyxtal", "--generator-config", str(config), "--formula", "NaCl",
+            "--num-structures", "1", "--backend", "symmetrix", "--model", str(DEFAULT_MODEL_PATH),
+            "--fmax", "0.1", "--max-iterations", "200", "--candidate-timeout", "180", "--workers", "1",
+            "--omp-threads", "1", "--mkl-threads", "1", "--ap-executable", str(executable), "--no-progress",
+            "--run-dir", str(root), "--output-dir", str(output)]) == 0
+        rows = records.candidate_records(root / "NaCl")
+        assert len(rows) == 1 and rows[0]["status"] in {"CONVERGED", "NONCONVERGED"}
+        assert rows[0]["atom_count"] == 8
+        assert records.artifact_path(root / "NaCl", rows[0]["input_path"]).is_file()
+>       assert records.artifact_path(root / "NaCl", rows[0]["extxyz_path"]).is_file()
+                                                    ^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'extxyz_path'
+
+tests/integration/test_pyxtal_workflow.py:102: KeyError
+----------------------------- Captured stdout call -----------------------------
+Prepared run: /tmp/cryox-p4-native-20261119/test_native_pyxtal_generation_0/run
+Structures: /tmp/cryox-p4-native-20261119/test_native_pyxtal_generation_0/structures
+NaCl: exit=0; progress=/tmp/cryox-p4-native-20261119/test_native_pyxtal_generation_0/run/NaCl/progress.json
+=========================== short test summary info ============================
+FAILED tests/integration/test_pyxtal_workflow.py::test_native_pyxtal_generation_and_ap_relaxation
+1 failed, 3 passed in 36.13s

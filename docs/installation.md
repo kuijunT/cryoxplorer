@@ -1,5 +1,7 @@
 # Installation
 
+[中文](installation.zh-CN.md) · [Tutorial](README.md)
+
 This guide covers a **source checkout**. Commands assume a shell with basic Linux tools.
 External installation examples are not a tested, fully pinned clean-environment recipe.
 No weights, template collection, or full computational environment are bundled with CryoXplorer.
@@ -40,6 +42,7 @@ The build backend requires setuptools >=68. There is no complete environment loc
 | AIRSS `buildcell` | No | AIRSS generation |
 | AIRSSpy / `ap` | No | AIRSS generation; all Workflow relaxation/replay |
 | TCSP inference Python dependencies | Only with `.[tcsp]` | TCSP generation |
+| PyXtal 1.1.5 | Only with `.[pyxtal]` | CPU symmetry-constrained atomic generation |
 | TCSP database, CIFs, BERTOS weights/tokenizer | No | TCSP generation |
 | Symmetrix or MACE/torch-sim | No | The selected relaxation preset |
 | Relaxation checkpoint | No | Model-based relaxation |
@@ -160,6 +163,51 @@ Pass `--generator-config configs/tcsp.yaml` on each new TCSP run.
 `topn`, candidate counts, threads, and relaxation options are CLI arguments, not Generator YAML fields.
 Pure TCSP generation needs no AIRSS executable, `ap`, or relaxation checkpoint. TCSP generation **with relaxation**
 still requires `ap` and the selected calculator. Start with one retained candidate and one worker.
+
+## PyXtal generator (optional)
+
+Use the existing Core Python environment (Python >=3.12). With that environment active:
+
+```bash
+uv pip install -e '.[pyxtal]'
+python -c 'from pyxtal import pyxtal; print("PyXtal import OK")'
+cryox run --generator pyxtal --generator-config examples/generators/pyxtal.yaml \
+  --formula NaCl --num-structures 3 --run-dir runs/pyxtal-nacl --output-dir outputs/pyxtal-nacl
+```
+
+PyXtal requires no weights, GPU or AIRSS executable for pure generation. Its optional dependencies include symmetry
+tables and structure-processing libraries. Inspect dependency changes before modifying an existing scientific environment.
+The exercised Linux/Python 3.12.9 environment needed six new packages and no existing-package upgrades; this is not a
+claim that every clean environment has been tested. Generation and real AP/Symmetrix relaxation were tested separately.
+See [usage and count semantics](usage.md#pyxtal).
+
+MatterGen and CrystalFlow require separate Python/Torch environments; do not add their incompatible Torch stacks to
+Core. Use the verified setup and checkpoint hashes in the [model Generator report](../reports/implementation/p4-deep-generators-20261119/report.md).
+The first-stage [preparation record](../reports/preparation/p4-20261118/report.md) preserves the complete uv commands,
+including exact CUDA/PyG wheels. Its earlier GPU-blocked status is historical; the newer report records actual generation.
+
+Pinned upstream sources are MatterGen `92423660a8bd70e83679086e88f88596d484dc16` (Python 3.10,
+Torch 2.2.1/cu121) and CrystalFlow `9c25ff0245d787efd87c9d1d797a8968443608cc` (Python 3.11,
+Torch 2.3.1/cu121). Check official project licenses and model terms; weights are not bundled or redistributed here.
+After installing the upstream environments with uv, run from this checkout:
+
+```bash
+# Set MG_PYTHON and CF_PYTHON to the two independent env/bin/python paths.
+uv pip install --python "$MG_PYTHON" --no-deps ./external/generators
+uv pip install --python "$CF_PYTHON" --no-deps ./external/generators
+"$MG_PYTHON" -I -c 'import cryox_mattergen'
+"$CF_PYTHON" -I -c 'import cryox_crystalflow'
+# Choose new inventory filenames; existing inventories are never overwritten.
+"$MG_PYTHON" external/generators/record_environment.py /path/to/mg-environment.json
+"$CF_PYTHON" external/generators/record_environment.py /path/to/cf-environment.json
+```
+
+The small local package installs no third-party dependencies and does not require Core. The inventory is a resource,
+not an environment installer: inference rejects dependency changes. Reinstall this small package if its source changes;
+Core compares installed Adapter source with the declared checkout files. Source checkouts, weights and inventories
+must be readable on compute nodes. Use formally allocated compatible GPUs; no silent CPU inference fallback is enabled.
+Keep Core installed with `uv pip install -e .`: this integration locates the declared external source files in the
+checkout's `external/generators` directory. Standalone non-editable Core wheel deployment is not validated here.
 
 ## 4. Relaxation backends and model files
 
@@ -286,5 +334,4 @@ Return to the [homepage](../README.md) or continue with [Usage](usage.md).
 Existing generators continue using the installed Core environment. P3 can use an **already prepared** external
 Python for a finite-candidate Adapter that declares external support; it never installs packages, creates an
 environment or downloads weights. The target need not contain CryoXplorer. See [runtime configuration and
-Adapter requirements](generator-runtime.md). Current AIRSS/TCSP registrations retain their same-environment CPU
-paths; no generic MatterGen/Flow Matching installation or model integration is supplied.
+Adapter requirements](../reports/design/generator-runtime.md). MatterGen and CrystalFlow use this bridge for GPU sampling. AIRSS, TCSP and PyXtal use Core for generation.

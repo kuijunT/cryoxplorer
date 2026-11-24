@@ -1,0 +1,12 @@
+environment_file: /path/to/inventories/crystalflow-environment.json
+model_dir: /path/to/sources/crystalflow/ckpt-v1.0.0/DNG-mp-20
+ode_steps: 100
+runtime:
+  device: cuda
+  mkl_threads: 1
+  omp_threads: 2
+  python: /path/to/envs/crystalflow/bin/python
+  timeout: 1800
+sampling_batch_size: 2
+seed: 2718
+source_root: /path/to/sources/crystalflow

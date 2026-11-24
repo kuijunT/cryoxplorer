@@ -1,0 +1,151 @@
+{"event": "ap_start", "at": "2026-11-19T03:43:42.966552+00:00", "command": ["/home/taokuijun/.Structure-search/bin/ap", "run", "relax", "--cell", "inputs/*.cell", "--code", "ml", "--keep", "--workdir", "/home/taokuijun/cryoxplorer/reports/implementation/p4-deep-generators-20261119/relax-628587/mg-chemical/run/mg-chemical/.work", "--calculator", "ase:symmetrix:/home/taokuijun/cryoxplorer/data/model/2023-12-03-mace-128-L1_epoch-199.model", "--optimizer", "FIRE", "--fmax", "0.1", "--max-iterations", "200", "--pressure", "0.001"], "cpu_affinity": [4, 5, 6, 7], "environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "KOKKOS_NUM_THREADS": "1", "OMP_PROC_BIND": "spread", "CUDA_VISIBLE_DEVICES": "0", "CRYOX_GENERATOR_DEVICE": null, "SYMMETRIX_BACKEND": "cpu", "SYMMETRIX_JIT_CACHE": "/tmp/cryoxplorer-2053/symmetrix-jit", "AIRSSPY_SYMMETRIX_CACHE": "/home/taokuijun/cryoxplorer/reports/implementation/p4-deep-generators-20261119/relax-628587/mg-chemical/run/.cache/models"}}
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:1836: UserWarning: Generating CASTEP keywords JSON file... hang on.
+    The CASTEP keywords JSON file contains abstractions for CASTEP input
+    parameters (for both .cell and .param input files), including some
+    format checks and descriptions. The latter are extracted from the
+    internal online help facility of a CASTEP binary, thus allowing to
+    easily keep the calculator synchronized with (different versions of)
+    the CASTEP code. Consequently, avoiding licensing issues (CASTEP is
+    distributed commercially by Biovia), we consider it wise not to
+    provide the file in the first place.
+  warnings.warn("""Generating CASTEP keywords JSON file... hang on.
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:505: UserWarning: Could not determine the version of your CASTEP binary 
+This usually means one of the following 
+   * you do not have CASTEP installed 
+   * you have not set the CASTEP_COMMAND to call it 
+   * you have provided a wrong CASTEP_COMMAND. 
+     Make sure it is in your PATH
+
+
+  warnings.warn(str(e))
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/io/castep/__init__.py:466: UserWarning: read_cell: Warning - Was not able to validate CASTEP input. This may be due to a non-existing "castep_keywords.json" file or a non-existing CASTEP installation. Parsing will go on but keywords will not be validated and may cause problems if incorrect during a CASTEP run.
+  warnings.warn(
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+      Step     Time          Energy          fmax
+FIRE:    0 11:45:32      -83.211518        2.285448
+FIRE:    1 11:45:32      -83.218832        2.135978
+FIRE:    2 11:45:32      -83.239647        1.134271
+FIRE:    3 11:45:32      -83.247447        0.436379
+FIRE:    4 11:45:32      -83.247913        0.380628
+FIRE:    5 11:45:32      -83.248699        0.290135
+FIRE:    6 11:45:32      -83.249589        0.216837
+FIRE:    7 11:45:32      -83.250408        0.211204
+FIRE:    8 11:45:32      -83.251129        0.204131
+FIRE:    9 11:45:32      -83.251876        0.238094
+FIRE:   10 11:45:32      -83.252804        0.276714
+FIRE:   11 11:45:32      -83.254115        0.252895
+FIRE:   12 11:45:33      -83.255786        0.160706
+FIRE:   13 11:45:33      -83.257593        0.143729
+FIRE:   14 11:45:33      -83.259339        0.148036
+FIRE:   15 11:45:33      -83.261217        0.216925
+FIRE:   16 11:45:33      -83.263475        0.142518
+FIRE:   17 11:45:33      -83.265681        0.088311
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:1836: UserWarning: Generating CASTEP keywords JSON file... hang on.
+    The CASTEP keywords JSON file contains abstractions for CASTEP input
+    parameters (for both .cell and .param input files), including some
+    format checks and descriptions. The latter are extracted from the
+    internal online help facility of a CASTEP binary, thus allowing to
+    easily keep the calculator synchronized with (different versions of)
+    the CASTEP code. Consequently, avoiding licensing issues (CASTEP is
+    distributed commercially by Biovia), we consider it wise not to
+    provide the file in the first place.
+  warnings.warn("""Generating CASTEP keywords JSON file... hang on.
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:505: UserWarning: Could not determine the version of your CASTEP binary 
+This usually means one of the following 
+   * you do not have CASTEP installed 
+   * you have not set the CASTEP_COMMAND to call it 
+   * you have provided a wrong CASTEP_COMMAND. 
+     Make sure it is in your PATH
+
+
+  warnings.warn(str(e))
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/io/castep/__init__.py:466: UserWarning: read_cell: Warning - Was not able to validate CASTEP input. This may be due to a non-existing "castep_keywords.json" file or a non-existing CASTEP installation. Parsing will go on but keywords will not be validated and may cause problems if incorrect during a CASTEP run.
+  warnings.warn(
+      Step     Time          Energy          fmax
+FIRE:    0 11:45:34      -54.888842        6.120261
+FIRE:    1 11:45:34      -55.174317        3.206832
+FIRE:    2 11:45:34      -55.197514        1.881949
+FIRE:    3 11:45:34      -55.210991        0.784971
+FIRE:    4 11:45:34      -55.209069        1.319051
+FIRE:    5 11:45:34      -55.212117        1.152269
+FIRE:    6 11:45:34      -55.217064        0.978370
+FIRE:    7 11:45:34      -55.222096        0.739759
+FIRE:    8 11:45:34      -55.225579        0.465557
+FIRE:    9 11:45:34      -55.226992        0.722524
+FIRE:   10 11:45:34      -55.227293        1.076632
+FIRE:   11 11:45:34      -55.227506        1.052870
+FIRE:   12 11:45:34      -55.227913        1.006066
+FIRE:   13 11:45:34      -55.228482        0.937672
+FIRE:   14 11:45:34      -55.229165        0.849864
+FIRE:   15 11:45:35      -55.229912        0.745535
+FIRE:   16 11:45:35      -55.230670        0.628328
+FIRE:   17 11:45:35      -55.231396        0.502707
+FIRE:   18 11:45:35      -55.232123        0.360422
+FIRE:   19 11:45:35      -55.232821        0.294649
+FIRE:   20 11:45:35      -55.233485        0.340137
+FIRE:   21 11:45:35      -55.234166        0.372704
+FIRE:   22 11:45:35      -55.234958        0.384279
+FIRE:   23 11:45:35      -55.235961        0.367105
+FIRE:   24 11:45:35      -55.237200        0.314394
+FIRE:   25 11:45:35      -55.238548        0.222083
+FIRE:   26 11:45:35      -55.239702        0.127611
+FIRE:   27 11:45:35      -55.240396        0.212169
+FIRE:   28 11:45:35      -55.240796        0.272278
+FIRE:   29 11:45:35      -55.241240        0.190719
+FIRE:   30 11:45:35      -55.241645        0.141521
+FIRE:   31 11:45:35      -55.241672        0.298235
+FIRE:   32 11:45:35      -55.241738        0.281762
+FIRE:   33 11:45:35      -55.241859        0.250407
+FIRE:   34 11:45:35      -55.242020        0.207432
+FIRE:   35 11:45:35      -55.242205        0.157764
+FIRE:   36 11:45:35      -55.242405        0.124391
+FIRE:   37 11:45:35      -55.242620        0.134913
+FIRE:   38 11:45:35      -55.242857        0.138228
+FIRE:   39 11:45:35      -55.243151        0.131960
+FIRE:   40 11:45:35      -55.243511        0.113581
+FIRE:   41 11:45:35      -55.243929        0.088656
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:1836: UserWarning: Generating CASTEP keywords JSON file... hang on.
+    The CASTEP keywords JSON file contains abstractions for CASTEP input
+    parameters (for both .cell and .param input files), including some
+    format checks and descriptions. The latter are extracted from the
+    internal online help facility of a CASTEP binary, thus allowing to
+    easily keep the calculator synchronized with (different versions of)
+    the CASTEP code. Consequently, avoiding licensing issues (CASTEP is
+    distributed commercially by Biovia), we consider it wise not to
+    provide the file in the first place.
+  warnings.warn("""Generating CASTEP keywords JSON file... hang on.
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:505: UserWarning: Could not determine the version of your CASTEP binary 
+This usually means one of the following 
+   * you do not have CASTEP installed 
+   * you have not set the CASTEP_COMMAND to call it 
+   * you have provided a wrong CASTEP_COMMAND. 
+     Make sure it is in your PATH
+
+
+  warnings.warn(str(e))
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/io/castep/__init__.py:466: UserWarning: read_cell: Warning - Was not able to validate CASTEP input. This may be due to a non-existing "castep_keywords.json" file or a non-existing CASTEP installation. Parsing will go on but keywords will not be validated and may cause problems if incorrect during a CASTEP run.
+  warnings.warn(
+      Step     Time          Energy          fmax
+FIRE:    0 11:45:37      -29.000321        3.452458
+FIRE:    1 11:45:37      -29.253590        1.729453
+FIRE:    2 11:45:37      -29.028039        5.291806
+FIRE:    3 11:45:37      -29.191633        3.535182
+FIRE:    4 11:45:37      -29.298439        0.168043
+FIRE:    5 11:45:37      -29.234856        2.143434
+FIRE:    6 11:45:37      -29.242134        2.043936
+FIRE:    7 11:45:37      -29.255357        1.834975
+FIRE:    8 11:45:37      -29.271817        1.499025
+FIRE:    9 11:45:37      -29.287523        1.018190
+FIRE:   10 11:45:37      -29.297716        0.388296
+FIRE:   11 11:45:37      -29.298282        0.355343
+FIRE:   12 11:45:37      -29.298334        0.347617
+FIRE:   13 11:45:37      -29.298432        0.332355
+FIRE:   14 11:45:37      -29.298570        0.309930
+FIRE:   15 11:45:37      -29.298735        0.280895
+FIRE:   16 11:45:37      -29.298913        0.245966
+FIRE:   17 11:45:37      -29.299091        0.206000
+FIRE:   18 11:45:37      -29.299254        0.161984
+FIRE:   19 11:45:37      -29.299403        0.109991
+FIRE:   20 11:45:37      -29.299514        0.075437
+{"event": "ap_end", "returncode": 0, "reason": "", "interrupted": false, "elapsed_seconds": 120.3836, "peak_rss_mb": 1694.64453125, "cpu_seconds": 110.186086, "finished_at": "2026-11-19T03:45:43.349715+00:00", "log_offset": 985}

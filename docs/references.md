@@ -15,8 +15,8 @@ validation, error reporting, CLI task management, local/Slurm execution, immutab
 Its structure-level substitution fix and other adapter changes do not transfer ownership of the original method.
 A CryoXplorer run is not automatically a reproduction of every stage or benchmark reported by an upstream paper.
 
-Currently registered generators are AIRSS and TCSP. MatterGen and CrystalFlow are not integrated and are not
-listed as used methods. An AIRSS `--seed-cell` is a random-generation constraint file; it is distinct from a TCSP
+Registered generators are AIRSS, TCSP, PyXtal, MatterGen and CrystalFlow. The model Generators use third-party
+pretrained sampling algorithms, not CryoXplorer-original models. An AIRSS `--seed-cell` is distinct from a TCSP
 reference-crystal template used for element substitution. Neither is a separate formula-list input mode.
 
 ## TCSP 2.0: template-based crystal structure prediction
@@ -112,6 +112,39 @@ Cite this alongside TCSP 2.0 when using the BERTOS-based generation path.
 See the [official citation guidance](https://airss-docs.github.io/#licence-and-citation) for the original 2006
 publication and other relevant AIRSS papers. Using a machine-learning relaxation backend does not make a
 CryoXplorer calculation a DFT calculation merely because the generator is called AIRSS.
+
+## PyXtal: symmetry-constrained atomic structure generation
+
+- **Original software:** [MaterSim/PyXtal](https://github.com/MaterSim/PyXtal), MIT; the optional integration uses 1.1.5.
+- **Primary citation:** Scott Fredericks, Kevin Parrish, David Sayre and Qiang Zhu.
+  “PyXtal: A Python library for crystal structure generation and symmetry analysis.”
+  *Computer Physics Communications* **261**, 107810 (2021).
+  [DOI: 10.1016/j.cpc.2020.107810](https://doi.org/10.1016/j.cpc.2020.107810).
+- **Use:** calls the original atomic `from_random` API with fixed composition and space group; CryoXplorer supplies
+  bounded sampling, explicit formula-unit counts, output verification and its existing workflow integration.
+  The generation algorithm and symmetry tables belong to PyXtal's authors, not CryoXplorer.
+  This integration does not invoke PyXtal's molecular, training, optimization or other optional scientific workflows.
+
+## MatterGen: diffusion-based crystal generation
+
+- **Source/team:** [Microsoft MatterGen](https://github.com/microsoft/mattergen), Microsoft Research and collaborators;
+  integration pins `92423660a8bd70e83679086e88f88596d484dc16`, MIT source/model release.
+- **Citation:** Zeni, Pinsler, Zügner et al., “A generative model for inorganic materials design.”
+  *Nature* **639**, 624–632 (2025). [DOI: 10.1038/s41586-025-08628-5](https://doi.org/10.1038/s41586-025-08628-5).
+- **Use/ownership:** native pretrained diffusion sampling produces unrelaxed structures; CryoXplorer supplies local
+  asset checks, external Python handoff, output verification and workflow integration. Training, fine-tuning,
+  upstream relaxation and evaluation are not invoked. Chemical-system conditioning does not fix stoichiometry.
+
+## CrystalFlow: flow-based crystal generation
+
+- **Source/team:** [ixsluo/CrystalFlow](https://github.com/ixsluo/CrystalFlow), the CrystalFlow authors/contributors;
+  source pins `9c25ff0245d787efd87c9d1d797a8968443608cc`, weights from v1.0.0-alpha.1.
+- **Citation:** Luo, Wang, Wang et al., “CrystalFlow: a flow-based generative model for crystalline materials.”
+  *Nature Communications* **16**, 9267 (2025).
+  [DOI: 10.1038/s41467-025-64364-4](https://doi.org/10.1038/s41467-025-64364-4).
+- **Use/ownership:** calls the original CSP/DNG sampling functions, preserving fixed-cell counts or the DNG atom-count
+  prior. CryoXplorer provides integration and CELL conversion; it does not claim the flow algorithm or pretrained models.
+  Source is MIT; separate checkpoint redistribution terms remain unresolved, so no weights are bundled here.
 
 ## pymatgen: structure representation and matching
 

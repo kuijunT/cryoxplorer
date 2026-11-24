@@ -1,0 +1,40 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_external_only_requirements[True-external Python] _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f045e958a70>
+task = True, reason = 'external Python'
+
+    @pytest.mark.parametrize("task,reason", [(True, "external Python"), (False, "formula")])
+    def test_external_only_requirements(monkeypatch, task, reason):
+        monkeypatch.setitem(registry.GENERATORS, "deep-probe", SimpleNamespace(
+            requires_external_python=True, modes=("unconditional",), devices=("cpu",)))
+        spec = {"mode": "generate", "generator": "deep-probe", "generator_config": {}, "generation_kind": "candidates"}
+        if task:
+            spec["tasks"] = {"x": {}}
+>       with pytest.raises(ValueError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_deep_generators.py:16: Failed
+________________ test_external_only_requirements[False-formula] ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f045e959550>
+task = False, reason = 'formula'
+
+    @pytest.mark.parametrize("task,reason", [(True, "external Python"), (False, "formula")])
+    def test_external_only_requirements(monkeypatch, task, reason):
+        monkeypatch.setitem(registry.GENERATORS, "deep-probe", SimpleNamespace(
+            requires_external_python=True, modes=("unconditional",), devices=("cpu",)))
+        spec = {"mode": "generate", "generator": "deep-probe", "generator_config": {}, "generation_kind": "candidates"}
+        if task:
+            spec["tasks"] = {"x": {}}
+>       with pytest.raises(ValueError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_deep_generators.py:16: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_deep_generators.py::test_external_only_requirements[True-external Python]
+FAILED tests/unit/test_deep_generators.py::test_external_only_requirements[False-formula]
+2 failed in 0.07s

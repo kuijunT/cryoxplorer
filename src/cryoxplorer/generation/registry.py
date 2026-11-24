@@ -12,6 +12,7 @@ class GeneratorSpec:
     modes: tuple[str, ...] = ("formula",)
     external_adapter: str | None = None
     devices: tuple[str, ...] = ("cpu",)
+    requires_external_python: bool = False
 
     def __post_init__(self):
         if not self.devices or set(self.devices) - {"cpu", "cuda"}:
@@ -26,6 +27,11 @@ class GeneratorSpec:
 GENERATORS = {
     "airss": GeneratorSpec("seed", "cryoxplorer.generation.airss"),
     "tcsp": GeneratorSpec("candidates", "cryoxplorer.generation.tcsp.preparation"),
+    "pyxtal": GeneratorSpec("candidates", "cryoxplorer.generation.pyxtal"),
+    "mattergen": GeneratorSpec("candidates", "cryoxplorer.generation.mattergen",
+        ("unconditional", "chemical_system"), "cryox_mattergen", ("cuda",), True),
+    "crystalflow": GeneratorSpec("candidates", "cryoxplorer.generation.crystalflow",
+        ("formula", "unconditional"), "cryox_crystalflow", ("cuda",), True),
 }
 
 

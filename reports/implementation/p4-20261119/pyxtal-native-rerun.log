@@ -1,0 +1,118 @@
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_native_pyxtal_generation_and_ap_relaxation ________________
+
+tmp_path = PosixPath('/tmp/cryox-p4-native-rerun-20261119/test_native_pyxtal_generation_0')
+
+    @pytest.mark.skipif(os.environ.get("CRYOX_RUN_AP_INTEGRATION") != "1", reason="Requires real AP/model opt-in")
+    def test_native_pyxtal_generation_and_ap_relaxation(tmp_path):
+        from cryoxplorer.relaxation.config import DEFAULT_MODEL_PATH
+        assert DEFAULT_MODEL_PATH.is_file(), "Prepare the local relaxation model before native validation"
+        executable = Path(os.environ.get("CRYOX_AP", Path(os.sys.executable).parent / "ap"))
+        assert executable.is_file(), "Prepare AP before native validation"
+        config = write_config(tmp_path)
+        root, output = tmp_path / "run", tmp_path / "structures"
+        assert cli.main(["run", "--generator", "pyxtal", "--generator-config", str(config), "--formula", "NaCl",
+            "--num-structures", "1", "--backend", "symmetrix", "--model", str(DEFAULT_MODEL_PATH),
+            "--fmax", "0.1", "--max-iterations", "200", "--candidate-timeout", "180", "--workers", "1",
+            "--omp-threads", "1", "--mkl-threads", "1", "--ap-executable", str(executable), "--no-progress",
+            "--run-dir", str(root), "--output-dir", str(output)]) == 0
+        rows = records.candidate_records(root / "NaCl")
+        assert len(rows) == 1 and rows[0]["status"] in {"CONVERGED", "NONCONVERGED"}
+        assert rows[0]["atom_count"] == 8
+        assert records.artifact_path(root / "NaCl", rows[0]["input_path"]).is_file()
+        result = records.artifact_path(root / "NaCl", rows[0]["result_path"])
+        assert result.is_file() and records.digest(result) == rows[0]["result_sha256"]
+        from ase.io import read
+        from collections import Counter
+>       assert Counter(read(result).get_chemical_symbols()) == {"Na": 4, "Cl": 4}
+                       ^^^^^^^^^^^^
+
+tests/integration/test_pyxtal_workflow.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../.Structure-search/lib/python3.12/site-packages/ase/io/formats.py:794: in read
+    return next(_iread(filename, slice(index, None), format, io,
+../.Structure-search/lib/python3.12/site-packages/ase/parallel.py:292: in new_generator
+    for result in generator(*args, **kwargs):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../.Structure-search/lib/python3.12/site-packages/ase/io/formats.py:860: in _iread
+    for dct in io.read(fd, *args, **kwargs):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../.Structure-search/lib/python3.12/site-packages/ase/io/formats.py:616: in wrap_read_function
+    yield read(filename, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+../.Structure-search/lib/python3.12/site-packages/ase/io/res.py:289: in read_res
+    res = Res.from_file(fn)
+          ^^^^^^^^^^^^^^^^^
+../.Structure-search/lib/python3.12/site-packages/ase/io/res.py:96: in from_file
+    return Res.from_string(fd.read())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../.Structure-search/lib/python3.12/site-packages/ase/io/res.py:185: in from_string
+    cell=cellpar_to_cell(list(abc) + list(ang)),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cellpar = [], ab_normal = (0, 0, 1), a_direction = (1, 0, 0)
+
+    def cellpar_to_cell(cellpar, ab_normal=(0, 0, 1), a_direction=None):
+        """Return a 3x3 cell matrix from cellpar=[a,b,c,alpha,beta,gamma].
+    
+        Angles must be in degrees.
+    
+        The returned cell is orientated such that a and b
+        are normal to `ab_normal` and a is parallel to the projection of
+        `a_direction` in the a-b plane.
+    
+        Default `a_direction` is (1,0,0), unless this is parallel to
+        `ab_normal`, in which case default `a_direction` is (0,0,1).
+    
+        The returned cell has the vectors va, vb and vc along the rows. The
+        cell will be oriented such that va and vb are normal to `ab_normal`
+        and va will be along the projection of `a_direction` onto the a-b
+        plane.
+    
+        Example:
+    
+        >>> from ase.geometry.cell import cellpar_to_cell
+    
+        >>> cell = cellpar_to_cell([1, 2, 4, 10, 20, 30], (0, 1, 1), (1, 2, 3))
+        >>> np.round(cell, 3)
+        array([[ 0.816, -0.408,  0.408],
+               [ 1.992, -0.13 ,  0.13 ],
+               [ 3.859, -0.745,  0.745]])
+    
+        """
+        if a_direction is None:
+            if np.linalg.norm(np.cross(ab_normal, (1, 0, 0))) < 1e-5:
+                a_direction = (0, 0, 1)
+            else:
+                a_direction = (1, 0, 0)
+    
+        # Define rotated X,Y,Z-system, with Z along ab_normal and X along
+        # the projection of a_direction onto the normal plane of Z.
+        ad = np.array(a_direction)
+        Z = unit_vector(ab_normal)
+        X = unit_vector(ad - dot(ad, Z) * Z)
+        Y = np.cross(Z, X)
+    
+        # Express va, vb and vc in the X,Y,Z-system
+        alpha, beta, gamma = 90., 90., 90.
+        if isinstance(cellpar, (int, float)):
+            a = b = c = cellpar
+        elif len(cellpar) == 1:
+            a = b = c = cellpar[0]
+        elif len(cellpar) == 3:
+            a, b, c = cellpar
+        else:
+>           a, b, c, alpha, beta, gamma = cellpar
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: not enough values to unpack (expected 6, got 0)
+
+../.Structure-search/lib/python3.12/site-packages/ase/geometry/cell.py:102: ValueError
+----------------------------- Captured stdout call -----------------------------
+Prepared run: /tmp/cryox-p4-native-rerun-20261119/test_native_pyxtal_generation_0/run
+Structures: /tmp/cryox-p4-native-rerun-20261119/test_native_pyxtal_generation_0/structures
+NaCl: exit=0; progress=/tmp/cryox-p4-native-rerun-20261119/test_native_pyxtal_generation_0/run/NaCl/progress.json
+=========================== short test summary info ============================
+FAILED tests/integration/test_pyxtal_workflow.py::test_native_pyxtal_generation_and_ap_relaxation
+1 failed, 3 passed in 28.53s

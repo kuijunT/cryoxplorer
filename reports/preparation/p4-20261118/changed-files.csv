@@ -1,0 +1,9 @@
+path,added_lines,removed_lines,bytes
+reports/preparation/p4-20261118/verify_assets.py,80,0,3937
+reports/preparation/p4-20261118/verify_generation.py,133,0,7247
+reports/preparation/p4-20261118/probe_environment.py,31,0,1380
+reports/preparation/p4-20261118/check_model_load.py,64,0,3209
+reports/preparation/p4-20261118/gpu-tests.sbatch,29,0,1434
+reports/preparation/p4-20261118/crystalflow-constraints.txt,6,0,99
+reports/preparation/p4-20261118/commands.md,144,0,10003
+reports/preparation/p4-20261118/report.md,166,0,11624

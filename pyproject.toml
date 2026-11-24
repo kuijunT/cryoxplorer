@@ -12,6 +12,7 @@ dependencies = ["ase", "mp-api", "pandas", "pymatgen", "rich", "PyYAML>=6.0"]
 
 [project.optional-dependencies]
 test = ["pytest"]
+pyxtal = ["pyxtal==1.1.5"]
 tcsp = [
     "torch>=2.6", "transformers==5.22.1", "tokenizers==0.23.1", "safetensors==0.8.0",
     "huggingface-hub==1.31.0", "click==8.4.2",

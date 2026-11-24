@@ -1,0 +1,7 @@
+Using Python 3.11.13 environment at: /home/taokuijun/packages/.crystalflow
+Resolved 1 package in 2ms
+   Building cryoxplorer-generators @ file:///home/taokuijun/cryoxplorer/external/generators
+      Built cryoxplorer-generators @ file:///home/taokuijun/cryoxplorer/external/generators
+Prepared 1 package in 1.22s
+Installed 1 package in 12ms
+ + cryoxplorer-generators==0.1.0 (from file:///home/taokuijun/cryoxplorer/external/generators)

@@ -1,0 +1,82 @@
+{
+  "mg-chemical": {
+    "states": {
+      "CONVERGED": 3
+    },
+    "energies_ev": [
+      -29.299514,
+      -55.243929,
+      -83.265681
+    ],
+    "repeat_comparison": [
+      {
+        "same_species_order": false,
+        "periodic_fractional_delta": 0.476894736289978,
+        "lattice_delta": 2.482045888900757,
+        "composition": {
+          "Li": 6,
+          "O": 2
+        }
+      },
+      {
+        "same_species_order": false,
+        "periodic_fractional_delta": 0.4700566977262496,
+        "lattice_delta": 1.699740983601903,
+        "composition": {
+          "Li": 6,
+          "O": 6
+        }
+      },
+      {
+        "same_species_order": false,
+        "periodic_fractional_delta": 0.49626222252845764,
+        "lattice_delta": 5.2243891954422,
+        "composition": {
+          "Li": 12,
+          "O": 6
+        }
+      }
+    ],
+    "generation_log_unchanged_on_resume": true
+  },
+  "cf-csp": {
+    "states": {
+      "CONVERGED": 3
+    },
+    "energies_ev": [
+      -26.709881,
+      -26.70031,
+      -26.710868
+    ],
+    "repeat_comparison": [
+      {
+        "same_species_order": true,
+        "periodic_fractional_delta": 0.013402640819549339,
+        "lattice_delta": 0.006333041331368694,
+        "composition": {
+          "Cl": 4,
+          "Na": 4
+        }
+      },
+      {
+        "same_species_order": true,
+        "periodic_fractional_delta": 0.00927305221557606,
+        "lattice_delta": 0.005214691162109375,
+        "composition": {
+          "Cl": 4,
+          "Na": 4
+        }
+      },
+      {
+        "same_species_order": true,
+        "periodic_fractional_delta": 0.0238222777843477,
+        "lattice_delta": 0.010800361633300781,
+        "composition": {
+          "Cl": 4,
+          "Na": 4
+        }
+      }
+    ],
+    "generation_log_unchanged_on_resume": true
+  }
+}

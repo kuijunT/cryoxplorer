@@ -1,0 +1,63 @@
+{
+  "mode": "cf-dng",
+  "job_id": "628579",
+  "python": "3.11.13 (main, Jul 23 2025, 00:34:47) [Clang 20.1.4 ]",
+  "torch": "2.3.1+cu121",
+  "cuda": "12.1",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "seed": 2718,
+  "requested": 2,
+  "model": "/home/taokuijun/packages/crystalflow/ckpt-v1.0.0/DNG-mp-20",
+  "nvidia_smi": "Thu Nov 19 11:31:26 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 610.43.02              KMD Version: 610.43.02     CUDA UMD Version: 13.3     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA GeForce RTX 4090        Off |   00000000:46:00.0 Off |                  Off |\n| 30%   41C    P5             48W /  450W |       4MiB /  49140MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "structures": [
+    {
+      "file": "/home/taokuijun/cryoxplorer/reports/implementation/p4-20261119/gpu-628579/cf-dng/structure-00.cif",
+      "formula": "Cs2 Ni3 Se3",
+      "composition": {
+        "Cs": 2.0,
+        "Ni": 3.0,
+        "Se": 3.0
+      },
+      "num_atoms": 8,
+      "volume": 195.0474554530077,
+      "lengths": [
+        4.396449089050293,
+        4.335251331329346,
+        11.750913619995117
+      ],
+      "angles": [
+        92.35897827148438,
+        88.44566345214844,
+        119.35087585449217
+      ],
+      "minimum_distance": 2.17491099860592
+    },
+    {
+      "file": "/home/taokuijun/cryoxplorer/reports/implementation/p4-20261119/gpu-628579/cf-dng/structure-01.cif",
+      "formula": "Li2 Ti1 V2 Cu1 O8",
+      "composition": {
+        "V": 2.0,
+        "Cu": 1.0,
+        "O": 8.0,
+        "Li": 2.0,
+        "Ti": 1.0
+      },
+      "num_atoms": 14,
+      "volume": 139.86786185178056,
+      "lengths": [
+        5.766221046447754,
+        5.678267002105713,
+        5.935597896575928
+      ],
+      "angles": [
+        118.12001037597658,
+        121.1063766479492,
+        89.15011596679688
+      ],
+      "minimum_distance": 1.4180389974409033
+    }
+  ],
+  "actual": 2,
+  "seconds": 30.939730084966868,
+  "peak_cuda_bytes": 311599104
+}

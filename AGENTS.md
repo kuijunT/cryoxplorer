@@ -1,64 +1,75 @@
-# Repository Instructions
+## Code Quality and Review
 
-## Scope and Completion
+### 1. Development Environment
 
-- Keep project changes inside `/home/taokuijun/cryoxplorer/` unless the user explicitly names another target.
-- Preserve unrelated work in the existing worktree.
-- For an implementation request, continue through the requested change, affected validation, and required documentation updates before handing off.
-- Ask only when a missing choice would materially change the result or an irreversible action needs authorization.
+- Run code quality and review tools from the active project-specific Python environment.
+- Do not use global Python environments or unrelated project environments.
+- Prefer tools and versions already declared in the project's dependency configuration.
+- Do not install additional tools or modify tool configurations without following the Open-Source Reuse and Dependency Management approval process.
+- If a recommended tool is unavailable, report it rather than silently skipping the requirement or installing it.
 
-## Code Style
+### 2. Static Analysis and Code Quality
 
-- Follow the surrounding style and keep lines within 120 characters where practical.
-- Keep short calls and collections on one line when readable; avoid unnecessary wrapping.
-- Prefer direct code over extra abstractions. Small, cohesive functions do not need splitting.
-- Do not reformat unrelated code.
+Use the following tools when they are installed and configured in the project:
 
-## Project Documentation
+- **Ruff**: Check Python code style, common programming errors, and formatting.
+- **Pyright**: Check type correctness, function interfaces, and potential type-related defects.
+- **Bandit**: Identify potential security issues in Python code.
+- **SonarQube**: Perform broader code quality analysis, including code complexity, duplication, and potential defects.
 
-Read and update only the documentation relevant to the task:
+Use the project's existing configuration and scope checks to the affected files or modules whenever practical. Do not introduce unnecessary configuration changes or reformat unrelated code.
 
-- `docs/architecture-evolution.md` for architecture, module boundaries, data flow, workflow, and major design decisions.
-- `docs/troubleshooting-fixes.md` for reproducible runtime, configuration, or environment problems. Record the symptom, evidence, root cause, fix, verification, and remaining risk.
-- `docs/module-change-history.md` for API, schema, CLI, default behavior, output format, or module responsibility changes. Record the date or task ID, affected files, change summary, and compatibility impact.
+### 3. Dependency Security
 
-Do not document formatting-only edits, comments, or temporary debugging. Keep durable records concise.
+- Use **pip-audit** to check known vulnerabilities in Python dependencies when dependency declarations or lock files change, or when explicitly requested.
+- Review newly introduced dependencies for maintenance status, known vulnerabilities, compatibility, and dependency overhead.
+- Do not automatically upgrade or replace existing dependencies to resolve unrelated security warnings.
 
-## Verification
+### 4. Automated Testing and Coverage
 
-- Run the smallest meaningful checks for the affected behavior.
-- Local unit tests use disposable fixtures and have no production access. Run affected tests, fix failures caused by the requested change, and rerun them without asking for approval at each step.
-- Broaden testing only when failures, cross-module impact, or unresolved uncertainty justify it.
-- Report changed files, validation performed, documentation updates, and any remaining risk.
+- Use **pytest** for automated testing and **pytest-cov** for test coverage analysis.
+- Add or update tests for new functionality, bug fixes, and behavior changes.
+- Prioritize tests covering the modified functionality and its directly affected interfaces.
+- Use integration or regression tests when changes affect shared modules, public APIs, workflows, or multiple backends.
+- Use mutation testing tools such as **mutmut** only when evaluating the effectiveness of existing tests is necessary.
+- Do not treat a high coverage percentage as proof of correctness.
 
-## Architecture and Extension Guidelines (Unified Workflow)
+### 5. Review Before Completion
 
-- The main execution flow is `CLI -> local/Slurm executor -> shared formula worker -> workflow -> AP -> records`.
-- `workflow.py` handles only the formula loop, stopping conditions, and workspace recovery. Do not introduce a generic DAG or a separate stage state machine.
-- `ap.py` manages bounded AP subprocesses, logging, and exit/divergence monitoring. Do not reimplement AIRSS, optimizers, or calculators.
-- `records.py` handles candidate validation, atomic commits, and progress reconstruction. Result JSON files are the authoritative commit records; progress files are caches.
-- The generation registry selects only algorithm-specific preparation logic. Import new algorithms lazily, and do not add algorithm-specific branches to CLI or Slurm execution.
-- Relaxation configuration centralizes presets, parameter validation, and thread environment settings. Do not place Slurm logic, publication logic, or execution loops inside presets.
-- Each formula must have only one writer at a time. A task succeeds only when its configured stopping conditions are satisfied; an AP exit code of 0 does not imply convergence.
-- Search, frozen-candidate replay, and fixed-count generation must share the same worker and execution loop. Do not recreate the old plan/shard/chunk publication system.
-- Local/Slurm execution parameters must not change a candidate's scientific identity. Preserve model/template/input hashes and effective parameters in the records.
-- Preserve logical CPU slot allocation, process cleanup, complete result validation, model immutability checks, and SIGTERM recovery tests.
-- Preserve all historical structures and records unchanged. New schema-3 runs use input_path/input_sha256 only; do not create public generation-orig directories or resume old runs.
-- Preserve the structure output layout `formula/{generation,relax/backend/run_id}` and original AIRSS filenames. Use `attempt` only as an internal counter.
-- `--output-dir` specifies the structure root directory, while `--run-dir` specifies the control directory (default: `TASK_ROOT/runs/RUN_ID`, alongside `TASK_ROOT/outputs/RUN_ID`). Do not mix candidate outputs with workflow state files again.
-- Persist publication intent before publishing structures, and commit the terminal result JSON last. Never overwrite an existing structure without an intent belonging to the current run, except when using the frozen replay library.
-- Evaluation must read only committed results from an explicitly specified run. It must not execute generation or relaxation, or select runs based on directory modification times.
-- Keep dataset management and reference structure management available offline. Normal formula searches must not require online reference queries.
-- Version 0.2 explicitly migrates away from the legacy generation/relaxation APIs and Slurm plan schemas 2/3/4. Convert historical data only through a one-time importer; do not add compatibility dispatch to the main execution path.
-- Never delete or overwrite production experimental data. Integration validation requires temporary directories and explicit opt-in; unit tests must use fake executables.
-- The current scope excludes new DFT, model training, and iterative generation interfaces.
+Before completing an implementation task:
 
-## Open-Source Reuse and Dependency Management
+- Inspect the complete Git diff, including staged and unstaged changes.
+- Check for logical errors, edge cases, incorrect assumptions, and unintended side effects.
+- Check public API compatibility, cross-module dependencies, and backend-specific behavior.
+- Check file handling, path handling, data integrity, resource cleanup, and error handling where relevant.
+- Check whether the tests adequately cover the changed behavior.
+- Do not modify unrelated user changes or hide existing failures.
 
-- Before implementing new functionality, check the existing project code, installed dependencies, and GitHub for mature open-source solutions to avoid reinventing the wheel.
-- Prefer actively maintained open-source libraries with stable APIs and compatible licenses over custom implementations of common functionality.
-- Before introducing a dependency, evaluate its suitability, maintenance status, compatibility, and dependency overhead. Avoid heavyweight dependencies for trivial functionality.
-- If a new dependency must be downloaded or installed, first explain the recommended library, its GitHub repository, intended purpose, and target environment. Obtain user approval before proceeding with installation.
-- After approval, install the dependency directly into the specified environment. Never modify global or unrelated environments without explicit authorization.
-- Prefer the project's existing package manager for dependency installation, and update the relevant dependency declarations or lock files.
-- Use official library APIs directly whenever practical. Avoid unnecessary wrappers, redundant abstractions, or copying large amounts of third-party source code.
+For changes involving shared interfaces or core workflows, review all affected execution paths and backends rather than testing only the modified file.
+
+### 6. Validation Strategy
+
+Select checks according to the scope and risk of the change:
+
+- **Small changes**: Run Ruff and relevant unit tests.
+- **Module-level changes**: Run Ruff, Pyright where applicable, relevant tests, and Bandit where security is relevant.
+- **Core workflow or architecture changes**: Run applicable static analysis, integration tests, and cross-backend regression tests.
+- **Dependency changes**: Run dependency security checks and relevant installation/import tests.
+- **Explicit security or comprehensive review requests**: Run all applicable configured security and quality checks.
+
+Do not run expensive or unrelated checks without a reason. Broaden validation when failures, cross-module impact, or unresolved uncertainty justify it.
+
+### 7. Review Report
+
+Include the following information in the final implementation report:
+
+1. **Review scope**: Files, modules, and interfaces examined.
+2. **Tools and commands**: Actual tools and commands executed.
+3. **Static analysis results**: Issues found and their severity.
+4. **Test results**: Passed, failed, and skipped tests, including coverage when measured.
+5. **Code review findings**: Identified defects, potential risks, and unresolved concerns.
+6. **Limitations**: Checks not performed and the reasons.
+
+Clearly distinguish between checks that passed, checks that failed, checks that were skipped, and checks that were not available.
+
+Never claim that code is fully verified merely because static analysis or a limited set of tests passed.

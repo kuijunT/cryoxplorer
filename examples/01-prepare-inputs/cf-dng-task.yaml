@@ -1,0 +1,7 @@
+generator: crystalflow
+generator_config: cf-dng.yaml
+tasks:
+- conditions: {}
+  generation_mode: unconditional
+  task_id: cf-dng
+version: 1

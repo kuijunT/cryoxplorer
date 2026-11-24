@@ -1,0 +1,11 @@
+{
+  "checkpoint": "/home/taokuijun/packages/mattergen/checkpoints/chemical_system/checkpoints/last.ckpt",
+  "strict": true,
+  "state_tensors": 303,
+  "device": "cpu",
+  "project": "mattergen",
+  "model": "/home/taokuijun/packages/mattergen/checkpoints/chemical_system",
+  "python": "3.10.18 (main, Jul 23 2025, 00:36:45) [Clang 20.1.4 ]",
+  "seconds": 15.4936588332057,
+  "inference_executed": false
+}

@@ -1,0 +1,36 @@
+Using Python 3.11.13 environment at: /home/taokuijun/packages/.crystalflow
+Resolved 26 packages in 1m 22s
+Downloading nvidia-cudnn-cu12 (697.8MiB)
+Downloading nvidia-nccl-cu12 (168.1MiB)
+Downloading nvidia-cuda-nvrtc-cu12 (22.6MiB)
+Downloading nvidia-cufft-cu12 (116.0MiB)
+ Downloading nvidia-cuda-nvrtc-cu12
+Downloading numpy (16.1MiB)
+Downloading nvidia-cuda-cupti-cu12 (13.5MiB)
+Downloading torch (744.8MiB)
+Downloading sympy (6.0MiB)
+ Downloading nvidia-cuda-cupti-cu12
+Downloading nvidia-cublas-cu12 (391.6MiB)
+ Downloading sympy
+ Downloading numpy
+Downloading triton (160.3MiB)
+Downloading torchvision (6.7MiB)
+Downloading pillow (6.8MiB)
+ Downloading pillow
+Downloading nvidia-cusolver-cu12 (118.4MiB)
+ Downloading nvidia-cusolver-cu12
+Downloading nvidia-cusparse-cu12 (186.9MiB)
+Downloading nvidia-curand-cu12 (53.9MiB)
+Downloading nvidia-nvjitlink-cu12 (37.9MiB)
+Downloading nvidia-cufft-cu12 (116.0MiB)
+Downloading nvidia-cudnn-cu12 (697.8MiB)
+ Downloading triton
+Downloading nvidia-nccl-cu12 (168.1MiB)
+  × Failed to download `nvidia-nccl-cu12==2.20.5`
+  ├─▶ Failed to write to the distribution cache
+  ├─▶ error decoding response body
+  ├─▶ request or response body error
+  ├─▶ error reading a body from connection
+  ╰─▶ stream closed because of a broken pipe
+  help: `nvidia-nccl-cu12` (v2.20.5) was included because `torch`
+        (v2.3.1+cu121) depends on `nvidia-nccl-cu12`

@@ -1,0 +1,32 @@
+# 使用指南
+
+[English](usage.md) · [四课教程](README.zh-CN.md)
+
+## 从输入选择生成器
+
+| 目标 | 入口 | 数量的含义 |
+|---|---|---|
+| AIRSS 随机搜索 | `--formula Si` 或 `--csv`，可指定 `--seed-cell` | `--num-structures N` 为每公式最多 N 次尝试（含失败），默认 1 |
+| TCSP 模板替换 | 固定 formula/CSV 与资源 YAML | `--topn` 选择模板 formula，`--num-structures` 截取有序候选池，不指定时保留全部 |
+| PyXtal 固定空间群 | formula 加空间群/公式单元数 YAML | 默认一次构造，拒绝的样本可使有效池比申请数小 |
+| MatterGen | task YAML 的 `unconditional` 或 `chemical_system` | 设置请求样本数；后者要求元素集合相同，允许不同计量比 |
+| CrystalFlow | CSP 可传完整 formula，或用 formula task；DNG 用 unconditional task | CSP 的 `Na4Cl4` 要求晶胞中各 4 个原子；DNG 的候选可有不同组成 |
+
+先做[第一课](../examples/01-prepare-inputs/README.zh-CN.md)，再选择[生成命令](../examples/02-generate/README.zh-CN.md)。显式任务的 YAML 用 `version: 1`、`generator`、`generator_config` 和 `tasks`；每项包含唯一的 `task_id`、`generation_mode`、`conditions`。模式和权重必须对应。task 中的 `generator_config` 相对任务文件解析，模型配置的相对资源路径相对该配置文件；请在 YAML 中直接填写路径。
+
+## 执行与输出
+
+- 只生成时省略后端。生成后弛豫时显式提供 `--backend symmetrix|ase|torch_sim` 和适用的模型；`--generate-only` 与后端互斥。`--device` 选择弛豫设备，生成器设备在 YAML 的 `runtime.device`。线程和配额应与分配资源相符。
+- 固定组成候选已经存在时，可以新建重放任务，传入包含 `FORMULA/generation/*.cell` 的库根目录。需要显式后端。参见[直接弛豫和重放示例](../examples/03-relax/README.zh-CN.md)。
+- `--output-dir` 存结构，`--run-dir` 保存控制文件。formula 结构位于 `FORMULA/generation/` 和 `FORMULA/relax/BACKEND/RUN_ID/`；条件任务按 `tasks/TASK_ID/` 分开。控制目录下的候选终态 JSON 是提交依据。
+- 默认两个目录共享 RUN_ID，位于任务根目录的 `outputs/` 与 `runs/`。纯命令行 formula 采用启动目录，有显式 AIRSS seed 且无 CSV 时采用 seed 父目录。每个 CSV 都在自己的父目录启动独立 run；重复 `--formula` 可在一个 run 中处理多个公式。
+- 本地用 `--workers` 控制同一 run 内的并发。在 Slurm 上按站点提供 `--executor slurm`、CPU/内存和必要的 GPU 配额。模型采样不要在登录节点直接执行。`--dry-run` 仍会创建任务控制目录；请为预览使用新目录。
+- `cryox status RUN --json` 查看计数，`--watch` 持续观察。中断后执行 `cryox resume RUN` 复用原配置与已冻结候选。已有 commit 不重复提交。固定 seed 的独立 GPU 运行可能有差异。
+
+## 判断结果
+
+`DONE` 表示任务达到了停止条件。科学结果应查候选状态，如只生成的 `GENERATED`、弛豫后的 `CONVERGED` 或 `NONCONVERGED`。生成或准备出错时查 `generation.log` 与进度记录，弛豫出错时查 `ap.log` 及终态原因。
+
+`cryox match` 读取指定 run 的已提交记录。参考 CSV 中的 `reference_cif` 相对 CSV 解析。`--stage generation` 比较初始候选，默认 `relax` 只比较已验证的收敛终态，`both` 分阶段出表。默认 `--top-n all`；数值 top-N 只适用于 relax。默认晶格容差 0.2、位点容差 0.3（归一化距离）、角度容差 5°。指定 `--structures-output-dir` 会复制命中的结构。
+
+`cryox select` 按每原子焓排名。变组成任务需以 `--task-id` 选择任务，在包含多个组成时用 `--composition` 限定可比候选。参见[第四课的真实 CSV 和完整命令](../examples/04-analyze/README.zh-CN.md)。更多参数可执行 `cryox run --help`、`cryox match --help` 和 `cryox select --help`。

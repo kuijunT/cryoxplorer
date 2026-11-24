@@ -1,0 +1,20 @@
+[
+  {
+    "project": "mattergen",
+    "name": "mattergen_base",
+    "path": "/home/taokuijun/packages/mattergen/checkpoints/mattergen_base/checkpoints/last.ckpt",
+    "size": 461370350,
+    "sha256": "81668ee12afc1ee1b037f362420730de3460bfd2d36e547585fdcb911a3dfdef",
+    "source": "Git LFS pointer at pinned HEAD",
+    "verified": true
+  },
+  {
+    "project": "mattergen",
+    "name": "chemical_system",
+    "path": "/home/taokuijun/packages/mattergen/checkpoints/chemical_system/checkpoints/last.ckpt",
+    "size": 512404276,
+    "sha256": "4ad21d977c2b776a31c92498c4d1c88d3e1e286deeb941e997af8e082310b80e",
+    "source": "Git LFS pointer at pinned HEAD",
+    "verified": true
+  }
+]

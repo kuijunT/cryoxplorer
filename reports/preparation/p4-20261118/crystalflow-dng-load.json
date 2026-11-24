@@ -1,0 +1,63 @@
+{
+  "checkpoint": "/home/taokuijun/packages/crystalflow/ckpt-v1.0.0/DNG-mp-20/epoch=2694-step=72765.ckpt",
+  "pred_type": true,
+  "missing": [],
+  "extra": [],
+  "mismatched": [],
+  "scalers": {
+    "lattice_scaler": [
+      {
+        "type": "StandardScalerTorch",
+        "fields": {
+          "means": {
+            "shape": [
+              6
+            ],
+            "finite": true
+          },
+          "stds": {
+            "shape": [
+              6
+            ],
+            "finite": true
+          }
+        }
+      }
+    ],
+    "scalers": [
+      {
+        "type": "StandardScalerTorch",
+        "fields": {
+          "means": {
+            "shape": [],
+            "finite": true
+          },
+          "stds": {
+            "shape": [],
+            "finite": true
+          }
+        }
+      }
+    ],
+    "scaler": [
+      {
+        "type": "StandardScalerTorch",
+        "fields": {
+          "means": {
+            "shape": [],
+            "finite": true
+          },
+          "stds": {
+            "shape": [],
+            "finite": true
+          }
+        }
+      }
+    ]
+  },
+  "project": "crystalflow",
+  "model": "/home/taokuijun/packages/crystalflow/ckpt-v1.0.0/DNG-mp-20",
+  "python": "3.11.13 (main, Jul 23 2025, 00:34:47) [Clang 20.1.4 ]",
+  "seconds": 34.73141956096515,
+  "inference_executed": false
+}

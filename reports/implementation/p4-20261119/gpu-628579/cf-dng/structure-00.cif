@@ -1,0 +1,34 @@
+# generated using pymatgen
+data_Cs2(NiSe)3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.39644909
+_cell_length_b   4.33525133
+_cell_length_c   11.75091362
+_cell_angle_alpha   92.35897827
+_cell_angle_beta   88.44566345
+_cell_angle_gamma   119.35087585
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Cs2(NiSe)3
+_chemical_formula_sum   'Cs2 Ni3 Se3'
+_cell_volume   195.04745545
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Cs  Cs0  1  0.21704195  0.84372753  0.65159303  1
+  Ni  Ni1  1  0.23786612  0.91030765  0.33244535  1
+  Ni  Ni2  1  0.89776993  0.18302372  0.80127287  1
+  Se  Se3  1  0.99684739  0.34746486  0.47793645  1
+  Cs  Cs4  1  0.91034448  0.25816667  0.18379092  1
+  Se  Se5  1  0.86074972  0.02785855  0.97696793  1
+  Se  Se6  1  0.53897405  0.45238864  0.80265820  1
+  Ni  Ni7  1  0.54418325  0.46137238  0.39789003  1

@@ -1,23 +1,31 @@
 # CryoXplorer
 
+[User tutorial](docs/README.md) · [中文教程](docs/README.zh-CN.md) · [Development records](reports/README.md)
+
 CryoXplorer runs crystal-structure generation, relaxation, and reference matching through the `cryox` command.
 It supports single compositions, CSV batches, local execution, and Slurm jobs.
-An explicit [task configuration](docs/task-contract.md) also supports independent task IDs and Generator-declared
-conditions; AIRSS and TCSP remain formula-only, while multi-composition Core behavior is validated with test Adapters.
+An explicit [task configuration](reports/design/task-contract.md) also supports independent task IDs and Generator-declared
+conditions; AIRSS and TCSP remain formula-only, while MatterGen and CrystalFlow can sample variable compositions.
 
 ## Features
 
 - **AIRSS:** generate random structures with external AIRSS `buildcell` through AIRSSpy.
 - **TCSP:** generate a finite, ordered candidate library using template substitution and local BERTOS inference.
   This adapts third-party research from the University of South Carolina; see [attribution and citations](docs/references.md#tcsp-20-template-based-crystal-structure-prediction).
+- **PyXtal:** generate fixed-composition atomic crystals with a specified space group on CPU;
+  install the optional `pyxtal` extra and use the [example configuration](examples/generators/pyxtal.yaml).
+- **MatterGen / CrystalFlow:** unrelaxed model samples in independent Python environments through the existing
+  [external Generator runtime](reports/design/generator-runtime.md). See [model generation setup](docs/usage.md#external-model-generators).
 - **Relaxation:** Symmetrix, ASE/MACE, and torch-sim presets using a local model checkpoint.
 - **Evaluation:** rank converged structures and match committed candidates against local reference structures.
 - **Run management:** separate structure outputs from control records; inspect progress and resume interrupted runs.
-- **Generator runtime:** optional [independent generation resources and Python](docs/generator-runtime.md); existing commands need no changes.
+- **Generator runtime:** optional [independent generation resources and Python](reports/design/generator-runtime.md); existing commands need no changes.
 
 This is a source-checkout workflow, not a complete bundled scientific environment.
 Installing CryoXplorer does **not** install AIRSS, AIRSSpy, relaxation backends, model weights, or TCSP data.
 Start with Linux and CPU execution. Other operating systems and fresh-machine installations have not been validated.
+MatterGen supports unconditional and chemical-system generation; CrystalFlow supports fixed-cell CSP and unconditional
+DNG. They require separately prepared local weights and CUDA environments, not the Core Python environment.
 
 ## Requirements and installation
 
@@ -51,48 +59,32 @@ command -v buildcell
 command -v ap
 ap run search --help
 
-mkdir -p examples/inputs
-cat > examples/inputs/si.cell <<'SEED'
-#VARVOL=20
-#MINSEP=1.5
-#NFORM=1
-#SYMMOPS=1
-SEED
-
+work=$(mktemp -d)
 cryox run \
   --generator airss --formula Si \
-  --seed-cell examples/inputs/si.cell \
+  --seed-cell examples/01-prepare-inputs/si.cell \
   --generate-only --num-structures 1 \
-  --output-dir outputs/si-generation \
-  --run-dir runs/si-generation
+  --output-dir "$work/outputs/si-generation" \
+  --run-dir "$work/runs/si-generation"
 
-cryox status runs/si-generation --json
+cryox status "$work/runs/si-generation" --json
 ```
 
 Use fresh run and output directories. This requests one generation attempt, not a guaranteed successful structure.
-An initial structure is saved under `outputs/si-generation/Si/generation/` when generation succeeds.
+An initial structure is saved under `$work/outputs/si-generation/Si/generation/` when generation succeeds.
 The explicit seed makes the generation constraints visible and reproducible as an input file.
 
-For TCSP, first prepare the [resource YAML](docs/installation.md#3-tcsp-generator), then run:
-
-```bash
-cryox run \
-  --generator tcsp --generator-config configs/tcsp.yaml \
-  --formula SrTiO3 --topn 1 --num-structures 1 --generate-only \
-  --output-dir outputs/srtio3-generation \
-  --run-dir runs/srtio3-generation
-```
-
-TCSP pure generation needs neither `ap` nor a relaxation model. It does need local inference weights and data.
+For template, symmetry-constrained and model-based generation, start with the
+[input checklist](examples/01-prepare-inputs/README.md), then choose a [Generator example](examples/02-generate/README.md).
 
 ## Common commands
 
 | Task | Command |
 |---|---|
 | Generate or generate and relax | `cryox run --help` |
-| Inspect a run | `cryox status runs/si-generation --json` |
-| Watch progress | `cryox status runs/si-generation --watch` |
-| Resume the same frozen run | `cryox resume runs/si-generation --workers 1` |
+| Inspect a run | `cryox status "$work/runs/si-generation" --json` |
+| Watch progress | `cryox status "$work/runs/si-generation" --watch` |
+| Resume the same frozen run | `cryox resume "$work/runs/si-generation" --workers 1` |
 | Match initial and relaxed structures | `cryox match --help` |
 | Rank converged results | `cryox select --help` |
 | Prepare local references | `cryox dataset build --help` |
@@ -130,7 +122,7 @@ runs/example/
   Si/progress.json
 ```
 
-Pure generation creates no relaxation directory. New runs use schema 3 and one public initial-structure copy;
+Pure generation creates no relaxation directory. Formula runs use schema 3, explicit task runs use schema 4, and both publish one initial structure per candidate;
 old schema runs are not supported by the current execution/evaluation path.
 
 ## Documentation
@@ -138,7 +130,7 @@ old schema runs are not supported by the current execution/evaluation path.
 - [References and attribution](docs/references.md): third-party scientific methods, provenance and citation guidance.
 - [Installation](docs/installation.md): external software, TCSP resources, models, and environment checks.
 - [Usage](docs/usage.md): generation, relaxation, CSVs, matching, Slurm, outputs, and recovery.
-- [Troubleshooting records](docs/troubleshooting-fixes.md): existing technical notes, partly in Chinese.
-- [Architecture](docs/architecture-evolution.md): existing developer documentation.
-- [Historical README](docs/archive/README.md): the original text, preserved verbatim and not current instructions.
+- [Troubleshooting records](reports/fixes/troubleshooting-fixes.md): existing technical notes, partly in Chinese.
+- [Architecture](reports/design/architecture-evolution.md): existing developer documentation.
+- [Historical README](reports/archive/docs/archive/README.md): the original text, preserved verbatim and not current instructions.
 - [TCSP third-party notice](src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt).

@@ -1,0 +1,199 @@
+{"event": "ap_start", "at": "2026-11-19T03:46:18.612799+00:00", "command": ["/home/taokuijun/.Structure-search/bin/ap", "run", "relax", "--cell", "inputs/*.cell", "--code", "ml", "--keep", "--workdir", "/home/taokuijun/cryoxplorer/reports/implementation/p4-deep-generators-20261119/relax-628587/cf-csp/run/cf-csp/.work", "--calculator", "ase:symmetrix:/home/taokuijun/cryoxplorer/data/model/2023-12-03-mace-128-L1_epoch-199.model", "--optimizer", "FIRE", "--fmax", "0.1", "--max-iterations", "200", "--pressure", "0.001"], "cpu_affinity": [4, 5, 6, 7], "environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "KOKKOS_NUM_THREADS": "1", "OMP_PROC_BIND": "spread", "CUDA_VISIBLE_DEVICES": "0", "CRYOX_GENERATOR_DEVICE": null, "SYMMETRIX_BACKEND": "cpu", "SYMMETRIX_JIT_CACHE": "/tmp/cryoxplorer-2053/symmetrix-jit", "AIRSSPY_SYMMETRIX_CACHE": "/home/taokuijun/cryoxplorer/reports/implementation/p4-deep-generators-20261119/relax-628587/cf-csp/run/.cache/models"}}
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:1836: UserWarning: Generating CASTEP keywords JSON file... hang on.
+    The CASTEP keywords JSON file contains abstractions for CASTEP input
+    parameters (for both .cell and .param input files), including some
+    format checks and descriptions. The latter are extracted from the
+    internal online help facility of a CASTEP binary, thus allowing to
+    easily keep the calculator synchronized with (different versions of)
+    the CASTEP code. Consequently, avoiding licensing issues (CASTEP is
+    distributed commercially by Biovia), we consider it wise not to
+    provide the file in the first place.
+  warnings.warn("""Generating CASTEP keywords JSON file... hang on.
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:505: UserWarning: Could not determine the version of your CASTEP binary 
+This usually means one of the following 
+   * you do not have CASTEP installed 
+   * you have not set the CASTEP_COMMAND to call it 
+   * you have provided a wrong CASTEP_COMMAND. 
+     Make sure it is in your PATH
+
+
+  warnings.warn(str(e))
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/io/castep/__init__.py:466: UserWarning: read_cell: Warning - Was not able to validate CASTEP input. This may be due to a non-existing "castep_keywords.json" file or a non-existing CASTEP installation. Parsing will go on but keywords will not be validated and may cause problems if incorrect during a CASTEP run.
+  warnings.warn(
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+      Step     Time          Energy          fmax
+FIRE:    0 11:46:33      -26.340150        1.102085
+FIRE:    1 11:46:33      -26.373594        0.632066
+FIRE:    2 11:46:34      -26.412229        0.554873
+FIRE:    3 11:46:34      -26.442436        0.676514
+FIRE:    4 11:46:34      -26.481042        0.713214
+FIRE:    5 11:46:34      -26.531160        0.764591
+FIRE:    6 11:46:34      -26.580183        0.428766
+FIRE:    7 11:46:34      -26.617692        0.427249
+FIRE:    8 11:46:34      -26.642979        0.788235
+FIRE:    9 11:46:34      -26.663535        0.553538
+FIRE:   10 11:46:34      -26.674766        0.286485
+FIRE:   11 11:46:34      -26.675872        0.224709
+FIRE:   12 11:46:34      -26.677501        0.185086
+FIRE:   13 11:46:34      -26.679058        0.177296
+FIRE:   14 11:46:34      -26.680510        0.168541
+FIRE:   15 11:46:34      -26.682218        0.188292
+FIRE:   16 11:46:34      -26.684367        0.186977
+FIRE:   17 11:46:34      -26.686850        0.142562
+FIRE:   18 11:46:34      -26.689712        0.130781
+FIRE:   19 11:46:34      -26.692616        0.116934
+FIRE:   20 11:46:34      -26.695529        0.127869
+FIRE:   21 11:46:34      -26.698796        0.105919
+FIRE:   22 11:46:34      -26.701926        0.105052
+FIRE:   23 11:46:34      -26.704811        0.107605
+FIRE:   24 11:46:34      -26.707309        0.150692
+FIRE:   25 11:46:34      -26.709881        0.096480
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:1836: UserWarning: Generating CASTEP keywords JSON file... hang on.
+    The CASTEP keywords JSON file contains abstractions for CASTEP input
+    parameters (for both .cell and .param input files), including some
+    format checks and descriptions. The latter are extracted from the
+    internal online help facility of a CASTEP binary, thus allowing to
+    easily keep the calculator synchronized with (different versions of)
+    the CASTEP code. Consequently, avoiding licensing issues (CASTEP is
+    distributed commercially by Biovia), we consider it wise not to
+    provide the file in the first place.
+  warnings.warn("""Generating CASTEP keywords JSON file... hang on.
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:505: UserWarning: Could not determine the version of your CASTEP binary 
+This usually means one of the following 
+   * you do not have CASTEP installed 
+   * you have not set the CASTEP_COMMAND to call it 
+   * you have provided a wrong CASTEP_COMMAND. 
+     Make sure it is in your PATH
+
+
+  warnings.warn(str(e))
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/io/castep/__init__.py:466: UserWarning: read_cell: Warning - Was not able to validate CASTEP input. This may be due to a non-existing "castep_keywords.json" file or a non-existing CASTEP installation. Parsing will go on but keywords will not be validated and may cause problems if incorrect during a CASTEP run.
+  warnings.warn(
+      Step     Time          Energy          fmax
+FIRE:    0 11:46:35      -24.046768       21.413965
+FIRE:    1 11:46:35      -26.355851        2.301306
+FIRE:    2 11:46:35      -25.970389        5.119359
+FIRE:    3 11:46:35      -26.097303        4.452920
+FIRE:    4 11:46:35      -26.288700        2.959931
+FIRE:    5 11:46:35      -26.422059        1.419669
+FIRE:    6 11:46:35      -26.386224        2.729991
+FIRE:    7 11:46:36      -26.395746        2.546838
+FIRE:    8 11:46:36      -26.412435        2.198902
+FIRE:    9 11:46:36      -26.432334        1.721035
+FIRE:   10 11:46:36      -26.451121        1.161848
+FIRE:   11 11:46:36      -26.465394        0.769371
+FIRE:   12 11:46:36      -26.473750        0.811661
+FIRE:   13 11:46:36      -26.477386        0.846039
+FIRE:   14 11:46:36      -26.479374        0.869614
+FIRE:   15 11:46:36      -26.482860        1.094521
+FIRE:   16 11:46:36      -26.490642        1.156458
+FIRE:   17 11:46:36      -26.503765        1.032274
+FIRE:   18 11:46:36      -26.520220        0.704160
+FIRE:   19 11:46:36      -26.534622        0.485181
+FIRE:   20 11:46:36      -26.542183        0.717820
+FIRE:   21 11:46:36      -26.547601        0.970551
+FIRE:   22 11:46:36      -26.562213        0.962420
+FIRE:   23 11:46:36      -26.586836        0.639710
+FIRE:   24 11:46:36      -26.605376        0.369267
+FIRE:   25 11:46:36      -26.614521        0.798672
+FIRE:   26 11:46:36      -26.630616        0.563283
+FIRE:   27 11:46:36      -26.644638        0.423337
+FIRE:   28 11:46:36      -26.653094        0.827881
+FIRE:   29 11:46:36      -26.671888        0.248930
+FIRE:   30 11:46:36      -26.674615        0.728454
+FIRE:   31 11:46:36      -26.678745        0.512691
+FIRE:   32 11:46:36      -26.683165        0.242610
+FIRE:   33 11:46:36      -26.684525        0.299882
+FIRE:   34 11:46:36      -26.684821        0.273639
+FIRE:   35 11:46:36      -26.685347        0.223881
+FIRE:   36 11:46:36      -26.685999        0.218468
+FIRE:   37 11:46:36      -26.686667        0.218652
+FIRE:   38 11:46:36      -26.687288        0.218133
+FIRE:   39 11:46:36      -26.687867        0.216481
+FIRE:   40 11:46:36      -26.688467        0.213395
+FIRE:   41 11:46:36      -26.689244        0.208181
+FIRE:   42 11:46:36      -26.690287        0.200298
+FIRE:   43 11:46:36      -26.691612        0.189237
+FIRE:   44 11:46:36      -26.693116        0.174656
+FIRE:   45 11:46:36      -26.694659        0.156744
+FIRE:   46 11:46:36      -26.696285        0.136823
+FIRE:   47 11:46:36      -26.698202        0.120840
+FIRE:   48 11:46:36      -26.700310        0.096677
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:1836: UserWarning: Generating CASTEP keywords JSON file... hang on.
+    The CASTEP keywords JSON file contains abstractions for CASTEP input
+    parameters (for both .cell and .param input files), including some
+    format checks and descriptions. The latter are extracted from the
+    internal online help facility of a CASTEP binary, thus allowing to
+    easily keep the calculator synchronized with (different versions of)
+    the CASTEP code. Consequently, avoiding licensing issues (CASTEP is
+    distributed commercially by Biovia), we consider it wise not to
+    provide the file in the first place.
+  warnings.warn("""Generating CASTEP keywords JSON file... hang on.
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/calculators/castep.py:505: UserWarning: Could not determine the version of your CASTEP binary 
+This usually means one of the following 
+   * you do not have CASTEP installed 
+   * you have not set the CASTEP_COMMAND to call it 
+   * you have provided a wrong CASTEP_COMMAND. 
+     Make sure it is in your PATH
+
+
+  warnings.warn(str(e))
+/home/taokuijun/.Structure-search/lib/python3.12/site-packages/ase/io/castep/__init__.py:466: UserWarning: read_cell: Warning - Was not able to validate CASTEP input. This may be due to a non-existing "castep_keywords.json" file or a non-existing CASTEP installation. Parsing will go on but keywords will not be validated and may cause problems if incorrect during a CASTEP run.
+  warnings.warn(
+      Step     Time          Energy          fmax
+FIRE:    0 11:46:38      -25.757894        6.341545
+FIRE:    1 11:46:38      -26.408311        2.895158
+FIRE:    2 11:46:38      -26.019975        7.378421
+FIRE:    3 11:46:38      -26.308663        4.614801
+FIRE:    4 11:46:38      -26.521065        0.904697
+FIRE:    5 11:46:38      -26.477704        2.174772
+FIRE:    6 11:46:38      -26.484607        2.067144
+FIRE:    7 11:46:38      -26.497117        1.852406
+FIRE:    8 11:46:38      -26.512813        1.532721
+FIRE:    9 11:46:38      -26.528516        1.114069
+FIRE:   10 11:46:38      -26.540878        0.610274
+FIRE:   11 11:46:38      -26.547267        0.314968
+FIRE:   12 11:46:38      -26.547340        0.499031
+FIRE:   13 11:46:38      -26.547515        0.490546
+FIRE:   14 11:46:38      -26.547859        0.473746
+FIRE:   15 11:46:38      -26.548359        0.448978
+FIRE:   16 11:46:38      -26.548996        0.416775
+FIRE:   17 11:46:38      -26.549748        0.377857
+FIRE:   18 11:46:38      -26.550590        0.333136
+FIRE:   19 11:46:38      -26.551498        0.309329
+FIRE:   20 11:46:38      -26.552550        0.307671
+FIRE:   21 11:46:38      -26.553744        0.305634
+FIRE:   22 11:46:38      -26.555072        0.303167
+FIRE:   23 11:46:38      -26.556539        0.300226
+FIRE:   24 11:46:38      -26.558179        0.296781
+FIRE:   25 11:46:38      -26.560071        0.294070
+FIRE:   26 11:46:38      -26.562356        0.291261
+FIRE:   27 11:46:38      -26.565212        0.287703
+FIRE:   28 11:46:38      -26.568815        0.283221
+FIRE:   29 11:46:38      -26.573258        0.277608
+FIRE:   30 11:46:38      -26.578494        0.270640
+FIRE:   31 11:46:38      -26.584396        0.262128
+FIRE:   32 11:46:39      -26.590999        0.252041
+FIRE:   33 11:46:39      -26.598664        0.240543
+FIRE:   34 11:46:39      -26.607685        0.232428
+FIRE:   35 11:46:39      -26.617674        0.227689
+FIRE:   36 11:46:39      -26.628106        0.221951
+FIRE:   37 11:46:39      -26.639363        0.214413
+FIRE:   38 11:46:39      -26.651061        0.203988
+FIRE:   39 11:46:39      -26.662202        0.190922
+FIRE:   40 11:46:39      -26.672937        0.176707
+FIRE:   41 11:46:39      -26.681845        0.157708
+FIRE:   42 11:46:39      -26.689107        0.129048
+FIRE:   43 11:46:39      -26.694272        0.139529
+FIRE:   44 11:46:39      -26.697569        0.167760
+FIRE:   45 11:46:39      -26.699409        0.242419
+FIRE:   46 11:46:39      -26.700379        0.180133
+FIRE:   47 11:46:39      -26.701243        0.172555
+FIRE:   48 11:46:39      -26.702090        0.193191
+FIRE:   49 11:46:39      -26.703702        0.155027
+FIRE:   50 11:46:39      -26.705602        0.144124
+FIRE:   51 11:46:39      -26.707124        0.137105
+FIRE:   52 11:46:39      -26.708838        0.143276
+FIRE:   53 11:46:39      -26.710868        0.094385
+{"event": "ap_end", "returncode": 0, "reason": "", "interrupted": false, "elapsed_seconds": 21.868921, "peak_rss_mb": 1693.35546875, "cpu_seconds": 18.773233, "finished_at": "2026-11-19T03:46:40.481382+00:00", "log_offset": 970}

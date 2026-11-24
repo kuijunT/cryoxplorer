@@ -118,6 +118,11 @@ def validate_configuration(spec):
         return
     from cryoxplorer.generation.registry import GENERATORS
 
+    descriptor = GENERATORS[spec["generator"]]
+    if "tasks" not in spec and "formula" not in descriptor.modes:
+        raise ValueError("Generator does not support formula input; use a task configuration")
+    if getattr(descriptor, "requires_external_python", False) and not (runtime or {}).get("python"):
+        raise ValueError("Generator requires an external Python in runtime.python")
     if (runtime or {}).get("device", "cpu") not in GENERATORS[spec["generator"]].devices:
         raise ValueError("Generator does not support the requested generation device")
     if not runtime:

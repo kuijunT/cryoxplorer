@@ -29,7 +29,8 @@ def prepare_task(request, template, workdir, config, num_structures=None):
     with Path(os.environ["P3_CALLS"]).open("a") as stream:
         stream.write(json.dumps(audit) + "\n")
     if mode == "missing":
-        pass
+        # Deliberately absent dependency: importing it must raise ModuleNotFoundError.
+        import _cryox_p3_dependency_deliberately_absent  # noqa: F401
     if mode == "fail":
         raise RuntimeError("deliberate external sampler failure")
     if mode in {"ignore", "tree", "orphan"}:

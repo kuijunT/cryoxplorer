@@ -1,6 +1,10 @@
 """Workflow preparation adapter; TCSP's scientific generation and export stay unchanged."""
 
+from cryoxplorer.generation.tcsp.config import normalize_config
 from cryoxplorer.generation.tcsp.config import tcsp_resource_paths as resource_paths
+
+# Adapter protocol surface consumed by cryoxplorer.generation.registry.
+__all__ = ["normalize_config", "prepare", "resource_files", "resource_hashes"]
 
 
 def resource_files(config):

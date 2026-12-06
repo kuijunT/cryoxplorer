@@ -285,21 +285,21 @@ def test_selection_and_match_csv_reference_committed_names(tmp_path, fake_ap, mo
 
 
 def test_interrupted_publication_keeps_names_and_reuses_intent(tmp_path, fake_ap, monkeypatch, sr_candidates):
-    from cryoxplorer import records as module
+    from cryoxplorer.store import commits as commit_store
 
     root, source = prepare_replay(tmp_path, fake_ap, monkeypatch, sr_candidates)
-    original = module.atomic_bytes
+    original = commit_store.atomic_bytes
 
     def interrupted(path, data):
         original(path, data)
         if path.parent.name == "generation":
             raise RuntimeError("interrupted after candidate publication")
 
-    monkeypatch.setattr(module, "atomic_bytes", interrupted)
+    monkeypatch.setattr(commit_store, "atomic_bytes", interrupted)
     assert run_formula(root, "SrTiO3")["status"] == "FAILED"
     assert (root / "SrTiO3/records/.a00000001.json.pending").is_file()
     names = [p.name for p in sorted((source / "SrTiO3/generation").glob("*.cell"))]
-    monkeypatch.setattr(module, "atomic_bytes", original)
+    monkeypatch.setattr(commit_store, "atomic_bytes", original)
     assert run_formula(root, "SrTiO3")["converged"] == 8
     assert [r["candidate_id"] + ".cell" for r in candidate_records(root / "SrTiO3")] == names
     assert not list((root / "SrTiO3/records").glob("*.pending"))

@@ -60,7 +60,7 @@ def test_registration_only_freeze_commit_and_resume(tmp_path, fake_generator, fa
             raise RuntimeError("P1 fault after durable first commit")
         return result
 
-    monkeypatch.setattr(workflow, "commit_candidate", interrupt_after_first)
+    monkeypatch.setattr(workflow.ingest, "commit_candidate", interrupt_after_first)
     assert workflow.run_formula(root, "NaCl")["status"] == "FAILED"
     directory = root / "NaCl"
     assert (directory / ".prepared/prepared.json").is_file()
@@ -70,7 +70,7 @@ def test_registration_only_freeze_commit_and_resume(tmp_path, fake_generator, fa
     first_bytes = (directory / "records/a00000001.json").read_bytes()
     assert len(calls.read_text().splitlines()) == 1
     config.unlink()  # Resume must use the saved effective configuration, not the YAML.
-    monkeypatch.setattr(workflow, "commit_candidate", original)
+    monkeypatch.setattr(workflow.ingest, "commit_candidate", original)
     result = workflow.run_formula(root, "NaCl")
     assert (result["status"], result["attempted"]) == ("DONE", 3)
     rows = records.candidate_records(directory)

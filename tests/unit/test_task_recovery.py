@@ -17,7 +17,7 @@ def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generat
     original_json, original_bytes, original_commit = (
         commit_store.write_json,
         commit_store.atomic_bytes,
-        workflow.commit_candidate,
+        workflow.ingest.commit_candidate,
     )
 
     def write_json(path, value):
@@ -40,7 +40,7 @@ def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generat
 
     monkeypatch.setattr(commit_store, "write_json", write_json)
     monkeypatch.setattr(commit_store, "atomic_bytes", atomic_bytes)
-    monkeypatch.setattr(workflow, "commit_candidate", commit)
+    monkeypatch.setattr(workflow.ingest, "commit_candidate", commit)
     result = workflow.run_task(root, "sample-001")
     assert result["status"] == "FAILED"
     directory = root / "sample-001"
@@ -54,7 +54,7 @@ def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generat
         assert len(committed) == 1
     monkeypatch.setattr(commit_store, "write_json", original_json)
     monkeypatch.setattr(commit_store, "atomic_bytes", original_bytes)
-    monkeypatch.setattr(workflow, "commit_candidate", original_commit)
+    monkeypatch.setattr(workflow.ingest, "commit_candidate", original_commit)
     result = workflow.run_task(root, "sample-001")
     assert (result["status"], result["attempted"]) == ("DONE", 2)
     assert len(records.candidate_records(directory)) == 2

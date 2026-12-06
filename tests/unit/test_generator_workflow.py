@@ -740,7 +740,7 @@ def test_progress_activity_tracks_preparation_commit_and_frozen_resume_only(tcsp
     root = create(attempts=3, generate_only=True)
     before = (root / "run.json").read_bytes()
     snapshots = []
-    original = workflow.checkpoint
+    original = workflow.loop.checkpoint
 
     def observe(directory, counters, state, reason="", **kwargs):
         result = original(directory, counters, state, reason, **kwargs)
@@ -748,7 +748,7 @@ def test_progress_activity_tracks_preparation_commit_and_frozen_resume_only(tcsp
         assert "activity" not in result
         return result
 
-    monkeypatch.setattr(workflow, "checkpoint", observe)
+    monkeypatch.setattr(workflow.loop, "checkpoint", observe)
     assert run_formula(root, "SrTiO3")["generated"] == 3
     names = [snapshot.get("activity", {}).get("name") for snapshot in snapshots]
     assert "preparing_candidates" in names and "committing_candidates" in names

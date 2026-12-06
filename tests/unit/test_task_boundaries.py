@@ -32,14 +32,14 @@ def test_time_budget_is_checked_before_generator(task_setup, monkeypatch):
     create, calls, _, _ = task_setup
     root = create(max_running_time=1)
     ticks = [0]
-    monkeypatch.setattr(workflow, "time", SimpleNamespace(monotonic=lambda: ticks[0]))
-    original = workflow.verify_assets
+    monkeypatch.setattr(workflow.loop, "time", SimpleNamespace(monotonic=lambda: ticks[0]))
+    original = workflow.loop.verify_assets
 
     def verify(*args):
         original(*args)
         ticks[0] = 2
 
-    monkeypatch.setattr(workflow, "verify_assets", verify)
+    monkeypatch.setattr(workflow.loop, "verify_assets", verify)
     result = workflow.run_task(root, "sample-001")
     assert (result["status"], result["reason"], result["attempted"]) == ("STOPPED", "time_budget", 0)
     assert not calls.exists()

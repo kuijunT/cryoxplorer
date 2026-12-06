@@ -6,14 +6,15 @@ retain their last prediction, as required by the recorded TCSP baseline.
 """
 
 from pathlib import Path
+from typing import Any
 
 
 class BertosPredictor:
     def __init__(self, model_dir: Path, tokenizer_dir: Path):
         self.model_dir = Path(model_dir).expanduser().resolve()
         self.tokenizer_dir = Path(tokenizer_dir).expanduser().resolve()
-        self._model = None
-        self._tokenizer = None
+        self._model: Any = None
+        self._tokenizer: Any = None
 
     def __call__(self, formula: str) -> dict[str, int]:
         from pymatgen.core import Composition

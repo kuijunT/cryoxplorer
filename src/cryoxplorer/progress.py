@@ -46,6 +46,12 @@ def progress_totals(spec: dict) -> dict[str, int | None]:
     return totals
 
 
+def _known_total(totals: dict[str, int | None]) -> int | None:
+    """Sum totals only when every entry is known; otherwise the total is indeterminate."""
+    values = [value for value in totals.values() if value is not None]
+    return sum(values) if len(values) == len(totals) else None
+
+
 class ProgressDisplay:
     """Share Rich widgets and counters; render only observable work, never inspect science artifacts."""
 
@@ -85,7 +91,7 @@ class ProgressDisplay:
         self.formulas_task = self.bars.add_task(
             self.unit + "已结束", total=len(self.totals), counts=f"0/{len(self.totals)}"
         )
-        total = sum(self.totals.values()) if all(n is not None for n in self.totals.values()) else None
+        total = _known_total(self.totals)
         self.structures_task = self.bars.add_task(
             self.label, total=total, visible=not self.tcsp, counts="" if total is None else f"0/{total}"
         )
@@ -105,7 +111,7 @@ class ProgressDisplay:
         name = name if isinstance(name, str) else None
         goal = self.totals[row[self.identity]]
         if status == "RUNNING":
-            title = ACTIVITIES.get(name, "运行中（阶段信息未上报）")
+            title = ACTIVITIES.get(name or "", "运行中（阶段信息未上报）")
             parts.append((self.spec.get("generator", "tcsp").upper() + " " if self.tcsp else "") + title)
             if self.tcsp and (goal is None or name in {"preparing_candidates", "checking_candidates"}):
                 topn = self.spec.get("generator_config", {}).get("topn")
@@ -168,7 +174,7 @@ class ProgressDisplay:
                 and row["activity"].get("name") in ("preparing_candidates", "checking_candidates")
             )
         ]
-        total = sum(self.totals.values()) if all(n is not None for n in self.totals.values()) else None
+        total = _known_total(self.totals)
         show_count = total is not None and not preparing
         completed = sum(row.get(self.key, 0) for row in rows)
         self.fraction = f"{completed}/{total:g}" if show_count else ""
@@ -221,7 +227,7 @@ class ProgressDisplay:
                 self.summary += f" · 处理速度 {speed} 个/秒"
             elif not terminal and not final:
                 self.summary += " · 等待新结果"
-            if rate > 0 and interval >= 5 and not terminal:
+            if rate > 0 and interval >= 5 and not terminal and total is not None:
                 self.summary += f" · 估计剩余 {max(0, total - completed) / rate:.0f} 秒"
         self.summary += f" · 本次用时 {elapsed:.0f} 秒"
         if scheduler_errors:

@@ -31,8 +31,8 @@ def resource_files(config):
         raise ValueError("Installed PyXtal version changed")
     # Hash implementation and flat symmetry/element tables, excluding example crystals and bytecode.
     files = [
-        Path(package.locate_file(item)).resolve()
-        for item in package.files
+        Path(str(package.locate_file(item))).resolve()
+        for item in (package.files or ())
         if (
             item.parts[0] == "pyxtal"
             and (
@@ -87,7 +87,10 @@ def prepare(formula, template, workdir, config, num_structures=None):
         raise ValueError("PyXtal num_structures must be a positive integer")
     counts = _counts(formula, config["formula_units"])
     resources = resource_files(config)
-    if Path(upstream.__file__).resolve() != Path(distribution("pyxtal").locate_file("pyxtal/__init__.py")).resolve():
+    if (
+        Path(upstream.__file__).resolve()
+        != Path(str(distribution("pyxtal").locate_file("pyxtal/__init__.py"))).resolve()
+    ):
         raise ValueError("Imported PyXtal differs from the declared installed package")
     hashes = hash_resource_files(resources)
     rng = np.random.default_rng(config["seed"])

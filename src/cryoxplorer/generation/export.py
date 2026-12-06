@@ -18,6 +18,7 @@ def export_candidates(candidates: list[dict], output_dir: Path, *, save_metadata
     ``<input_root>/<normalized_formula>/generation`` as output_dir. JSON sidecars are human-readable
     attachments only; Workflow neither reads nor requires them. Existing directories are refused.
     """
+    from ase.atoms import Atoms
     from ase.calculators.castep import Castep
     from ase.io import read, write
     from pymatgen.io.ase import AseAtomsAdaptor
@@ -67,13 +68,14 @@ def export_candidates(candidates: list[dict], output_dir: Path, *, save_metadata
             path = output_dir / names[order - 1]
             atoms = AseAtomsAdaptor.get_atoms(structure)
             # Provide an offline cell description so ASE's writer never probes a CASTEP executable.
+            assert isinstance(atoms, Atoms), "get_atoms returned unexpected type"
             atoms.calc = Castep(keyword_tolerance=3, check_castep_version=False)
             with path.open("x") as stream:
                 created.append(path)
                 write(stream, atoms, format="castep-cell", positions_frac=True, precision=16)
-            restored = AseAtomsAdaptor.get_structure(
-                read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
-            )
+            _restored = read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
+            assert not isinstance(_restored, list), "CELL read returned multiple frames"
+            restored = AseAtomsAdaptor.get_structure(_restored)  # type: ignore[arg-type]
             if (
                 len(restored) != len(structure)
                 or restored.species != structure.species

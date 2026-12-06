@@ -42,7 +42,7 @@ def build_dataset(
         )
         raise ValueError(f"dataset reference 不完整：{details}")
 
-    output_fields = list(STANDARD_COLUMNS)
+    output_fields: list[str] = list(STANDARD_COLUMNS)
     output_fields.extend(field for field in fields if field not in output_fields and not field.startswith("_"))
     validate_dataset(enriched, dataset_dir)
     return write_rows(dataset_path, enriched, output_fields)

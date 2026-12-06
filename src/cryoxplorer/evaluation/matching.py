@@ -112,9 +112,9 @@ def load_structure(path: Path) -> Structure:
             from pymatgen.io.ase import AseAtomsAdaptor
 
             # Offline geometry parsing: never discover CASTEP keywords or start CASTEP.
-            return AseAtomsAdaptor.get_structure(
-                read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
-            )
+            _atoms = read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
+            assert not isinstance(_atoms, list), "CELL read returned multiple frames"
+            return AseAtomsAdaptor.get_structure(_atoms)  # type: ignore[arg-type]
         return Structure.from_file(path)
     except Exception as error:  # Pymatgen raises several format-specific error types.
         raise ValueError(f"无法读取结构文件：{path}: {error}") from error
@@ -175,7 +175,7 @@ def match_ranked_structures(
 
 def _evaluate_candidate(result: StructureMatch, reference: Structure, matcher: StructureMatcher) -> StructureMatch:
     try:
-        candidate = load_structure(result.candidate_path)
+        candidate = load_structure(result.candidate_path)  # type: ignore[arg-type]
         if (
             not candidate.is_ordered
             or not len(candidate)
@@ -261,6 +261,7 @@ def match_benchmark_csv(
                 _failed_system_match(formula, reference_path, reason, item, "reference_error") for item in stages
             )
             continue
+        assert reference_path is not None
         try:
             formula = normalize_formula(formula)
         except ValueError as error:
@@ -279,7 +280,7 @@ def match_benchmark_csv(
                 _failed_system_match(formula, reference_path, str(error), item, "reference_error") for item in stages
             )
             continue
-        if run_error is not None or formula not in manifest["spec"]["formulas"]:
+        if run_error is not None or manifest is None or formula not in manifest["spec"]["formulas"]:
             reason = run_error or f"Formula is not in run: {formula}"
             results.extend(_failed_system_match(formula, reference_path, reason, item, "run_error") for item in stages)
             continue

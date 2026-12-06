@@ -265,8 +265,8 @@ def calculate_complexity_score(
 def analyze_structures(dataframe: pd.DataFrame, symprec: float = 0.01, angle_tolerance: float = 5.0) -> pd.DataFrame:
     """Filter ordered structures with recognizable symmetry and score them."""
     rows: list[dict[str, Any]] = []
-    for item in dataframe.itertuples(index=False):
-        structure = normalize_structure(item.structure)
+    for row in dataframe.to_dict(orient="records"):
+        structure = normalize_structure(row["structure"])
         if structure is None or not structure.is_ordered:
             continue
         try:
@@ -285,9 +285,9 @@ def analyze_structures(dataframe: pd.DataFrame, symprec: float = 0.01, angle_tol
             continue
         rows.append(
             {
-                "source": item.source,
-                "material_id": item.material_id,
-                "formula": item.formula,
+                "source": row["source"],
+                "material_id": row["material_id"],
+                "formula": row["formula"],
                 "structure": structure,
                 "complexity_score": complexity_score,
                 "n_atoms": n_atoms,
@@ -386,31 +386,31 @@ def export_benchmark(selected: pd.DataFrame, dataset: str, output_dir: Path, ove
     csv_root.mkdir(parents=True, exist_ok=True)
 
     manifest_rows: list[dict[str, Any]] = []
-    for item in selected.itertuples(index=False):
-        difficulty = safe_name(str(item.difficulty).upper())
-        reference_path = (reference_root / difficulty / f"ref_{safe_name(str(item.formula))}.cif").resolve()
+    for row in selected.to_dict(orient="records"):
+        difficulty = safe_name(str(row["difficulty"]).upper())
+        reference_path = (reference_root / difficulty / f"ref_{safe_name(str(row['formula']))}.cif").resolve()
         reference_path.parent.mkdir(parents=True, exist_ok=True)
-        cif_string = str(CifWriter(item.structure)).rstrip() + "\n"
+        cif_string = str(CifWriter(row["structure"])).rstrip() + "\n"
         if reference_path.exists() and not overwrite and reference_path.read_text(encoding="utf-8") != cif_string:
             raise FileExistsError(f"参考结构已存在且内容不同：{reference_path}")
         if overwrite or not reference_path.exists():
             reference_path.write_text(cif_string, encoding="utf-8")
         manifest_rows.append(
             {
-                "source": item.source,
-                "material_id": item.material_id,
-                "formula": item.formula,
+                "source": row["source"],
+                "material_id": row["material_id"],
+                "formula": row["formula"],
                 "reference_cif": str(reference_path),
                 "difficulty": difficulty,
-                "complexity_score": item.complexity_score,
-                "n_atoms": item.n_atoms,
-                "n_elements": item.n_elements,
-                "n_inequivalent_sites": item.n_inequivalent_sites,
-                "crystal_system": item.crystal_system,
+                "complexity_score": row["complexity_score"],
+                "n_atoms": row["n_atoms"],
+                "n_elements": row["n_elements"],
+                "n_inequivalent_sites": row["n_inequivalent_sites"],
+                "crystal_system": row["crystal_system"],
             }
         )
 
-    result = pd.DataFrame(manifest_rows, columns=CSV_COLUMNS)
+    result = pd.DataFrame(manifest_rows, columns=list(CSV_COLUMNS))  # type: ignore[call-overload]
     for level, level_rows in result.groupby("difficulty", sort=False):
         csv_path = csv_root / f"{level}.csv"
         if csv_path.exists() and not overwrite:

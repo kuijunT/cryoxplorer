@@ -26,6 +26,9 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit", "tests/integration"]
+# unit/ and integration/ contain test files with identical basenames (e.g. test_tcsp_export.py);
+# importlib mode keys modules by file path so both can be collected in one run.
+addopts = "--import-mode=importlib"
 
 [tool.ruff]
 target-version = "py312"

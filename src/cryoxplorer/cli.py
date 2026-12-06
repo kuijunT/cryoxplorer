@@ -189,10 +189,12 @@ def _relaxation_config(args, slurm_options):
         config = RelaxationConfig("ase", "ase:unused", **settings)
     else:
         config = (
-            RelaxationConfig(args.backend, args.calculator, **settings)
+            RelaxationConfig(args.backend, args.calculator, **settings)  # type: ignore[arg-type]
             if args.calculator is not None
             else get_relaxation_config(
-                args.backend, model=args.model.expanduser().resolve() if args.model else None, **settings
+                args.backend,  # type: ignore[arg-type]
+                model=args.model.expanduser().resolve() if args.model else None,
+                **settings,
             )
         )
     automatic = args.auto_threads

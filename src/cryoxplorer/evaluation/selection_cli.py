@@ -74,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"已写入 {len(selected)} 个低焓结构到 {output_path}。")
     if copied:
         stream = sys.stderr if args.output is None else sys.stdout
-        print(f"已复制 {len(copied)} 个结构到 {args.cp.expanduser().resolve()}。", file=stream)
+        print(f"已复制 {len(copied)} 个结构到 {args.cp.expanduser().resolve()}。", file=stream)  # type: ignore[union-attr]
     return 0
 
 

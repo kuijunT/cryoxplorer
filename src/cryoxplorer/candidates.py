@@ -11,7 +11,9 @@ def candidate_info(path: Path):
 
     if path.is_symlink() or not path.is_file():
         raise ValueError("Candidate must be a regular CELL file")
-    atoms = read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
+    _atoms = read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
+    assert not isinstance(_atoms, list), "CELL read returned multiple frames"
+    atoms = _atoms
     if (
         not len(atoms)
         or not all(atoms.pbc)

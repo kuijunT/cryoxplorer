@@ -6,6 +6,7 @@ import pytest
 from cryoxplorer import records, workflow
 from cryoxplorer.generation.frozen import read_prepared
 from cryoxplorer.locking import file_lock
+from cryoxplorer.store import commits as commit_store
 
 
 @pytest.mark.parametrize("fault", ["intent", "artifact", "terminal", "after_commit"])
@@ -13,7 +14,11 @@ from cryoxplorer.locking import file_lock
 def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generate_only):
     create, calls, _, _ = task_setup
     root = create(generate_only=generate_only)
-    original_json, original_bytes, original_commit = records.write_json, records.atomic_bytes, workflow.commit_candidate
+    original_json, original_bytes, original_commit = (
+        commit_store.write_json,
+        commit_store.atomic_bytes,
+        workflow.commit_candidate,
+    )
 
     def write_json(path, value):
         if fault == "terminal" and path.name == "a00000001.json":
@@ -33,8 +38,8 @@ def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generat
             raise RuntimeError("P2 progress failure")
         return result
 
-    monkeypatch.setattr(records, "write_json", write_json)
-    monkeypatch.setattr(records, "atomic_bytes", atomic_bytes)
+    monkeypatch.setattr(commit_store, "write_json", write_json)
+    monkeypatch.setattr(commit_store, "atomic_bytes", atomic_bytes)
     monkeypatch.setattr(workflow, "commit_candidate", commit)
     result = workflow.run_task(root, "sample-001")
     assert result["status"] == "FAILED"
@@ -47,8 +52,8 @@ def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generat
         assert not committed
     else:
         assert len(committed) == 1
-    monkeypatch.setattr(records, "write_json", original_json)
-    monkeypatch.setattr(records, "atomic_bytes", original_bytes)
+    monkeypatch.setattr(commit_store, "write_json", original_json)
+    monkeypatch.setattr(commit_store, "atomic_bytes", original_bytes)
     monkeypatch.setattr(workflow, "commit_candidate", original_commit)
     result = workflow.run_task(root, "sample-001")
     assert (result["status"], result["attempted"]) == ("DONE", 2)

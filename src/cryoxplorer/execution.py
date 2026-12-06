@@ -72,10 +72,10 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
     from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
     from contextlib import nullcontext
 
+    from cryoxplorer.identity import execution_ids, identity_field
     from cryoxplorer.progress import ProgressDisplay
     from cryoxplorer.records import cached_progress, read_run, write_json
     from cryoxplorer.relaxation.config import RelaxationConfig
-    from cryoxplorer.tasks import execution_ids, identity_field
 
     root = root.expanduser().resolve()
     record = read_run(root)

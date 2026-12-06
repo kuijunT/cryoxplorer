@@ -34,7 +34,7 @@ def candidate_info(path: Path):
 def check_conditions(info, spec, key):
     from pymatgen.core import Composition
 
-    from cryoxplorer.tasks import fixed_formula
+    from cryoxplorer.identity import fixed_formula
 
     formula = fixed_formula(spec, key)
     if (

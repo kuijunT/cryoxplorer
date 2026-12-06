@@ -8,12 +8,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
+from cryoxplorer.identity import identity_field
 from cryoxplorer.locking import file_lock
 from cryoxplorer.records import progress, read_run, structure_limit, write_json
 from cryoxplorer.relaxation.config import RelaxationConfig
 from cryoxplorer.slurm.scheduler import _format_array_indices, submit_job
 from cryoxplorer.slurm.status import status
-from cryoxplorer.tasks import identity_field
 
 
 @dataclass(frozen=True)

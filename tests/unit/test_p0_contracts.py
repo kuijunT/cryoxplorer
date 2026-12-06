@@ -16,6 +16,7 @@ from cryoxplorer.evaluation.matching import StructureMatch, match_summary
 from cryoxplorer.generation import registry
 from cryoxplorer.generation.frozen import freeze_candidates, read_prepared
 from cryoxplorer.relaxation.config import RelaxationConfig
+from cryoxplorer.store import commits as commit_store
 
 
 def test_registry_dispatch_preserves_arguments_and_return_identity(tmp_path, monkeypatch):
@@ -138,14 +139,14 @@ def test_terminal_json_failure_leaves_recoverable_or_rejected_intent(tmp_path, r
     directory = root / "Si"
     raw = tmp_path / "native.cell"
     raw.write_bytes(b"frozen input")
-    original = records.write_json
+    original = commit_store.write_json
 
     def stop_before_commit(path, value):
         if path.name == "a00000001.json":
             raise RuntimeError("P0 injected terminal commit failure")
         return original(path, value)
 
-    monkeypatch.setattr(records, "write_json", stop_before_commit)
+    monkeypatch.setattr(commit_store, "write_json", stop_before_commit)
     with pytest.raises(RuntimeError, match="P0 injected"):
         records.commit_candidate(directory, 1, "GENERATED", raw=raw)
     intent = directory / "records/.a00000001.json.pending"
@@ -153,7 +154,7 @@ def test_terminal_json_failure_leaves_recoverable_or_rejected_intent(tmp_path, r
     assert records.progress(directory)["attempted"] == 0
     public = records.artifact_path(directory, "generation/native.cell")
     assert public.read_bytes() == b"frozen input"
-    monkeypatch.setattr(records, "write_json", original)
+    monkeypatch.setattr(commit_store, "write_json", original)
     if change == "artifact":
         public.write_bytes(b"external corruption")
         with pytest.raises(FileExistsError, match="overwrite"):

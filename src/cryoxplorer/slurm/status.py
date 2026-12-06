@@ -4,10 +4,10 @@ import json
 import time
 from pathlib import Path
 
+from cryoxplorer.identity import execution_ids, identity_field
 from cryoxplorer.locking import lock_is_held
 from cryoxplorer.records import cached_progress, read_run
 from cryoxplorer.slurm.scheduler import query_jobs
-from cryoxplorer.tasks import execution_ids, identity_field
 
 
 def status(root: Path, *, squeue="squeue", sacct="sacct", scheduler_cache=None) -> dict:

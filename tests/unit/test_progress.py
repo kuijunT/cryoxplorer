@@ -13,6 +13,7 @@ from cryoxplorer.progress import ProgressDisplay, progress_totals, watch_status
 from cryoxplorer.records import write_json
 from cryoxplorer.slurm import scheduler
 from cryoxplorer.slurm.status import status
+from cryoxplorer.store import checkpoints as checkpoint_store
 
 
 def spec(mode="generate", target=None):
@@ -378,8 +379,8 @@ def test_activity_cache_never_publishes_results_or_changes_returned_counters(tmp
     def forbidden(*args, **kwargs):
         raise AssertionError("UI activity update cannot read a run or publish scientific artifacts")
 
-    monkeypatch.setattr(records, "read_run", forbidden)
-    monkeypatch.setattr(records, "artifact_path", forbidden)
+    monkeypatch.setattr(checkpoint_store, "read_run", forbidden)
+    monkeypatch.setattr(checkpoint_store, "artifact_path", forbidden)
     counters = {"attempted": 0, "generated": 0, "converged": 0}
     directory = tmp_path / "Si"
     result = records.checkpoint(directory, counters, "RUNNING", activity=activity("generating", 2), cache_only=True)

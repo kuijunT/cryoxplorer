@@ -5,8 +5,8 @@ import signal
 import threading
 from pathlib import Path
 
+from cryoxplorer.identity import execution_ids
 from cryoxplorer.records import read_run
-from cryoxplorer.tasks import execution_ids
 from cryoxplorer.workflow import run_formula, run_task
 
 

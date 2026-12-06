@@ -13,8 +13,8 @@ from rich.progress import BarColumn, Progress, TextColumn
 from rich.spinner import Spinner
 from rich.text import Text
 
+from cryoxplorer.identity import execution_ids, identity_field
 from cryoxplorer.records import read_run, structure_limit
-from cryoxplorer.tasks import execution_ids, identity_field
 
 ACTIVITIES = {
     "preparing_candidates": "正在准备候选",

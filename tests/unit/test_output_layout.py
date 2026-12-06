@@ -8,6 +8,7 @@ from scripts.restore_workflow_layout import restore_layout
 from cryoxplorer import cli, records
 from cryoxplorer.evaluation import select_lowest_energy_structures
 from cryoxplorer.records import artifact_path, candidate_records, formula_paths, read_run
+from cryoxplorer.store import commits as commit_store
 from cryoxplorer.workflow import run_formula
 
 
@@ -58,18 +59,18 @@ def test_publication_intent_recovers_crash_between_artifact_writes(result_store,
     root = result_store()
     raw = tmp_path / "Si-native.cell"
     raw.write_text("frozen input")
-    original = records.atomic_bytes
+    original = commit_store.atomic_bytes
 
     def interrupted(path, data):
         original(path, data)
         if path.name == "Si-native.cell":
             raise RuntimeError("simulated crash after input publish")
 
-    monkeypatch.setattr(records, "atomic_bytes", interrupted)
+    monkeypatch.setattr(commit_store, "atomic_bytes", interrupted)
     with pytest.raises(RuntimeError, match="simulated crash"):
         records.commit_candidate(root / "Si", 1, "GENERATED", raw=raw)
     assert records.progress(root / "Si")["attempted"] == 0
-    monkeypatch.setattr(records, "atomic_bytes", original)
+    monkeypatch.setattr(commit_store, "atomic_bytes", original)
     records.commit_candidate(root / "Si", 1, "GENERATED", raw=raw)
     assert records.progress(root / "Si")["generated"] == 1
     assert not list((root / "Si/records").glob("*.pending"))
@@ -324,19 +325,19 @@ def test_single_input_intent_recovers_before_publication(result_store, tmp_path,
     directory = result_store() / "Si"
     raw = tmp_path / "native.cell"
     raw.write_bytes(b"frozen input")
-    original = records.atomic_bytes
+    original = commit_store.atomic_bytes
 
     def interrupted(path, data):
         if path.name == "native.cell":
             raise RuntimeError("before input publication")
         original(path, data)
 
-    monkeypatch.setattr(records, "atomic_bytes", interrupted)
+    monkeypatch.setattr(commit_store, "atomic_bytes", interrupted)
     with pytest.raises(RuntimeError, match="before input"):
         records.commit_candidate(directory, 1, "GENERATED", raw=raw)
     pending = directory / "records/.a00000001.json.pending"
     assert json.loads(pending.read_text())["artifacts"] == {"generation/native.cell": records.digest(raw)}
-    monkeypatch.setattr(records, "atomic_bytes", original)
+    monkeypatch.setattr(commit_store, "atomic_bytes", original)
     row = records.commit_candidate(directory, 1, "GENERATED", raw=raw)
     records.validate_commit(directory, row)
     assert not pending.exists()

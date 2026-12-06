@@ -8,7 +8,6 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-
 from cryoxplorer.records import artifact_path, candidate_records, read_run
 
 
@@ -39,9 +38,13 @@ def select_lowest_energy_structures(formula: str, n: int, run: Path) -> list[Ran
         raise ValueError("Use task selection with an explicit task_id")
     if formula not in manifest["spec"]["formulas"]:
         raise ValueError(f"Formula is not in run: {formula}")
-    ranked = [RankedStructure(row["candidate_id"], artifact_path(run / formula, row["result_path"]),
-                              row["energy_ev"], row["atom_count"])
-              for row in candidate_records(run / formula) if row["status"] == "CONVERGED"]
+    ranked = [
+        RankedStructure(
+            row["candidate_id"], artifact_path(run / formula, row["result_path"]), row["energy_ev"], row["atom_count"]
+        )
+        for row in candidate_records(run / formula)
+        if row["status"] == "CONVERGED"
+    ]
     ranked.sort(key=lambda row: (row.enthalpy_per_atom_ev, row.candidate_id))
     if len(ranked) < n:
         raise ValueError(f"{formula} 的有效收敛结果不足：需要 {n} 个，实际 {len(ranked)} 个。")
@@ -90,9 +93,18 @@ def select_task_structures(task_id: str, n: int, run: Path, *, composition: str 
     selected = Composition(composition).reduced_formula if composition is not None else None
     if selected is None and len(groups) > 1:
         raise ValueError("Cross-composition energy ranking is not applicable; specify --composition")
-    ranked = [RankedStructure(row["candidate_id"], artifact_path(run / task_id, row["result_path"]),
-                              row["energy_ev"], row["atom_count"], task_id, row["reduced_formula"])
-              for row in rows if selected is None or row["reduced_formula"] == selected]
+    ranked = [
+        RankedStructure(
+            row["candidate_id"],
+            artifact_path(run / task_id, row["result_path"]),
+            row["energy_ev"],
+            row["atom_count"],
+            task_id,
+            row["reduced_formula"],
+        )
+        for row in rows
+        if selected is None or row["reduced_formula"] == selected
+    ]
     ranked.sort(key=lambda row: (row.enthalpy_per_atom_ev, row.candidate_id))
     if len(ranked) < n:
         raise ValueError(f"Not enough converged candidates in the requested composition: {len(ranked)} < {n}")

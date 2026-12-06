@@ -25,8 +25,11 @@ def main(argv=None):
             raise ValueError("Worker index out of range")
         formula = formulas[args.index]
         result = (run_task if "tasks" in record["spec"] else run_formula)(args.run, formula, cancelled)
-        print(f"{formula}: {result['status']} converged={result['converged']} attempted={result['attempted']} "
-              f"reason={result['reason']}", flush=True)
+        print(
+            f"{formula}: {result['status']} converged={result['converged']} attempted={result['attempted']} "
+            f"reason={result['reason']}",
+            flush=True,
+        )
         return 0 if result["status"] == "DONE" else 130 if result["reason"] == "interrupted" else 1
     except (OSError, ValueError, RuntimeError) as error:
         print(f"error: {error}", flush=True)

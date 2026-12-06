@@ -43,15 +43,18 @@ def table(frame, columns=None):
     """Small Markdown tables without adding a tabulate runtime dependency."""
     if columns:
         frame = frame[columns]
+
     def cell(value):
         if pd.isna(value):
             return "—"
         if isinstance(value, (float, np.floating)):
             return f"{value:.3f}"
         return str(value).replace("|", "/").replace("\n", " ")
-    return "\n".join(["| " + " | ".join(map(str, frame.columns)) + " |",
-                      "| " + " | ".join("---" for _ in frame.columns) + " |"] +
-                     ["| " + " | ".join(cell(v) for v in row) + " |" for row in frame.itertuples(index=False, name=None)])
+
+    return "\n".join(
+        ["| " + " | ".join(map(str, frame.columns)) + " |", "| " + " | ".join("---" for _ in frame.columns) + " |"]
+        + ["| " + " | ".join(cell(v) for v in row) + " |" for row in frame.itertuples(index=False, name=None)]
+    )
 
 
 def eligible_rows(data, stage):
@@ -74,13 +77,21 @@ def summarize(data, inventory):
     for name in CONFIGS:
         column = f"match_{name}"
         for meta in inventory.to_dict("records"):
-            task_data = data[(data.level == meta['level']) & (data.formula == meta['formula'])]
+            task_data = data[(data.level == meta["level"]) & (data.formula == meta["formula"])]
             for stage in ("generated", "relaxed"):
                 group = eligible_rows(task_data, stage)
                 valid = group[group[column].notna()]
-                row = {"level": meta["level"], "formula": meta["formula"], "preset": name, "stage": stage,
-                       "eligible": len(group), "evaluated": len(valid), "matches": int(valid[column].sum()),
-                       "excluded": len(group) - len(valid), "outcome": task_outcome(group, column)}
+                row = {
+                    "level": meta["level"],
+                    "formula": meta["formula"],
+                    "preset": name,
+                    "stage": stage,
+                    "eligible": len(group),
+                    "evaluated": len(valid),
+                    "matches": int(valid[column].sum()),
+                    "excluded": len(group) - len(valid),
+                    "outcome": task_outcome(group, column),
+                }
                 row["candidate_rate_pct"] = percentage(row["matches"], row["evaluated"])
                 if stage == "relaxed":
                     ranked = valid.sort_values(["enthalpy_per_atom_ev", "candidate_id"])
@@ -102,29 +113,46 @@ def summarize(data, inventory):
                 assessable = group.outcome.isin(("success", "negative"))
                 successes = group.outcome.eq("success").sum()
                 lo, hi = wilson(successes, assessable.sum())
-                rate_rows.append({"level": level, "preset": name, "stage": stage,
-                                  "candidate_eligible": group.eligible.sum(),
-                                  "candidate_evaluated": group.evaluated.sum(), "candidate_matches": group.matches.sum(),
-                                  "candidate_excluded": group.excluded.sum(),
-                                  "candidate_rate_pct": percentage(group.matches.sum(), group.evaluated.sum()),
-                                  "macro_candidate_rate_pct": group.candidate_rate_pct.mean(),
-                                  "task_total": len(group), "task_assessable": assessable.sum(),
-                                  "task_successes": successes, "task_unknown": group.outcome.eq("unknown").sum(),
-                                  "task_no_eligible": group.outcome.eq("no_eligible_candidates").sum(),
-                                  "task_rate_pct": percentage(successes, assessable.sum()),
-                                  "task_observed_lower_bound_pct": percentage(successes, len(group)),
-                                  "task_wilson_low_pct": lo, "task_wilson_high_pct": hi,
-                                  "task_top1": group.get("top1_match", pd.Series(dtype=bool)).eq(True).sum(),
-                                  "task_top10": group.get("top10_match", pd.Series(dtype=bool)).eq(True).sum()})
+                rate_rows.append(
+                    {
+                        "level": level,
+                        "preset": name,
+                        "stage": stage,
+                        "candidate_eligible": group.eligible.sum(),
+                        "candidate_evaluated": group.evaluated.sum(),
+                        "candidate_matches": group.matches.sum(),
+                        "candidate_excluded": group.excluded.sum(),
+                        "candidate_rate_pct": percentage(group.matches.sum(), group.evaluated.sum()),
+                        "macro_candidate_rate_pct": group.candidate_rate_pct.mean(),
+                        "task_total": len(group),
+                        "task_assessable": assessable.sum(),
+                        "task_successes": successes,
+                        "task_unknown": group.outcome.eq("unknown").sum(),
+                        "task_no_eligible": group.outcome.eq("no_eligible_candidates").sum(),
+                        "task_rate_pct": percentage(successes, assessable.sum()),
+                        "task_observed_lower_bound_pct": percentage(successes, len(group)),
+                        "task_wilson_low_pct": lo,
+                        "task_wilson_high_pct": hi,
+                        "task_top1": group.get("top1_match", pd.Series(dtype=bool)).eq(True).sum(),
+                        "task_top10": group.get("top10_match", pd.Series(dtype=bool)).eq(True).sum(),
+                    }
+                )
         group = data[data.level.eq(level)] if level != "ALL" else data
         paired = group[group.status.eq("CONVERGED") & group.evaluation.eq("evaluated")].pivot(
-            index=["level", "formula", "candidate_id"], columns="stage", values="match_default")
-        paired = paired.reindex(columns=['generated', 'relaxed']).dropna()
+            index=["level", "formula", "candidate_id"], columns="stage", values="match_default"
+        )
+        paired = paired.reindex(columns=["generated", "relaxed"]).dropna()
         before, after = paired.generated.eq(True), paired.relaxed.eq(True)
-        row = {"level": level, "pairs": len(paired), "neither": int((~before & ~after).sum()),
-               "gained": int((~before & after).sum()), "lost": int((before & ~after).sum()),
-               "retained": int((before & after).sum()), "before_rate_pct": percentage(before.sum(), len(paired)),
-               "after_rate_pct": percentage(after.sum(), len(paired))}
+        row = {
+            "level": level,
+            "pairs": len(paired),
+            "neither": int((~before & ~after).sum()),
+            "gained": int((~before & after).sum()),
+            "lost": int((before & ~after).sum()),
+            "retained": int((before & after).sum()),
+            "before_rate_pct": percentage(before.sum(), len(paired)),
+            "after_rate_pct": percentage(after.sum(), len(paired)),
+        }
         row["net_change_pp"] = row["after_rate_pct"] - row["before_rate_pct"]
         # Resample materials, preserving within-material dependence between candidates.
         pairs = paired.assign(delta=after.astype(int) - before.astype(int))
@@ -132,321 +160,509 @@ def summarize(data, inventory):
         if len(clusters):
             rng = np.random.default_rng(20261102)
             indexes = rng.integers(0, len(clusters), size=(2000, len(clusters)))
-            samples = 100 * clusters.delta.to_numpy()[indexes].sum(axis=1) / clusters['count'].to_numpy()[indexes].sum(axis=1)
-            row['cluster_bootstrap_low_pp'], row['cluster_bootstrap_high_pp'] = np.quantile(samples, [0.025, 0.975])
+            samples = (
+                100 * clusters.delta.to_numpy()[indexes].sum(axis=1) / clusters["count"].to_numpy()[indexes].sum(axis=1)
+            )
+            row["cluster_bootstrap_low_pp"], row["cluster_bootstrap_high_pp"] = np.quantile(samples, [0.025, 0.975])
         transition_rows.append(row)
     return tasks, pd.DataFrame(rate_rows), pd.DataFrame(transition_rows)
 
 
 def diagnostic_tables(data, tasks, inventory):
     feature_rows, correlations, ranking_rows = [], [], []
-    for level in (*LEVELS, 'ALL'):
-        group = data if level == 'ALL' else data[data.level.eq(level)]
-        for stage in ('generated', 'relaxed'):
+    for level in (*LEVELS, "ALL"):
+        group = data if level == "ALL" else data[data.level.eq(level)]
+        for stage in ("generated", "relaxed"):
             eligible = eligible_rows(group, stage)
             for match in (False, True):
-                selected = eligible[eligible.evaluation.eq('evaluated') & eligible.match_default.eq(match)]
-                for feature in ('n_atoms', 'n_elements', 'volume_ratio', 'axis_ratio', 'min_distance',
-                                'inequivalent_sites', 'h_gap_ev_atom'):
+                selected = eligible[eligible.evaluation.eq("evaluated") & eligible.match_default.eq(match)]
+                for feature in (
+                    "n_atoms",
+                    "n_elements",
+                    "volume_ratio",
+                    "axis_ratio",
+                    "min_distance",
+                    "inequivalent_sites",
+                    "h_gap_ev_atom",
+                ):
                     values = selected[feature].dropna()
-                    feature_rows.append({'level': level, 'stage': stage, 'match': match, 'feature': feature,
-                                         'count': len(values), 'median': values.median(),
-                                         'q25': values.quantile(0.25), 'q75': values.quantile(0.75)})
-                for feature in ('spacegroup_001', 'spacegroup_010'):
+                    feature_rows.append(
+                        {
+                            "level": level,
+                            "stage": stage,
+                            "match": match,
+                            "feature": feature,
+                            "count": len(values),
+                            "median": values.median(),
+                            "q25": values.quantile(0.25),
+                            "q75": values.quantile(0.75),
+                        }
+                    )
+                for feature in ("spacegroup_001", "spacegroup_010"):
                     values = selected[feature].dropna()
-                    feature_rows.append({'level': level, 'stage': stage, 'match': match,
-                                         'feature': f'{feature}_P1_fraction', 'count': len(values),
-                                         'median': values.eq(1).mean(), 'q25': None, 'q75': None})
-    primary_tasks = tasks[tasks.preset.eq('default') & tasks.stage.eq('relaxed')]
-    joined = inventory.merge(primary_tasks, on=['level', 'formula'])
-    joined['successful'] = joined.outcome.eq('success').astype(int)
-    for feature in ('complexity_score', 'ref_n_atoms', 'ref_n_elements', 'ref_inequivalent_sites',
-                    'ref_volume_per_atom'):
-        valid = joined[[feature, 'candidate_rate_pct', 'successful']].dropna()
-        for outcome in ('candidate_rate_pct', 'successful'):
+                    feature_rows.append(
+                        {
+                            "level": level,
+                            "stage": stage,
+                            "match": match,
+                            "feature": f"{feature}_P1_fraction",
+                            "count": len(values),
+                            "median": values.eq(1).mean(),
+                            "q25": None,
+                            "q75": None,
+                        }
+                    )
+    primary_tasks = tasks[tasks.preset.eq("default") & tasks.stage.eq("relaxed")]
+    joined = inventory.merge(primary_tasks, on=["level", "formula"])
+    joined["successful"] = joined.outcome.eq("success").astype(int)
+    for feature in (
+        "complexity_score",
+        "ref_n_atoms",
+        "ref_n_elements",
+        "ref_inequivalent_sites",
+        "ref_volume_per_atom",
+    ):
+        valid = joined[[feature, "candidate_rate_pct", "successful"]].dropna()
+        for outcome in ("candidate_rate_pct", "successful"):
             result = spearmanr(valid[feature], valid[outcome])
-            correlations.append({'feature': feature, 'outcome': outcome, 'n_tasks': len(valid),
-                                 'spearman_rho': result.statistic, 'p_descriptive': result.pvalue})
-    for level in (*LEVELS, 'ALL'):
-        group = primary_tasks if level == 'ALL' else primary_tasks[primary_tasks.level.eq(level)]
+            correlations.append(
+                {
+                    "feature": feature,
+                    "outcome": outcome,
+                    "n_tasks": len(valid),
+                    "spearman_rho": result.statistic,
+                    "p_descriptive": result.pvalue,
+                }
+            )
+    for level in (*LEVELS, "ALL"):
+        group = primary_tasks if level == "ALL" else primary_tasks[primary_tasks.level.eq(level)]
         for n in (1, 10):
-            ranking_rows.append({'level': level, 'selection': f'Top-{n}', 'tasks_with_candidates': int(group.eligible.gt(0).sum()),
-                                 'successful_tasks': int(group[f'top{n}_match'].eq(True).sum()),
-                                 'tasks_total': len(group)})
-        ranking_rows.append({'level': level, 'selection': 'Any converged', 'tasks_with_candidates': int(group.eligible.gt(0).sum()),
-                             'successful_tasks': int(group.outcome.eq('success').sum()), 'tasks_total': len(group)})
+            ranking_rows.append(
+                {
+                    "level": level,
+                    "selection": f"Top-{n}",
+                    "tasks_with_candidates": int(group.eligible.gt(0).sum()),
+                    "successful_tasks": int(group[f"top{n}_match"].eq(True).sum()),
+                    "tasks_total": len(group),
+                }
+            )
+        ranking_rows.append(
+            {
+                "level": level,
+                "selection": "Any converged",
+                "tasks_with_candidates": int(group.eligible.gt(0).sum()),
+                "successful_tasks": int(group.outcome.eq("success").sum()),
+                "tasks_total": len(group),
+            }
+        )
     return pd.DataFrame(feature_rows), pd.DataFrame(correlations), pd.DataFrame(ranking_rows), joined
 
 
 def figures(destination, data, rates, transitions, diagnostics, joined, ranking, tasks):
-    plt.rcParams.update({'font.size': 10, 'axes.spines.top': False, 'axes.spines.right': False,
-                         'figure.dpi': 130, 'savefig.dpi': 180})
-    target = destination / 'figures'
+    plt.rcParams.update(
+        {"font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 130, "savefig.dpi": 180}
+    )
+    target = destination / "figures"
     target.mkdir(exist_ok=True)
+
     def save(fig, name):
         fig.tight_layout()
-        fig.savefig(target / f'{name}.png', bbox_inches='tight')
-        fig.savefig(target / f'{name}.svg', bbox_inches='tight')
+        fig.savefig(target / f"{name}.png", bbox_inches="tight")
+        fig.savefig(target / f"{name}.svg", bbox_inches="tight")
         plt.close(fig)
 
-    base = rates[rates.preset.eq('default') & rates.level.ne('ALL')]
+    base = rates[rates.preset.eq("default") & rates.level.ne("ALL")]
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
-    for stage, offset in (('generated', -0.18), ('relaxed', 0.18)):
-        values = base[base.stage.eq(stage)].set_index('level').reindex(LEVELS)
+    for stage, offset in (("generated", -0.18), ("relaxed", 0.18)):
+        values = base[base.stage.eq(stage)].set_index("level").reindex(LEVELS)
         x = np.arange(4) + offset
-        axes[0].bar(x, values.candidate_rate_pct, width=.35, label=stage, color=COLORS[stage])
-        err = np.stack([values.task_rate_pct - values.task_wilson_low_pct,
-                        values.task_wilson_high_pct - values.task_rate_pct])
-        axes[1].bar(x, values.task_rate_pct, width=.35, yerr=err, capsize=3, label=stage, color=COLORS[stage])
-        for axis, column in ((axes[0], 'candidate_rate_pct'), (axes[1], 'task_rate_pct')):
+        axes[0].bar(x, values.candidate_rate_pct, width=0.35, label=stage, color=COLORS[stage])
+        err = np.stack(
+            [values.task_rate_pct - values.task_wilson_low_pct, values.task_wilson_high_pct - values.task_rate_pct]
+        )
+        axes[1].bar(x, values.task_rate_pct, width=0.35, yerr=err, capsize=3, label=stage, color=COLORS[stage])
+        for axis, column in ((axes[0], "candidate_rate_pct"), (axes[1], "task_rate_pct")):
             for a, b in zip(x, values[column], strict=True):
                 if np.isfinite(b):
-                    label = f'{b:.3f}' if column == 'candidate_rate_pct' else f'{b:.1f}'
-                    axis.text(a, b + (0.12 if column == 'candidate_rate_pct' else 1), label, ha='center', fontsize=8)
-    axes[0].set_title('Candidate match rate (relaxed: converged only)')
-    axes[1].set_title('Material success rate (95% Wilson intervals)')
+                    label = f"{b:.3f}" if column == "candidate_rate_pct" else f"{b:.1f}"
+                    axis.text(a, b + (0.12 if column == "candidate_rate_pct" else 1), label, ha="center", fontsize=8)
+    axes[0].set_title("Candidate match rate (relaxed: converged only)")
+    axes[1].set_title("Material success rate (95% Wilson intervals)")
     for ax in axes:
-        ax.set(xticks=np.arange(4), xticklabels=LEVELS, ylabel='Percent', ylim=(0, 108))
+        ax.set(xticks=np.arange(4), xticklabels=LEVELS, ylabel="Percent", ylim=(0, 108))
         ax.legend()
     axes[0].set_ylim(0, base.candidate_rate_pct.max() * 1.3)
-    save(fig, '01_match_rates')
+    save(fig, "01_match_rates")
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
-    trans = transitions[transitions.level.ne('ALL')].set_index('level').reindex(LEVELS)
+    trans = transitions[transitions.level.ne("ALL")].set_index("level").reindex(LEVELS)
     bottom = np.zeros(4)
-    for col, color in (('neither', '#bcc4cc'), ('gained', '#4b9e81'), ('lost', '#c45a66'), ('retained', '#537cba')):
+    for col, color in (("neither", "#bcc4cc"), ("gained", "#4b9e81"), ("lost", "#c45a66"), ("retained", "#537cba")):
         values = 100 * trans[col] / trans.pairs
         axes[0].bar(LEVELS, values, bottom=bottom, label=col, color=color)
         bottom += values.to_numpy()
-    axes[0].set(ylabel='Percent of complete converged pairs', title='Paired candidate transitions')
+    axes[0].set(ylabel="Percent of complete converged pairs", title="Paired candidate transitions")
     axes[0].legend(fontsize=8)
-    axes[1].bar(np.arange(4) - .18, trans.before_rate_pct, .35, label='before on same pairs', color=COLORS['generated'])
-    axes[1].bar(np.arange(4) + .18, trans.after_rate_pct, .35, label='after on same pairs', color=COLORS['relaxed'])
-    axes[1].set(xticks=np.arange(4), xticklabels=LEVELS, ylabel='Percent', title='Before / after on identical candidates')
+    axes[1].bar(
+        np.arange(4) - 0.18, trans.before_rate_pct, 0.35, label="before on same pairs", color=COLORS["generated"]
+    )
+    axes[1].bar(np.arange(4) + 0.18, trans.after_rate_pct, 0.35, label="after on same pairs", color=COLORS["relaxed"])
+    axes[1].set(
+        xticks=np.arange(4), xticklabels=LEVELS, ylabel="Percent", title="Before / after on identical candidates"
+    )
     axes[1].legend()
-    save(fig, '02_paired_relaxation')
+    save(fig, "02_paired_relaxation")
 
     fig, axes = plt.subplots(2, 2, figsize=(12, 8))
-    for ax, feature, label in ((axes[0, 0], 'n_atoms', 'Atoms in candidate cell'),
-                               (axes[0, 1], 'volume_ratio', 'Volume/atom relative to MP'),
-                               (axes[1, 0], 'axis_ratio', 'Raw cell max/min length (basis dependent)'),
-                               (axes[1, 1], 'min_distance', 'Nearest distinct-site distance, axis-capped (A)')):
+    for ax, feature, label in (
+        (axes[0, 0], "n_atoms", "Atoms in candidate cell"),
+        (axes[0, 1], "volume_ratio", "Volume/atom relative to MP"),
+        (axes[1, 0], "axis_ratio", "Raw cell max/min length (basis dependent)"),
+        (axes[1, 1], "min_distance", "Nearest distinct-site distance, axis-capped (A)"),
+    ):
         groups, labels = [], []
         for level in LEVELS:
             for match in (False, True):
-                group = eligible_rows(data[data.level.eq(level)], 'relaxed')
-                values = group.loc[group.evaluation.eq('evaluated') & group.match_default.eq(match), feature].dropna()
+                group = eligible_rows(data[data.level.eq(level)], "relaxed")
+                values = group.loc[group.evaluation.eq("evaluated") & group.match_default.eq(match), feature].dropna()
                 groups.append(values.to_numpy() if len(values) else [np.nan])
-                labels.append(f'{level}\n{"hit" if match else "miss"}\nn={len(values)}')
+                labels.append(f"{level}\n{'hit' if match else 'miss'}\nn={len(values)}")
         ax.boxplot(groups, tick_labels=labels, showfliers=False)
-        ax.set(ylabel=label, title='Converged final structures')
-    save(fig, '03_failure_features')
+        ax.set(ylabel=label, title="Converged final structures")
+    save(fig, "03_failure_features")
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
-    for level, color in zip(LEVELS, ('#537cba', '#71a38a', '#db9754', '#ad6480'), strict=True):
+    for level, color in zip(LEVELS, ("#537cba", "#71a38a", "#db9754", "#ad6480"), strict=True):
         g = joined[joined.level.eq(level)]
-        axes[0].scatter(g.complexity_score, g.candidate_rate_pct, color=color, label=level, alpha=.7, s=28)
-        axes[1].scatter(g.ref_n_atoms, g.candidate_rate_pct, color=color, label=level, alpha=.7, s=28)
-    axes[0].set(xlabel='Stored complexity score', ylabel='Converged candidate hit rate (%)')
-    axes[1].set(xlabel='Atoms in MP reference cell', ylabel='Converged candidate hit rate (%)')
+        axes[0].scatter(g.complexity_score, g.candidate_rate_pct, color=color, label=level, alpha=0.7, s=28)
+        axes[1].scatter(g.ref_n_atoms, g.candidate_rate_pct, color=color, label=level, alpha=0.7, s=28)
+    axes[0].set(xlabel="Stored complexity score", ylabel="Converged candidate hit rate (%)")
+    axes[1].set(xlabel="Atoms in MP reference cell", ylabel="Converged candidate hit rate (%)")
     axes[0].legend()
-    save(fig, '04_material_complexity')
+    save(fig, "04_material_complexity")
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
-    for i, (stage, match) in enumerate((('generated', False), ('generated', True), ('relaxed', False), ('relaxed', True))):
-        subset = diagnostics[diagnostics.level.ne('ALL') & diagnostics.stage.eq(stage) &
-                             diagnostics['match'].eq(match) & diagnostics.feature.eq('spacegroup_001_P1_fraction')]
-        values = subset.set_index('level').reindex(LEVELS)['median'] * 100
-        axes[0].bar(np.arange(4) + (i-1.5)*.19, values, .18, label=f'{stage} {"hit" if match else "miss"}')
-    axes[0].set(xticks=np.arange(4), xticklabels=LEVELS, ylabel='P1 fraction (%)', title='Symmetry at symprec=0.01 A')
+    for i, (stage, match) in enumerate(
+        (("generated", False), ("generated", True), ("relaxed", False), ("relaxed", True))
+    ):
+        subset = diagnostics[
+            diagnostics.level.ne("ALL")
+            & diagnostics.stage.eq(stage)
+            & diagnostics["match"].eq(match)
+            & diagnostics.feature.eq("spacegroup_001_P1_fraction")
+        ]
+        values = subset.set_index("level").reindex(LEVELS)["median"] * 100
+        axes[0].bar(np.arange(4) + (i - 1.5) * 0.19, values, 0.18, label=f"{stage} {'hit' if match else 'miss'}")
+    axes[0].set(xticks=np.arange(4), xticklabels=LEVELS, ylabel="P1 fraction (%)", title="Symmetry at symprec=0.01 A")
     axes[0].legend(fontsize=8)
-    for i, selection in enumerate(('Top-1', 'Top-10', 'Any converged')):
-        g = ranking[ranking.level.ne('ALL') & ranking.selection.eq(selection)].set_index('level').reindex(LEVELS)
-        axes[1].bar(np.arange(4)+(i-1)*.25, 100*g.successful_tasks/g.tasks_total, .24, label=selection)
-    axes[1].set(xticks=np.arange(4), xticklabels=LEVELS, ylabel='Observed success / all materials (%)', title='Enthalpy ranking vs full search')
+    for i, selection in enumerate(("Top-1", "Top-10", "Any converged")):
+        g = ranking[ranking.level.ne("ALL") & ranking.selection.eq(selection)].set_index("level").reindex(LEVELS)
+        axes[1].bar(np.arange(4) + (i - 1) * 0.25, 100 * g.successful_tasks / g.tasks_total, 0.24, label=selection)
+    axes[1].set(
+        xticks=np.arange(4),
+        xticklabels=LEVELS,
+        ylabel="Observed success / all materials (%)",
+        title="Enthalpy ranking vs full search",
+    )
     axes[1].legend(fontsize=8)
-    save(fig, '05_symmetry_ranking')
+    save(fig, "05_symmetry_ranking")
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
     for i, preset in enumerate(CONFIGS):
-        g = rates[rates.level.ne('ALL') & rates.stage.eq('relaxed') & rates.preset.eq(preset)].set_index('level').reindex(LEVELS)
-        axes[0].bar(np.arange(4)+(i-1)*.25, g.candidate_rate_pct, .24, label=preset)
-        axes[1].bar(np.arange(4)+(i-1)*.25, g.task_rate_pct, .24, label=preset)
-    for ax, title in zip(axes, ('Converged candidate rate', 'Material success rate'), strict=True):
-        ax.set(xticks=np.arange(4), xticklabels=LEVELS, ylabel='Percent', title=title)
+        g = (
+            rates[rates.level.ne("ALL") & rates.stage.eq("relaxed") & rates.preset.eq(preset)]
+            .set_index("level")
+            .reindex(LEVELS)
+        )
+        axes[0].bar(np.arange(4) + (i - 1) * 0.25, g.candidate_rate_pct, 0.24, label=preset)
+        axes[1].bar(np.arange(4) + (i - 1) * 0.25, g.task_rate_pct, 0.24, label=preset)
+    for ax, title in zip(axes, ("Converged candidate rate", "Material success rate"), strict=True):
+        ax.set(xticks=np.arange(4), xticklabels=LEVELS, ylabel="Percent", title=title)
         ax.legend()
-    save(fig, '06_tolerance_sensitivity')
+    save(fig, "06_tolerance_sensitivity")
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
     values, labels = [], []
     for level in LEVELS:
         for match in (False, True):
-            subset = eligible_rows(data[data.level.eq(level)], 'relaxed')
-            v = subset.loc[subset.match_default.eq(match), 'h_gap_ev_atom'].dropna()
+            subset = eligible_rows(data[data.level.eq(level)], "relaxed")
+            v = subset.loc[subset.match_default.eq(match), "h_gap_ev_atom"].dropna()
             values.append(v.to_numpy() if len(v) else [np.nan])
-            labels.append(f'{level}\n{"hit" if match else "miss"}')
+            labels.append(f"{level}\n{'hit' if match else 'miss'}")
     axes[0].boxplot(values, tick_labels=labels, showfliers=False)
-    axes[0].set(ylabel='H - minimum H in same material (eV/atom)', title='Within-material enthalpy gaps')
-    counts = pd.crosstab(data[data.stage.eq('generated')].level, data[data.stage.eq('generated')].status).reindex(LEVELS)
+    axes[0].set(ylabel="H - minimum H in same material (eV/atom)", title="Within-material enthalpy gaps")
+    counts = pd.crosstab(data[data.stage.eq("generated")].level, data[data.stage.eq("generated")].status).reindex(
+        LEVELS
+    )
     bottom = np.zeros(4)
     for column in counts.columns:
         axes[1].bar(LEVELS, counts[column], bottom=bottom, label=column)
         bottom += counts[column].to_numpy()
-    axes[1].set(ylabel='Candidates', title='Committed relaxation outcomes')
+    axes[1].set(ylabel="Candidates", title="Committed relaxation outcomes")
     axes[1].legend(fontsize=8)
-    save(fig, '07_energy_convergence')
+    save(fig, "07_energy_convergence")
 
 
 def select_cases(data, joined, destination):
     selected, used = [], set()
+
     def pick(frame, reason, sort_by, ascending):
         for _, row in frame.sort_values(sort_by, ascending=ascending).iterrows():
             if row.formula not in used:
                 used.add(row.formula)
                 selected.append((row, reason))
                 break
-    failures = joined[joined.outcome.eq('negative')]
-    pick(failures, '复杂参考结构的完整搜索失败', 'ref_n_atoms', False)
-    pick(failures, '较简单材料仍失败，检验难度是否足以解释', 'complexity_score', True)
-    ranking = joined[joined.outcome.eq('success') & joined.top1_match.eq(False)]
-    pick(ranking, '已找回但最低焓候选不匹配，能量排序失误', 'best_match_h_gap_ev_atom', False)
+
+    failures = joined[joined.outcome.eq("negative")]
+    pick(failures, "复杂参考结构的完整搜索失败", "ref_n_atoms", False)
+    pick(failures, "较简单材料仍失败，检验难度是否足以解释", "complexity_score", True)
+    ranking = joined[joined.outcome.eq("success") & joined.top1_match.eq(False)]
+    pick(ranking, "已找回但最低焓候选不匹配，能量排序失误", "best_match_h_gap_ev_atom", False)
     # Find a task whose unsuccessful default search is rescued by loose tolerances.
     rescue = []
     for _, row in failures.iterrows():
-        g = eligible_rows(data[data.level.eq(row.level) & data.formula.eq(row.formula)], 'relaxed')
+        g = eligible_rows(data[data.level.eq(row.level) & data.formula.eq(row.formula)], "relaxed")
         if g.match_loose.eq(True).any():
             rescue.append(row)
     if rescue:
-        pick(pd.DataFrame(rescue), '默认容差失败而宽松容差可找回', 'complexity_score', False)
+        pick(pd.DataFrame(rescue), "默认容差失败而宽松容差可找回", "complexity_score", False)
     # Task with greatest number of matched initial candidates lost after relaxation.
-    paired = data[data.status.eq('CONVERGED') & data.evaluation.eq('evaluated')].pivot(
-        index=['level', 'formula', 'candidate_id'], columns='stage', values='match_default').dropna()
+    paired = (
+        data[data.status.eq("CONVERGED") & data.evaluation.eq("evaluated")]
+        .pivot(index=["level", "formula", "candidate_id"], columns="stage", values="match_default")
+        .dropna()
+    )
     lost = paired[paired.generated.eq(True) & paired.relaxed.eq(False)].groupby(level=[0, 1]).size()
     if len(lost):
-        loss_tasks = joined.merge(lost.rename('lost_pairs'), on=['level', 'formula'])
-        pick(loss_tasks, '弛豫破坏已匹配候选', 'lost_pairs', False)
-    pick(failures, '高复杂度下的搜索失败', 'complexity_score', False)
+        loss_tasks = joined.merge(lost.rename("lost_pairs"), on=["level", "formula"])
+        pick(loss_tasks, "弛豫破坏已匹配候选", "lost_pairs", False)
+    pick(failures, "高复杂度下的搜索失败", "complexity_score", False)
     cases = []
     for meta, reason in selected:
-        g = eligible_rows(data[data.level.eq(meta.level) & data.formula.eq(meta.formula)], 'relaxed')
-        g = g[g.evaluation.eq('evaluated')].sort_values(['enthalpy_per_atom_ev', 'candidate_id'])
+        g = eligible_rows(data[data.level.eq(meta.level) & data.formula.eq(meta.formula)], "relaxed")
+        g = g[g.evaluation.eq("evaluated")].sort_values(["enthalpy_per_atom_ev", "candidate_id"])
         if not len(g):
             continue
         # For loss cases select an actual lost pair, otherwise the lowest-H missed endpoint.
-        if reason == '弛豫破坏已匹配候选':
+        if reason == "弛豫破坏已匹配候选":
             ids = paired[paired.generated.eq(True) & paired.relaxed.eq(False)].reset_index()
-            g = g[g.candidate_id.isin(ids.loc[ids.formula.eq(meta.formula), 'candidate_id'])]
-        elif reason == '默认容差失败而宽松容差可找回':
+            g = g[g.candidate_id.isin(ids.loc[ids.formula.eq(meta.formula), "candidate_id"])]
+        elif reason == "默认容差失败而宽松容差可找回":
             g = g[g.match_loose.eq(True)]
         else:
             misses = g[g.match_default.eq(False)]
             g = misses if len(misses) else g
         after = g.iloc[0]
-        before = data[(data.stage == 'generated') & data.level.eq(meta.level) &
-                      data.formula.eq(meta.formula) & data.candidate_id.eq(after.candidate_id)].iloc[0]
+        before = data[
+            (data.stage == "generated")
+            & data.level.eq(meta.level)
+            & data.formula.eq(meta.formula)
+            & data.candidate_id.eq(after.candidate_id)
+        ].iloc[0]
         reference = load_structure(Path(meta.reference_cif))
         reference.remove_oxidation_states()
         after_structure = read_candidate(Path(after.path))
         after_structure.remove_oxidation_states()
-        no_scale = evaluate(reference, after_structure, {'absolute': StructureMatchConfig(scale=False)})
-        case = {'reason': reason, 'level': meta.level, 'formula': meta.formula, 'material_id': meta.material_id,
-                'candidate_id': after.candidate_id, 'reference_path': meta.reference_cif,
-                'generated_path': before.path, 'relaxed_path': after.path,
-                'task_matches': int(meta.matches), 'task_evaluated': int(meta.evaluated),
-                'task_top1_match': meta.top1_match, 'best_match_rank': meta.best_match_rank,
-                'best_match_h_gap_ev_atom': meta.best_match_h_gap_ev_atom, **no_scale}
+        no_scale = evaluate(reference, after_structure, {"absolute": StructureMatchConfig(scale=False)})
+        case = {
+            "reason": reason,
+            "level": meta.level,
+            "formula": meta.formula,
+            "material_id": meta.material_id,
+            "candidate_id": after.candidate_id,
+            "reference_path": meta.reference_cif,
+            "generated_path": before.path,
+            "relaxed_path": after.path,
+            "task_matches": int(meta.matches),
+            "task_evaluated": int(meta.evaluated),
+            "task_top1_match": meta.top1_match,
+            "best_match_rank": meta.best_match_rank,
+            "best_match_h_gap_ev_atom": meta.best_match_h_gap_ev_atom,
+            **no_scale,
+        }
         task_data = data[data.level.eq(meta.level) & data.formula.eq(meta.formula)]
-        for stage, candidates in [('generated', task_data[task_data.stage.eq('generated')]),
-                                  ('converged', eligible_rows(task_data, 'relaxed'))]:
+        for stage, candidates in [
+            ("generated", task_data[task_data.stage.eq("generated")]),
+            ("converged", eligible_rows(task_data, "relaxed")),
+        ]:
             distribution = candidates.n_atoms.value_counts().sort_index()
-            case[f'{stage}_atom_count_distribution'] = '; '.join(f'{int(n)}:{count}' for n, count in distribution.items())
-        for k in ('n_atoms', 'n_elements', 'spacegroup_001', 'spacegroup_010', 'inequivalent_sites',
-                  'volume_per_atom', 'a', 'b', 'c', 'alpha', 'beta', 'gamma'):
-            case[f'ref_{k}'] = meta.get(f'ref_{k}')
-            case[f'generated_{k}'] = before.get(k)
-            case[f'relaxed_{k}'] = after.get(k)
-        for k in ('match_default', 'match_strict', 'match_loose', 'volume_ratio', 'h_gap_ev_atom',
-                  'enthalpy_per_atom_ev', 'rms_normalized', 'max_distance_normalized'):
-            case[f'generated_{k}'] = before.get(k)
-            case[f'relaxed_{k}'] = after.get(k)
+            case[f"{stage}_atom_count_distribution"] = "; ".join(
+                f"{int(n)}:{count}" for n, count in distribution.items()
+            )
+        for k in (
+            "n_atoms",
+            "n_elements",
+            "spacegroup_001",
+            "spacegroup_010",
+            "inequivalent_sites",
+            "volume_per_atom",
+            "a",
+            "b",
+            "c",
+            "alpha",
+            "beta",
+            "gamma",
+        ):
+            case[f"ref_{k}"] = meta.get(f"ref_{k}")
+            case[f"generated_{k}"] = before.get(k)
+            case[f"relaxed_{k}"] = after.get(k)
+        for k in (
+            "match_default",
+            "match_strict",
+            "match_loose",
+            "volume_ratio",
+            "h_gap_ev_atom",
+            "enthalpy_per_atom_ev",
+            "rms_normalized",
+            "max_distance_normalized",
+        ):
+            case[f"generated_{k}"] = before.get(k)
+            case[f"relaxed_{k}"] = after.get(k)
         cases.append(case)
-    write_csv(destination / 'cases.csv', cases)
+    write_csv(destination / "cases.csv", cases)
     return pd.DataFrame(cases)
 
 
 def make_report(destination, inventory, data, tasks, rates, transitions, diag, corr, ranking, joined, cases):
-    manifest = json.loads((destination / 'manifest.json').read_text())
-    baseline = rates[rates.preset.eq('default')]
-    overall = baseline[baseline.level.eq('ALL')].set_index('stage')
-    transition = transitions[transitions.level.eq('ALL')].iloc[0]
-    issues = pd.read_csv(destination / 'issues.csv')
-    outcome_counts = pd.crosstab(data[data.stage.eq('generated')].level,
-                                data[data.stage.eq('generated')].status).reindex(LEVELS).fillna(0).astype(int)
-    overview = inventory.groupby('level').agg(tasks=('formula', 'size'), records=('records', 'sum'),
-        score_min=('complexity_score', 'min'), score_max=('complexity_score', 'max'),
-        ref_atoms_min=('ref_n_atoms', 'min'), ref_atoms_max=('ref_n_atoms', 'max'),
-        n_elements_min=('ref_n_elements', 'min'), n_elements_max=('ref_n_elements', 'max')).reindex(LEVELS)
-    task_by_level = joined.groupby('level').agg(success=('successful', 'sum'), total=('successful', 'size')).reindex(LEVELS)
+    manifest = json.loads((destination / "manifest.json").read_text())
+    baseline = rates[rates.preset.eq("default")]
+    overall = baseline[baseline.level.eq("ALL")].set_index("stage")
+    transition = transitions[transitions.level.eq("ALL")].iloc[0]
+    issues = pd.read_csv(destination / "issues.csv")
+    outcome_counts = (
+        pd.crosstab(data[data.stage.eq("generated")].level, data[data.stage.eq("generated")].status)
+        .reindex(LEVELS)
+        .fillna(0)
+        .astype(int)
+    )
+    overview = (
+        inventory.groupby("level")
+        .agg(
+            tasks=("formula", "size"),
+            records=("records", "sum"),
+            score_min=("complexity_score", "min"),
+            score_max=("complexity_score", "max"),
+            ref_atoms_min=("ref_n_atoms", "min"),
+            ref_atoms_max=("ref_n_atoms", "max"),
+            n_elements_min=("ref_n_elements", "min"),
+            n_elements_max=("ref_n_elements", "max"),
+        )
+        .reindex(LEVELS)
+    )
+    task_by_level = (
+        joined.groupby("level").agg(success=("successful", "sum"), total=("successful", "size")).reindex(LEVELS)
+    )
     rate_values = 100 * task_by_level.success / task_by_level.total
     monotonic = bool(rate_values.is_monotonic_decreasing)
-    failures = joined[joined.outcome.eq('negative')]
-    unknown = joined[joined.outcome.eq('unknown')]
-    no_eligible = joined[joined.outcome.eq('no_eligible_candidates')]
-    symmetry_unstable = data.spacegroup_001.notna() & data.spacegroup_010.notna() & data.spacegroup_001.ne(data.spacegroup_010)
+    failures = joined[joined.outcome.eq("negative")]
+    unknown = joined[joined.outcome.eq("unknown")]
+    no_eligible = joined[joined.outcome.eq("no_eligible_candidates")]
+    symmetry_unstable = (
+        data.spacegroup_001.notna() & data.spacegroup_010.notna() & data.spacegroup_001.ne(data.spacegroup_010)
+    )
     ref_mismatch = inventory.n_atoms.ne(inventory.ref_n_atoms)
-    feature_all = diag[(diag.level == 'ALL') & (diag.stage == 'relaxed')].set_index(['match','feature'])
+    feature_all = diag[(diag.level == "ALL") & (diag.stage == "relaxed")].set_index(["match", "feature"])
+
     def median(match, feature):
-        return feature_all.loc[(match, feature), 'median']
-    primary_relaxed = data[data.stage.eq('relaxed') & data.status.eq('CONVERGED')]
+        return feature_all.loc[(match, feature), "median"]
+
+    primary_relaxed = data[data.stage.eq("relaxed") & data.status.eq("CONVERGED")]
     size_bins = [0, 4, 8, 16, np.inf]
     size_data = joined.copy()
-    size_data['reference_atom_bin'] = pd.cut(size_data.ref_n_atoms, bins=size_bins,
-                                             labels=['1-4','5-8','9-16','17+'])
-    size_table = size_data.groupby('reference_atom_bin', observed=True).agg(
-        tasks=('formula','size'), successful=('successful','sum'),
-        median_candidate_rate_pct=('candidate_rate_pct','median')).reset_index()
-    size_table['observed_success_pct'] = 100 * size_table.successful / size_table.tasks
-    size_table.to_csv(destination / 'reference_size_groups.csv', index=False)
-    counts_generated = data[data.stage.eq('generated')].groupby('level').size().reindex(LEVELS)
-    counts_converged = primary_relaxed.groupby('level').size().reindex(LEVELS)
+    size_data["reference_atom_bin"] = pd.cut(
+        size_data.ref_n_atoms, bins=size_bins, labels=["1-4", "5-8", "9-16", "17+"]
+    )
+    size_table = (
+        size_data.groupby("reference_atom_bin", observed=True)
+        .agg(
+            tasks=("formula", "size"),
+            successful=("successful", "sum"),
+            median_candidate_rate_pct=("candidate_rate_pct", "median"),
+        )
+        .reset_index()
+    )
+    size_table["observed_success_pct"] = 100 * size_table.successful / size_table.tasks
+    size_table.to_csv(destination / "reference_size_groups.csv", index=False)
+    counts_generated = data[data.stage.eq("generated")].groupby("level").size().reindex(LEVELS)
+    counts_converged = primary_relaxed.groupby("level").size().reindex(LEVELS)
     convergence_rates = 100 * counts_converged / counts_generated
-    composition_table = joined.groupby('ref_n_elements').agg(tasks=('formula','size'),
-        successful=('successful','sum'), median_candidate_rate_pct=('candidate_rate_pct','median')).reset_index()
-    composition_table['observed_success_pct'] = 100 * composition_table.successful / composition_table.tasks
-    composition_table.to_csv(destination / 'composition_groups.csv', index=False)
-    generated_sizes = data[data.stage.eq('generated')].copy()
-    generated_sizes['candidate_atom_bin'] = pd.cut(generated_sizes.n_atoms, bins=[0,4,8,16,32,np.inf],
-                                                   labels=['1-4','5-8','9-16','17-32','33+'])
-    generated_sizes['converged'] = generated_sizes.status.eq('CONVERGED')
-    size_coverage = generated_sizes.groupby('candidate_atom_bin', observed=True).agg(
-        generated=('candidate_id','size'), converged=('converged','sum')).reset_index()
-    size_coverage['convergence_pct'] = 100 * size_coverage.converged / size_coverage.generated
-    size_coverage.to_csv(destination / 'candidate_size_coverage.csv', index=False)
-    correlations_by_feature = corr[corr.outcome.eq('candidate_rate_pct')].set_index('feature').spearman_rho
+    composition_table = (
+        joined.groupby("ref_n_elements")
+        .agg(
+            tasks=("formula", "size"),
+            successful=("successful", "sum"),
+            median_candidate_rate_pct=("candidate_rate_pct", "median"),
+        )
+        .reset_index()
+    )
+    composition_table["observed_success_pct"] = 100 * composition_table.successful / composition_table.tasks
+    composition_table.to_csv(destination / "composition_groups.csv", index=False)
+    generated_sizes = data[data.stage.eq("generated")].copy()
+    generated_sizes["candidate_atom_bin"] = pd.cut(
+        generated_sizes.n_atoms, bins=[0, 4, 8, 16, 32, np.inf], labels=["1-4", "5-8", "9-16", "17-32", "33+"]
+    )
+    generated_sizes["converged"] = generated_sizes.status.eq("CONVERGED")
+    size_coverage = (
+        generated_sizes.groupby("candidate_atom_bin", observed=True)
+        .agg(generated=("candidate_id", "size"), converged=("converged", "sum"))
+        .reset_index()
+    )
+    size_coverage["convergence_pct"] = 100 * size_coverage.converged / size_coverage.generated
+    size_coverage.to_csv(destination / "candidate_size_coverage.csv", index=False)
+    correlations_by_feature = corr[corr.outcome.eq("candidate_rate_pct")].set_index("feature").spearman_rho
     source_rows = []
-    for source in manifest['sources']:
-        source_rows.append({'level': source['level'], 'run_id': source['run_id'], 'control': source['run_path'],
-                            'other_formula_directories': ','.join(source['extra_formula_directories']) or '无'})
+    for source in manifest["sources"]:
+        source_rows.append(
+            {
+                "level": source["level"],
+                "run_id": source["run_id"],
+                "control": source["run_path"],
+                "other_formula_directories": ",".join(source["extra_formula_directories"]) or "无",
+            }
+        )
+
     def rate_table(frame):
         r = frame.copy()
-        r['候选匹配/可评价'] = r.candidate_matches.astype(str) + '/' + r.candidate_evaluated.astype(str)
-        r['任务成功/可评价'] = r.task_successes.astype(str) + '/' + r.task_assessable.astype(str)
-        return table(r.rename(columns={'level': '等级', 'stage': '阶段', 'candidate_rate_pct': '候选匹配率%',
-            'task_rate_pct': '任务成功率%', 'candidate_excluded': '候选异常/排除', 'task_unknown': '任务未知',
-            'task_no_eligible': '无可用候选任务'}), ['等级', '阶段', '候选匹配/可评价', '候选匹配率%',
-                '任务成功/可评价', '任务成功率%', '候选异常/排除', '任务未知', '无可用候选任务'])
-    lines = [f'''# CSP 生成及弛豫结构与 MP 参考结构匹配分析
+        r["候选匹配/可评价"] = r.candidate_matches.astype(str) + "/" + r.candidate_evaluated.astype(str)
+        r["任务成功/可评价"] = r.task_successes.astype(str) + "/" + r.task_assessable.astype(str)
+        return table(
+            r.rename(
+                columns={
+                    "level": "等级",
+                    "stage": "阶段",
+                    "candidate_rate_pct": "候选匹配率%",
+                    "task_rate_pct": "任务成功率%",
+                    "candidate_excluded": "候选异常/排除",
+                    "task_unknown": "任务未知",
+                    "task_no_eligible": "无可用候选任务",
+                }
+            ),
+            [
+                "等级",
+                "阶段",
+                "候选匹配/可评价",
+                "候选匹配率%",
+                "任务成功/可评价",
+                "任务成功率%",
+                "候选异常/排除",
+                "任务未知",
+                "无可用候选任务",
+            ],
+        )
+
+    lines = [
+        f"""# CSP 生成及弛豫结构与 MP 参考结构匹配分析
 
 分析日期：2026-11-02（Asia/Shanghai）。数据来源为本地 `data/csp_csv`；全部操作只读，未进行生成、弛豫或 MP 联网查询。
 
 ## 1. 主要发现
 
 - 实际评价 **{len(inventory)} 个材料任务、{int(inventory.records.sum()):,} 个唯一候选 ID**；每个候选只按显式选定运行统计一次，结构相同的不同 ID 仍是不同采样尝试。
-- 默认判据下，生成候选匹配率 **{overall.loc['generated','candidate_rate_pct']:.3f}%**，收敛后候选匹配率 **{overall.loc['relaxed','candidate_rate_pct']:.3f}%**。两者分母不同，不能直接作为弛豫的净效应。
+- 默认判据下，生成候选匹配率 **{overall.loc["generated", "candidate_rate_pct"]:.3f}%**，收敛后候选匹配率 **{overall.loc["relaxed", "candidate_rate_pct"]:.3f}%**。两者分母不同，不能直接作为弛豫的净效应。
 - 在同一组 **{int(transition.pairs):,}** 个完整收敛配对候选上，匹配率从 **{transition.before_rate_pct:.3f}%** 变为 **{transition.after_rate_pct:.3f}%**，净变化 **{transition.net_change_pp:+.3f} 个百分点**；新增 {int(transition.gained):,}，丢失 {int(transition.lost):,}。
-- 材料任务层面，生成阶段找回 **{int(overall.loc['generated','task_successes'])}/{int(overall.loc['generated','task_assessable'])}**，收敛阶段找回 **{int(overall.loc['relaxed','task_successes'])}/{int(overall.loc['relaxed','task_assessable'])}**。任务成功定义为该阶段至少一个候选匹配指定 MP 参考。
-- 收敛阶段各级任务成功率按 L1/L3/L5/L8 为 **{' / '.join(f'{v:.2f}%' for v in rate_values)}**，{'呈单调不增' if monotonic else '不呈单调下降'}；这是本数据的观测结果，不能由等级标签预先推断。
-- 各级收敛候选覆盖率为 **{' / '.join(f'{v:.2f}%' for v in convergence_rates)}**。高等级的搜索命中下降与收敛覆盖下降并存，不能只用几何复杂度解释。
+- 材料任务层面，生成阶段找回 **{int(overall.loc["generated", "task_successes"])}/{int(overall.loc["generated", "task_assessable"])}**，收敛阶段找回 **{int(overall.loc["relaxed", "task_successes"])}/{int(overall.loc["relaxed", "task_assessable"])}**。任务成功定义为该阶段至少一个候选匹配指定 MP 参考。
+- 收敛阶段各级任务成功率按 L1/L3/L5/L8 为 **{" / ".join(f"{v:.2f}%" for v in rate_values)}**，{"呈单调不增" if monotonic else "不呈单调下降"}；这是本数据的观测结果，不能由等级标签预先推断。
+- 各级收敛候选覆盖率为 **{" / ".join(f"{v:.2f}%" for v in convergence_rates)}**。高等级的搜索命中下降与收敛覆盖下降并存，不能只用几何复杂度解释。
 - 明确无法评价的数据共记录 **{len(issues):,} 条问题事件**（不一定是独立候选）；未直接并入结构不匹配。
 
 ## 2. 数据检查与对应关系
@@ -505,7 +721,7 @@ penalty: cubic=0; hexagonal/tetragonal/trigonal=1;
 
 ### 3.1 晶体等价判据
 
-使用本机 pymatgen **{manifest['versions']['pymatgen']}** 的 `StructureMatcher.fit(reference,candidate)`。
+使用本机 pymatgen **{manifest["versions"]["pymatgen"]}** 的 `StructureMatcher.fit(reference,candidate)`。
 先比较约化元素组成，匹配中保留元素身份，不做匿名元素置换；双方移除氧化态标签（只评晶体几何与元素，不评价磁序/价态）。
 默认 `ltol=0.2, stol=0.3, angle_tol=5°`，`primitive_cell=True, scale=True, attempt_supercell=True`，其余为安装版本默认（包括禁用子集匹配）。
 算法考虑原胞/Niggli 约化、晶格基矢置换、平移及整数超胞关系；不要求空间群编号或单胞原子数完全相同。
@@ -546,7 +762,7 @@ RMS 最优映射与最大位移最优映射可能不同，因此 CSV 中的 RMS/
 
 严格：`(ltol,stol,angle)=(0.1,0.2,3°)`；默认：`(0.2,0.3,5°)`；宽松：`(0.3,0.5,10°)`。三种均逐候选实际计算，未用默认标签推算。
 
-{table(rates[(rates.stage == 'relaxed')][['level','preset','candidate_matches','candidate_evaluated','candidate_rate_pct','task_successes','task_assessable','task_rate_pct']])}
+{table(rates[(rates.stage == "relaxed")][["level", "preset", "candidate_matches", "candidate_evaluated", "candidate_rate_pct", "task_successes", "task_assessable", "task_rate_pct"]])}
 
 ![容差敏感性](figures/06_tolerance_sensitivity.png)
 
@@ -579,7 +795,7 @@ RMS 最优映射与最大位移最优映射可能不同，因此 CSV 中的 RMS/
 
 这里“结构失败”限于已完成匹配且未命中的结构，优化未收敛和数据缺失属于不同问题。收敛阶段完整评价但全部未命中的材料共 **{len(failures)}** 个，结果未知 **{len(unknown)}** 个，无合格候选 **{len(no_eligible)}** 个。
 
-{table(failures[['level','formula','material_id','complexity_score','ref_n_atoms','ref_n_elements','ref_spacegroup_001','evaluated','matches']])}
+{table(failures[["level", "formula", "material_id", "complexity_score", "ref_n_atoms", "ref_n_elements", "ref_spacegroup_001", "evaluated", "matches"]])}
 
 ### 5.1 对称性、原子数、组成和晶胞畸变
 
@@ -589,15 +805,15 @@ RMS 最优映射与最大位移最优映射可能不同，因此 CSV 中的 RMS/
 `volume_ratio` 是每原子体积相对 MP 的比值，可比较不同晶胞倍数。距离特征取不同位点的最近周期距离，并以最短基矢长度封顶；它未枚举同一位点的所有周期镜像，对高度倾斜晶胞仅作近接线索，不等于完整最短晶格矢量搜索。未进行元素相关成键阈值的机械分类。
 元素数分层与逐任务组成保存于结果和参考清单；不同化学式的能量不可直接横向比较。
 
-收敛失败结构的体积比中位数为 **{median(False, 'volume_ratio'):.3f}**，命中结构为 **{median(True, 'volume_ratio'):.3f}**；失败组明显更常出现偏大的每原子体积。但主匹配允许均匀缩放，因此单纯体积偏差不能直接解释全部不匹配，更可能同时反映低密度构型或几何拓扑偏离，需要结合配位复核。
-候选单胞原子数中位数为失败 **{median(False, 'n_atoms'):.0f}**、命中 **{median(True, 'n_atoms'):.0f}**，与参考单胞大小的材料层面相关一起提示规模效应；同时还存在大单胞更难收敛造成的选择效应。
+收敛失败结构的体积比中位数为 **{median(False, "volume_ratio"):.3f}**，命中结构为 **{median(True, "volume_ratio"):.3f}**；失败组明显更常出现偏大的每原子体积。但主匹配允许均匀缩放，因此单纯体积偏差不能直接解释全部不匹配，更可能同时反映低密度构型或几何拓扑偏离，需要结合配位复核。
+候选单胞原子数中位数为失败 **{median(False, "n_atoms"):.0f}**、命中 **{median(True, "n_atoms"):.0f}**，与参考单胞大小的材料层面相关一起提示规模效应；同时还存在大单胞更难收敛造成的选择效应。
 本批无约化元素组成不一致的已评价候选，故“化学计量错误”不是已发现的主失败原因。
 
-“低对称导致失败”不受本批原始空间群分布直接支持：0.01 Å 下命中/失败的 P1 比例为 **{100*median(True, 'spacegroup_001_P1_fraction'):.2f}% / {100*median(False, 'spacegroup_001_P1_fraction'):.2f}%**，命中组反而更高；0.1 Å 下变为 **{100*median(True, 'spacegroup_010_P1_fraction'):.2f}% / {100*median(False, 'spacegroup_010_P1_fraction'):.2f}%**。这说明近似对称和数值畸变会显著改变空间群标签。
+“低对称导致失败”不受本批原始空间群分布直接支持：0.01 Å 下命中/失败的 P1 比例为 **{100 * median(True, "spacegroup_001_P1_fraction"):.2f}% / {100 * median(False, "spacegroup_001_P1_fraction"):.2f}%**，命中组反而更高；0.1 Å 下变为 **{100 * median(True, "spacegroup_010_P1_fraction"):.2f}% / {100 * median(False, "spacegroup_010_P1_fraction"):.2f}%**。这说明近似对称和数值畸变会显著改变空间群标签。
 
 总体特征统计（中位数，P1 行是比例）：
 
-{table(diag[(diag.level == 'ALL') & (diag.stage == 'relaxed')][['match','feature','count','median','q25','q75']])}
+{table(diag[(diag.level == "ALL") & (diag.stage == "relaxed")][["match", "feature", "count", "median", "q25", "q75"]])}
 
 空间群编号是类别，不计算编号中位数；完整晶系类别计数另存 `symmetry_distribution.csv`。
 
@@ -613,47 +829,62 @@ Top-1/Top-10 按每原子焓与候选 ID 稳定排序，只在当前可评价收
 ![同材料能量差与收敛状态](figures/07_energy_convergence.png)
 
 模型最低焓不匹配而更高焓候选匹配，是排序或势能地形偏差的证据；仅凭几何匹配不足以判定 MP 结构在该模型下应当最低能。
-全部 71 个有命中任务中，Top-1 只保留 42 个，Top-10 保留 56 个；相应有 **29 个任务** 的最低焓候选未复现指定参考。命中结构同材料焓差中位数为 **{median(True, 'h_gap_ev_atom'):.4f} eV/atom**，失败结构为 **{median(False, 'h_gap_ev_atom'):.4f} eV/atom**；这是候选层面的样本内分布，不保证每个材料都满足相同排序。
+全部 71 个有命中任务中，Top-1 只保留 42 个，Top-10 保留 56 个；相应有 **29 个任务** 的最低焓候选未复现指定参考。命中结构同材料焓差中位数为 **{median(True, "h_gap_ev_atom"):.4f} eV/atom**，失败结构为 **{median(False, "h_gap_ev_atom"):.4f} eV/atom**；这是候选层面的样本内分布，不保证每个材料都满足相同排序。
 
 ## 6. 典型案例
-''']
+"""
+    ]
     for _, case in cases.iterrows():
         before_hit, after_hit = bool(case.generated_match_default), bool(case.relaxed_match_default)
-        lines.append(f'''### {case.level} / {case.formula}（{case.material_id}）：{case.reason}
+        lines.append(f"""### {case.level} / {case.formula}（{case.material_id}）：{case.reason}
 
 - 任务全部收敛候选命中 {case.task_matches}/{case.task_evaluated}；最低焓命中={case.task_top1_match}，首个命中能量排名={case.best_match_rank}，最佳命中距样本最低焓差={case.best_match_h_gap_ev_atom:.6f} eV/atom（无命中记 NaN）。
-- 选取候选 `{case.candidate_id}`：默认匹配 {before_hit} → {after_hit}；终态严格/默认/宽松={case.relaxed_match_strict}/{case.relaxed_match_default}/{case.relaxed_match_loose}；禁止体积缩放时匹配={case.get('match_absolute')}。
+- 选取候选 `{case.candidate_id}`：默认匹配 {before_hit} → {after_hit}；终态严格/默认/宽松={case.relaxed_match_strict}/{case.relaxed_match_default}/{case.relaxed_match_loose}；禁止体积缩放时匹配={case.get("match_absolute")}。
 - 原子数 MP/生成/终态={case.ref_n_atoms}/{case.generated_n_atoms}/{case.relaxed_n_atoms}；0.01 Å 空间群={case.ref_spacegroup_001}/{case.generated_spacegroup_001}/{case.relaxed_spacegroup_001}；终态在 0.1 Å 时为 {case.relaxed_spacegroup_010}。
 - 全任务生成单胞原子数分布（原子数:候选数）={case.generated_atom_count_distribution}；收敛集合={case.converged_atom_count_distribution}。
 - 每原子体积 MP/生成/终态={case.ref_volume_per_atom:.4f}/{case.generated_volume_per_atom:.4f}/{case.relaxed_volume_per_atom:.4f} Å³；体积比 {case.generated_volume_ratio:.4f} → {case.relaxed_volume_ratio:.4f}；终态样本内焓差 {case.relaxed_h_gap_ev_atom:.6f} eV/atom。
 - MP 晶胞：a/b/c={case.ref_a:.4f}/{case.ref_b:.4f}/{case.ref_c:.4f} Å，α/β/γ={case.ref_alpha:.3f}/{case.ref_beta:.3f}/{case.ref_gamma:.3f}°。
 - 终态晶胞：a/b/c={case.relaxed_a:.4f}/{case.relaxed_b:.4f}/{case.relaxed_c:.4f} Å，α/β/γ={case.relaxed_alpha:.3f}/{case.relaxed_beta:.3f}/{case.relaxed_gamma:.3f}°。
 - 工件：[初始结构]({os.path.relpath(case.generated_path, destination)})、[终态结构]({os.path.relpath(case.relaxed_path, destination)})、[MP参考]({os.path.relpath(case.reference_path, destination)})。
-''')
-        if case.reason == '弛豫破坏已匹配候选':
-            lines.append('该候选原本满足默认几何判据，弛豫后离开参考等价类。结合体积与空间群变化可定位失稳；尚不能区分势能偏差与有限步数/优化路径，需后续控制实验。\n')
-        elif case.reason == '默认容差失败而宽松容差可找回':
-            lines.append('这是容差敏感的近似结构，至少一项几何误差超出默认判据；不能归为完全无关的拓扑，也不能把宽松命中当成严格复现。\n')
-        elif case.reason == '已找回但最低焓候选不匹配，能量排序失误':
-            lines.append('候选库已有参考等价结构，但最低焓选择无法将其置于首位。继续增加相同模式的随机搜索可能不解决排序问题；应对命中结构及竞争结构作同级别复核。\n')
+""")
+        if case.reason == "弛豫破坏已匹配候选":
+            lines.append(
+                "该候选原本满足默认几何判据，弛豫后离开参考等价类。结合体积与空间群变化可定位失稳；尚不能区分势能偏差与有限步数/优化路径，需后续控制实验。\n"
+            )
+        elif case.reason == "默认容差失败而宽松容差可找回":
+            lines.append(
+                "这是容差敏感的近似结构，至少一项几何误差超出默认判据；不能归为完全无关的拓扑，也不能把宽松命中当成严格复现。\n"
+            )
+        elif case.reason == "已找回但最低焓候选不匹配，能量排序失误":
+            lines.append(
+                "候选库已有参考等价结构，但最低焓选择无法将其置于首位。继续增加相同模式的随机搜索可能不解决排序问题；应对命中结构及竞争结构作同级别复核。\n"
+            )
         else:
-            lines.append('该材料在本次有限预算内没有默认命中，且所列候选为最低焓未命中终态。原子数或晶格差异本身不足以证明失败原因；需要结合全部候选的对称性、容差敏感性和收敛覆盖判断。\n')
+            lines.append(
+                "该材料在本次有限预算内没有默认命中，且所列候选为最低焓未命中终态。原子数或晶格差异本身不足以证明失败原因；需要结合全部候选的对称性、容差敏感性和收敛覆盖判断。\n"
+            )
         discussion = {
-            'Co3F6O6Sb4': '该材料生成时覆盖 19/38/57/76 原子，但仅 14 个 19 原子候选收敛，38 原子参考同尺寸候选全部未进入收敛主集合。这是明显的优化覆盖瓶颈。19 与 38 原子的差异不是直接拒绝理由（可有原胞/超胞关系）；三组容差均不命中，加上参考 SG217 与终态 SG146 的差别，支持进一步检查配位网络及对称拓扑，而非仅调大体积容差。',
-            'Cr3Ga': '虽然属于 L1，261 个收敛终态仍无默认命中；宽松阈值仅命中 2 个。最低焓终态每原子体积只比参考大约 3.4%，故其失败不主要是均匀体积偏差。初始 4/8/12/16 原子近均衡采样，却仅 54 个 8 原子候选收敛、16 原子仅 2 个，说明收敛集合对小单胞有很强筛选。应检查 SG223 参考的原子排列和当前生成/优化对它的可达性。',
-            'ReO3': '该任务唯一的收敛命中处于能量排名 211，与样本最低焓相差约 0.6704 eV/atom；最低焓端点为 SG221，而指定 MP 参考为 SG182。因只评价指定 MP 多晶型，该竞争结构不算任务命中，但也不能仅凭此认定它不合理。这里采样已出现参考近似类，势能排序和目标多晶型选择比单纯扩充候选数量更值得优先复核。',
-            'Cu2SnSe3': '270 个收敛候选默认均失败，宽松仅 1 个命中。该代表终态体积比约 0.949，体积误差不到 6%，却需要放宽几何容差；参考 SG9、终态 SG42 的差别表明需要重点检查阳离子排序及内部坐标。宽松结果只证明近似几何相似，不能证明严格找回。',
-            'GaP': '同任务共有 10 个收敛命中，但最高优先级能量命中直到第 100 名。所选候选从默认命中变为不命中，终态体积仅偏大约 3.5%，距样本最低焓仅约 0.00078 eV/atom。这说明丢失并非一定伴随高能异常或巨大体积发散；应复核非常接近能量的竞争结构及优化中的内部坐标变化。',
-            'RbLi3S2O9': '参考已经是 P1，最低焓未命中终态却为 SG35；失败不能解释为“预测对称性太低”。1000 个生成候选覆盖 15/30/45/60 原子，但收敛者只有 28 个 15 原子结构，且代表终态每原子体积比参考高约 42.8%。这里高维采样、密度偏差与优化覆盖不足共同存在，单一容差放宽没有救回。',
+            "Co3F6O6Sb4": "该材料生成时覆盖 19/38/57/76 原子，但仅 14 个 19 原子候选收敛，38 原子参考同尺寸候选全部未进入收敛主集合。这是明显的优化覆盖瓶颈。19 与 38 原子的差异不是直接拒绝理由（可有原胞/超胞关系）；三组容差均不命中，加上参考 SG217 与终态 SG146 的差别，支持进一步检查配位网络及对称拓扑，而非仅调大体积容差。",
+            "Cr3Ga": "虽然属于 L1，261 个收敛终态仍无默认命中；宽松阈值仅命中 2 个。最低焓终态每原子体积只比参考大约 3.4%，故其失败不主要是均匀体积偏差。初始 4/8/12/16 原子近均衡采样，却仅 54 个 8 原子候选收敛、16 原子仅 2 个，说明收敛集合对小单胞有很强筛选。应检查 SG223 参考的原子排列和当前生成/优化对它的可达性。",
+            "ReO3": "该任务唯一的收敛命中处于能量排名 211，与样本最低焓相差约 0.6704 eV/atom；最低焓端点为 SG221，而指定 MP 参考为 SG182。因只评价指定 MP 多晶型，该竞争结构不算任务命中，但也不能仅凭此认定它不合理。这里采样已出现参考近似类，势能排序和目标多晶型选择比单纯扩充候选数量更值得优先复核。",
+            "Cu2SnSe3": "270 个收敛候选默认均失败，宽松仅 1 个命中。该代表终态体积比约 0.949，体积误差不到 6%，却需要放宽几何容差；参考 SG9、终态 SG42 的差别表明需要重点检查阳离子排序及内部坐标。宽松结果只证明近似几何相似，不能证明严格找回。",
+            "GaP": "同任务共有 10 个收敛命中，但最高优先级能量命中直到第 100 名。所选候选从默认命中变为不命中，终态体积仅偏大约 3.5%，距样本最低焓仅约 0.00078 eV/atom。这说明丢失并非一定伴随高能异常或巨大体积发散；应复核非常接近能量的竞争结构及优化中的内部坐标变化。",
+            "RbLi3S2O9": "参考已经是 P1，最低焓未命中终态却为 SG35；失败不能解释为“预测对称性太低”。1000 个生成候选覆盖 15/30/45/60 原子，但收敛者只有 28 个 15 原子结构，且代表终态每原子体积比参考高约 42.8%。这里高维采样、密度偏差与优化覆盖不足共同存在，单一容差放宽没有救回。",
         }
         if case.formula in discussion:
-            lines.append(discussion[case.formula] + '\n')
-    lines.append('### L8 / CeCu3Mn4O12：优化失败与结构失败分开\n\n'
-                 '该任务 1000 个输入中有 983 个 NONCONVERGED、17 个 INVALID，没有收敛候选。它不进入弛豫结构任务成功率的 177 个可评价任务分母；在全 178 个任务的观测成功下界中为尚未成功。辅助未收敛终态也没有默认命中，但不能据此把它写成“983 个有效预测均失败”。\n')
-    auxiliary = data[(data.stage == 'relaxed') & data.evaluation.eq('evaluated')].groupby(['level','status']).agg(
-        evaluated=('candidate_id','size'), matches=('match_default','sum')).reset_index()
-    auxiliary['rate_pct'] = 100 * auxiliary.matches / auxiliary.evaluated
-    lines.append(f'''## 7. 异常、辅助终态和局限
+            lines.append(discussion[case.formula] + "\n")
+    lines.append(
+        "### L8 / CeCu3Mn4O12：优化失败与结构失败分开\n\n"
+        "该任务 1000 个输入中有 983 个 NONCONVERGED、17 个 INVALID，没有收敛候选。它不进入弛豫结构任务成功率的 177 个可评价任务分母；在全 178 个任务的观测成功下界中为尚未成功。辅助未收敛终态也没有默认命中，但不能据此把它写成“983 个有效预测均失败”。\n"
+    )
+    auxiliary = (
+        data[(data.stage == "relaxed") & data.evaluation.eq("evaluated")]
+        .groupby(["level", "status"])
+        .agg(evaluated=("candidate_id", "size"), matches=("match_default", "sum"))
+        .reset_index()
+    )
+    auxiliary["rate_pct"] = 100 * auxiliary.matches / auxiliary.evaluated
+    lines.append(f"""## 7. 异常、辅助终态和局限
 
 辅助终态匹配（含未收敛，不混入主表）：
 
@@ -661,7 +892,7 @@ Top-1/Top-10 按每原子焓与候选 ID 稳定排序，只在当前可评价收
 
 问题事件分类：
 
-{table(issues.groupby(['stage','error'], dropna=False).size().rename('events').reset_index().sort_values('events', ascending=False).head(15)) if len(issues) else '无问题事件。'}
+{table(issues.groupby(["stage", "error"], dropna=False).size().rename("events").reset_index().sort_values("events", ascending=False).head(15)) if len(issues) else "无问题事件。"}
 
 完整逐事件列表见 `issues.csv`。对重复出现的缺失终态保留 candidate_id/status/reason，允许追溯到原记录；CIF 的精度舍入警告单列在 `tasks_inventory.csv/reference_warnings`，它不等于解析失败。
 本次实际 1,418 条事件全部是 `INVALID` 候选缺少已提交终态路径；它们的生成结构可以正常评价。主评价没有发生参考解析、结构解析、哈希或匹配器异常，不能将这 1,418 个缺失终态补记成不匹配。
@@ -701,67 +932,87 @@ OPENBLAS_NUM_THREADS=1 \\
 - `report.md`：本报告；`analysis.log`：执行进度与底层库诊断。
 
 本报告不修改已有的生成、弛豫、评价 API 或任何实验结构。
-''')
-    validation_path = destination / 'validation.json'
+""")
+    validation_path = destination / "validation.json"
     if validation_path.exists():
         validation = json.loads(validation_path.read_text())
-        lines.append(f"## 10. 验证\n\n相关单元测试 {validation['unit_tests_passed']} 项通过；"
-                     f"分层抽取 {validation['independent_direct_matcher_rechecks']} 个真实结构，使用直接构造的 "
-                     "StructureMatcher 复核全部一致。候选/任务汇总与配对分区核对通过，源运行及元数据哈希保持不变，"
-                     "全部报告内本地链接有效。详见 `validation.json`。\n")
-    (destination / 'appendix_candidate_analysis.md').write_text('\n'.join(lines))
+        lines.append(
+            f"## 10. 验证\n\n相关单元测试 {validation['unit_tests_passed']} 项通过；"
+            f"分层抽取 {validation['independent_direct_matcher_rechecks']} 个真实结构，使用直接构造的 "
+            "StructureMatcher 复核全部一致。候选/任务汇总与配对分区核对通过，源运行及元数据哈希保持不变，"
+            "全部报告内本地链接有效。详见 `validation.json`。\n"
+        )
+    (destination / "appendix_candidate_analysis.md").write_text("\n".join(lines))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--input', type=Path, default=Path('reports/csp-analysis-20261102'))
-    parser.add_argument('--refresh-candidate-appendix', action='store_true',
-                        help='Rebuild the detailed converged-candidate appendix and its figures')
+    parser.add_argument("--input", type=Path, default=Path("reports/csp-analysis-20261102"))
+    parser.add_argument(
+        "--refresh-candidate-appendix",
+        action="store_true",
+        help="Rebuild the detailed converged-candidate appendix and its figures",
+    )
     args = parser.parse_args()
     destination = args.input.resolve()
-    completion = json.loads((destination / 'completion.json').read_text())
-    inventory = pd.read_csv(destination / 'tasks_inventory.csv')
-    frames = [pd.read_csv(destination / 'shards' / f'{r.level}-{r.formula}.csv.gz')
-              for r in inventory.itertuples()]
+    completion = json.loads((destination / "completion.json").read_text())
+    inventory = pd.read_csv(destination / "tasks_inventory.csv")
+    frames = [pd.read_csv(destination / "shards" / f"{r.level}-{r.formula}.csv.gz") for r in inventory.itertuples()]
     data = pd.concat(frames, ignore_index=True)
     for name in CONFIGS:
-        data[f'match_{name}'] = data[f'match_{name}'].astype('boolean')
-    converged = data.stage.eq('relaxed') & data.status.eq('CONVERGED') & data.evaluation.eq('evaluated')
-    data['h_gap_ev_atom'] = np.nan
-    data.loc[converged, 'h_gap_ev_atom'] = (data.loc[converged, 'enthalpy_per_atom_ev'] -
-        data.loc[converged].groupby(['level','formula']).enthalpy_per_atom_ev.transform('min'))
-    appendix = destination / 'appendix_candidate_analysis.md'
-    old_report = destination / 'report.md'
-    if not appendix.exists() and old_report.exists() and old_report.read_text().startswith('# CSP 生成及弛豫'):
+        data[f"match_{name}"] = data[f"match_{name}"].astype("boolean")
+    converged = data.stage.eq("relaxed") & data.status.eq("CONVERGED") & data.evaluation.eq("evaluated")
+    data["h_gap_ev_atom"] = np.nan
+    data.loc[converged, "h_gap_ev_atom"] = data.loc[converged, "enthalpy_per_atom_ev"] - data.loc[converged].groupby(
+        ["level", "formula"]
+    ).enthalpy_per_atom_ev.transform("min")
+    appendix = destination / "appendix_candidate_analysis.md"
+    old_report = destination / "report.md"
+    if not appendix.exists() and old_report.exists() and old_report.read_text().startswith("# CSP 生成及弛豫"):
         shutil.copyfile(old_report, appendix)
     if args.refresh_candidate_appendix or not appendix.exists():
         tasks, rates, transitions = summarize(data, inventory)
         diagnostics, correlations, ranking, joined = diagnostic_tables(data, tasks, inventory)
         symmetry_frames = []
-        for stage in ('generated', 'relaxed'):
+        for stage in ("generated", "relaxed"):
             group = eligible_rows(data, stage)
-            counts = group.groupby(['level','stage','match_default','crystal_system'], observed=True).size()
-            symmetry_frames.append(counts.rename('candidates').reset_index())
-        pd.concat(symmetry_frames).to_csv(destination / 'symmetry_distribution.csv', index=False)
-        for name, frame in [('rates', rates), ('tasks', tasks), ('paired_transitions', transitions),
-                            ('feature_summary', diagnostics), ('correlations', correlations), ('ranking', ranking)]:
-            frame.to_csv(destination / f'{name}.csv', index=False)
+            counts = group.groupby(["level", "stage", "match_default", "crystal_system"], observed=True).size()
+            symmetry_frames.append(counts.rename("candidates").reset_index())
+        pd.concat(symmetry_frames).to_csv(destination / "symmetry_distribution.csv", index=False)
+        for name, frame in [
+            ("rates", rates),
+            ("tasks", tasks),
+            ("paired_transitions", transitions),
+            ("feature_summary", diagnostics),
+            ("correlations", correlations),
+            ("ranking", ranking),
+        ]:
+            frame.to_csv(destination / f"{name}.csv", index=False)
         figures(destination, data, rates, transitions, diagnostics, joined, ranking, tasks)
         cases = select_cases(data, joined, destination)
-        make_report(destination, inventory, data, tasks, rates, transitions, diagnostics, correlations, ranking, joined, cases)
+        make_report(
+            destination, inventory, data, tasks, rates, transitions, diagnostics, correlations, ranking, joined, cases
+        )
     from csp_formula_report import build_formula_report
+
     summary = build_formula_report(destination, inventory, data, table)
-    assert completion['tasks'] == len(inventory)
+    assert completion["tasks"] == len(inventory)
     assert len(data) == 2 * inventory.records.sum()
-    write_json(destination / 'report_manifest.json', {'code_sha256': digest(Path(__file__)),
-        'formula_report_code_sha256': digest(Path(__file__).with_name('csp_formula_report.py')),
-        'created_at_local': datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(),
-        'candidate_stage_rows': len(data), 'tasks': len(inventory),
-        'primary_criterion': 'any evaluated relaxed endpoint matches, including NONCONVERGED',
-        'converged_success_is_separate': True})
+    write_json(
+        destination / "report_manifest.json",
+        {
+            "code_sha256": digest(Path(__file__)),
+            "formula_report_code_sha256": digest(Path(__file__).with_name("csp_formula_report.py")),
+            "created_at_local": datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(),
+            "candidate_stage_rows": len(data),
+            "tasks": len(inventory),
+            "primary_criterion": "any evaluated relaxed endpoint matches, including NONCONVERGED",
+            "converged_success_is_separate": True,
+        },
+    )
     print(summary.to_string(index=False))
-    print(f'Report: {destination / "report.md"}')
+    print(f"Report: {destination / 'report.md'}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

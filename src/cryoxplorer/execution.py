@@ -5,11 +5,11 @@ from __future__ import annotations
 import os
 import shutil
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from queue import Queue
-from typing import Iterator
 
 
 @dataclass(frozen=True)
@@ -31,8 +31,10 @@ class LocalCpuSlots:
     """Lease fixed CPU sets, returning each slot even when its task raises."""
 
     def __init__(self, task_count: int, max_workers: int, threads: int, auto_threads: bool = False):
-        if any(isinstance(value, bool) or not isinstance(value, int) or value < 1
-               for value in (task_count, max_workers, threads)):
+        if any(
+            isinstance(value, bool) or not isinstance(value, int) or value < 1
+            for value in (task_count, max_workers, threads)
+        ):
             raise ValueError("任务数、并发数和线程数必须大于 0。")
         if not hasattr(os, "sched_getaffinity"):
             raise RuntimeError("本地 CPU 分配需要支持 sched_getaffinity 的 Linux 环境。")
@@ -45,7 +47,7 @@ class LocalCpuSlots:
         self.worker_count = min(task_count, max_workers, len(cpus) // threads)
         self.threads = len(cpus) // self.worker_count if auto_threads else threads
         self.slots = tuple(
-            CpuSlot(tuple(cpus[index * self.threads:(index + 1) * self.threads]), taskset)
+            CpuSlot(tuple(cpus[index * self.threads : (index + 1) * self.threads]), taskset)
             for index in range(self.worker_count)
         )
         self._available: Queue[CpuSlot] = Queue()
@@ -59,7 +61,6 @@ class LocalCpuSlots:
             yield slot
         finally:
             self._available.put(slot)
-
 
 
 def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) -> bool:
@@ -96,9 +97,7 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
         raise ValueError("Generator/relaxation thread budget exceeds available logical CPUs")
     if uses_cuda and workers != 1:
         raise ValueError("A local single GPU run requires workers=1")
-    pool = None if uses_cuda else LocalCpuSlots(
-        len(tasks), workers, resources["threads"]
-    )
+    pool = None if uses_cuda else LocalCpuSlots(len(tasks), workers, resources["threads"])
     active = set()
     guard = threading.Lock()
     cancelled = threading.Event()
@@ -134,8 +133,9 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
                 with guard:
                     if cancelled.is_set():
                         return {label: formula, "returncode": 130}
-                    process = subprocess.Popen(argv, env=environment, stdout=log, stderr=subprocess.STDOUT,
-                                               start_new_session=True)
+                    process = subprocess.Popen(
+                        argv, env=environment, stdout=log, stderr=subprocess.STDOUT, start_new_session=True
+                    )
                     active.add(process)
                 try:
                     while process.poll() is None:
@@ -168,8 +168,11 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
                     rows = []
                     for _, formula in tasks:
                         row = {**cached_progress(root / formula), label: formula}
-                        if (formula in results and results[formula]["returncode"] != 0
-                                and row.get("status") not in {"FAILED", "STOPPED"}):
+                        if (
+                            formula in results
+                            and results[formula]["returncode"] != 0
+                            and row.get("status") not in {"FAILED", "STOPPED"}
+                        ):
                             row["status"] = "STOPPED" if cancelled.is_set() else "FAILED"
                         rows.append(row)
                     display.update(rows, final=final)

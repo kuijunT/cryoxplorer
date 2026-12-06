@@ -1,4 +1,5 @@
 """Byte-for-byte regression against the pre-P1 TCSP exporter, not a rewritten converter."""
+
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,7 +21,8 @@ def test_pre_p1_cell_and_metadata_bytes(tmp_path, monkeypatch, legacy, metadata)
     monkeypatch.setattr(export, "uuid4", lambda: SimpleNamespace(hex="abcdef" * 6))
     assert legacy_export is export.export_candidates
     paths = (legacy_export if legacy else export.export_candidates)(
-        candidates, tmp_path / "export", save_metadata=metadata)
+        candidates, tmp_path / "export", save_metadata=metadata
+    )
     assert [p.name for p in paths] == sorted(p.name for p in (fixture / "expected").glob("*.cell"))
     for path in paths:
         assert path.read_bytes() == (fixture / "expected" / path.name).read_bytes()

@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 from cryoxplorer.datasets.benchmark import (
-    build_benchmark,
     build_balanced_levels,
+    build_benchmark,
     fetch_from_mp,
     read_from_csv,
 )

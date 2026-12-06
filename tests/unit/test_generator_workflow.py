@@ -1,28 +1,35 @@
 """Disposable TCSP data and stub oxidation inference, using the real preparation child and Mock AP."""
 
-import json
 import hashlib
+import json
 import os
 import re
-from pathlib import Path
-import signal
 import shutil
+import signal
 import subprocess
 import sys
-import time
 import threading
+import time
+from pathlib import Path
 
+import numpy as np
 import pytest
 import yaml
 from pymatgen.core import Composition, Lattice, Structure
 from pymatgen.io.cif import CifWriter
-import numpy as np
 
 from cryoxplorer import cli
 from cryoxplorer.config import generators
 from cryoxplorer.generation.registry import prepare_generator
-from cryoxplorer.records import cached_progress, candidate_records, progress, read_run, canonical, write_json
-from cryoxplorer.records import artifact_path
+from cryoxplorer.records import (
+    artifact_path,
+    cached_progress,
+    candidate_records,
+    canonical,
+    progress,
+    read_run,
+    write_json,
+)
 from cryoxplorer.relaxation.config import RelaxationConfig
 from cryoxplorer.workflow import RunOptions, prepare_run, run_formula
 
@@ -34,19 +41,21 @@ def tcsp_setup(tmp_path, monkeypatch, fake_ap):
         (resources / relative).mkdir(parents=True)
     (resources / "BERTOS/trained_models/ICSD_CN/weights").write_text("fake model")
     (resources / "BERTOS/tokenizer/vocab.txt").write_text("fake tokenizer")
-    (resources / "data/data.csv").write_text("material_id,full_formula,source_database\nself,Sr1Ti1O3,test\n" +
-        "".join(f"b{i},Ba1Ti1O3,test\n" for i in range(8)))
+    (resources / "data/data.csv").write_text(
+        "material_id,full_formula,source_database\nself,Sr1Ti1O3,test\n"
+        + "".join(f"b{i},Ba1Ti1O3,test\n" for i in range(8))
+    )
     (resources / "data/matscholar-embedding.json").write_text(json.dumps({"Sr": [0], "Ba": [1], "Ti": [0], "O": [0]}))
-    coords = [[0, 0, 0], [.5, .5, .5], [.5, 0, 0], [0, .5, 0], [0, 0, .5]]
+    coords = [[0, 0, 0], [0.5, 0.5, 0.5], [0.5, 0, 0], [0, 0.5, 0], [0, 0, 0.5]]
     for i in range(8):
-        structure = Structure(Lattice.cubic(4 + i * .01), ["Ba", "Ti", "O", "O", "O"], coords)
+        structure = Structure(Lattice.cubic(4 + i * 0.01), ["Ba", "Ti", "O", "O", "O"], coords)
         CifWriter(structure).write_file(resources / f"data/mixed_data4/b{i}.cif")
     config = tmp_path / "tcsp.yaml"
     config.write_text(yaml.safe_dump({"resource_root": str(resources)}))
     monkeypatch.setattr(generators, "DEFAULT_CONFIG_DIR", tmp_path)
     hooks = tmp_path / "hooks"
     hooks.mkdir()
-    (hooks / "sitecustomize.py").write_text('''import json, os, time
+    (hooks / "sitecustomize.py").write_text("""import json, os, time
 from pathlib import Path
 from pymatgen.core import Composition
 from cryoxplorer.generation.tcsp.bertos import BertosPredictor
@@ -65,21 +74,40 @@ def generate(self, formula, **kwargs):
     if mode == "empty": result["candidates"] = []
     return result
 TCSPGenerator.generate = generate
-''')
+""")
     calls = tmp_path / "preparation.jsonl"
     monkeypatch.setenv("PREP_CALLS", str(calls))
     monkeypatch.setenv("PYTHONPATH", str(hooks) + os.pathsep + os.environ.get("PYTHONPATH", ""))
     monkeypatch.setenv("FAKE_PARSE_CELL", "1")
 
-    def create(*, target=None, attempts=20, chunk=3, metadata=False, generate_only=False,
-               timeout=20, formula="Sr1Ti1O3", topn=1, ap_executable=None, **kwargs):
+    def create(
+        *,
+        target=None,
+        attempts=20,
+        chunk=3,
+        metadata=False,
+        generate_only=False,
+        timeout=20,
+        formula="Sr1Ti1O3",
+        topn=1,
+        ap_executable=None,
+        **kwargs,
+    ):
         config.write_text(yaml.safe_dump({"resource_root": str(resources), "save_metadata": metadata}))
         index = len(list(tmp_path.glob("run-*")))
-        root = prepare_run(tmp_path / f"run-{index}", RelaxationConfig("ase", "ase:fake"),
-                           RunOptions(attempts, chunk, timeout, kwargs.pop("budget", None)),
-                           formulas=[formula], generator="tcsp", generator_config=config,
-                           ap_executable=ap_executable or str(fake_ap[0]), output_dir=tmp_path / f"output-{index}",
-                           generate_only=generate_only, topn=topn, **kwargs)
+        root = prepare_run(
+            tmp_path / f"run-{index}",
+            RelaxationConfig("ase", "ase:fake"),
+            RunOptions(attempts, chunk, timeout, kwargs.pop("budget", None)),
+            formulas=[formula],
+            generator="tcsp",
+            generator_config=config,
+            ap_executable=ap_executable or str(fake_ap[0]),
+            output_dir=tmp_path / f"output-{index}",
+            generate_only=generate_only,
+            topn=topn,
+            **kwargs,
+        )
         if target is not None:
             record = read_run(root)
             spec = record["spec"]
@@ -89,6 +117,7 @@ TCSPGenerator.generate = generate
             record["config_hash"] = hashlib.sha256(canonical(spec).encode()).hexdigest()
             write_json(root / "run.json", record)
         return root
+
     return create, calls, config, resources
 
 
@@ -110,7 +139,11 @@ def test_finite_candidates_frozen_once_metadata_ignored(tcsp_setup, fake_ap, met
     root = create(metadata=metadata)
     result = run_formula(root, "SrTiO3")
     assert (result["status"], result["reason"], result["attempted"], result["converged"]) == (
-        "DONE", "inputs_exhausted", 8, 8)
+        "DONE",
+        "inputs_exhausted",
+        8,
+        8,
+    )
     assert json.loads(calls.read_text()) == {"formula": "Sr1Ti1O3", "topn": 1}
     record = read_run(root)
     assert record["spec"]["generation_formulas"] == {"SrTiO3": "Sr1Ti1O3"}
@@ -119,9 +152,11 @@ def test_finite_candidates_frozen_once_metadata_ignored(tcsp_setup, fake_ap, met
     assert len(list((frozen / "candidates").glob("*.json"))) == (8 if metadata else 0)
     rows = candidate_records(root / "SrTiO3")
     assert [r["candidate_id"] + ".cell" for r in rows] == [
-        Path(entry["path"]).name for entry in json.loads((frozen / "prepared.json").read_text())["entries"]]
-    assert all(re.fullmatch(rf"SrTiO3-\d{{6}}-\d{{6}}-{i:04d}-[0-9a-f]{{6}}", r["candidate_id"])
-               for i, r in enumerate(rows, 1))
+        Path(entry["path"]).name for entry in json.loads((frozen / "prepared.json").read_text())["entries"]
+    ]
+    assert all(
+        re.fullmatch(rf"SrTiO3-\d{{6}}-\d{{6}}-{i:04d}-[0-9a-f]{{6}}", r["candidate_id"]) for i, r in enumerate(rows, 1)
+    )
     assert len({r["preparation_hash"] for r in rows}) == 1
     assert all(r["composition"] == {"Sr": 1, "Ti": 1, "O": 3} for r in rows)
     assert [len(json.loads(line)["attempts"]) for line in fake_ap[1].read_text().splitlines()] == [3, 3, 2]
@@ -144,18 +179,25 @@ def test_chunk_and_metadata_do_not_change_scientific_inputs(tcsp_setup):
     assert {r["candidate_id"] for r in rows[0]}.isdisjoint(r["candidate_id"] for r in rows[1])
 
 
-@pytest.mark.parametrize("target,attempts,mode,status,reason,count,success", [
-    (9, 20, "good", "STOPPED", "inputs_exhausted", 8, 8),
-    (4, 3, "good", "STOPPED", "attempt_budget", 3, 3),
-    (2, 20, "alternate", "DONE", "target_reached", 4, 2),
-    (None, 3, "good", "DONE", "inputs_exhausted", 3, 3),
-])
+@pytest.mark.parametrize(
+    "target,attempts,mode,status,reason,count,success",
+    [
+        (9, 20, "good", "STOPPED", "inputs_exhausted", 8, 8),
+        (4, 3, "good", "STOPPED", "attempt_budget", 3, 3),
+        (2, 20, "alternate", "DONE", "target_reached", 4, 2),
+        (None, 3, "good", "DONE", "inputs_exhausted", 3, 3),
+    ],
+)
 def test_stopping_semantics(tcsp_setup, monkeypatch, target, attempts, mode, status, reason, count, success):
     root = tcsp_setup[0](target=target, attempts=attempts)
     monkeypatch.setenv("FAKE_MODE", mode)
     result = run_formula(root, "SrTiO3")
     assert (result["status"], result["reason"], result["attempted"], result["converged"]) == (
-        status, reason, count, success)
+        status,
+        reason,
+        count,
+        success,
+    )
 
 
 def test_generate_only_then_existing_replay(tcsp_setup, fake_ap):
@@ -166,26 +208,40 @@ def test_generate_only_then_existing_replay(tcsp_setup, fake_ap):
     manifest = read_run(root)
     output = Path(manifest["spec"]["output_dir"]) / "SrTiO3"
     assert not (output / "generation-orig").exists()
-    assert all("original_path" not in row and "original_sha256" not in row
-               for row in candidate_records(root / "SrTiO3"))
+    assert all(
+        "original_path" not in row and "original_sha256" not in row for row in candidate_records(root / "SrTiO3")
+    )
     assert not fake_ap[1].exists()  # no AP or calculator needed for finite generation-only commits
-    replay = prepare_run(root.parent / "replay", RelaxationConfig("ase", "ase:fake"), RunOptions(20, 3),
-                         formulas=["SrTiO3"], input_candidates=root, ap_executable=str(fake_ap[0]),
-                         output_dir=root.parent / "replayed")
+    replay = prepare_run(
+        root.parent / "replay",
+        RelaxationConfig("ase", "ase:fake"),
+        RunOptions(20, 3),
+        formulas=["SrTiO3"],
+        input_candidates=root,
+        ap_executable=str(fake_ap[0]),
+        output_dir=root.parent / "replayed",
+    )
     assert run_formula(replay, "SrTiO3")["converged"] == 8
     assert len(calls.read_text().splitlines()) == 1
 
 
 @pytest.mark.parametrize("limit,expected", [(None, 2), (1, 1)])
-@pytest.mark.parametrize("formula,template_id,template_formula,states,mapping", [
-    ("GaCo", "mp-2444", "Ga1Rh1", {"GaCo": {"Ga": -3, "Co": 3}, "Ga1Rh1": {"Ga": 3, "Rh": -3}},
-     {"Rh": "Ga", "Ga": "Co"}),
-    ("PaO", "mp-1476", "Sc1S1", {"PaO": {"Pa": 2, "O": -2}, "Sc1S1": {"Sc": 2, "S": -2}},
-     {"S": "O", "Sc": "Pa"}),
-])
-def test_failed_real_templates_generate_export_commit_and_resume(tcsp_setup, fake_ap, monkeypatch,
-                                                                limit, expected, formula, template_id,
-                                                                template_formula, states, mapping):
+@pytest.mark.parametrize(
+    "formula,template_id,template_formula,states,mapping",
+    [
+        (
+            "GaCo",
+            "mp-2444",
+            "Ga1Rh1",
+            {"GaCo": {"Ga": -3, "Co": 3}, "Ga1Rh1": {"Ga": 3, "Rh": -3}},
+            {"Rh": "Ga", "Ga": "Co"},
+        ),
+        ("PaO", "mp-1476", "Sc1S1", {"PaO": {"Pa": 2, "O": -2}, "Sc1S1": {"Sc": 2, "S": -2}}, {"S": "O", "Sc": "Pa"}),
+    ],
+)
+def test_failed_real_templates_generate_export_commit_and_resume(
+    tcsp_setup, fake_ap, monkeypatch, limit, expected, formula, template_id, template_formula, states, mapping
+):
     from cryoxplorer.evaluation.matching import load_structure
 
     create, calls, _, resources = tcsp_setup
@@ -199,8 +255,9 @@ def test_failed_real_templates_generate_export_commit_and_resume(tcsp_setup, fak
     for name in [template_id, "replica"]:
         shutil.copyfile(fixtures / f"{template_id}.cif", resources / f"data/mixed_data4/{name}.cif")
     elements = dict.fromkeys(symbol for prediction in states.values() for symbol in prediction)
-    (resources / "data/matscholar-embedding.json").write_text(json.dumps(
-        {symbol: [index] for index, symbol in enumerate(elements)}))
+    (resources / "data/matscholar-embedding.json").write_text(
+        json.dumps({symbol: [index] for index, symbol in enumerate(elements)})
+    )
     monkeypatch.setenv("PREP_FORMULA_STATES", json.dumps(states))
     root = create(formula=formula, attempts=limit, topn=1, generate_only=True, ap_executable="no-such-ap")
     result = run_formula(root, formula)
@@ -220,7 +277,7 @@ def test_failed_real_templates_generate_export_commit_and_resume(tcsp_setup, fak
     frozen = root / formula / ".prepared"
     state = json.loads((frozen / "prepared.json").read_text())
     assert state["generated_count"] == 2 and len(state["entries"]) == expected
-    error, = state["candidate_errors"]
+    (error,) = state["candidate_errors"]
     assert error["formula"] == formula and error["template_id"] == "broken" and error["error"]
     assert "TCSP candidate rejected" in (root / formula / "generation.log").read_text()
     assert not list((frozen / "candidates").glob("*.json"))  # Errors persist even without optional metadata.
@@ -254,8 +311,11 @@ def test_failed_preparation_is_explicit_and_retryable(tcsp_setup, monkeypatch, m
     result = run_formula(root, "SrTiO3")
     assert result["status"] == "FAILED" and result["reason"].startswith("generation_")
     assert result["attempted"] == 0 and not (root / "SrTiO3/.prepared").exists()
-    assert mode == "empty" and "No TCSP candidates" in (root / "SrTiO3/generation.log").read_text() or (
-        mode == "fail" and "deliberate generation failure" in (root / "SrTiO3/generation.log").read_text())
+    assert (
+        mode == "empty"
+        and "No TCSP candidates" in (root / "SrTiO3/generation.log").read_text()
+        or (mode == "fail" and "deliberate generation failure" in (root / "SrTiO3/generation.log").read_text())
+    )
     monkeypatch.setenv("PREP_MODE", "good")
     assert run_formula(root, "SrTiO3")["attempted"] == 8
     assert len(calls.read_text().splitlines()) == 2
@@ -269,6 +329,7 @@ def test_preparation_timeout_is_bounded(tcsp_setup, monkeypatch):
     assert result["status"] == "FAILED" and result["reason"] == "generation_candidate_timeout"
     assert result["attempted"] == 0 and time.monotonic() - started < 10
     from cryoxplorer import ap
+
     assert not ap.active_process(root / "SrTiO3/.preparing")
 
 
@@ -276,12 +337,16 @@ def test_sigterm_during_preparation_and_resume(tcsp_setup, monkeypatch):
     create, calls, _, _ = tcsp_setup
     root = create()
     monkeypatch.setenv("PREP_MODE", "slow")
-    process = subprocess.Popen([sys.executable, "-m", "cryoxplorer.worker", str(root), "--index", "0"],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    process = subprocess.Popen(
+        [sys.executable, "-m", "cryoxplorer.worker", str(root), "--index", "0"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
     try:
         deadline = time.monotonic() + 10
         while not calls.exists() and process.poll() is None and time.monotonic() < deadline:
-            time.sleep(.02)
+            time.sleep(0.02)
         assert calls.exists()
         process.send_signal(signal.SIGTERM)
         output, _ = process.communicate(timeout=10)
@@ -315,8 +380,20 @@ def test_frozen_input_and_resource_corruption_rejected(tcsp_setup):
 
 def test_cli_automatic_config_and_custom_override(tcsp_setup, fake_ap, tmp_path):
     _, calls, config, resources = tcsp_setup
-    base = ["run", "--generator", "tcsp", "--formula", "SrTiO3",
-            "--backend", "ase", "--calculator", "ase:fake", "--ap-executable", str(fake_ap[0]), "--no-progress"]
+    base = [
+        "run",
+        "--generator",
+        "tcsp",
+        "--formula",
+        "SrTiO3",
+        "--backend",
+        "ase",
+        "--calculator",
+        "ase:fake",
+        "--ap-executable",
+        str(fake_ap[0]),
+        "--no-progress",
+    ]
     for index, extra in enumerate(([], ["--generator-config", str(config)])):
         root = tmp_path / f"cli-{index}"
         args = [*base, *extra, "--run-dir", str(root), "--output-dir", str(tmp_path / f"cli-output-{index}")]
@@ -331,9 +408,15 @@ def test_cli_automatic_config_and_custom_override(tcsp_setup, fake_ap, tmp_path)
 
 def test_ambiguous_original_formulas_rejected(tcsp_setup, fake_ap, tmp_path):
     with pytest.raises(ValueError, match="Different original formulas"):
-        prepare_run(tmp_path / "ambiguous", RelaxationConfig("ase", "ase:fake"),
-                    formulas=["SrTiO3", "Sr1Ti1O3"], generator="tcsp", generator_config=tcsp_setup[2],
-                    ap_executable=str(fake_ap[0]), output_dir=tmp_path / "unused")
+        prepare_run(
+            tmp_path / "ambiguous",
+            RelaxationConfig("ase", "ase:fake"),
+            formulas=["SrTiO3", "Sr1Ti1O3"],
+            generator="tcsp",
+            generator_config=tcsp_setup[2],
+            ap_executable=str(fake_ap[0]),
+            output_dir=tmp_path / "unused",
+        )
 
 
 def test_prepared_checkpoint_survives_parent_interruption(tcsp_setup, monkeypatch):
@@ -393,12 +476,14 @@ def test_legacy_frozen_names_and_partial_commits_resume_unchanged(tcsp_setup, mo
     committed = {p: p.read_bytes() for p in (root / "SrTiO3/records").glob("a*.json")}
     assert len(committed) == 3
     assert [r["candidate_id"] for r in candidate_records(root / "SrTiO3")] == [
-        f"candidate_{i:04d}" for i in range(1, 4)]
+        f"candidate_{i:04d}" for i in range(1, 4)
+    ]
     monkeypatch.setattr(ap, "execute", execute)
     monkeypatch.setenv("PREP_MODE", "fail")  # Recovery must not invoke generation again.
     assert run_formula(root, "SrTiO3")["converged"] == 8
     assert [r["candidate_id"] for r in candidate_records(root / "SrTiO3")] == [
-        f"candidate_{i:04d}" for i in range(1, 9)]
+        f"candidate_{i:04d}" for i in range(1, 9)
+    ]
     assert all(p.read_bytes() == data for p, data in committed.items())
     assert (root / "SrTiO3/.prepared/prepared.json").read_bytes() == checkpoint_bytes
     assert len(calls.read_text().splitlines()) == 1
@@ -417,26 +502,30 @@ def test_committed_preparation_cannot_be_lost_and_regenerated(tcsp_setup):
 
 
 def test_tcsp_slurm_script_uses_shared_worker(tcsp_setup, monkeypatch):
-    from cryoxplorer.slurm.execution import submit
-    from cryoxplorer.slurm.scheduler import SchedulerQuery
     import cryoxplorer.slurm.execution as execution
     import cryoxplorer.slurm.status as status_module
+    from cryoxplorer.slurm.execution import submit
+    from cryoxplorer.slurm.scheduler import SchedulerQuery
 
     create, calls, _, _ = tcsp_setup
     root = create(attempts=1)
     monkeypatch.setattr(status_module, "query_jobs", lambda *args: SchedulerQuery({}))
     monkeypatch.setattr(execution, "submit_job", lambda command: "101")
     submit(root)
-    output = subprocess.run(["bash", str(root / "worker.sbatch"), str(root), "0"],
-                            env={**os.environ, "SLURM_ARRAY_TASK_ID": "0", "SLURM_ARRAY_JOB_ID": "101"},
-                            capture_output=True, text=True, timeout=20)
+    output = subprocess.run(
+        ["bash", str(root / "worker.sbatch"), str(root), "0"],
+        env={**os.environ, "SLURM_ARRAY_TASK_ID": "0", "SLURM_ARRAY_JOB_ID": "101"},
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
     assert output.returncode == 0, (output.stdout, output.stderr)
     assert progress(root / "SrTiO3")["converged"] == 1
     assert len(calls.read_text().splitlines()) == 1
 
 
 def test_generation_obeys_total_time_budget(tcsp_setup, monkeypatch):
-    root = tcsp_setup[0](budget=.2)
+    root = tcsp_setup[0](budget=0.2)
     monkeypatch.setenv("PREP_MODE", "slow")
     result = run_formula(root, "SrTiO3")
     assert result["status"] == "STOPPED" and result["reason"] == "time_budget"
@@ -449,12 +538,16 @@ def test_cancel_after_freeze_reuses_candidates_on_resume(tcsp_setup, fake_ap, mo
     marker = tmp_path / "ap-ready"
     monkeypatch.setenv("FAKE_MODE", "interrupt")
     monkeypatch.setenv("FAKE_MARKER", str(marker))
-    process = subprocess.Popen([sys.executable, "-m", "cryoxplorer.worker", str(root), "--index", "0"],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    process = subprocess.Popen(
+        [sys.executable, "-m", "cryoxplorer.worker", str(root), "--index", "0"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
     try:
         deadline = time.monotonic() + 15
         while not marker.exists() and process.poll() is None and time.monotonic() < deadline:
-            time.sleep(.02)
+            time.sleep(0.02)
         assert marker.exists()
         process.send_signal(signal.SIGTERM)
         output, _ = process.communicate(timeout=10)
@@ -487,9 +580,14 @@ def test_explicit_generator_yaml_rejected_for_replay(tcsp_setup, fake_ap):
     root = create(generate_only=True)
     assert run_formula(root, "SrTiO3")["generated"] == 8
     with pytest.raises(ValueError, match="does not apply"):
-        prepare_run(root.parent / "bad-replay", RelaxationConfig("ase", "ase:fake"),
-                    formulas=["SrTiO3"], input_candidates=root, generator_config=config,
-                    ap_executable=str(fake_ap[0]))
+        prepare_run(
+            root.parent / "bad-replay",
+            RelaxationConfig("ase", "ase:fake"),
+            formulas=["SrTiO3"],
+            input_candidates=root,
+            generator_config=config,
+            ap_executable=str(fake_ap[0]),
+        )
 
 
 def test_corrupted_preparation_state_fails_without_regeneration(tcsp_setup):
@@ -507,9 +605,15 @@ def test_airss_csv_original_formula_column_keeps_original_behavior(tmp_path, fak
     source.write_text("formula,original_formula\nSi,note1\nSi,note2\n")
     seed = tmp_path / "seed.cell"
     seed.write_text("#VARVOL=20\n")
-    root = prepare_run(tmp_path / "airss", RelaxationConfig("ase", "ase:fake"), RunOptions(1),
-                       csv_paths=[source], seed_cell=seed, ap_executable=str(fake_ap[0]),
-                       output_dir=tmp_path / "airss-output")
+    root = prepare_run(
+        tmp_path / "airss",
+        RelaxationConfig("ase", "ase:fake"),
+        RunOptions(1),
+        csv_paths=[source],
+        seed_cell=seed,
+        ap_executable=str(fake_ap[0]),
+        output_dir=tmp_path / "airss-output",
+    )
     assert read_run(root)["spec"]["generation_formulas"] == {"Si": "Si"}
     assert run_formula(root, "Si")["attempted"] == 1
 
@@ -523,8 +627,13 @@ def test_native_generation_then_ordered_retention_without_ap(tcsp_setup, fake_ap
     assert manifest["software"]["ap_launcher_sha256"] is None
     assert not {"max_attempts", "target_successes", "time_budget_seconds"} & manifest["spec"].keys()
     result = run_formula(root, "SrTiO3")
-    assert (result["status"], result["reason"], result["attempted"], result["generated"], result["candidate_count"]) == (
-        "DONE", "inputs_exhausted", expected, expected, expected)
+    assert (
+        result["status"],
+        result["reason"],
+        result["attempted"],
+        result["generated"],
+        result["candidate_count"],
+    ) == ("DONE", "inputs_exhausted", expected, expected, expected)
     frozen = root / "SrTiO3/.prepared"
     state = json.loads((frozen / "prepared.json").read_text())
     assert state["generated_count"] == 8 and len(state["entries"]) == expected
@@ -540,16 +649,18 @@ def test_native_generation_then_ordered_retention_without_ap(tcsp_setup, fake_ap
 
 @pytest.mark.parametrize("limit", [None, 20, 3])
 def test_completed_finite_generator_is_not_resubmitted(tcsp_setup, monkeypatch, limit):
-    from cryoxplorer.slurm.execution import submit
-    from cryoxplorer.slurm.scheduler import SchedulerQuery
     import cryoxplorer.slurm.execution as execution
     import cryoxplorer.slurm.status as status_module
+    from cryoxplorer.slurm.execution import submit
+    from cryoxplorer.slurm.scheduler import SchedulerQuery
 
     root = tcsp_setup[0](attempts=limit, generate_only=True)
     assert run_formula(root, "SrTiO3")["status"] == "DONE"
     monkeypatch.setattr(status_module, "query_jobs", lambda *args: SchedulerQuery({}))
+
     def forbidden(*args):
         raise AssertionError("A completed finite candidate set cannot be submitted again")
+
     monkeypatch.setattr(execution, "submit_job", forbidden)
     assert submit(root) == []
     assert not (root / "worker.sbatch").exists()
@@ -557,9 +668,16 @@ def test_completed_finite_generator_is_not_resubmitted(tcsp_setup, monkeypatch, 
 
 def test_default_topn_and_runtime_selection_are_frozen(tcsp_setup, fake_ap, tmp_path):
     _, _, config, _ = tcsp_setup
-    root = prepare_run(tmp_path / "default-topn", RelaxationConfig("ase", "ase:fake"),
-                       formulas=["SrTiO3"], generator="tcsp", generator_config=config,
-                       generate_only=True, ap_executable="not-installed", output_dir=tmp_path / "default-output")
+    root = prepare_run(
+        tmp_path / "default-topn",
+        RelaxationConfig("ase", "ase:fake"),
+        formulas=["SrTiO3"],
+        generator="tcsp",
+        generator_config=config,
+        generate_only=True,
+        ap_executable="not-installed",
+        output_dir=tmp_path / "default-output",
+    )
     assert read_run(root)["spec"]["num_structures"] is None
     assert read_run(root)["spec"]["generator_config"]["topn"] == 10
     with pytest.raises(ValueError, match="topn"):
@@ -570,9 +688,24 @@ def test_default_topn_and_runtime_selection_are_frozen(tcsp_setup, fake_ap, tmp_
 def test_local_cli_pure_tcsp_needs_no_ap(tcsp_setup, fake_ap, tmp_path, limit, expected):
     _, calls, config, _ = tcsp_setup
     root = tmp_path / "local-no-ap"
-    args = ["run", "--generator", "tcsp", "--formula", "SrTiO3",
-            "--generator-config", str(config), "--ap-executable", "not-installed", "--max_running_time", "30",
-            "--run-dir", str(root), "--output-dir", str(tmp_path / "local-output"), "--no-progress"]
+    args = [
+        "run",
+        "--generator",
+        "tcsp",
+        "--formula",
+        "SrTiO3",
+        "--generator-config",
+        str(config),
+        "--ap-executable",
+        "not-installed",
+        "--max_running_time",
+        "30",
+        "--run-dir",
+        str(root),
+        "--output-dir",
+        str(tmp_path / "local-output"),
+        "--no-progress",
+    ]
     if limit is not None:
         args += ["--num-structures", str(limit)]
     assert cli.main(args) == 0
@@ -638,17 +771,38 @@ def test_progress_activity_tracks_preparation_commit_and_frozen_resume_only(tcsp
 def test_tcsp_task_entry_preserves_native_pool_and_formula(tcsp_setup, tmp_path, fake_ap, topn):
     create, calls, config, _ = tcsp_setup
     task_file = tmp_path / "tcsp-tasks.yaml"
-    task_file.write_text(yaml.safe_dump({"version": 1, "generator": "tcsp", "generator_config": str(config),
-        "generator_options": {"topn": topn} if topn is not None else {},
-        "tasks": [{"task_id": "independent-template-task", "generation_mode": "formula",
-                   "conditions": {"formula": "Sr1Ti1O3"}}]}))
-    root = prepare_run(tmp_path / "task-run", RelaxationConfig("ase", "ase:fake"), RunOptions(num_structures=2),
-                       task_config=task_file, generate_only=True, output_dir=tmp_path / "task-output")
+    task_file.write_text(
+        yaml.safe_dump(
+            {
+                "version": 1,
+                "generator": "tcsp",
+                "generator_config": str(config),
+                "generator_options": {"topn": topn} if topn is not None else {},
+                "tasks": [
+                    {
+                        "task_id": "independent-template-task",
+                        "generation_mode": "formula",
+                        "conditions": {"formula": "Sr1Ti1O3"},
+                    }
+                ],
+            }
+        )
+    )
+    root = prepare_run(
+        tmp_path / "task-run",
+        RelaxationConfig("ase", "ase:fake"),
+        RunOptions(num_structures=2),
+        task_config=task_file,
+        generate_only=True,
+        output_dir=tmp_path / "task-output",
+    )
     from cryoxplorer.workflow import run_task
 
     result = run_task(root, "independent-template-task")
     assert result["status"] == "DONE" and result["generated"] == result["produced_count"] == 2
     assert result["generator_reported_count"] == 8
     assert json.loads(calls.read_text()) == {"formula": "Sr1Ti1O3", "topn": topn if topn is not None else 10}
-    assert all(row["composition"] == {"Sr": 1, "Ti": 1, "O": 3}
-               for row in candidate_records(root / "independent-template-task"))
+    assert all(
+        row["composition"] == {"Sr": 1, "Ti": 1, "O": 3}
+        for row in candidate_records(root / "independent-template-task")
+    )

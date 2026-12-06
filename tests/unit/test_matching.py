@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import csv
-import json
 from pathlib import Path
 
 import pytest
@@ -10,8 +9,15 @@ from pymatgen.io.cif import CifWriter
 
 import cryoxplorer.evaluation.matching as matching_module
 from cryoxplorer.evaluation import (
-    RankedStructure, StructureMatch, StructureMatchConfig, load_structure, match_benchmark_csv, match_structures,
-    save_matched_structures, write_match_csv, write_match_split_csv,
+    RankedStructure,
+    StructureMatch,
+    StructureMatchConfig,
+    load_structure,
+    match_benchmark_csv,
+    match_structures,
+    save_matched_structures,
+    write_match_csv,
+    write_match_split_csv,
 )
 
 
@@ -23,7 +29,7 @@ def write_res(path: Path, species: str = "Si") -> None:
         "CELL 1.0 4 4 4 90 90 90 0.1 0.2 0.3\n"
         f"SFAC {species} -0.1\n"
         f"{species} 1 0 0 0 1.0 0.1\nEND\n",
-        encoding="utf-8"
+        encoding="utf-8",
     )
 
 
@@ -65,6 +71,7 @@ def test_matches_benchmark_and_writes_csv(tmp_path: Path, result_store) -> None:
     reference_path = tmp_path / "references" / "Si.cif"
     write_reference(reference_path)
     from cryoxplorer.records import commit_candidate
+
     run = result_store()
     raw = tmp_path / "candidate.cell"
     raw.write_text("Si input")
@@ -210,9 +217,7 @@ def test_reuses_one_matcher_for_ranked_candidates(monkeypatch, tmp_path: Path) -
         RankedStructure("Si-002", tmp_path / "Si-002.res", -0.9, 1),
     ]
 
-    results = matching_module.match_ranked_structures(
-        "Si", tmp_path / "reference.cif", ranked, StructureMatchConfig()
-    )
+    results = matching_module.match_ranked_structures("Si", tmp_path / "reference.cif", ranked, StructureMatchConfig())
 
     assert matcher_calls == 1
     assert all(result.is_match for result in results)

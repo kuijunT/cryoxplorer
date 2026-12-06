@@ -1,8 +1,9 @@
 """Pinned CrystalFlow sampler; private outputs, full formula counts and bounded conversion."""
-from pathlib import Path
+
 import os
 import random
 import sys
+from pathlib import Path
 
 from cryox_cells import export, verify
 
@@ -10,8 +11,9 @@ from cryox_cells import export, verify
 def prepare(formula, template, workdir, config, num_structures=None):
     if config["predict_types"]:
         raise ValueError("DNG checkpoint cannot accept formula input")
-    return prepare_task({"generation_mode": "formula", "conditions": {"formula": formula}},
-                        template, workdir, config, num_structures)
+    return prepare_task(
+        {"generation_mode": "formula", "conditions": {"formula": formula}}, template, workdir, config, num_structures
+    )
 
 
 def prepare_task(request, template, workdir, config, num_structures=None):
@@ -19,12 +21,15 @@ def prepare_task(request, template, workdir, config, num_structures=None):
     import numpy as np
     import torch
     from torch_geometric.loader import DataLoader
+
     source = Path(config["source_root"])
     os.environ["PROJECT_ROOT"] = str(source)
     sys.path.insert(0, str(source / "scripts"))
+    from importlib import import_module
+
     from eval_utils import get_crystals_list, load_model
     from sample import get_pymatgen
-    from importlib import import_module
+
     native = import_module("generation" if config["predict_types"] else "sample")
     model, _, _ = load_model(Path(config["model_dir"]), load_data=False)
     checkpoints = list(Path(config["model_dir"]).glob("*.ckpt"))
@@ -41,8 +46,11 @@ def prepare_task(request, template, workdir, config, num_structures=None):
     torch.manual_seed(config["seed"])
     torch.cuda.manual_seed_all(config["seed"])
     total = 1 if num_structures is None else num_structures
-    dataset = (native.SampleDataset("mp_20", total, {}) if config["predict_types"] else
-               native.SampleDataset(request["conditions"]["formula"], total, {}))
+    dataset = (
+        native.SampleDataset("mp_20", total, {})
+        if config["predict_types"]
+        else native.SampleDataset(request["conditions"]["formula"], total, {})
+    )
     loader = DataLoader(dataset, batch_size=config["sampling_batch_size"])
     kwargs = {"N": config["ode_steps"], "step_lr": 1 / config["ode_steps"]}
     if not config["predict_types"]:
@@ -55,6 +63,7 @@ def prepare_task(request, template, workdir, config, num_structures=None):
         raise ValueError("Unexpected CrystalFlow endpoint count")
     if not config["predict_types"]:
         import chemparse
+
         expected = chemparse.parse_formula(request["conditions"]["formula"])
         if any(row is not None and row.composition.get_el_amt_dict() != expected for row in rows):
             raise ValueError("CSP failed to preserve full cell counts")

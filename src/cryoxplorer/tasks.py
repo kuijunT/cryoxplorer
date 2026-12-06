@@ -1,4 +1,5 @@
 """Versioned task inputs and identity lookup; no execution loop or state machine."""
+
 from pathlib import Path
 
 TASK_SCHEMA = 4
@@ -25,6 +26,7 @@ def generation_formula(spec, key):
 
 def load_task_config(filename):
     import yaml
+
     from cryoxplorer.config.generators import load_generator_config
     from cryoxplorer.generation.registry import normalize_conditions
     from cryoxplorer.records import canonical, component, digest
@@ -34,8 +36,12 @@ def load_task_config(filename):
         data = yaml.safe_load(path.read_text())
     except (yaml.YAMLError, UnicodeError) as error:
         raise ValueError(f"Invalid task YAML {path}: {error}") from error
-    if (not isinstance(data, dict) or type(data.get("version")) is not int or data.get("version") != 1
-            or set(data) - {"version", "generator", "generator_config", "generator_options", "tasks"}):
+    if (
+        not isinstance(data, dict)
+        or type(data.get("version")) is not int
+        or data.get("version") != 1
+        or set(data) - {"version", "generator", "generator_config", "generator_options", "tasks"}
+    ):
         raise ValueError("Task config requires version: 1, generator, optional generator_config, and tasks")
     generator = data.get("generator")
     if not isinstance(generator, str):
@@ -46,8 +52,9 @@ def load_task_config(filename):
     options = data.get("generator_options", {})
     if not isinstance(options, dict) or any(not isinstance(key, str) for key in options):
         raise ValueError("generator_options must be a mapping with string keys")
-    config = load_generator_config(generator, path.parent / config_file if config_file is not None else None,
-                                   runtime_options=options)
+    config = load_generator_config(
+        generator, path.parent / config_file if config_file is not None else None, runtime_options=options
+    )
     rows = data.get("tasks")
     if not isinstance(rows, list) or not rows:
         raise ValueError("Task config tasks must be a nonempty list")
@@ -63,5 +70,9 @@ def load_task_config(filename):
         conditions = normalize_conditions(generator, mode, row["conditions"], config)
         tasks[key] = {"task_id": key, "generator": generator, "generation_mode": mode, "conditions": conditions}
     canonical(tasks)  # Reject non-JSON conditions and NaN before any directory is created.
-    return {"generator": generator, "generator_config": config, "tasks": tasks,
-            "source": {"path": str(path), "sha256": digest(path)}}
+    return {
+        "generator": generator,
+        "generator_config": config,
+        "tasks": tasks,
+        "source": {"path": str(path), "sha256": digest(path)},
+    }

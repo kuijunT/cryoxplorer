@@ -32,11 +32,19 @@ class BertosPredictor:
                 vocabulary = {line.removesuffix("\n"): index for index, line in enumerate(stream)}
             tokenizer = BertTokenizer(vocab=vocabulary, do_lower_case=False)
             model, loading = AutoModelForTokenClassification.from_pretrained(
-                str(self.model_dir), local_files_only=True, output_loading_info=True,
+                str(self.model_dir),
+                local_files_only=True,
+                output_loading_info=True,
             )
-            if model.config.num_labels != 14 or any(loading.get(key) for key in (
-                "missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs",
-            )):
+            if model.config.num_labels != 14 or any(
+                loading.get(key)
+                for key in (
+                    "missing_keys",
+                    "unexpected_keys",
+                    "mismatched_keys",
+                    "error_msgs",
+                )
+            ):
                 raise ValueError("BERTOS checkpoint must supply a complete 14-label token classifier")
             if tokenizer.vocab_size != model.config.vocab_size:
                 raise ValueError("BERTOS tokenizer vocabulary does not match checkpoint")

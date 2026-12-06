@@ -17,8 +17,11 @@ class GeneratorSpec:
     def __post_init__(self):
         if not self.devices or set(self.devices) - {"cpu", "cuda"}:
             raise ValueError("Unsupported generation devices")
-        if not self.modes or len(set(self.modes)) != len(self.modes) or set(self.modes) - {
-                "formula", "chemical_system", "unconditional", "property"}:
+        if (
+            not self.modes
+            or len(set(self.modes)) != len(self.modes)
+            or set(self.modes) - {"formula", "chemical_system", "unconditional", "property"}
+        ):
             raise ValueError("Unsupported or duplicate generation modes")
         if self.kind not in {"seed", "candidates"}:
             raise ValueError(f"Unsupported Generator protocol: {self.kind}")
@@ -28,10 +31,22 @@ GENERATORS = {
     "airss": GeneratorSpec("seed", "cryoxplorer.generation.airss"),
     "tcsp": GeneratorSpec("candidates", "cryoxplorer.generation.tcsp.preparation"),
     "pyxtal": GeneratorSpec("candidates", "cryoxplorer.generation.pyxtal"),
-    "mattergen": GeneratorSpec("candidates", "cryoxplorer.generation.mattergen",
-        ("unconditional", "chemical_system"), "cryox_mattergen", ("cuda",), True),
-    "crystalflow": GeneratorSpec("candidates", "cryoxplorer.generation.crystalflow",
-        ("formula", "unconditional"), "cryox_crystalflow", ("cuda",), True),
+    "mattergen": GeneratorSpec(
+        "candidates",
+        "cryoxplorer.generation.mattergen",
+        ("unconditional", "chemical_system"),
+        "cryox_mattergen",
+        ("cuda",),
+        True,
+    ),
+    "crystalflow": GeneratorSpec(
+        "candidates",
+        "cryoxplorer.generation.crystalflow",
+        ("formula", "unconditional"),
+        "cryox_crystalflow",
+        ("cuda",),
+        True,
+    ),
 }
 
 
@@ -111,5 +126,6 @@ def prepare_task(request, template, workdir, config, *, num_structures=None):
         return _validate_preparation(name, result)
     if request["generation_mode"] != "formula":
         raise ValueError(f"Generator {name} requires a prepare_task Adapter")
-    return prepare_generator(name, request["conditions"]["formula"], template, workdir, config,
-                             num_structures=num_structures)
+    return prepare_generator(
+        name, request["conditions"]["formula"], template, workdir, config, num_structures=num_structures
+    )

@@ -11,6 +11,7 @@ from cryoxplorer.execution import execute_local
 @pytest.mark.parametrize("cleanup_finishes", [True, False])
 def test_cancel_during_running_wait_honors_full_deadline(make_run, monkeypatch, cleanup_finishes):
     import time
+
     from cryoxplorer.progress import ProgressDisplay
 
     root = make_run(target=1)
@@ -77,15 +78,21 @@ def test_cancel_allows_ap_supervisor_to_escalate_and_save_stop(tmp_path, fake_ap
 
     executable, calls = fake_ap
     script = executable.read_text().replace("import json, os, sys, time", "import json, os, sys, time, signal")
-    script = script.replace("if mode == 'interrupt' and attempt == 2:",
-                            "if mode == 'interrupt' and attempt == 2:\n        signal.signal(signal.SIGTERM, signal.SIG_IGN)")
+    script = script.replace(
+        "if mode == 'interrupt' and attempt == 2:",
+        "if mode == 'interrupt' and attempt == 2:\n        signal.signal(signal.SIGTERM, signal.SIG_IGN)",
+    )
     executable.write_text(script)  # Before prepare_run freezes the launcher hash.
     root = make_run(target=3)
     marker = tmp_path / "ap-ready"
     monkeypatch.setenv("FAKE_MODE", "interrupt")
     monkeypatch.setenv("FAKE_MARKER", str(marker))
-    process = subprocess.Popen([sys.executable, "-m", "cryoxplorer", "resume", str(root)],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    process = subprocess.Popen(
+        [sys.executable, "-m", "cryoxplorer", "resume", str(root)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
     try:
         deadline = time.monotonic() + 15
         while not marker.exists() and process.poll() is None and time.monotonic() < deadline:

@@ -3,12 +3,12 @@ import json
 from pathlib import Path
 
 import pytest
+from scripts.restore_workflow_layout import restore_layout
 
 from cryoxplorer import cli, records
 from cryoxplorer.evaluation import select_lowest_energy_structures
 from cryoxplorer.records import artifact_path, candidate_records, formula_paths, read_run
 from cryoxplorer.workflow import run_formula
-from scripts.restore_workflow_layout import restore_layout
 
 
 def test_generation_only_preserves_names_seed_and_single_candidate_directory(make_run):
@@ -18,8 +18,7 @@ def test_generation_only_preserves_names_seed_and_single_candidate_directory(mak
     assert (output / "Si.cell").read_text().startswith("#FORMULA=Si\n")
     assert sorted(p.name for p in (output / "generation").iterdir()) == ["Si-1.cell", "Si-2.cell"]
     assert not (output / "generation-orig").exists()
-    assert all("original_path" not in row and "original_sha256" not in row
-               for row in candidate_records(root / "Si"))
+    assert all("original_path" not in row and "original_sha256" not in row for row in candidate_records(root / "Si"))
     assert not (output / "relax").exists()
     assert not (root / "Si/candidates").exists()
     assert not (root / "Si/results").exists()
@@ -84,9 +83,15 @@ def test_replay_reuses_frozen_library_in_same_output_and_preserves_names(make_ru
     run_formula(generated, "Si")
     output = formula_paths(generated / "Si")[0].parent
     before = {p: p.read_bytes() for p in (output / "Si").rglob("*.cell")}
-    root = prepare_run(tmp_path / "replay", RelaxationConfig("ase", "ase:fake"),
-                       RunOptions(num_structures=2), formulas=["Si"], input_candidates=output,
-                       output_dir=output, ap_executable=str(fake_ap[0]))
+    root = prepare_run(
+        tmp_path / "replay",
+        RelaxationConfig("ase", "ase:fake"),
+        RunOptions(num_structures=2),
+        formulas=["Si"],
+        input_candidates=output,
+        output_dir=output,
+        ap_executable=str(fake_ap[0]),
+    )
     assert run_formula(root, "Si")["converged"] == 2
     assert [row["candidate_id"] for row in candidate_records(root / "Si")] == ["Si-1", "Si-2"]
     assert all(p.read_bytes() == data for p, data in before.items())
@@ -96,18 +101,50 @@ def test_cli_output_only_creates_task_root_control_directory(tmp_path, fake_ap):
     seed = tmp_path / "seed.cell"
     seed.write_text("#VARVOL=20\n")
     output = tmp_path / "L5"
-    assert cli.main(["run", "--formula", "Si", "--output-dir", str(output), "--generate-only",
-                     "--num-structures", "1", "--seed-cell", str(seed),
-                     "--ap-executable", str(fake_ap[0])]) == 0
+    assert (
+        cli.main(
+            [
+                "run",
+                "--formula",
+                "Si",
+                "--output-dir",
+                str(output),
+                "--generate-only",
+                "--num-structures",
+                "1",
+                "--seed-cell",
+                str(seed),
+                "--ap-executable",
+                str(fake_ap[0]),
+            ]
+        )
+        == 0
+    )
     manifests = list((tmp_path / "runs").glob("*/run.json"))
     assert len(manifests) == 1
     assert read_run(manifests[0].parent)["spec"]["output_dir"] == str(output)
     assert (output / "Si/generation/Si-1.cell").is_file()
     assert cli.main(["resume", str(manifests[0].parent)]) == 0
     assert len(fake_ap[1].read_text().splitlines()) == 1
-    assert cli.main(["run", "--formula", "Si", "--output-dir", str(output), "--generate-only",
-                     "--num-structures", "1", "--seed-cell", str(seed),
-                     "--ap-executable", str(fake_ap[0])]) == 1
+    assert (
+        cli.main(
+            [
+                "run",
+                "--formula",
+                "Si",
+                "--output-dir",
+                str(output),
+                "--generate-only",
+                "--num-structures",
+                "1",
+                "--seed-cell",
+                str(seed),
+                "--ap-executable",
+                str(fake_ap[0]),
+            ]
+        )
+        == 1
+    )
     assert len(list((tmp_path / "runs").glob("*/run.json"))) == 1
 
 
@@ -118,10 +155,19 @@ def test_two_prepared_searches_cannot_append_to_each_others_library(tmp_path, fa
     seed = tmp_path / "seed.cell"
     seed.write_text("#VARVOL=20\n")
     output = tmp_path / "shared"
-    roots = [prepare_run(tmp_path / name, RelaxationConfig("ase", "ase:fake"),
-                         RunOptions(num_structures=1),
-                         formulas=["Si"], seed_cell=seed, output_dir=output,
-                         ap_executable=str(fake_ap[0]), generate_only=True) for name in ("first", "second")]
+    roots = [
+        prepare_run(
+            tmp_path / name,
+            RelaxationConfig("ase", "ase:fake"),
+            RunOptions(num_structures=1),
+            formulas=["Si"],
+            seed_cell=seed,
+            output_dir=output,
+            ap_executable=str(fake_ap[0]),
+            generate_only=True,
+        )
+        for name in ("first", "second")
+    ]
     assert run_formula(roots[0], "Si")["status"] == "DONE"
     stopped = run_formula(roots[1], "Si")
     assert stopped["status"] == "FAILED" and "owns" in stopped["reason"]
@@ -132,8 +178,10 @@ def old_store(tmp_path):
     root = tmp_path / "old"
     spec = {"mode": "search", "formulas": ["Si"], "relaxation": {"backend": "symmetrix"}}
     config_hash = hashlib.sha256(records.canonical(spec).encode()).hexdigest()
-    records.write_json(root / "run.json", {"schema_version": 1, "kind": "workflow", "run_id": "old-run",
-                                          "spec": spec, "config_hash": config_hash})
+    records.write_json(
+        root / "run.json",
+        {"schema_version": 1, "kind": "workflow", "run_id": "old-run", "spec": spec, "config_hash": config_hash},
+    )
     (root / ".locks").mkdir()
     (root / ".locks/Si.lock").touch()
     raw = root / "Si/candidates/c00000001.cell"
@@ -141,11 +189,21 @@ def old_store(tmp_path):
     raw.write_text("Si frozen initial")
     result = root / "Si/results/c00000001.res"
     result.parent.mkdir()
-    result.write_text("TITL c00000001 0 64 -1 0 0 1\nREM ML Relax converged True\n"
-                      "CELL 1 4 4 4 90 90 90\nSFAC Si\nSi 1 0 0 0 1\nEND\n")
-    records.write_json(result.with_suffix(".json"), {"schema_version": 1, "candidate_id": "c00000001",
-                       "attempt": 1, "status": "CONVERGED", "native_id": "Si-original-name",
-                       "input_sha256": records.digest(raw), "result_sha256": records.digest(result)})
+    result.write_text(
+        "TITL c00000001 0 64 -1 0 0 1\nREM ML Relax converged True\nCELL 1 4 4 4 90 90 90\nSFAC Si\nSi 1 0 0 0 1\nEND\n"
+    )
+    records.write_json(
+        result.with_suffix(".json"),
+        {
+            "schema_version": 1,
+            "candidate_id": "c00000001",
+            "attempt": 1,
+            "status": "CONVERGED",
+            "native_id": "Si-original-name",
+            "input_sha256": records.digest(raw),
+            "result_sha256": records.digest(result),
+        },
+    )
     return root
 
 
@@ -202,7 +260,6 @@ def test_resume_does_not_regenerate_corrupt_committed_input(make_run, fake_ap):
     assert path.read_bytes() == before and fake_ap[1].read_bytes() == calls
 
 
-
 def test_old_run_is_rejected_without_writes(make_run):
     root = make_run(target=None, max_attempts=1, generate_only=True)
     path = root / "run.json"
@@ -221,9 +278,14 @@ def test_old_double_copy_intent_is_rejected_unchanged(result_store, tmp_path):
     raw.write_bytes(b"frozen input")
     digest = records.digest(raw)
     pending = directory / "records/.a00000001.json.pending"
-    records.write_json(pending, {"candidate_id": "native", "status": "GENERATED",
-                               "artifacts": {"generation/native.cell": digest,
-                                             "generation-orig/native-orig.cell": digest}})
+    records.write_json(
+        pending,
+        {
+            "candidate_id": "native",
+            "status": "GENERATED",
+            "artifacts": {"generation/native.cell": digest, "generation-orig/native-orig.cell": digest},
+        },
+    )
     before = pending.read_bytes()
     with pytest.raises(ValueError, match="durable intent"):
         records.commit_candidate(directory, 1, "GENERATED", raw=raw)
@@ -246,9 +308,14 @@ def test_new_search_rejects_historical_output_without_touching_it(make_run, tmp_
     before = {p: p.read_bytes() for p in historical.rglob("*") if p.is_file()}
     destination = tmp_path / "new-control"
     with pytest.raises(FileExistsError, match="already exists"):
-        prepare_run(destination, RelaxationConfig("ase", "ase:fake"), RunOptions(num_structures=1),
-                    formulas=["Si"], output_dir=output,
-                    ap_executable=read_run(root)["spec"]["ap_executable"])
+        prepare_run(
+            destination,
+            RelaxationConfig("ase", "ase:fake"),
+            RunOptions(num_structures=1),
+            formulas=["Si"],
+            output_dir=output,
+            ap_executable=read_run(root)["spec"]["ap_executable"],
+        )
     assert before == {p: p.read_bytes() for p in historical.rglob("*") if p.is_file()}
     assert not destination.exists()
 

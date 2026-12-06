@@ -16,7 +16,6 @@ from rich.text import Text
 from cryoxplorer.records import read_run, structure_limit
 from cryoxplorer.tasks import execution_ids, identity_field
 
-
 ACTIVITIES = {
     "preparing_candidates": "正在准备候选",
     "checking_candidates": "正在校验冻结候选",
@@ -29,8 +28,7 @@ ACTIVITIES = {
 
 
 def _prepares_candidates(spec):
-    return spec["mode"] != "replay" and (
-        spec.get("generation_kind") == "candidates" or spec.get("generator") == "tcsp")
+    return spec["mode"] != "replay" and (spec.get("generation_kind") == "candidates" or spec.get("generator") == "tcsp")
 
 
 def progress_totals(spec: dict) -> dict[str, int | None]:
@@ -59,8 +57,11 @@ class ProgressDisplay:
         self.finite = self.tcsp or spec["mode"] == "replay"
         self.totals = progress_totals(spec)
         self.key = "converged" if spec.get("target_successes") is not None and not self.finite else "attempted"
-        self.label = ("结构提交进度" if spec["mode"] == "generate" else "弛豫处理进度") if self.finite else (
-            "历史收敛目标" if self.key == "converged" else "AIRSS 尝试进度")
+        self.label = (
+            ("结构提交进度" if spec["mode"] == "generate" else "弛豫处理进度")
+            if self.finite
+            else ("历史收敛目标" if self.key == "converged" else "AIRSS 尝试进度")
+        )
         self.console = console if console is not None else Console()
         self.enabled = enabled
         self.interactive = enabled and self.console.is_terminal and not self.console.is_dumb_terminal
@@ -74,12 +75,20 @@ class ProgressDisplay:
         self.active = False
         self.live = None
         self.spinner = Spinner("dots")
-        self.bars = Progress(TextColumn("{task.description}"), BarColumn(), TextColumn("{task.fields[counts]}"),
-                             console=self.console, auto_refresh=False)
-        self.formulas_task = self.bars.add_task(self.unit + "已结束", total=len(self.totals), counts=f"0/{len(self.totals)}")
+        self.bars = Progress(
+            TextColumn("{task.description}"),
+            BarColumn(),
+            TextColumn("{task.fields[counts]}"),
+            console=self.console,
+            auto_refresh=False,
+        )
+        self.formulas_task = self.bars.add_task(
+            self.unit + "已结束", total=len(self.totals), counts=f"0/{len(self.totals)}"
+        )
         total = sum(self.totals.values()) if all(n is not None for n in self.totals.values()) else None
-        self.structures_task = self.bars.add_task(self.label, total=total, visible=not self.tcsp,
-                                                 counts="" if total is None else f"0/{total}")
+        self.structures_task = self.bars.add_task(
+            self.label, total=total, visible=not self.tcsp, counts="" if total is None else f"0/{total}"
+        )
 
     def __enter__(self):
         if self.interactive:
@@ -131,8 +140,12 @@ class ProgressDisplay:
         return " · ".join(parts)
 
     def update(self, rows: list[dict], *, final=False, scheduler_errors=()):
-        rows = [{**row, "status": row["display_status"]} if row.get("display_status") in (
-            "DONE", "FAILED", "STOPPED") else row for row in rows]
+        rows = [
+            {**row, "status": row["display_status"]}
+            if row.get("display_status") in ("DONE", "FAILED", "STOPPED")
+            else row
+            for row in rows
+        ]
         self.rows = rows
         if self.finite:
             for row in rows:
@@ -145,9 +158,16 @@ class ProgressDisplay:
         counts = Counter(row.get("status", "PENDING") for row in rows)
         ended = counts["DONE"] + counts["FAILED"] + counts["STOPPED"]
         running = [row for row in rows if row.get("status") == "RUNNING"]
-        preparing = [row for row in running if self.tcsp and (
-            self.totals[row[self.identity]] is None or isinstance(row.get("activity"), dict)
-            and row["activity"].get("name") in ("preparing_candidates", "checking_candidates"))]
+        preparing = [
+            row
+            for row in running
+            if self.tcsp
+            and (
+                self.totals[row[self.identity]] is None
+                or isinstance(row.get("activity"), dict)
+                and row["activity"].get("name") in ("preparing_candidates", "checking_candidates")
+            )
+        ]
         total = sum(self.totals.values()) if all(n is not None for n in self.totals.values()) else None
         show_count = total is not None and not preparing
         completed = sum(row.get(self.key, 0) for row in rows)
@@ -166,8 +186,10 @@ class ProgressDisplay:
         interval = current - self.samples[0][0]
         rate = (completed - self.samples[0][1]) / interval if interval > 0 else 0
         terminal = len(rows) == len(self.totals) and ended == len(rows)
-        self.summary = (f"正常结束 {counts['DONE']} · 运行 {counts['RUNNING']} · 等待 {counts['PENDING']}"
-                        f" · 失败 {counts['FAILED']} · 停止 {counts['STOPPED']} · 状态未知 {counts['UNKNOWN']}")
+        self.summary = (
+            f"正常结束 {counts['DONE']} · 运行 {counts['RUNNING']} · 等待 {counts['PENDING']}"
+            f" · 失败 {counts['FAILED']} · 停止 {counts['STOPPED']} · 状态未知 {counts['UNKNOWN']}"
+        )
         failed = sum(row.get("failed", 0) for row in rows)
         generated = sum(row.get("generated", 0) for row in rows)
         if self.finite:
@@ -184,8 +206,9 @@ class ProgressDisplay:
         else:
             # Each committed non-generation-failure has its initial candidate; convergence is separate.
             if all(isinstance(row.get("statuses"), dict) or not row.get("attempted", 0) for row in rows):
-                generation_failed = sum(row["statuses"].get("GENERATION_FAILED", 0)
-                                        for row in rows if isinstance(row.get("statuses"), dict))
+                generation_failed = sum(
+                    row["statuses"].get("GENERATION_FAILED", 0) for row in rows if isinstance(row.get("statuses"), dict)
+                )
                 built = sum(row.get("attempted", 0) for row in rows) - generation_failed
                 self.summary += f" · 已生成候选 {built} · 生成失败 {generation_failed}"
                 self.summary += f" · 未收敛/无效 {max(0, failed - generation_failed)}"
@@ -208,17 +231,30 @@ class ProgressDisplay:
         self.detail = self._detail(row, elapsed) if row else ""
         self.active = bool(row and row.get("status") == "RUNNING" and not final)
         self.spinner.text = Text(self.detail)
-        view = (row.get("status"), (row.get("activity") or {}).get("name")
-                if isinstance(row.get("activity"), dict) else None, show_count, ended) if row else None
+        view = (
+            (
+                row.get("status"),
+                (row.get("activity") or {}).get("name") if isinstance(row.get("activity"), dict) else None,
+                show_count,
+                ended,
+            )
+            if row
+            else None
+        )
         if not self.enabled:
             return
         if self.live is not None:
-            self.live.update(Group(self.bars, self.spinner if self.active else Text(self.detail), Text(self.summary)),
-                             refresh=True)
+            self.live.update(
+                Group(self.bars, self.spinner if self.active else Text(self.detail), Text(self.summary)), refresh=True
+            )
         elif final or self.last_print is None or view != self.last_view or current - self.last_print >= 30:
             counter = f" · {self.label} {self.fraction}" if show_count else ""
-            self.console.print(f"{self.unit}已结束 {ended}/{len(self.totals)}{counter} · {self.detail} · {self.summary}",
-                               markup=False, highlight=False, soft_wrap=True)
+            self.console.print(
+                f"{self.unit}已结束 {ended}/{len(self.totals)}{counter} · {self.detail} · {self.summary}",
+                markup=False,
+                highlight=False,
+                soft_wrap=True,
+            )
             self.last_print = current
             self.last_view = view
 

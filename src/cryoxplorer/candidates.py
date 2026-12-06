@@ -1,4 +1,5 @@
 """Actual periodic CELL identity and composition checks shared by generation and relaxation."""
+
 from collections import Counter
 from pathlib import Path
 
@@ -11,22 +12,35 @@ def candidate_info(path: Path):
     if path.is_symlink() or not path.is_file():
         raise ValueError("Candidate must be a regular CELL file")
     atoms = read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
-    if (not len(atoms) or not all(atoms.pbc) or any(number < 1 for number in atoms.numbers)
-            or not np.isfinite(atoms.cell.array).all() or not np.isfinite(atoms.positions).all()
-            or atoms.cell.rank != 3 or not np.isfinite(atoms.get_volume()) or atoms.get_volume() <= 1e-10):
+    if (
+        not len(atoms)
+        or not all(atoms.pbc)
+        or any(number < 1 for number in atoms.numbers)
+        or not np.isfinite(atoms.cell.array).all()
+        or not np.isfinite(atoms.positions).all()
+        or atoms.cell.rank != 3
+        or not np.isfinite(atoms.get_volume())
+        or atoms.get_volume() <= 1e-10
+    ):
         raise ValueError("Candidate requires atoms, finite nonsingular lattice/coordinates and 3D periodicity")
     composition = dict(sorted(Counter(atoms.get_chemical_symbols()).items()))
-    return {"composition": composition, "atom_count": len(atoms),
-            "reduced_formula": Composition(composition).reduced_formula}
+    return {
+        "composition": composition,
+        "atom_count": len(atoms),
+        "reduced_formula": Composition(composition).reduced_formula,
+    }
 
 
 def check_conditions(info, spec, key):
     from pymatgen.core import Composition
+
     from cryoxplorer.tasks import fixed_formula
 
     formula = fixed_formula(spec, key)
-    if (formula is not None and Composition(info["composition"]).reduced_composition
-            != Composition(formula).reduced_composition):
+    if (
+        formula is not None
+        and Composition(info["composition"]).reduced_composition != Composition(formula).reduced_composition
+    ):
         raise ValueError("Input composition disagrees with formula")
     if "tasks" in spec:
         from cryoxplorer.generation.registry import generator_adapter

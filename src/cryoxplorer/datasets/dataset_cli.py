@@ -33,8 +33,13 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("--timeout 必须大于 0。")
         api_key = os.environ.get("MP_API_KEY") if args.from_mp else None
         output = build_dataset(
-            args.input_csv, args.output_dir, reference_dir=args.reference_dir, from_mp=args.from_mp,
-            api_key=api_key, timeout=args.timeout, overwrite=args.overwrite,
+            args.input_csv,
+            args.output_dir,
+            reference_dir=args.reference_dir,
+            from_mp=args.from_mp,
+            api_key=api_key,
+            timeout=args.timeout,
+            overwrite=args.overwrite,
         )
     except (OSError, RuntimeError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
@@ -56,8 +61,12 @@ def getref_main(argv: list[str] | None = None) -> int:
         if args.timeout < 1:
             raise ValueError("--timeout 必须大于 0。")
         output = get_mp_references_structure(
-            args.csv, args.output_dir, output_csv=args.output_csv, missing_csv=args.missing_csv,
-            api_key=os.environ.get("MP_API_KEY"), timeout=args.timeout,
+            args.csv,
+            args.output_dir,
+            output_csv=args.output_csv,
+            missing_csv=args.missing_csv,
+            api_key=os.environ.get("MP_API_KEY"),
+            timeout=args.timeout,
         )
     except (OSError, RuntimeError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)

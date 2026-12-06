@@ -43,9 +43,9 @@ class FakeMPRester:
 
 def test_read_metadata_csv_fetches_mp_structure(monkeypatch, tmp_path: Path) -> None:
     structure = Structure(Lattice.cubic(5.43), ["Si"], [[0, 0, 0]])
-    FakeMPRester.summary = FakeSummary([
-        SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.0)
-    ])
+    FakeMPRester.summary = FakeSummary(
+        [SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.0)]
+    )
     monkeypatch.setattr("mp_api.client.MPRester", FakeMPRester)
     input_path = tmp_path / "metadata.csv"
     input_path.write_text("material_id,pretty_formula\nmp-1,Si\n", encoding="utf-8")
@@ -59,10 +59,12 @@ def test_read_metadata_csv_fetches_mp_structure(monkeypatch, tmp_path: Path) -> 
 
 def test_read_metadata_csv_keeps_one_lowest_hull_structure_per_formula(monkeypatch, tmp_path: Path) -> None:
     structure = Structure(Lattice.cubic(5.43), ["Si"], [[0, 0, 0]])
-    FakeMPRester.summary = FakeSummary([
-        SimpleNamespace(material_id="mp-2", structure=structure, energy_above_hull=0.0),
-        SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.2),
-    ])
+    FakeMPRester.summary = FakeSummary(
+        [
+            SimpleNamespace(material_id="mp-2", structure=structure, energy_above_hull=0.0),
+            SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.2),
+        ]
+    )
     monkeypatch.setattr("mp_api.client.MPRester", FakeMPRester)
     input_path = tmp_path / "metadata.csv"
     input_path.write_text("material_id,formula\nmp-2,Si\nmp-1,Si\n", encoding="utf-8")
@@ -75,10 +77,12 @@ def test_read_metadata_csv_keeps_one_lowest_hull_structure_per_formula(monkeypat
 
 def test_read_metadata_csv_prefers_material_id_when_formula_present(monkeypatch, tmp_path: Path) -> None:
     structure = Structure(Lattice.cubic(5.43), ["Si"], [[0, 0, 0]])
-    FakeMPRester.summary = FakeSummary([
-        SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.2),
-        SimpleNamespace(material_id="mp-2", structure=structure, energy_above_hull=0.0),
-    ])
+    FakeMPRester.summary = FakeSummary(
+        [
+            SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.2),
+            SimpleNamespace(material_id="mp-2", structure=structure, energy_above_hull=0.0),
+        ]
+    )
     monkeypatch.setattr("mp_api.client.MPRester", FakeMPRester)
     input_path = tmp_path / "metadata.csv"
     input_path.write_text("material_id,formula\nmp-1,Si\n", encoding="utf-8")
@@ -90,9 +94,9 @@ def test_read_metadata_csv_prefers_material_id_when_formula_present(monkeypatch,
 
 def test_read_metadata_csv_uses_material_id_without_formula(monkeypatch, tmp_path: Path) -> None:
     structure = Structure(Lattice.cubic(5.43), ["Si"], [[0, 0, 0]])
-    FakeMPRester.summary = FakeSummary([
-        SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.0)
-    ])
+    FakeMPRester.summary = FakeSummary(
+        [SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.0)]
+    )
     monkeypatch.setattr("mp_api.client.MPRester", FakeMPRester)
     input_path = tmp_path / "metadata.csv"
     input_path.write_text("material_id\nmp-1\n", encoding="utf-8")
@@ -168,8 +172,16 @@ def test_select_and_export_benchmark(tmp_path: Path) -> None:
     assert not (tmp_path / "test" / "systems.csv").exists()
     assert set(exported["difficulty"]) == {"L1", "L8"}
     assert set(exported.columns) == {
-        "source", "material_id", "formula", "reference_cif", "difficulty", "complexity_score",
-        "n_atoms", "n_elements", "n_inequivalent_sites", "crystal_system",
+        "source",
+        "material_id",
+        "formula",
+        "reference_cif",
+        "difficulty",
+        "complexity_score",
+        "n_atoms",
+        "n_elements",
+        "n_inequivalent_sites",
+        "crystal_system",
     }
     assert all(Path(path).is_file() for path in exported["reference_cif"])
     assert all(Path(path).name == "ref_Si.cif" for path in exported["reference_cif"])

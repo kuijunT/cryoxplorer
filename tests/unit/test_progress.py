@@ -1,6 +1,6 @@
-import io
 import errno
 import fcntl
+import io
 import signal
 import subprocess
 import sys
@@ -20,16 +20,20 @@ def spec(mode="generate", target=None):
 
 
 def row(formula="Si", status="RUNNING", **counts):
-    return {"formula": formula, "status": status, "attempted": 0, "generated": 0, "converged": 0,
-            "failed": 0, **counts}
+    return {"formula": formula, "status": status, "attempted": 0, "generated": 0, "converged": 0, "failed": 0, **counts}
 
 
 def test_generation_attempts_failures_and_formula_completion_are_distinct():
     output = io.StringIO()
     console = Console(file=output, force_terminal=True, width=100)
     with ProgressDisplay(spec(), console=console) as display:
-        display.update([row(attempted=1000, generated=999, failed=1, status="DONE"),
-                        row("Ge", attempted=10, generated=10, status="FAILED")], final=True)
+        display.update(
+            [
+                row(attempted=1000, generated=999, failed=1, status="DONE"),
+                row("Ge", attempted=10, generated=10, status="FAILED"),
+            ],
+            final=True,
+        )
         assert len(display.bars.tasks) == 2
         assert display.bars.tasks[0].completed == 2
         assert display.bars.tasks[1].completed == 1010
@@ -115,8 +119,10 @@ def test_scheduler_polling_is_cached_but_formula_snapshots_stay_live(make_run, m
     calls = []
     timestamp = [0]
     monkeypatch.setattr("cryoxplorer.slurm.status.time.monotonic", lambda: timestamp[0])
-    monkeypatch.setattr("cryoxplorer.slurm.status.query_jobs",
-                        lambda *args: calls.append(args) or scheduler.SchedulerQuery({"100_0": "PENDING"}))
+    monkeypatch.setattr(
+        "cryoxplorer.slurm.status.query_jobs",
+        lambda *args: calls.append(args) or scheduler.SchedulerQuery({"100_0": "PENDING"}),
+    )
     write_json(root / "submissions/job.json", {"job_id": "100", "sequence": 0, "indices": [0], "offset": 0})
     cache = {}
     assert status(root, scheduler_cache=cache)["tasks"][0]["status"] == "PENDING"
@@ -146,8 +152,12 @@ def test_status_probes_worker_lock_with_read_lock_for_nfs(make_run, monkeypatch)
 
 def test_sigint_to_watch_does_not_launch_or_signal_any_worker(make_run, fake_ap):
     root = make_run(target=1)
-    process = subprocess.Popen([sys.executable, "-m", "cryoxplorer", "status", str(root), "--watch"],
-                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    process = subprocess.Popen(
+        [sys.executable, "-m", "cryoxplorer", "status", str(root), "--watch"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
     try:
         # The plain initial summary confirms the observer has entered its monitoring loop.
         import select
@@ -167,8 +177,7 @@ def test_sigint_to_watch_does_not_launch_or_signal_any_worker(make_run, fake_ap)
 
 
 def test_finite_candidate_count_updates_total_after_preparation():
-    config = {"mode": "generate", "formulas": ["SrTiO3"], "num_structures": None,
-              "generation_kind": "candidates"}
+    config = {"mode": "generate", "formulas": ["SrTiO3"], "num_structures": None, "generation_kind": "candidates"}
     assert progress_totals(config) == {"SrTiO3": None}
     with ProgressDisplay(config, enabled=False) as display:
         assert display.bars.tasks[1].total is None
@@ -179,8 +188,14 @@ def test_finite_candidate_count_updates_total_after_preparation():
 
 
 def tcsp_spec(mode="generate", limit=None, formulas=("CePb3",)):
-    return {"mode": mode, "generator": "tcsp", "generation_kind": "candidates", "formulas": list(formulas),
-            "num_structures": limit, "generator_config": {"topn": 10}}
+    return {
+        "mode": mode,
+        "generator": "tcsp",
+        "generation_kind": "candidates",
+        "formulas": list(formulas),
+        "num_structures": limit,
+        "generator_config": {"topn": 10},
+    }
 
 
 def activity(name, size=None):
@@ -194,8 +209,12 @@ def activity(name, size=None):
 @pytest.mark.parametrize("interactive", [False, True])
 def test_tcsp_preparation_has_activity_without_a_fabricated_total(limit, interactive):
     output = io.StringIO()
-    with ProgressDisplay(tcsp_spec(limit=limit), console=Console(file=output, force_terminal=interactive, width=180),
-                         clock=lambda: 10, wall_clock=lambda: 1000) as display:
+    with ProgressDisplay(
+        tcsp_spec(limit=limit),
+        console=Console(file=output, force_terminal=interactive, width=180),
+        clock=lambda: 10,
+        wall_clock=lambda: 1000,
+    ) as display:
         display.update([row("CePb3", activity=activity("preparing_candidates"))])
         assert display.active
         assert display.bars.tasks[1].visible is False
@@ -215,8 +234,9 @@ def test_tcsp_frozen_count_and_processing_are_distinct_from_generation():
         display.update([row("CePb3", activity=activity("checking_candidates"))])
         assert "校验冻结候选" in display.detail and "正在准备候选" not in display.detail
         assert not display.bars.tasks[1].visible
-        display.update([row("CePb3", candidate_count=8, attempted=3, converged=2, failed=1,
-                            activity=activity("relaxing", 3))])
+        display.update(
+            [row("CePb3", candidate_count=8, attempted=3, converged=2, failed=1, activity=activity("relaxing", 3))]
+        )
         assert display.bars.tasks[1].visible and display.bars.tasks[1].total == 8
         assert display.bars.tasks[1].completed == 3
         assert "弛豫处理" in display.label and "已处理 3/8" in display.detail
@@ -229,29 +249,47 @@ def test_tcsp_frozen_count_and_processing_are_distinct_from_generation():
 
 def test_mixed_parallel_tcsp_work_never_uses_a_partial_global_denominator():
     with ProgressDisplay(tcsp_spec(formulas=("A", "B", "C", "D")), enabled=False) as display:
-        display.update([row("A", activity=activity("preparing_candidates")),
-                        row("B", candidate_count=8, attempted=3, generated=3, activity=activity("committing_candidates", 3)),
-                        row("C", status="DONE", candidate_count=2, attempted=2, generated=2),
-                        row("D", status="PENDING")])
+        display.update(
+            [
+                row("A", activity=activity("preparing_candidates")),
+                row("B", candidate_count=8, attempted=3, generated=3, activity=activity("committing_candidates", 3)),
+                row("C", status="DONE", candidate_count=2, attempted=2, generated=2),
+                row("D", status="PENDING"),
+            ]
+        )
         assert not display.bars.tasks[1].visible and display.fraction == ""
         assert "运行 2" in display.summary and "等待 1" in display.summary and "正常结束 1" in display.summary
         assert "候选数量已确定 2/4" in display.summary and "已提交 5" in display.summary
         assert "速度" not in display.summary and "剩余" not in display.summary
         assert "当前查看：A" in display.detail
-        display.update([row("A", status="FAILED", reason="generation_candidate_timeout"),
-                        row("B", status="STOPPED", candidate_count=8, attempted=3, generated=3, reason="interrupted"),
-                        row("C", status="DONE", candidate_count=2, attempted=2, generated=2),
-                        row("D", status="DONE", candidate_count=1, attempted=1, generated=1)], final=True)
+        display.update(
+            [
+                row("A", status="FAILED", reason="generation_candidate_timeout"),
+                row("B", status="STOPPED", candidate_count=8, attempted=3, generated=3, reason="interrupted"),
+                row("C", status="DONE", candidate_count=2, attempted=2, generated=2),
+                row("D", status="DONE", candidate_count=1, attempted=1, generated=1),
+            ],
+            final=True,
+        )
         assert display.bars.tasks[0].completed == 4
         assert "正常结束 2" in display.summary and "失败 1" in display.summary and "停止 1" in display.summary
         assert not display.active and not display.bars.tasks[1].visible
 
 
-@pytest.mark.parametrize("state,reason", [("FAILED", "generation_exit_1"), ("STOPPED", "interrupted"),
-                                          ("STOPPED", "time_budget"), ("UNKNOWN", "scheduler_unknown")])
+@pytest.mark.parametrize(
+    "state,reason",
+    [
+        ("FAILED", "generation_exit_1"),
+        ("STOPPED", "interrupted"),
+        ("STOPPED", "time_budget"),
+        ("UNKNOWN", "scheduler_unknown"),
+    ],
+)
 def test_terminal_and_unknown_states_override_stale_activity(state, reason):
     with ProgressDisplay(tcsp_spec(), enabled=False) as display:
-        display.update([row("CePb3", status=state, reason=reason, activity=activity("preparing_candidates"))], final=True)
+        display.update(
+            [row("CePb3", status=state, reason=reason, activity=activity("preparing_candidates"))], final=True
+        )
         assert not display.active and "正在准备候选" not in display.detail
         assert reason in display.detail and state in display.detail
         assert "0/?" not in display.detail and "速度" not in display.summary
@@ -273,16 +311,30 @@ def test_airss_activity_has_known_attempts_before_first_result():
 def test_airss_search_reports_built_candidates_and_relaxation_separately():
     config = {"mode": "search", "formulas": ["Si"], "num_structures": 10, "generation_kind": "seed"}
     with ProgressDisplay(config, enabled=False) as display:
-        display.update([row(attempted=4, converged=1, failed=3,
-                            statuses={"GENERATION_FAILED": 1, "INVALID": 1, "NONCONVERGED": 1, "CONVERGED": 1},
-                            activity=activity("searching", 2))])
+        display.update(
+            [
+                row(
+                    attempted=4,
+                    converged=1,
+                    failed=3,
+                    statuses={"GENERATION_FAILED": 1, "INVALID": 1, "NONCONVERGED": 1, "CONVERGED": 1},
+                    activity=activity("searching", 2),
+                )
+            ]
+        )
         assert "已生成候选 3" in display.summary and "收敛 1" in display.summary
         assert "正在生成并弛豫" in display.detail and "已尝试 4" in display.detail
 
 
 def test_replay_is_not_labelled_random_airss_generation():
-    config = {"mode": "replay", "generator": "airss", "generation_kind": "seed", "num_structures": None,
-              "formulas": ["Si"], "libraries": {"Si": [{}] * 3}}
+    config = {
+        "mode": "replay",
+        "generator": "airss",
+        "generation_kind": "seed",
+        "num_structures": None,
+        "formulas": ["Si"],
+        "libraries": {"Si": [{}] * 3},
+    }
     with ProgressDisplay(config, enabled=False) as display:
         display.update([row(attempted=1, converged=1, activity=activity("relaxing", 2))])
         assert display.bars.tasks[1].total == 3
@@ -303,9 +355,13 @@ def test_slurm_display_terminal_hint_does_not_change_submission_guard(make_run, 
 
     root = make_run(target=None, max_attempts=1)
     write_json(root / "submissions/job.json", {"job_id": "100", "sequence": 0, "indices": [0], "offset": 0})
-    write_json(root / "Si/progress.json", {"status": "STOPPED", "reason": "time_budget",
-                                           "attempted": 0, "activity": activity("preparing_candidates")})
-    monkeypatch.setattr("cryoxplorer.slurm.status.query_jobs", lambda *args: scheduler.SchedulerQuery({"100_0": "RUNNING"}))
+    write_json(
+        root / "Si/progress.json",
+        {"status": "STOPPED", "reason": "time_budget", "attempted": 0, "activity": activity("preparing_candidates")},
+    )
+    monkeypatch.setattr(
+        "cryoxplorer.slurm.status.query_jobs", lambda *args: scheduler.SchedulerQuery({"100_0": "RUNNING"})
+    )
     state = status(root)
     task = state["tasks"][0]
     assert task["status"] == "RUNNING" and task["display_status"] == "STOPPED"
@@ -321,6 +377,7 @@ def test_activity_cache_never_publishes_results_or_changes_returned_counters(tmp
 
     def forbidden(*args, **kwargs):
         raise AssertionError("UI activity update cannot read a run or publish scientific artifacts")
+
     monkeypatch.setattr(records, "read_run", forbidden)
     monkeypatch.setattr(records, "artifact_path", forbidden)
     counters = {"attempted": 0, "generated": 0, "converged": 0}
@@ -347,7 +404,9 @@ assert not any(name in sys.modules for name in ('torch', 'transformers', 'chgnet
 def test_plain_terminal_reports_phase_changes_without_waiting_for_throttle():
     output = io.StringIO()
     tick = [0]
-    with ProgressDisplay(tcsp_spec(), console=Console(file=output, force_terminal=False), clock=lambda: tick[0]) as display:
+    with ProgressDisplay(
+        tcsp_spec(), console=Console(file=output, force_terminal=False), clock=lambda: tick[0]
+    ) as display:
         display.update([row("CePb3", activity=activity("preparing_candidates"))])
         tick[0] = 1
         display.update([row("CePb3", candidate_count=8, activity=activity("committing_candidates", 3))])

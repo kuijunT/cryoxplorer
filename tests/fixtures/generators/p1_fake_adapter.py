@@ -1,4 +1,5 @@
 """Test-only fixed-composition adapter. Never registered in the shipped registry."""
+
 import json
 import os
 from pathlib import Path
@@ -25,6 +26,7 @@ def resource_files(config):
 
 def prepare(formula, template, workdir, config, num_structures=None):
     from pymatgen.core import Composition, Lattice, Structure
+
     from cryoxplorer.generation.export import export_candidates
     from cryoxplorer.generation.registry import hash_resource_files
 
@@ -38,5 +40,9 @@ def prepare(formula, template, workdir, config, num_structures=None):
     count = total if num_structures is None else min(total, num_structures)
     candidates = [{"structure": Structure(Lattice.cubic(4 + index / 100), species, coords)} for index in range(count)]
     cells = export_candidates(candidates, workdir / "candidates")
-    return {"kind": "candidates", "cells": cells, "generated_count": total,
-            "resource_sha256": hash_resource_files(resource_files(config))}
+    return {
+        "kind": "candidates",
+        "cells": cells,
+        "generated_count": total,
+        "resource_sha256": hash_resource_files(resource_files(config)),
+    }

@@ -36,14 +36,14 @@ def test_build_dataset_from_formula_csv_and_user_reference(tmp_path: Path) -> No
 def test_build_dataset_is_idempotent_for_noncanonical_user_cif(tmp_path: Path) -> None:
     reference_path = tmp_path / "references" / "ref_Si.cif"
     write_cif(reference_path)
-    reference_path.write_text("# retained source comment\n" + reference_path.read_text(encoding="utf-8"), encoding="utf-8")
+    reference_path.write_text(
+        "# retained source comment\n" + reference_path.read_text(encoding="utf-8"), encoding="utf-8"
+    )
     input_csv = tmp_path / "formulas.csv"
     input_csv.write_text("formula\nSi\n", encoding="utf-8")
 
     first = build_dataset(input_csv, tmp_path / "dataset", reference_dir=tmp_path / "references")
-    second = build_dataset(
-        input_csv, tmp_path / "dataset", reference_dir=tmp_path / "references", overwrite=True
-    )
+    second = build_dataset(input_csv, tmp_path / "dataset", reference_dir=tmp_path / "references", overwrite=True)
 
     assert first == second
     assert load_dataset(second)[0]["formula"] == "Si"
@@ -103,10 +103,12 @@ class FakeMPRester:
 
 def test_build_dataset_uses_lowest_hull_formula_candidate(monkeypatch, tmp_path: Path) -> None:
     structure = Structure(Lattice.cubic(4), ["Si"], [[0, 0, 0]])
-    summary = FakeSummary([
-        SimpleNamespace(material_id="mp-2", structure=structure, energy_above_hull=0.2),
-        SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.0),
-    ])
+    summary = FakeSummary(
+        [
+            SimpleNamespace(material_id="mp-2", structure=structure, energy_above_hull=0.2),
+            SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.0),
+        ]
+    )
     FakeMPRester.summary = summary
     monkeypatch.setattr("mp_api.client.MPRester", FakeMPRester)
     input_csv = tmp_path / "formulas.csv"
@@ -137,9 +139,9 @@ def test_build_dataset_can_resolve_material_id_without_formula(monkeypatch, tmp_
 
 def test_build_dataset_replaces_non_mp_id_after_formula_fallback(monkeypatch, tmp_path: Path) -> None:
     structure = Structure(Lattice.cubic(4), ["Si"], [[0, 0, 0]])
-    FakeMPRester.summary = FakeSummary([
-        SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.0)
-    ])
+    FakeMPRester.summary = FakeSummary(
+        [SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.0)]
+    )
     monkeypatch.setattr("mp_api.client.MPRester", FakeMPRester)
     input_csv = tmp_path / "materials.csv"
     input_csv.write_text("formula,material_id\nSi,legacy-1\n", encoding="utf-8")
@@ -152,9 +154,9 @@ def test_build_dataset_replaces_non_mp_id_after_formula_fallback(monkeypatch, tm
 
 def test_getref_records_invalid_formula_and_continues(monkeypatch, tmp_path: Path) -> None:
     structure = Structure(Lattice.cubic(4), ["Si"], [[0, 0, 0]])
-    FakeMPRester.summary = FakeSummary([
-        SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.0)
-    ])
+    FakeMPRester.summary = FakeSummary(
+        [SimpleNamespace(material_id="mp-1", structure=structure, energy_above_hull=0.0)]
+    )
     monkeypatch.setattr("mp_api.client.MPRester", FakeMPRester)
     input_csv = tmp_path / "formulas.csv"
     missing_csv = tmp_path / "missing.csv"

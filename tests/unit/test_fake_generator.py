@@ -1,4 +1,5 @@
 """P1 registration-only integration using real preparation children and fake AP."""
+
 import json
 import os
 from pathlib import Path
@@ -20,7 +21,8 @@ def fake_generator(tmp_path, monkeypatch):
     hooks.mkdir()
     (hooks / "sitecustomize.py").write_text(
         "from cryoxplorer.generation.registry import GENERATORS, GeneratorSpec\n"
-        "GENERATORS['p1-fake'] = GeneratorSpec('candidates', 'p1_fake_adapter')\n")
+        "GENERATORS['p1-fake'] = GeneratorSpec('candidates', 'p1_fake_adapter')\n"
+    )
     monkeypatch.setenv("PYTHONPATH", os.pathsep.join([str(hooks), str(adapters), os.environ.get("PYTHONPATH", "")]))
     calls = tmp_path / "generator-calls.jsonl"
     monkeypatch.setenv("P1_FAKE_CALLS", str(calls))
@@ -36,10 +38,16 @@ def fake_generator(tmp_path, monkeypatch):
 def test_registration_only_freeze_commit_and_resume(tmp_path, fake_generator, fake_ap, monkeypatch, generate_only):
     config, calls, resource = fake_generator
     root = workflow.prepare_run(
-        tmp_path / "run", RelaxationConfig("ase", "ase:fake"),
+        tmp_path / "run",
+        RelaxationConfig("ase", "ase:fake"),
         workflow.RunOptions(num_structures=3, chunk_size=2, candidate_timeout=20),
-        formulas=["Na1Cl1"], generator="p1-fake", generator_config=config,
-        generate_only=generate_only, ap_executable=str(fake_ap[0]), output_dir=tmp_path / "output")
+        formulas=["Na1Cl1"],
+        generator="p1-fake",
+        generator_config=config,
+        generate_only=generate_only,
+        ap_executable=str(fake_ap[0]),
+        output_dir=tmp_path / "output",
+    )
     before = records.read_run(root)
     assert "topn" not in before["spec"]["generator_config"]
     assert before["spec"]["generator_assets"] == {str(resource): records.digest(resource)}
@@ -56,7 +64,7 @@ def test_registration_only_freeze_commit_and_resume(tmp_path, fake_generator, fa
     assert workflow.run_formula(root, "NaCl")["status"] == "FAILED"
     directory = root / "NaCl"
     assert (directory / ".prepared/prepared.json").is_file()
-    first, = records.candidate_records(directory)
+    (first,) = records.candidate_records(directory)
     assert first["status"] == ("GENERATED" if generate_only else "CONVERGED")
     frozen_bytes = (directory / ".prepared/prepared.json").read_bytes()
     first_bytes = (directory / "records/a00000001.json").read_bytes()
@@ -79,8 +87,9 @@ def test_registration_only_freeze_commit_and_resume(tmp_path, fake_generator, fa
         else:
             assert row["composition"] == {"Na": 1, "Cl": 1}
     assert len({row["candidate_id"] for row in rows}) == 3
-    assert all(row["input_sha256"] == records.digest(
-        records.artifact_path(directory, row["input_path"])) for row in rows)
+    assert all(
+        row["input_sha256"] == records.digest(records.artifact_path(directory, row["input_path"])) for row in rows
+    )
     assert all("metadata" not in row for row in rows)
     assert (directory / ".prepared/prepared.json").read_bytes() == frozen_bytes
     assert (directory / "records/a00000001.json").read_bytes() == first_bytes
@@ -109,9 +118,15 @@ def test_fake_configuration_and_hash_failure(tmp_path, fake_generator, monkeypat
 
 def test_candidate_preparation_resource_change_is_rejected(tmp_path, fake_generator):
     config, calls, resource = fake_generator
-    root = workflow.prepare_run(tmp_path / "run", RelaxationConfig("ase", "ase:fake"),
-                                formulas=["Si"], generator="p1-fake", generator_config=config,
-                                generate_only=True, output_dir=tmp_path / "output")
+    root = workflow.prepare_run(
+        tmp_path / "run",
+        RelaxationConfig("ase", "ase:fake"),
+        formulas=["Si"],
+        generator="p1-fake",
+        generator_config=config,
+        generate_only=True,
+        output_dir=tmp_path / "output",
+    )
     resource.write_text("changed after task creation")
     result = workflow.run_formula(root, "Si")
     assert result["status"] == "FAILED"

@@ -1,11 +1,10 @@
-import json
 import hashlib
 import sys
 from pathlib import Path
 
 import pytest
 
-from cryoxplorer.records import SCHEMA, canonical, write_json, read_run
+from cryoxplorer.records import SCHEMA, canonical, read_run, write_json
 from cryoxplorer.relaxation.config import get_relaxation_config
 from cryoxplorer.workflow import RunOptions, prepare_run
 
@@ -15,7 +14,7 @@ def fake_ap(tmp_path, monkeypatch):
     path = tmp_path / "ap"
     calls = tmp_path / "calls.jsonl"
     monkeypatch.setenv("FAKE_CALLS", str(calls))
-    path.write_text(f'''#!{sys.executable}
+    path.write_text(f"""#!{sys.executable}
 import json, os, sys, time
 from pathlib import Path
 if '--version' in sys.argv:
@@ -93,7 +92,7 @@ for name, attempt in candidates:
     (work / (name + '.res')).write_text(text)
     (work / (name + '.extxyz')).write_text('kept final structure')
     print('FIRE: 0 00:00:00 -1 0.05', flush=True)
-''')
+""")
     path.chmod(0o755)
     return path, calls
 
@@ -109,10 +108,22 @@ def make_run(tmp_path, fake_ap):
         config = get_relaxation_config("symmetrix", model=model)
         index = len(list(tmp_path.glob("run-*")))
         root = tmp_path / f"run-{index}"
-        options = RunOptions(max_attempts, chunk, kwargs.pop("candidate_timeout", 10),
-                             kwargs.pop("max_running_time", kwargs.pop("time_budget_seconds", None)))
-        prepare_run(root, config, options, formulas=formulas or ["Si"], seed_cell=seed,
-                    ap_executable=str(executable), output_dir=tmp_path / f"structures-{index}", **kwargs)
+        options = RunOptions(
+            max_attempts,
+            chunk,
+            kwargs.pop("candidate_timeout", 10),
+            kwargs.pop("max_running_time", kwargs.pop("time_budget_seconds", None)),
+        )
+        prepare_run(
+            root,
+            config,
+            options,
+            formulas=formulas or ["Si"],
+            seed_cell=seed,
+            ap_executable=str(executable),
+            output_dir=tmp_path / f"structures-{index}",
+            **kwargs,
+        )
         if target is not None:
             # Disposable fixture: exercise unchanged success-target stopping semantics.
             record = read_run(root)
@@ -123,6 +134,7 @@ def make_run(tmp_path, fake_ap):
             record["config_hash"] = hashlib.sha256(canonical(spec).encode()).hexdigest()
             write_json(root / "run.json", record)
         return root
+
     return create
 
 
@@ -133,33 +145,50 @@ def result_store(tmp_path):
 
     def create(formulas=("Si",)):
         root = tmp_path / "store"
-        spec = {"formulas": list(formulas), "output_dir": str(tmp_path / "structures"),
-                "relaxation": {"backend": "symmetrix"}, "mode": "search"}
-        write_json(root / "run.json", {"schema_version": SCHEMA, "kind": "workflow", "spec": spec,
-                                      "run_id": "fixture", "config_hash": hashlib.sha256(canonical(spec).encode()).hexdigest()})
+        spec = {
+            "formulas": list(formulas),
+            "output_dir": str(tmp_path / "structures"),
+            "relaxation": {"backend": "symmetrix"},
+            "mode": "search",
+        }
+        write_json(
+            root / "run.json",
+            {
+                "schema_version": SCHEMA,
+                "kind": "workflow",
+                "spec": spec,
+                "run_id": "fixture",
+                "config_hash": hashlib.sha256(canonical(spec).encode()).hexdigest(),
+            },
+        )
         return root
+
     return create
 
 
 @pytest.fixture
 def task_setup(tmp_path, monkeypatch, fake_ap):
-    from cryoxplorer import workflow
     import os
+
     import yaml
+
+    from cryoxplorer import workflow
     from cryoxplorer.generation import registry
     from cryoxplorer.relaxation.config import RelaxationConfig
 
     adapters = Path(__file__).resolve().parents[1] / "fixtures/generators"
     monkeypatch.syspath_prepend(str(adapters))
-    descriptor = registry.GeneratorSpec("candidates", "p2_fake_adapter",
-                                      ("formula", "chemical_system", "unconditional", "property"))
+    descriptor = registry.GeneratorSpec(
+        "candidates", "p2_fake_adapter", ("formula", "chemical_system", "unconditional", "property")
+    )
     monkeypatch.setitem(registry.GENERATORS, "p2-fake", descriptor)
     hooks = tmp_path / "hooks"
     hooks.mkdir()
     (hooks / "sitecustomize.py").write_text(
         "from cryoxplorer.generation.registry import GENERATORS, GeneratorSpec\n"
         "GENERATORS['p2-fake'] = GeneratorSpec('candidates', 'p2_fake_adapter', "
-        "('formula', 'chemical_system', 'unconditional', 'property'))\n")
+        "('formula', 'chemical_system', 'unconditional', 'property'))\n"
+    )
     monkeypatch.setenv("PYTHONPATH", os.pathsep.join([str(hooks), str(adapters), os.environ.get("PYTHONPATH", "")]))
     calls = tmp_path / "preparation-calls"
     monkeypatch.setenv("P2_FAKE_CALLS", str(calls))
@@ -169,19 +198,52 @@ def task_setup(tmp_path, monkeypatch, fake_ap):
     config = tmp_path / "generator.yaml"
     task_file = tmp_path / "tasks.yaml"
 
-    def create(*, compositions=None, mode="chemical_system", conditions=None, generate_only=True,
-               ids=("sample-001",), num_structures=None, chunk_size=2, fail=False, runtime=None, relaxation_config=None, **kwargs):
-        config.write_text(yaml.safe_dump({"resource_file": "resource", "fail": fail,
-                                         **({"runtime": runtime} if runtime is not None else {}),
-                                         **({"compositions": compositions} if compositions is not None else {})}))
+    def create(
+        *,
+        compositions=None,
+        mode="chemical_system",
+        conditions=None,
+        generate_only=True,
+        ids=("sample-001",),
+        num_structures=None,
+        chunk_size=2,
+        fail=False,
+        runtime=None,
+        relaxation_config=None,
+        **kwargs,
+    ):
+        config.write_text(
+            yaml.safe_dump(
+                {
+                    "resource_file": "resource",
+                    "fail": fail,
+                    **({"runtime": runtime} if runtime is not None else {}),
+                    **({"compositions": compositions} if compositions is not None else {}),
+                }
+            )
+        )
         if conditions is None:
             conditions = {"chemical_system": "Li-O"} if mode == "chemical_system" else {}
-        task_file.write_text(yaml.safe_dump({"version": 1, "generator": "p2-fake",
-            "generator_config": "generator.yaml", "tasks": [
-                {"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids]}))
+        task_file.write_text(
+            yaml.safe_dump(
+                {
+                    "version": 1,
+                    "generator": "p2-fake",
+                    "generator_config": "generator.yaml",
+                    "tasks": [{"task_id": key, "generation_mode": mode, "conditions": conditions} for key in ids],
+                }
+            )
+        )
         index = len(list(tmp_path.glob("run-*")))
-        return workflow.prepare_run(tmp_path / f"run-{index}", relaxation_config or RelaxationConfig("ase", "ase:fake"),
+        return workflow.prepare_run(
+            tmp_path / f"run-{index}",
+            relaxation_config or RelaxationConfig("ase", "ase:fake"),
             workflow.RunOptions(num_structures, chunk_size, 20, kwargs.pop("max_running_time", None)),
-            task_config=task_file, generate_only=generate_only, output_dir=tmp_path / f"output-{index}",
-            ap_executable=str(fake_ap[0]), **kwargs)
+            task_config=task_file,
+            generate_only=generate_only,
+            output_dir=tmp_path / f"output-{index}",
+            ap_executable=str(fake_ap[0]),
+            **kwargs,
+        )
+
     return create, calls, resource, task_file

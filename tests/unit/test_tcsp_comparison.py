@@ -4,7 +4,6 @@ import copy
 import importlib.util
 from pathlib import Path
 
-
 path = Path(__file__).resolve().parents[2] / "scripts/analysis/compare_tcsp_generation.py"
 spec = importlib.util.spec_from_file_location("tcsp_comparison", path)
 comparison = importlib.util.module_from_spec(spec)
@@ -21,10 +20,15 @@ def test_similarity_accepts_roundoff_but_rejects_score_or_identity_changes():
 
 
 def test_selection_keeps_full_order_and_filter_exact():
-    expected = {"ranked_formulas": [{"rank": 1, "formula": "SrTiO3", "score": 0.0},
-                                    {"rank": 2, "formula": "BaTiO3", "score": 1.0}],
-                "skipped_first_row": [{"rank": 1, "formula": "SrTiO3", "score": 0.0}],
-                "top_templates": ["BaTiO3"], "matching_template_rows": 3}
+    expected = {
+        "ranked_formulas": [
+            {"rank": 1, "formula": "SrTiO3", "score": 0.0},
+            {"rank": 2, "formula": "BaTiO3", "score": 1.0},
+        ],
+        "skipped_first_row": [{"rank": 1, "formula": "SrTiO3", "score": 0.0}],
+        "top_templates": ["BaTiO3"],
+        "matching_template_rows": 3,
+    }
     actual = copy.deepcopy(expected)
     actual["ranked_formulas"][1]["score"] += 1e-13
     assert comparison.selection_matches(actual, expected)

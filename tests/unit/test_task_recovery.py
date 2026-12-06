@@ -4,8 +4,8 @@ import threading
 import pytest
 
 from cryoxplorer import records, workflow
-from cryoxplorer.locking import file_lock
 from cryoxplorer.generation.frozen import read_prepared
+from cryoxplorer.locking import file_lock
 
 
 @pytest.mark.parametrize("fault", ["intent", "artifact", "terminal", "after_commit"])
@@ -14,21 +14,25 @@ def test_task_publication_fault_recovery(task_setup, monkeypatch, fault, generat
     create, calls, _, _ = task_setup
     root = create(generate_only=generate_only)
     original_json, original_bytes, original_commit = records.write_json, records.atomic_bytes, workflow.commit_candidate
+
     def write_json(path, value):
         if fault == "terminal" and path.name == "a00000001.json":
             raise RuntimeError("P2 terminal failure")
         original_json(path, value)
         if fault == "intent" and path.name == ".a00000001.json.pending":
             raise RuntimeError("P2 intent failure")
+
     def atomic_bytes(path, value):
         original_bytes(path, value)
         if fault == "artifact" and path.parent.name == "generation":
             raise RuntimeError("P2 artifact failure")
+
     def commit(*args, **kwargs):
         result = original_commit(*args, **kwargs)
         if fault == "after_commit" and args[1] == 1:
             raise RuntimeError("P2 progress failure")
         return result
+
     monkeypatch.setattr(records, "write_json", write_json)
     monkeypatch.setattr(records, "atomic_bytes", atomic_bytes)
     monkeypatch.setattr(workflow, "commit_candidate", commit)
@@ -83,6 +87,7 @@ def test_corruption_is_not_regenerated(task_setup, corruption):
     elif corruption == "frozen":
         library = read_prepared(directory / ".prepared", records.read_run(root), "sample-001")[0]
         from pathlib import Path
+
         Path(library[0]["path"]).write_text("changed frozen CELL")
     elif corruption == "committed":
         records.artifact_path(directory, row["input_path"]).write_text("changed public CELL")
@@ -91,7 +96,8 @@ def test_corruption_is_not_regenerated(task_setup, corruption):
         row["task_id"] = "another-task"
         records.write_json(path, row)
     if corruption in {"committed", "identity"}:
-        with pytest.raises(ValueError): workflow.run_task(root, "sample-001")
+        with pytest.raises(ValueError):
+            workflow.run_task(root, "sample-001")
     else:
         assert workflow.run_task(root, "sample-001")["status"] == "FAILED"
     assert calls.read_text().splitlines() == ["sample-001"]
@@ -129,12 +135,16 @@ def test_pool_counts_and_preparation_failures(task_setup, case):
 
 def test_frozen_checkpoint_survives_interruption_before_promotion(task_setup, monkeypatch):
     from pathlib import Path
+
     create, calls, _, _ = task_setup
     root = create()
     original = Path.rename
+
     def rename(self, destination):
-        if self.name == ".preparing": raise RuntimeError("stop before frozen promotion")
+        if self.name == ".preparing":
+            raise RuntimeError("stop before frozen promotion")
         return original(self, destination)
+
     monkeypatch.setattr(Path, "rename", rename)
     assert workflow.run_task(root, "sample-001")["status"] == "FAILED"
     assert (root / "sample-001/.preparing/prepared.json").is_file()

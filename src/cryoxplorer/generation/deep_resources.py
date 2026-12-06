@@ -1,4 +1,5 @@
 """Local asset checks shared by the two external model Adapters; no model imports."""
+
 import json
 import os
 import subprocess
@@ -12,7 +13,7 @@ def normalize(data, path, runtime_options, *, project, commit, defaults):
     if runtime_options or set(data) - allowed:
         raise ValueError(f"Unsupported {project} settings or runtime options")
     config = {"sampling_batch_size": 2, **defaults, **data}
-    for field in ("seed", "sampling_batch_size", *( ["ode_steps"] if project == "crystalflow" else [])):
+    for field in ("seed", "sampling_batch_size", *(["ode_steps"] if project == "crystalflow" else [])):
         value = config.get(field)
         if type(value) is not int or value < (0 if field == "seed" else 1) or (field == "seed" and value >= 2**32):
             raise ValueError(f"Invalid {project} {field}")
@@ -26,21 +27,39 @@ def normalize(data, path, runtime_options, *, project, commit, defaults):
     if actual != commit:
         raise ValueError(f"{project} requires source commit {commit}")
     scopes = ("mattergen",) if project == "mattergen" else ("diffcsp", "scripts")
-    status = subprocess.check_output([
-        "git", "--no-optional-locks", "-C", str(root), "status",
-        "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all", "--", *scopes,
-    ])
+    status = subprocess.check_output(
+        [
+            "git",
+            "--no-optional-locks",
+            "-C",
+            str(root),
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--no-renames",
+            "--untracked-files=all",
+            "--",
+            *scopes,
+        ]
+    )
     source_changes = {}
     for entry in status.split(b"\0"):
         if not entry:
             continue
         relative = Path(os.fsdecode(entry[3:]))
-        if (project == "mattergen" and relative.suffix in {".py", ".yaml"}
-                or project == "crystalflow" and relative.suffix == ".py"
-                and (relative.parts[0] == "diffcsp" or relative.parent == Path("scripts"))):
+        if (
+            project == "mattergen"
+            and relative.suffix in {".py", ".yaml"}
+            or project == "crystalflow"
+            and relative.suffix == ".py"
+            and (relative.parts[0] == "diffcsp" or relative.parent == Path("scripts"))
+        ):
             source_changes[relative.as_posix()] = entry[:2].decode("ascii")
-    config.update(source_commit=actual, source_changes=source_changes, external_files={name: str(EXTERNAL / name)
-                  for name in (f"cryox_{project}.py", "cryox_cells.py")})
+    config.update(
+        source_commit=actual,
+        source_changes=source_changes,
+        external_files={name: str(EXTERNAL / name) for name in (f"cryox_{project}.py", "cryox_cells.py")},
+    )
     environment = json.loads(Path(config["environment_file"]).read_text())
     if not isinstance(environment.get("versions"), dict):
         raise ValueError("environment_file requires a versions mapping")
@@ -49,8 +68,12 @@ def normalize(data, path, runtime_options, *, project, commit, defaults):
 
 def resource_files(config, project):
     root, model = Path(config["source_root"]), Path(config["model_dir"])
-    files = [Path(config["environment_file"]), *map(Path, config["external_files"].values()),
-             Path(__file__), Path(__file__).with_name(project + ".py")]
+    files = [
+        Path(config["environment_file"]),
+        *map(Path, config["external_files"].values()),
+        Path(__file__),
+        Path(__file__).with_name(project + ".py"),
+    ]
     if project == "mattergen":
         files += [model / "config.yaml", model / "checkpoints/last.ckpt"]
         files += list((root / "mattergen").rglob("*.py")) + list((root / "mattergen").rglob("*.yaml"))
@@ -58,8 +81,9 @@ def resource_files(config, project):
         checkpoints = list(model.glob("*.ckpt"))
         if len(checkpoints) != 1:
             raise ValueError("CrystalFlow requires exactly one checkpoint")
-        files += checkpoints + [model / name for name in
-                                ("hparams.yaml", "lattice_scaler.pt", "prop_scalers.pt", "prop_scaler.pt")]
+        files += checkpoints + [
+            model / name for name in ("hparams.yaml", "lattice_scaler.pt", "prop_scalers.pt", "prop_scaler.pt")
+        ]
         files += list((root / "diffcsp").rglob("*.py")) + list((root / "scripts").glob("*.py"))
     for file in files:
         if not file.is_file() or file.is_symlink():

@@ -1,8 +1,8 @@
 """Disposable CELL/export/replay tests. No external TCSP resources or real calculators."""
 
-import json
-import hashlib
 import csv
+import hashlib
+import json
 import re
 import signal
 import subprocess
@@ -12,11 +12,11 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
-from pymatgen.core import Lattice, Structure
 import pytest
+from pymatgen.core import Lattice, Structure
 
 from cryoxplorer.generation.tcsp import TCSPGenerator, export_candidates
-from cryoxplorer.records import artifact_path, candidate_records, digest, read_run, canonical, write_json
+from cryoxplorer.records import artifact_path, candidate_records, canonical, digest, read_run, write_json
 from cryoxplorer.relaxation.config import RelaxationConfig
 from cryoxplorer.workflow import RunOptions, prepare_run, run_formula
 
@@ -24,20 +24,35 @@ from cryoxplorer.workflow import RunOptions, prepare_run, run_formula
 @pytest.fixture
 def sr_candidates():
     coordinates = [[-0.1, 0, 0], [0.5, 0.5, 0.5], [0.5, 0, 0], [0, 0.5, 0], [0, 0, 1.5]]
-    return [{"structure": Structure(Lattice([[4.1234567890123 + i / 100, 0.1234567890123, 0.04],
-                                              [0, 4.2345678901234, 0.01], [0, 0, 4.3456789012345]]),
-                                      ["Sr", "Ti", "O", "O", "O"], coordinates),
-             "metadata": {"template_id": f"template-{i}", "candidate_order": i + 1,
-                          "applied_template_to_query_pairs": [["Ba", "Sr"]], "replacement_score": 0.476961105021}}
-            for i in range(8)]
+    return [
+        {
+            "structure": Structure(
+                Lattice(
+                    [
+                        [4.1234567890123 + i / 100, 0.1234567890123, 0.04],
+                        [0, 4.2345678901234, 0.01],
+                        [0, 0, 4.3456789012345],
+                    ]
+                ),
+                ["Sr", "Ti", "O", "O", "O"],
+                coordinates,
+            ),
+            "metadata": {
+                "template_id": f"template-{i}",
+                "candidate_order": i + 1,
+                "applied_template_to_query_pairs": [["Ba", "Sr"]],
+                "replacement_score": 0.476961105021,
+            },
+        }
+        for i in range(8)
+    ]
 
 
 def assert_roundtrip(path, expected):
     from ase.io import read
     from pymatgen.io.ase import AseAtomsAdaptor
 
-    actual = AseAtomsAdaptor.get_structure(read(path, format="castep-cell",
-                                              calculator_args={"keyword_tolerance": 3}))
+    actual = AseAtomsAdaptor.get_structure(read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3}))
     assert actual.species == expected.species and actual.composition == expected.composition
     np.testing.assert_allclose(actual.lattice.matrix, expected.lattice.matrix, rtol=0, atol=1e-8)
     delta = actual.frac_coords - expected.frac_coords
@@ -57,8 +72,9 @@ def test_export_only_cells_and_optional_metadata_are_identical_offline(tmp_path,
     plain = export_candidates(sr_candidates, tmp_path / "plain")
     extra = export_candidates(sr_candidates, tmp_path / "extra", save_metadata=True)
     names = [path.name for path in plain]
-    assert all(re.fullmatch(rf"SrTiO3-\d{{6}}-\d{{6}}-{i:04d}-[0-9a-f]{{6}}\.cell", name)
-               for i, name in enumerate(names, 1))
+    assert all(
+        re.fullmatch(rf"SrTiO3-\d{{6}}-\d{{6}}-{i:04d}-[0-9a-f]{{6}}\.cell", name) for i, name in enumerate(names, 1)
+    )
     assert sorted(path.name for path in plain[0].parent.iterdir()) == names
     assert len(set(names)) == 8
     assert sorted(extra[0].parent.glob("*.cell")) == extra
@@ -170,8 +186,9 @@ def test_roundtrip_mismatch_removes_only_new_export_files(tmp_path, sr_candidate
     assert len(export_candidates(sr_candidates, directory)) == 8
 
 
-def prepare_replay(tmp_path, fake_ap, monkeypatch, sr_candidates, *, metadata=False, target=None,
-                   budget=20, chunk=3, legacy=False):
+def prepare_replay(
+    tmp_path, fake_ap, monkeypatch, sr_candidates, *, metadata=False, target=None, budget=20, chunk=3, legacy=False
+):
     monkeypatch.setenv("FAKE_PARSE_CELL", "1")
     source = tmp_path / "input"
     cells = export_candidates(sr_candidates, source / "SrTiO3/generation", save_metadata=metadata)
@@ -185,10 +202,15 @@ def prepare_replay(tmp_path, fake_ap, monkeypatch, sr_candidates, *, metadata=Fa
         # Deliberately unreadable sidecars: replay must not parse or depend on them.
         for path in (source / "SrTiO3/generation").glob("*.json"):
             path.write_text("not JSON")
-    root = prepare_run(tmp_path / "run", RelaxationConfig("ase", "ase:fake"),
-                       RunOptions(num_structures=budget, chunk_size=chunk,
-                                  candidate_timeout=15), formulas=["SrTiO3"], input_candidates=source,
-                       ap_executable=str(fake_ap[0]), output_dir=tmp_path / "structures")
+    root = prepare_run(
+        tmp_path / "run",
+        RelaxationConfig("ase", "ase:fake"),
+        RunOptions(num_structures=budget, chunk_size=chunk, candidate_timeout=15),
+        formulas=["SrTiO3"],
+        input_candidates=source,
+        ap_executable=str(fake_ap[0]),
+        output_dir=tmp_path / "structures",
+    )
     if target is not None:
         record = read_run(root)
         spec = record["spec"]
@@ -202,8 +224,9 @@ def prepare_replay(tmp_path, fake_ap, monkeypatch, sr_candidates, *, metadata=Fa
 
 @pytest.mark.parametrize("metadata", [False, True])
 @pytest.mark.parametrize("legacy", [False, True])
-def test_mock_replay_reads_cells_batches_records_and_ignores_sidecars(tmp_path, fake_ap, monkeypatch,
-                                                                    sr_candidates, metadata, legacy):
+def test_mock_replay_reads_cells_batches_records_and_ignores_sidecars(
+    tmp_path, fake_ap, monkeypatch, sr_candidates, metadata, legacy
+):
     root, source = prepare_replay(tmp_path, fake_ap, monkeypatch, sr_candidates, metadata=metadata, legacy=legacy)
 
     def no_generation(*args, **kwargs):
@@ -218,7 +241,8 @@ def test_mock_replay_reads_cells_batches_records_and_ignores_sidecars(tmp_path, 
     assert result["attempted"] == result["converged"] == 8
     records = candidate_records(root / "SrTiO3")
     assert [r["candidate_id"] for r in records] == [
-        p.stem for p in sorted((source / "SrTiO3/generation").glob("*.cell"))]
+        p.stem for p in sorted((source / "SrTiO3/generation").glob("*.cell"))
+    ]
     for row in records:
         assert row["atom_count"] == 5
         assert row["composition"] == {"Sr": 1, "Ti": 1, "O": 3}
@@ -236,8 +260,8 @@ def test_mock_replay_reads_cells_batches_records_and_ignores_sidecars(tmp_path, 
 
 
 def test_selection_and_match_csv_reference_committed_names(tmp_path, fake_ap, monkeypatch, sr_candidates):
-    from cryoxplorer.evaluation.selection_cli import main as select
     from cryoxplorer.evaluation.matching import match_benchmark_csv, write_match_csv
+    from cryoxplorer.evaluation.selection_cli import main as select
 
     root, _ = prepare_replay(tmp_path, fake_ap, monkeypatch, sr_candidates)
     assert run_formula(root, "SrTiO3")["converged"] == 8
@@ -247,8 +271,7 @@ def test_selection_and_match_csv_reference_committed_names(tmp_path, fake_ap, mo
     assert select(["--run", str(root), "--formula", "SrTiO3", "--top-n", "8", "--output", str(output)]) == 0
     selected = list(csv.DictReader(output.open()))
     assert {r["candidate_id"] for r in selected} == ids
-    assert all(Path(r["result_path"]).is_file() and Path(r["result_path"]).stem == r["candidate_id"]
-               for r in selected)
+    assert all(Path(r["result_path"]).is_file() and Path(r["result_path"]).stem == r["candidate_id"] for r in selected)
     reference = tmp_path / "reference.cif"
     sr_candidates[0]["structure"].to(filename=str(reference))
     inputs = tmp_path / "references.csv"
@@ -256,8 +279,9 @@ def test_selection_and_match_csv_reference_committed_names(tmp_path, fake_ap, mo
     matched = write_match_csv(match_benchmark_csv(inputs, root, stage="both"), tmp_path / "matched.csv")
     matches = list(csv.DictReader(matched.open()))
     assert len(matches) == 16 and {r["candidate_id"] for r in matches} == ids
-    assert all(Path(r["candidate_path"]).is_file() and Path(r["candidate_path"]).stem == r["candidate_id"]
-               for r in matches)
+    assert all(
+        Path(r["candidate_path"]).is_file() and Path(r["candidate_path"]).stem == r["candidate_id"] for r in matches
+    )
 
 
 def test_interrupted_publication_keeps_names_and_reuses_intent(tmp_path, fake_ap, monkeypatch, sr_candidates):
@@ -281,18 +305,26 @@ def test_interrupted_publication_keeps_names_and_reuses_intent(tmp_path, fake_ap
     assert not list((root / "SrTiO3/records").glob("*.pending"))
 
 
-@pytest.mark.parametrize("target,budget,chunk,mode,attempted,converged,status,reason", [
-    (9, 20, 3, "good", 8, 8, "STOPPED", "inputs_exhausted"),
-    (4, 3, 2, "good", 3, 3, "STOPPED", "attempt_budget"),
-    (2, 20, 3, "alternate", 4, 2, "DONE", "target_reached"),
-])
-def test_replay_stopping_conditions(tmp_path, fake_ap, monkeypatch, sr_candidates,
-                                    target, budget, chunk, mode, attempted, converged, status, reason):
+@pytest.mark.parametrize(
+    "target,budget,chunk,mode,attempted,converged,status,reason",
+    [
+        (9, 20, 3, "good", 8, 8, "STOPPED", "inputs_exhausted"),
+        (4, 3, 2, "good", 3, 3, "STOPPED", "attempt_budget"),
+        (2, 20, 3, "alternate", 4, 2, "DONE", "target_reached"),
+    ],
+)
+def test_replay_stopping_conditions(
+    tmp_path, fake_ap, monkeypatch, sr_candidates, target, budget, chunk, mode, attempted, converged, status, reason
+):
     root, _ = prepare_replay(tmp_path, fake_ap, monkeypatch, sr_candidates, target=target, budget=budget, chunk=chunk)
     monkeypatch.setenv("FAKE_MODE", mode)
     result = run_formula(root, "SrTiO3")
     assert (result["attempted"], result["converged"], result["status"], result["reason"]) == (
-        attempted, converged, status, reason)
+        attempted,
+        converged,
+        status,
+        reason,
+    )
 
 
 def test_sigterm_recovery_preserves_completed_tcsp_cell_and_mock_result(tmp_path, fake_ap, monkeypatch, sr_candidates):
@@ -300,8 +332,12 @@ def test_sigterm_recovery_preserves_completed_tcsp_cell_and_mock_result(tmp_path
     marker = tmp_path / "ready"
     monkeypatch.setenv("FAKE_MODE", "interrupt")
     monkeypatch.setenv("FAKE_MARKER", str(marker))
-    process = subprocess.Popen([sys.executable, "-B", "-m", "cryoxplorer.worker", str(root), "--index", "0"],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    process = subprocess.Popen(
+        [sys.executable, "-B", "-m", "cryoxplorer.worker", str(root), "--index", "0"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
     try:
         deadline = time.monotonic() + 15
         while not marker.exists() and process.poll() is None and time.monotonic() < deadline:

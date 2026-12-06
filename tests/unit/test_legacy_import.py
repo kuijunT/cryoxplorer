@@ -1,8 +1,6 @@
-from pathlib import Path
-
 import pytest
-
 from scripts.import_legacy_run import import_legacy, import_legacy_level
+
 from cryoxplorer.records import candidate_records, progress
 from cryoxplorer.workflow import run_formula
 
@@ -15,8 +13,9 @@ def test_legacy_import_preserves_sources_and_does_not_invent_convergence(tmp_pat
     (source / "Si-001.cell").write_text("Si initial")
     (source / "Si-002.cell").write_text("Si second initial")
     res = results / "Si-001.res"
-    res.write_text("TITL Si-001 0 64 -1 0 0 1\nREM ML Relax converged True\n"
-                   "CELL 1 4 4 4 90 90 90\nSFAC Si\nSi 1 0 0 0 1\nEND\n")
+    res.write_text(
+        "TITL Si-001 0 64 -1 0 0 1\nREM ML Relax converged True\nCELL 1 4 4 4 90 90 90\nSFAC Si\nSi 1 0 0 0 1\nEND\n"
+    )
     before = {p: p.read_bytes() for p in (source.parent).rglob("*") if p.is_file()}
     root = import_legacy(source, tmp_path / "imported", "Si", results)
     assert progress(root / "Si")["converged"] == 1
@@ -44,9 +43,18 @@ def make_historical_formula(root, formula, run_id):
     result.mkdir(parents=True)
     (result / f"{formula}-1.res").write_text(
         f"TITL {formula}-1 0 64 -1 0 0 1\nREM ML Relax converged True\n"
-        f"CELL 1 4 4 4 90 90 90\nSFAC {formula}\n{formula} 1 0 0 0 1\nEND\n")
-    write_json(result / "summary.json", {"status": "COMPLETE", "input_count": 2, "converged_count": 1,
-                                        "failed_count": 1, "failed_candidate_ids": [f"{formula}-2"]})
+        f"CELL 1 4 4 4 90 90 90\nSFAC {formula}\n{formula} 1 0 0 0 1\nEND\n"
+    )
+    write_json(
+        result / "summary.json",
+        {
+            "status": "COMPLETE",
+            "input_count": 2,
+            "converged_count": 1,
+            "failed_count": 1,
+            "failed_candidate_ids": [f"{formula}-2"],
+        },
+    )
     return result
 
 

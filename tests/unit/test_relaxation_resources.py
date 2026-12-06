@@ -60,6 +60,4 @@ def test_slot_replaces_global_placement_lists(permitted_cpus):
     slot.apply_environment(environment)
 
     assert environment == {"OMP_PLACES": "threads"}
-    assert slot.wrap_command(["ap", "run", "relax"]) == [
-        "/usr/bin/taskset", "--cpu-list", "2", "ap", "run", "relax"
-    ]
+    assert slot.wrap_command(["ap", "run", "relax"]) == ["/usr/bin/taskset", "--cpu-list", "2", "ap", "run", "relax"]

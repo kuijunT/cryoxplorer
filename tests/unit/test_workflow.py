@@ -1,5 +1,4 @@
 import json
-import os
 import signal
 import subprocess
 import sys
@@ -39,7 +38,10 @@ def test_attempt_budget_is_not_success(make_run, monkeypatch):
     root = make_run(target=2, max_attempts=3)
     result = run_formula(root, "Si")
     assert (result["status"], result["reason"], result["converged"], result["attempted"]) == (
-        "STOPPED", "attempt_budget", 0, 3
+        "STOPPED",
+        "attempt_budget",
+        0,
+        3,
     )
 
 
@@ -99,8 +101,12 @@ def test_sigterm_commits_completed_results_and_replays_unfinished_candidate(make
     marker = tmp_path / "ready"
     monkeypatch.setenv("FAKE_MODE", "interrupt")
     monkeypatch.setenv("FAKE_MARKER", str(marker))
-    process = subprocess.Popen([sys.executable, "-m", "cryoxplorer.worker", str(root), "--index", "0"],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    process = subprocess.Popen(
+        [sys.executable, "-m", "cryoxplorer.worker", str(root), "--index", "0"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
     try:
         deadline = time.monotonic() + 10
         while not marker.exists() and process.poll() is None and time.monotonic() < deadline:
@@ -176,8 +182,10 @@ def test_canonical_formula_preserves_multidigit_stoichiometry():
     assert formulas == ["CaCd12P12"]
 
 
-@pytest.mark.parametrize("kwargs", [{"num_structures": 0}, {"num_structures": False},
-                                   {"chunk_size": -1}, {"candidate_timeout": float("nan")}])
+@pytest.mark.parametrize(
+    "kwargs",
+    [{"num_structures": 0}, {"num_structures": False}, {"chunk_size": -1}, {"candidate_timeout": float("nan")}],
+)
 def test_invalid_run_limits(kwargs):
     with pytest.raises(ValueError):
         RunOptions(**kwargs)

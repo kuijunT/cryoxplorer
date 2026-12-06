@@ -6,15 +6,15 @@ P1/P2 changes to those contracts require an explicit decision rather than silent
 
 import hashlib
 import sys
-from types import SimpleNamespace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from cryoxplorer import ap, records, workflow
+from cryoxplorer.evaluation.matching import StructureMatch, match_summary
 from cryoxplorer.generation import registry
 from cryoxplorer.generation.frozen import freeze_candidates, read_prepared
-from cryoxplorer.evaluation.matching import StructureMatch, match_summary
 from cryoxplorer.relaxation.config import RelaxationConfig
 
 
@@ -29,8 +29,7 @@ def test_registry_dispatch_preserves_arguments_and_return_identity(tmp_path, mon
     monkeypatch.setitem(sys.modules, "p0_adapter", SimpleNamespace(prepare=prepare))
     monkeypatch.setitem(registry.GENERATORS, "p0-probe", registry.GeneratorSpec("candidates", "p0_adapter"))
     config = {"opaque": {"key": "value"}}
-    assert registry.prepare_generator("p0-probe", "Sr1Ti1O3", None, tmp_path,
-                                      config, num_structures=7) is returned
+    assert registry.prepare_generator("p0-probe", "Sr1Ti1O3", None, tmp_path, config, num_structures=7) is returned
     assert captured == [("Sr1Ti1O3", None, tmp_path, config, 7)]
 
 
@@ -43,12 +42,21 @@ def test_candidate_kind_does_not_inherit_tcsp_topn_policy(tmp_path, monkeypatch,
             raise ValueError("probe does not accept topn")
         return {}
 
-    adapter = SimpleNamespace(normalize_config=normalize, resource_files=lambda config: [],
-                              prepare=lambda *args: pytest.fail("Must not generate"))
+    adapter = SimpleNamespace(
+        normalize_config=normalize,
+        resource_files=lambda config: [],
+        prepare=lambda *args: pytest.fail("Must not generate"),
+    )
     monkeypatch.setitem(sys.modules, "p0_adapter", adapter)
     monkeypatch.setitem(registry.GENERATORS, "p0-probe", registry.GeneratorSpec("candidates", "p0_adapter"))
-    kwargs = dict(formulas=["Sr1Ti1O3"], generator="p0-probe", generate_only=True, topn=topn,
-                  ap_executable="p0-ap-must-not-exist", output_dir=tmp_path / "structures")
+    kwargs = dict(
+        formulas=["Sr1Ti1O3"],
+        generator="p0-probe",
+        generate_only=True,
+        topn=topn,
+        ap_executable="p0-ap-must-not-exist",
+        output_dir=tmp_path / "structures",
+    )
     if topn is not None:
         with pytest.raises(ValueError, match="topn"):
             workflow.prepare_run(tmp_path / "run", RelaxationConfig("ase", "ase:unused"), **kwargs)
@@ -68,17 +76,23 @@ def test_ingest_cross_composition_rejected_in_both_modes(make_run, fake_ap, gene
     work = root / "Si/.work"
     work.mkdir(parents=True)
     raw = work / "Ge-native.cell"
-    raw.write_text("%BLOCK LATTICE_CART\n4 0 0\n0 4 0\n0 0 4\n%ENDBLOCK LATTICE_CART\n"
-                   "%BLOCK POSITIONS_FRAC\nGe 0 0 0\n%ENDBLOCK POSITIONS_FRAC\n")
+    raw.write_text(
+        "%BLOCK LATTICE_CART\n4 0 0\n0 4 0\n0 0 4\n%ENDBLOCK LATTICE_CART\n"
+        "%BLOCK POSITIONS_FRAC\nGe 0 0 0\n%ENDBLOCK POSITIONS_FRAC\n"
+    )
     (work / "Ge-native.res").write_text(
-        "TITL Ge-native 0 64 -1 0 0 1\nREM ML Relax converged True\n"
-        "CELL 1 4 4 4 90 90 90\nSFAC Ge\nGe 1 0 0 0 1\nEND\n")
-    batch = {"formula": "Si", "start": 1, "size": 1, "entries": [
-        {"attempt": 1, "raw": raw.name, "native": raw.stem, "input_sha256": records.digest(raw)}]}
+        "TITL Ge-native 0 64 -1 0 0 1\nREM ML Relax converged True\nCELL 1 4 4 4 90 90 90\nSFAC Ge\nGe 1 0 0 0 1\nEND\n"
+    )
+    batch = {
+        "formula": "Si",
+        "start": 1,
+        "size": 1,
+        "entries": [{"attempt": 1, "raw": raw.name, "native": raw.stem, "input_sha256": records.digest(raw)}],
+    }
     outcome = {"returncode": 0, "reason": "", "interrupted": False, "elapsed_seconds": 0}
     counters = records.progress(work.parent)
     assert workflow._ingest(work, batch, outcome, records.read_run(root), counters) == []
-    row, = records.candidate_records(work.parent)
+    (row,) = records.candidate_records(work.parent)
     assert row["status"] == status and row["candidate_id"] == "Ge-native"
     assert counters["attempted"] == 1 and counters["converged"] == 0
     assert counters["generated"] == 0
@@ -98,8 +112,13 @@ def test_frozen_identity_does_not_geometrically_deduplicate(tmp_path, result_sto
         path.write_bytes(content)
         entries.append({"path": "candidates/" + name, "sha256": records.digest(path)})
     manifest = records.read_run(root)
-    state = {"config_hash": manifest["config_hash"], "formula": "Si", "resources": {},
-             "entries": entries, "generated_count": 2}
+    state = {
+        "config_hash": manifest["config_hash"],
+        "formula": "Si",
+        "resources": {},
+        "entries": entries,
+        "generated_count": 2,
+    }
     state["preparation_hash"] = hashlib.sha256(records.canonical(state).encode()).hexdigest()
     records.write_json(directory / "prepared.json", state)
     monkeypatch.setattr(ap, "execute", lambda *args, **kwargs: pytest.fail("Frozen candidates must not regenerate"))
@@ -151,13 +170,24 @@ def test_terminal_json_failure_leaves_recoverable_or_rejected_intent(tmp_path, r
     assert records.progress(directory)["attempted"] == int(change == "none")
 
 
-@pytest.mark.parametrize("labels,status", [([True, None], "success"), ([False, None], "unknown"),
-                                           ([False, False], "fail")])
+@pytest.mark.parametrize(
+    "labels,status", [([True, None], "success"), ([False, None], "unknown"), ([False, False], "fail")]
+)
 def test_formula_summary_mixed_candidate_outcomes(labels, status, tmp_path):
-    rows = [StructureMatch("Si", str(i), tmp_path / "ref.cif", tmp_path / f"{i}.cell", label, None, None,
-                           evaluation="parse_error" if label is None else "evaluated")
-            for i, label in enumerate(labels)]
-    summary, = match_summary(rows)
+    rows = [
+        StructureMatch(
+            "Si",
+            str(i),
+            tmp_path / "ref.cif",
+            tmp_path / f"{i}.cell",
+            label,
+            None,
+            None,
+            evaluation="parse_error" if label is None else "evaluated",
+        )
+        for i, label in enumerate(labels)
+    ]
+    (summary,) = match_summary(rows)
     assert summary["status"] == status
     assert summary["candidate_count"] == 2
     assert summary["evaluated_count"] == sum(label is not None for label in labels)
@@ -170,8 +200,11 @@ def test_direct_prepare_api_still_merges_csv_and_defaults_to_search(tmp_path, fa
     for csv in csvs:
         csv.write_text("formula\nSi\n")
     root = workflow.prepare_run(
-        tmp_path / "run", RelaxationConfig("ase", "ase:fake"), csv_paths=csvs,
-        ap_executable=str(fake_ap[0]), output_dir=tmp_path / "structures",
+        tmp_path / "run",
+        RelaxationConfig("ase", "ase:fake"),
+        csv_paths=csvs,
+        ap_executable=str(fake_ap[0]),
+        output_dir=tmp_path / "structures",
     )
     spec = records.read_run(root)["spec"]
     assert spec["mode"] == "search" and spec["formulas"] == ["Si"]

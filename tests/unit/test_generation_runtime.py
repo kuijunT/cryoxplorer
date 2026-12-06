@@ -1,25 +1,42 @@
-import json
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from cryoxplorer.generation import runtime
-from cryoxplorer.relaxation.config import RelaxationConfig
 from cryoxplorer.records import read_run
+from cryoxplorer.relaxation.config import RelaxationConfig
 
 
 def spec(*, generation=None, device="cpu", mode="search"):
-    return {"mode": mode, "generation_kind": "candidates", "generator_config": {"runtime": generation or {}},
-            "relaxation": RelaxationConfig("torch_sim", "torch-sim:mace:unused", device=device).to_dict()}
+    return {
+        "mode": mode,
+        "generation_kind": "candidates",
+        "generator_config": {"runtime": generation or {}},
+        "relaxation": RelaxationConfig("torch_sim", "torch-sim:mace:unused", device=device).to_dict(),
+    }
 
 
-@pytest.mark.parametrize("data", [None, [], {"unknown": 1}, {"omp_threads": True}, {"mkl_threads": 0},
-    {"timeout": -1}, {"timeout": float("nan")}, {"device": "cuda:2"}, {"cuda_visible_devices": "0"},
-    {"env": {"OMP_NUM_THREADS": "8"}}, {"env": {"PYTHONPATH": "injection"}}, {"env": {"A": 2}},
-    {"python": "/does/not/exist"}])
+@pytest.mark.parametrize(
+    "data",
+    [
+        None,
+        [],
+        {"unknown": 1},
+        {"omp_threads": True},
+        {"mkl_threads": 0},
+        {"timeout": -1},
+        {"timeout": float("nan")},
+        {"device": "cuda:2"},
+        {"cuda_visible_devices": "0"},
+        {"env": {"OMP_NUM_THREADS": "8"}},
+        {"env": {"PYTHONPATH": "injection"}},
+        {"env": {"A": 2}},
+        {"python": "/does/not/exist"},
+    ],
+)
 def test_invalid_runtime_rejected(tmp_path, data):
-    with pytest.raises(ValueError): runtime.normalize_runtime(data, tmp_path)
+    with pytest.raises(ValueError):
+        runtime.normalize_runtime(data, tmp_path)
 
 
 def test_threads_and_environments_are_stage_specific(monkeypatch):
@@ -54,17 +71,28 @@ def test_generation_gpu_visibility_with_cpu_or_gpu_relaxation(monkeypatch, relax
 
 
 def test_missing_gpu_is_a_clear_error(monkeypatch):
-    def missing(*args, **kwargs): raise FileNotFoundError("nvidia-smi")
+    def missing(*args, **kwargs):
+        raise FileNotFoundError("nvidia-smi")
+
     monkeypatch.setattr(runtime.subprocess, "run", missing)
     with pytest.raises(ValueError, match="no usable"):
         runtime.environment(spec(generation={"device": "cuda"}))
 
 
 def test_slurm_checks_union_resources_without_gpu_probe(task_setup, monkeypatch):
-    from cryoxplorer.slurm.execution import submit, SlurmOptions
     from cryoxplorer.generation.registry import GENERATORS, GeneratorSpec
-    monkeypatch.setitem(GENERATORS, "p2-fake", GeneratorSpec("candidates", "p2_fake_adapter",
-        ("formula", "chemical_system", "unconditional", "property"), devices=("cpu", "cuda")))
+    from cryoxplorer.slurm.execution import SlurmOptions, submit
+
+    monkeypatch.setitem(
+        GENERATORS,
+        "p2-fake",
+        GeneratorSpec(
+            "candidates",
+            "p2_fake_adapter",
+            ("formula", "chemical_system", "unconditional", "property"),
+            devices=("cpu", "cuda"),
+        ),
+    )
     create, _, _, _ = task_setup
     root = create(runtime={"omp_threads": 3, "device": "cuda"})
     monkeypatch.setattr(runtime, "validate_cuda", lambda *args: pytest.fail("No GPU probe on submit node"))
@@ -72,7 +100,7 @@ def test_slurm_checks_union_resources_without_gpu_probe(task_setup, monkeypatch)
         submit(root, 1, SlurmOptions(cpus_per_task=1, gres="gpu:1"), dry_run=True)
     with pytest.raises(ValueError, match="GPU"):
         submit(root, 1, SlurmOptions(cpus_per_task=3), dry_run=True)
-    command, = submit(root, 1, SlurmOptions(cpus_per_task=3, gres="gpu:1"), dry_run=True)
+    (command,) = submit(root, 1, SlurmOptions(cpus_per_task=3, gres="gpu:1"), dry_run=True)
     assert "--cpus-per-task=3" in command and "--gres=gpu:1" in command
     with pytest.raises(ValueError, match="GPU"):
         submit(root, 1, SlurmOptions(cpus_per_task=3, gres="gpu:0"), dry_run=True)
@@ -81,8 +109,17 @@ def test_slurm_checks_union_resources_without_gpu_probe(task_setup, monkeypatch)
 def test_local_rejects_gpu_parallelism(task_setup, monkeypatch):
     from cryoxplorer.execution import execute_local
     from cryoxplorer.generation.registry import GENERATORS, GeneratorSpec
-    monkeypatch.setitem(GENERATORS, "p2-fake", GeneratorSpec("candidates", "p2_fake_adapter",
-        ("formula", "chemical_system", "unconditional", "property"), devices=("cpu", "cuda")))
+
+    monkeypatch.setitem(
+        GENERATORS,
+        "p2-fake",
+        GeneratorSpec(
+            "candidates",
+            "p2_fake_adapter",
+            ("formula", "chemical_system", "unconditional", "property"),
+            devices=("cpu", "cuda"),
+        ),
+    )
     create, _, _, _ = task_setup
     root = create(runtime={"device": "cuda"})
     with pytest.raises(ValueError, match="workers=1"):
@@ -91,12 +128,14 @@ def test_local_rejects_gpu_parallelism(task_setup, monkeypatch):
 
 def test_runtime_loader_keeps_adapter_settings_separate(tmp_path):
     from cryoxplorer.config.generators import load_generator_config
+
     config = tmp_path / "airss.yaml"
     config.write_text("seed_cell: seed.cell\nruntime:\n  omp_threads: 2\n  env: {MY_OPTION: value}\n")
     settings = load_generator_config("airss", config)
     assert settings["runtime"]["omp_threads"] == 2
     config.write_text("runtime: null\n")
-    with pytest.raises(ValueError): load_generator_config("airss", config)
+    with pytest.raises(ValueError):
+        load_generator_config("airss", config)
 
 
 def test_cpu_only_generator_cannot_claim_gpu(task_setup):
@@ -107,6 +146,7 @@ def test_cpu_only_generator_cannot_claim_gpu(task_setup):
 
 def test_local_cpu_budget_rejects_oversubscription(task_setup, monkeypatch):
     from cryoxplorer.execution import execute_local
+
     create, _, _, _ = task_setup
     root = create(runtime={"omp_threads": 2})
     monkeypatch.setattr(runtime.os, "sched_getaffinity", lambda _: {0})
@@ -132,8 +172,17 @@ def test_pure_cpu_generation_auto_threads_ignore_relaxation_cuda(task_setup):
 
 def test_gpu_only_adapter_requires_explicit_device(task_setup, monkeypatch):
     from cryoxplorer.generation.registry import GENERATORS, GeneratorSpec
+
     create, _, _, _ = task_setup
-    monkeypatch.setitem(GENERATORS, "p2-fake", GeneratorSpec("candidates", "p2_fake_adapter",
-        ("formula", "chemical_system", "unconditional", "property"), devices=("cuda",)))
+    monkeypatch.setitem(
+        GENERATORS,
+        "p2-fake",
+        GeneratorSpec(
+            "candidates",
+            "p2_fake_adapter",
+            ("formula", "chemical_system", "unconditional", "property"),
+            devices=("cuda",),
+        ),
+    )
     with pytest.raises(ValueError, match="generation device"):
         create()

@@ -6,8 +6,10 @@ from cryoxplorer.records import commit_candidate, parse_res, progress, validate_
 
 
 def write_res(path, *, converged=True, energy="-1", atoms=1):
-    path.write_text(f"TITL native 0 64 {energy} 0 0 {atoms}\nREM ML Relax converged {converged}\n"
-                    "CELL 1 4 4 4 90 90 90\nSFAC Si\nSi 1 0 0 0 1\nEND\n")
+    path.write_text(
+        f"TITL native 0 64 {energy} 0 0 {atoms}\nREM ML Relax converged {converged}\n"
+        "CELL 1 4 4 4 90 90 90\nSFAC Si\nSi 1 0 0 0 1\nEND\n"
+    )
     return path
 
 
@@ -17,7 +19,9 @@ def test_candidate_commit_is_idempotent_and_cache_is_not_authoritative(tmp_path,
     result = write_res(tmp_path / "native.res")
     directory = result_store() / "Si"
     record = commit_candidate(directory, 1, "CONVERGED", raw=raw, result=result, metadata={"native_id": "native"})
-    assert commit_candidate(directory, 1, "CONVERGED", raw=raw, result=result, metadata={"native_id": "native"}) == record
+    assert (
+        commit_candidate(directory, 1, "CONVERGED", raw=raw, result=result, metadata={"native_id": "native"}) == record
+    )
     assert progress(directory)["converged"] == 1
     metadata = directory / "records/a00000001.json"
     changed = json.loads(metadata.read_text())
@@ -51,8 +55,7 @@ def test_nonconvergence_cannot_count_as_success(tmp_path, result_store):
     raw.write_text("input")
     res = write_res(tmp_path / "native.res", converged=False)
     with pytest.raises(ValueError, match="convergence"):
-        commit_candidate(result_store() / "Si", 1, "CONVERGED", raw=raw, result=res,
-                         metadata={"native_id": "native"})
+        commit_candidate(result_store() / "Si", 1, "CONVERGED", raw=raw, result=res, metadata={"native_id": "native"})
     assert not list((tmp_path / "store/Si/records").glob("*.json"))
 
 

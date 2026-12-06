@@ -46,8 +46,12 @@ def test_local_executor_forwards_cancellation_and_reaps_ap_children(make_run, fa
     marker = tmp_path / "ready"
     monkeypatch.setenv("FAKE_MODE", "interrupt")
     monkeypatch.setenv("FAKE_MARKER", str(marker))
-    process = subprocess.Popen([sys.executable, "-m", "cryoxplorer", "resume", str(root)],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    process = subprocess.Popen(
+        [sys.executable, "-m", "cryoxplorer", "resume", str(root)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
     try:
         deadline = time.monotonic() + 15
         while not marker.exists() and process.poll() is None and time.monotonic() < deadline:

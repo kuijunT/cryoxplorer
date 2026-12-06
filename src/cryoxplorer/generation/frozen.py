@@ -19,16 +19,24 @@ def read_prepared(directory, record, formula):
     expected = state.pop("preparation_hash")
     if hashlib.sha256(canonical(state).encode()).hexdigest() != expected:
         raise ValueError("Frozen preparation hash mismatch")
-    if state["config_hash"] != record["config_hash"] or state["task_id" if "tasks" in record["spec"] else "formula"] != formula:
+    if (
+        state["config_hash"] != record["config_hash"]
+        or state["task_id" if "tasks" in record["spec"] else "formula"] != formula
+    ):
         raise ValueError("Frozen preparation does not belong to this run/formula")
     for committed in (directory.parent / "records").glob("a*.json"):
         if json.loads(committed.read_text()).get("preparation_hash") != expected:
             raise ValueError("Committed candidates disagree with the frozen preparation")
     entries = state["entries"]
-    if (not isinstance(entries, list) or not entries
-            or any(not isinstance(row, dict) or not isinstance(row.get("path"), str)
-                   or not isinstance(row.get("sha256"), str) for row in entries)
-            or len({row["path"] for row in entries}) != len(entries)):
+    if (
+        not isinstance(entries, list)
+        or not entries
+        or any(
+            not isinstance(row, dict) or not isinstance(row.get("path"), str) or not isinstance(row.get("sha256"), str)
+            for row in entries
+        )
+        or len({row["path"] for row in entries}) != len(entries)
+    ):
         raise ValueError("Empty or duplicated frozen candidates")
     library = []
     for row in entries:
@@ -46,8 +54,9 @@ def read_prepared(directory, record, formula):
                 raise ValueError("Frozen candidate identity/composition disagrees with structure")
         library.append({"path": str(cell), "sha256": row["sha256"]})
     resources = state["resources"]
-    if (not isinstance(resources, dict)
-            or any(not isinstance(name, str) or not isinstance(value, str) for name, value in resources.items())):
+    if not isinstance(resources, dict) or any(
+        not isinstance(name, str) or not isinstance(value, str) for name, value in resources.items()
+    ):
         raise ValueError("Invalid frozen resource hashes")
     for name, value in resources.items():
         if digest(Path(name)) != value:
@@ -74,6 +83,7 @@ def freeze_candidates(root, record, formula, cancelled, *, time_limit=None):
         external = record["spec"].get("generator_config", {}).get("runtime", {}).get("python")
         if external:
             from cryoxplorer.generation.runtime import write_external_request
+
             write_external_request(record, formula, work)
         outcome = ap.execute(record, work, "prepare", 1, cancelled, time_limit=time_limit)
         if outcome["returncode"] or outcome["reason"]:

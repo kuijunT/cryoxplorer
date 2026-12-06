@@ -1,4 +1,5 @@
 """P1 adapter contracts: static dispatch, configuration ownership and resource identity."""
+
 import os
 import subprocess
 import sys
@@ -33,9 +34,16 @@ def test_unknown_protocol_is_rejected():
         registry.GeneratorSpec("diffusion", "unused")
 
 
-@pytest.mark.parametrize("result", [None, {}, {"kind": "seed", "seed": "not-a-path"},
-                                    {"kind": "candidates", "cells": []},
-                                    {"kind": "candidates", "cells": ["not-a-path"]}])
+@pytest.mark.parametrize(
+    "result",
+    [
+        None,
+        {},
+        {"kind": "seed", "seed": "not-a-path"},
+        {"kind": "candidates", "cells": []},
+        {"kind": "candidates", "cells": ["not-a-path"]},
+    ],
+)
 def test_invalid_preparation_contract_is_rejected(tmp_path, monkeypatch, result):
     adapter = SimpleNamespace(prepare=lambda *args: result)
     monkeypatch.setitem(sys.modules, "p1_invalid", adapter)
@@ -81,11 +89,18 @@ def test_airss_rejects_unrelated_runtime_options():
 def test_non_tcsp_candidate_progress_uses_registered_name():
     from cryoxplorer.progress import ProgressDisplay
 
-    spec = {"mode": "generate", "formulas": ["Si"], "generation_kind": "candidates",
-            "generator": "p1-fake", "generator_config": {"candidate_count": 3}, "num_structures": 3}
+    spec = {
+        "mode": "generate",
+        "formulas": ["Si"],
+        "generation_kind": "candidates",
+        "generator": "p1-fake",
+        "generator_config": {"candidate_count": 3},
+        "num_structures": 3,
+    }
     with ProgressDisplay(spec, enabled=False) as display:
-        display.update([{"formula": "Si", "status": "RUNNING", "attempted": 0,
-                         "activity": {"name": "preparing_candidates"}}])
+        display.update(
+            [{"formula": "Si", "status": "RUNNING", "attempted": 0, "activity": {"name": "preparing_candidates"}}]
+        )
         assert display.totals == {"Si": None}
         assert "P1-FAKE" in display.detail and "TCSP" not in display.detail
         assert "topn" not in display.detail

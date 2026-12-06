@@ -1,14 +1,13 @@
-import json
 import os
 import subprocess
 
 import pytest
 
-from cryoxplorer.records import checkpoint, progress
-from cryoxplorer.slurm.execution import SlurmOptions, submit
-from cryoxplorer.slurm.scheduler import SchedulerQuery
 import cryoxplorer.slurm.execution as execution
 import cryoxplorer.slurm.status as status_module
+from cryoxplorer.records import progress
+from cryoxplorer.slurm.execution import SlurmOptions, submit
+from cryoxplorer.slurm.scheduler import SchedulerQuery
 
 
 def test_array_batches_share_worker_and_bound_total_concurrency(make_run, monkeypatch):
@@ -30,9 +29,13 @@ def test_submitted_script_executes_the_same_formula_worker(make_run, monkeypatch
     monkeypatch.setattr(status_module, "query_jobs", lambda *args: SchedulerQuery({}))
     monkeypatch.setattr(execution, "submit_job", lambda command: "101")
     submit(root)
-    result = subprocess.run(["bash", str(root / "worker.sbatch"), str(root), "0"],
-                            env={**os.environ, "SLURM_ARRAY_TASK_ID": "0", "SLURM_ARRAY_JOB_ID": "101"},
-                            capture_output=True, text=True, timeout=15)
+    result = subprocess.run(
+        ["bash", str(root / "worker.sbatch"), str(root), "0"],
+        env={**os.environ, "SLURM_ARRAY_TASK_ID": "0", "SLURM_ARRAY_JOB_ID": "101"},
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert progress(root / "Si")["converged"] == 1
     assert status_module.status(root)["tasks"][0]["status"] == "DONE"
@@ -59,8 +62,10 @@ def test_completed_scheduler_job_does_not_satisfy_success_target(make_run, monke
 def test_dry_run_does_not_submit_or_write_scheduler_artifacts(make_run, monkeypatch):
     root = make_run(target=1)
     monkeypatch.setattr(status_module, "query_jobs", lambda *args: SchedulerQuery({}))
+
     def forbidden(*args):
         raise AssertionError("Cannot submit during dry-run")
+
     monkeypatch.setattr(execution, "submit_job", forbidden)
     commands = submit(root, dry_run=True)
     assert len(commands) == 1

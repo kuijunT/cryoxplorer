@@ -13,11 +13,21 @@ from pymatgen.core import Composition, Structure
 from pymatgen.io.cif import CifWriter
 
 from cryoxplorer.datasets.mp import (
-    DEFAULT_MP_TIMEOUT, index_mp_structures, query_mp_documents, select_mp_structure,
+    DEFAULT_MP_TIMEOUT,
+    index_mp_structures,
+    query_mp_documents,
+    select_mp_structure,
 )
 from cryoxplorer.datasets.schema import (
-    is_missing_reference, json_text, load_rows, normalize_formula, normalize_structure,
-    resolve_reference_path, safe_name, structure_fields, write_rows,
+    is_missing_reference,
+    json_text,
+    load_rows,
+    normalize_formula,
+    normalize_structure,
+    resolve_reference_path,
+    safe_name,
+    structure_fields,
+    write_rows,
 )
 
 
@@ -33,8 +43,13 @@ class ReferenceIssue:
 
 
 def prepare_reference_cifs(
-    rows: list[dict[str, str]], output_dir: str | Path, *, reference_dir: str | Path | None = None,
-    from_mp: bool = False, api_key: str | None = None, timeout: int = DEFAULT_MP_TIMEOUT,
+    rows: list[dict[str, str]],
+    output_dir: str | Path,
+    *,
+    reference_dir: str | Path | None = None,
+    from_mp: bool = False,
+    api_key: str | None = None,
+    timeout: int = DEFAULT_MP_TIMEOUT,
     csv_parent: Path | None = None,
     reference_root: str | Path | None = None,
 ) -> tuple[list[dict[str, str]], list[ReferenceIssue]]:
@@ -66,9 +81,7 @@ def prepare_reference_cifs(
         row.setdefault("source", "")
         row.setdefault("material_id", "")
         system_id = row.get("system_id", "").strip()
-        row["system_id"] = system_id or _system_id(
-            row, formula or row.get("material_id", "material"), row_number
-        )
+        row["system_id"] = system_id or _system_id(row, formula or row.get("material_id", "material"), row_number)
 
         if not is_missing_reference(row.get("reference_cif", "")):
             source_path = resolve_reference_path(row["reference_cif"], csv_parent)
@@ -98,14 +111,21 @@ def prepare_reference_cifs(
     if pending and from_mp:
         _resolve_from_mp(pending, dataset_dir, reference_root, api_key, timeout, issues)
     elif pending:
-        issues.extend(_issue(number, row, "缺少 reference CIF；未启用 Materials Project 查询") for number, row in pending)
+        issues.extend(
+            _issue(number, row, "缺少 reference CIF；未启用 Materials Project 查询") for number, row in pending
+        )
 
     return enriched, issues
 
 
 def get_mp_references_structure(
-    input_csv: str | Path, output_dir: str | Path | None = None, *, output_csv: str | Path | None = None,
-    missing_csv: str | Path | None = None, api_key: str | None = None, timeout: int = DEFAULT_MP_TIMEOUT,
+    input_csv: str | Path,
+    output_dir: str | Path | None = None,
+    *,
+    output_csv: str | Path | None = None,
+    missing_csv: str | Path | None = None,
+    api_key: str | None = None,
+    timeout: int = DEFAULT_MP_TIMEOUT,
 ) -> Path:
     """Resolve missing references in a CSV and return the enriched CSV path."""
     input_path = Path(input_csv).expanduser().resolve()
@@ -151,8 +171,13 @@ def _prepare_flat_rows(
             issues.append(_issue(index + 2, row, str(error)))
     if pending:
         pending_rows, pending_issues = prepare_reference_cifs(
-            [row for _, row in pending], dataset_dir, from_mp=True, api_key=api_key, timeout=timeout,
-            csv_parent=csv_parent, reference_root=reference_dir,
+            [row for _, row in pending],
+            dataset_dir,
+            from_mp=True,
+            api_key=api_key,
+            timeout=timeout,
+            csv_parent=csv_parent,
+            reference_root=reference_dir,
         )
         for (index, _), row in zip(pending, pending_rows):
             prepared[index] = row
@@ -169,8 +194,12 @@ def _prepare_flat_rows(
 
 
 def _resolve_from_mp(
-    pending: list[tuple[int, dict[str, str]]], dataset_dir: Path, reference_root: Path,
-    api_key: str | None, timeout: int, issues: list[ReferenceIssue]
+    pending: list[tuple[int, dict[str, str]]],
+    dataset_dir: Path,
+    reference_root: Path,
+    api_key: str | None,
+    timeout: int,
+    issues: list[ReferenceIssue],
 ) -> None:
     """Query MP once for all pending rows and attach the selected structure to each row."""
     if not api_key:
@@ -179,13 +208,16 @@ def _resolve_from_mp(
         issues.extend(_issue(number, row, "需要 MP_API_KEY 才能查询 Materials Project") for number, row in pending)
         return
 
-    exact_ids = sorted({
-        row.get("material_id", "").strip() for _, row in pending if row.get("material_id", "").startswith("mp-")
-    })
-    formulas = sorted({
-        row["formula"] for _, row in pending
-        if row.get("formula") and not row.get("material_id", "").strip().startswith("mp-")
-    })
+    exact_ids = sorted(
+        {row.get("material_id", "").strip() for _, row in pending if row.get("material_id", "").startswith("mp-")}
+    )
+    formulas = sorted(
+        {
+            row["formula"]
+            for _, row in pending
+            if row.get("formula") and not row.get("material_id", "").strip().startswith("mp-")
+        }
+    )
     documents = query_mp_documents(api_key, material_ids=exact_ids, formulas=formulas, timeout=timeout)
 
     by_id, by_formula = index_mp_structures(documents)
@@ -209,15 +241,24 @@ def _resolve_from_mp(
             row["formula"] = formula
         row["material_id"] = selected_id
         _publish_reference(
-            row, structure, dataset_dir, reference_root, "Materials Project",
+            row,
+            structure,
+            dataset_dir,
+            reference_root,
+            "Materials Project",
             energy_above_hull=energy,
             candidate_count=1 if selected_id == material_id else len(by_formula.get(formula, [])),
         )
 
 
 def _publish_reference(
-    row: dict[str, str], structure: Structure, dataset_dir: Path, reference_root: Path, source: str,
-    energy_above_hull: float | None = None, candidate_count: int = 1,
+    row: dict[str, str],
+    structure: Structure,
+    dataset_dir: Path,
+    reference_root: Path,
+    source: str,
+    energy_above_hull: float | None = None,
+    candidate_count: int = 1,
 ) -> None:
     """Validate, write deterministically, and attach a reference CIF to one row."""
     expected = Composition(row["formula"]).reduced_composition
@@ -241,9 +282,13 @@ def _publish_reference(
     row["composition"] = composition
     row["structure"] = structure_json
     metadata = _json_object(row.get("metadata", ""))
-    metadata.update({
-        "reference_source": source, "selected_material_id": material_id, "candidate_count": candidate_count,
-    })
+    metadata.update(
+        {
+            "reference_source": source,
+            "selected_material_id": material_id,
+            "candidate_count": candidate_count,
+        }
+    )
     if energy_above_hull is not None and math.isfinite(energy_above_hull):
         metadata["energy_above_hull"] = energy_above_hull
     row["metadata"] = json_text(metadata)

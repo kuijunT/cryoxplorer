@@ -1,13 +1,16 @@
 """Validated AP calculator settings shared by search and frozen-input replay."""
 
-from dataclasses import asdict, dataclass
 import math
 import os
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[3] / "data/model/2023-12-03-mace-128-L1_epoch-199.model"
-PRESETS = {"symmetrix": "ase:symmetrix:{model}", "ase": "ase:mace.calculators:MACECalculator@{model}",
-           "torch_sim": "torch-sim:mace:{model}"}
+PRESETS = {
+    "symmetrix": "ase:symmetrix:{model}",
+    "ase": "ase:mace.calculators:MACECalculator@{model}",
+    "torch_sim": "torch-sim:mace:{model}",
+}
 
 
 @dataclass(frozen=True)
@@ -38,8 +41,12 @@ class RelaxationConfig:
             value = getattr(self, key)
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ValueError(f"{key} must be a positive integer")
-        if (not isinstance(self.keep, bool) or not isinstance(self.device, str)
-                or self.device not in {"cpu", "cuda"} and not self.device.startswith("cuda:")):
+        if (
+            not isinstance(self.keep, bool)
+            or not isinstance(self.device, str)
+            or self.device not in {"cpu", "cuda"}
+            and not self.device.startswith("cuda:")
+        ):
             raise ValueError("Invalid keep/device setting")
         for key in ("fmax", "pressure_gpa"):
             value = getattr(self, key)
@@ -73,16 +80,31 @@ class RelaxationConfig:
         return path.resolve() if path.is_file() or path.is_absolute() else None
 
     def command_options(self):
-        command = ["--calculator", self.calculator, "--optimizer", self.optimizer, "--fmax", str(self.fmax),
-                   "--max-iterations", str(self.max_iterations), "--pressure", str(self.pressure_gpa)]
+        command = [
+            "--calculator",
+            self.calculator,
+            "--optimizer",
+            self.optimizer,
+            "--fmax",
+            str(self.fmax),
+            "--max-iterations",
+            str(self.max_iterations),
+            "--pressure",
+            str(self.pressure_gpa),
+        ]
         if self.backend == "torch_sim":
             command.extend(["--device", self.device])
         return command
 
     def environment(self, *, for_relaxation=True):
         env = os.environ.copy()
-        env.update(OMP_NUM_THREADS=str(self.omp_num_threads), MKL_NUM_THREADS=str(self.mkl_num_threads),
-                   OPENBLAS_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1", OMP_PLACES="threads")
+        env.update(
+            OMP_NUM_THREADS=str(self.omp_num_threads),
+            MKL_NUM_THREADS=str(self.mkl_num_threads),
+            OPENBLAS_NUM_THREADS="1",
+            NUMEXPR_NUM_THREADS="1",
+            OMP_PLACES="threads",
+        )
         for key in ("GOMP_CPU_AFFINITY", "KMP_AFFINITY"):
             env.pop(key, None)
         if self.backend == "symmetrix":
@@ -94,8 +116,9 @@ class RelaxationConfig:
 
                     selected = select_backend(__version__, request="auto")
                     if selected.backend != "cuda":
-                        raise ValueError("Symmetrix device=cuda requires a compatible visible CUDA backend; "
-                                         "refusing CPU fallback")
+                        raise ValueError(
+                            "Symmetrix device=cuda requires a compatible visible CUDA backend; refusing CPU fallback"
+                        )
                     selector = selected.selector
                 env["SYMMETRIX_BACKEND"] = selector
             env["KOKKOS_NUM_THREADS"] = str(self.omp_num_threads)

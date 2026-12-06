@@ -50,6 +50,7 @@ def test_unsupported_filesystem_fails_before_starting_ap(make_run, fake_ap, tmp_
 
 def test_ap_log_records_requested_cpu_and_keeps_finalize_warning_nonfatal(make_run, fake_ap, monkeypatch):
     import json
+
     from cryoxplorer.records import formula_paths
 
     monkeypatch.setenv("SYMMETRIX_BACKEND", "cuda13-sm89")

@@ -11,9 +11,15 @@ from typing import Any
 
 from pymatgen.core import Composition, Structure
 
-
 STANDARD_COLUMNS = (
-    "system_id", "source", "material_id", "formula", "composition", "structure", "reference_cif", "metadata",
+    "system_id",
+    "source",
+    "material_id",
+    "formula",
+    "composition",
+    "structure",
+    "reference_cif",
+    "metadata",
 )
 MISSING_REFERENCE_VALUES = frozenset(("", "无", "none", "null", "nan"))
 

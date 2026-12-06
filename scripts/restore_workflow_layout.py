@@ -12,7 +12,15 @@ from pathlib import Path
 
 from cryoxplorer.locking import lock_is_held
 from cryoxplorer.records import (
-    SCHEMA, canonical, checkpoint, commit_candidate, component, digest, formula_paths, progress, write_json,
+    SCHEMA,
+    canonical,
+    checkpoint,
+    commit_candidate,
+    component,
+    digest,
+    formula_paths,
+    progress,
+    write_json,
 )
 
 
@@ -59,8 +67,11 @@ def restore_layout(source: Path, destination: Path) -> Path:
 
             observed = query_jobs([row["job_id"] for row in submissions])
             terminal = {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY", "NODE_FAIL", "PREEMPTED"}
-            states = [observed.states.get(f"{row['job_id']}_{index - row['offset']}")
-                      or observed.states.get(row["job_id"]) for row in submissions for index in row["indices"]]
+            states = [
+                observed.states.get(f"{row['job_id']}_{index - row['offset']}") or observed.states.get(row["job_id"])
+                for row in submissions
+                for index in row["indices"]
+            ]
             if observed.errors or any(state not in terminal for state in states):
                 raise ValueError("Source scheduler jobs must be confirmed terminal before migration")
         stage = Path(tmp) / "output"
@@ -68,8 +79,7 @@ def restore_layout(source: Path, destination: Path) -> Path:
         control = stage / ".workflow" / run_id
         spec = dict(manifest["spec"], output_dir=str(stage))
         spec.setdefault("relaxation", {"backend": "symmetrix", "keep": False})
-        header = {**manifest, "schema_version": SCHEMA, "spec": spec, "imported": True,
-                  "migration_source": str(source)}
+        header = {**manifest, "schema_version": SCHEMA, "spec": spec, "imported": True, "migration_source": str(source)}
         header["config_hash"] = hashlib.sha256(canonical(spec).encode()).hexdigest()
         write_json(control / "run.json", header)
         if (source / "inputs").exists():
@@ -94,9 +104,12 @@ def restore_layout(source: Path, destination: Path) -> Path:
                 native = component(native or f"attempt-{attempt}")
                 raw = source / formula / "candidates" / f"{old_id}.cell"
                 result = source / formula / "results" / f"{old_id}.res"
-                for key, artifact in [("input", raw), ("result", result),
-                                      ("extxyz", result.with_suffix(".extxyz")),
-                                      ("traj", result.with_suffix(".traj"))]:
+                for key, artifact in [
+                    ("input", raw),
+                    ("result", result),
+                    ("extxyz", result.with_suffix(".extxyz")),
+                    ("traj", result.with_suffix(".traj")),
+                ]:
                     expected = row.get(key + "_sha256")
                     if expected and (artifact.is_symlink() or digest(artifact) != expected):
                         raise ValueError(f"Source artifact hash mismatch: {artifact}")
@@ -116,16 +129,23 @@ def restore_layout(source: Path, destination: Path) -> Path:
                             shutil.copyfile(result.with_suffix(suffix), migrated_result.with_suffix(suffix))
                 metadata = {key: row[key] for key in ("reason", "elapsed_seconds", "cpu_seconds") if key in row}
                 metadata.update(native_id=native, previous_candidate_id=old_id)
-                commit_candidate(directory, attempt, row["status"],
-                                 raw=raw if "input_sha256" in row else None, result=migrated_result,
-                                 metadata=metadata, keep_trajectory=True)
+                commit_candidate(
+                    directory,
+                    attempt,
+                    row["status"],
+                    raw=raw if "input_sha256" in row else None,
+                    result=migrated_result,
+                    metadata=metadata,
+                    keep_trajectory=True,
+                )
             if (source / "inputs/seed.cell").exists():
                 from cryoxplorer.generation.registry import prepare_generator
 
                 seed_work = Path(tmp) / "seed"
                 seed_work.mkdir(exist_ok=True)
-                seed = prepare_generator(spec.get("generator", "airss"), formula,
-                                         (source / "inputs/seed.cell").read_bytes(), seed_work)
+                seed = prepare_generator(
+                    spec.get("generator", "airss"), formula, (source / "inputs/seed.cell").read_bytes(), seed_work
+                )
                 output, _ = formula_paths(directory)
                 output.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(seed, output / seed.name)
@@ -140,8 +160,11 @@ def restore_layout(source: Path, destination: Path) -> Path:
             if log.is_file():
                 if log.is_symlink():
                     raise ValueError("Source log cannot be a symlink")
-                target = (directory / "generation.log" if spec["mode"] == "generate"
-                          else formula_paths(directory)[1] / "ap.log")
+                target = (
+                    directory / "generation.log"
+                    if spec["mode"] == "generate"
+                    else formula_paths(directory)[1] / "ap.log"
+                )
                 shutil.copyfile(log, target)
         spec["output_dir"] = str(destination)
         header["config_hash"] = hashlib.sha256(canonical(spec).encode()).hexdigest()

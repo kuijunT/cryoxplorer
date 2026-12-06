@@ -7,8 +7,13 @@ import sys
 from pathlib import Path
 
 from cryoxplorer.evaluation.matching import (
-    StructureMatchConfig, match_benchmark_csv, save_matched_structures, write_match_csv, write_match_split_csv,
-    match_summary, write_formula_summary_csv,
+    StructureMatchConfig,
+    match_benchmark_csv,
+    match_summary,
+    save_matched_structures,
+    write_formula_summary_csv,
+    write_match_csv,
+    write_match_split_csv,
 )
 
 
@@ -35,13 +40,23 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--fail-output", type=Path, help="Fail-group CSV (default: OUTPUT directory/fail.csv).")
     parser.add_argument(
-        "--structures-output-dir", type=Path,
+        "--structures-output-dir",
+        type=Path,
         help="Copy matched structures into this directory; omit to save reports only.",
     )
-    parser.add_argument("--stage", choices=("generation", "relax", "both"), default="relax",
-                        help="Stage to match; relax uses converged results only (default: relax).")
-    parser.add_argument("--top-n", type=top_n, default=None, metavar="N|all",
-                        help="Default: all. Positive N selects lowest-enthalpy candidates for --stage relax only.")
+    parser.add_argument(
+        "--stage",
+        choices=("generation", "relax", "both"),
+        default="relax",
+        help="Stage to match; relax uses converged results only (default: relax).",
+    )
+    parser.add_argument(
+        "--top-n",
+        type=top_n,
+        default=None,
+        metavar="N|all",
+        help="Default: all. Positive N selects lowest-enthalpy candidates for --stage relax only.",
+    )
     parser.add_argument("--ltol", type=float, default=0.2, help="Relative lattice tolerance (default: 0.2).")
     parser.add_argument("--stol", type=float, default=0.3, help="Site tolerance (default: 0.3).")
     parser.add_argument(
@@ -56,9 +71,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
-        config = StructureMatchConfig(
-            ltol=args.ltol, stol=args.stol, angle_tolerance=args.angle_tolerance
-        )
+        config = StructureMatchConfig(ltol=args.ltol, stol=args.stol, angle_tolerance=args.angle_tolerance)
         output_path = args.output.expanduser().resolve()
         success_path = args.success_output or output_path.with_name("success.csv")
         fail_path = args.fail_output or output_path.with_name("fail.csv")
@@ -67,8 +80,12 @@ def main(argv: list[str] | None = None) -> int:
         if len(set(paths)) != len(paths):
             raise ValueError("主报告、success、fail 和 formula_summary 的路径必须不同。")
         results = match_benchmark_csv(
-            csv_path=args.csv, run=args.run, n=args.top_n, config=config, stage=args.stage,
-            **({"task_id": args.task_id} if args.task_id is not None else {})
+            csv_path=args.csv,
+            run=args.run,
+            n=args.top_n,
+            config=config,
+            stage=args.stage,
+            **({"task_id": args.task_id} if args.task_id is not None else {}),
         )
         task_rows = None
         task_path = output_path.with_name("task_summary.csv")

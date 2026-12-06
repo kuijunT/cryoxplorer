@@ -10,10 +10,11 @@ from pathlib import Path
 from typing import TextIO
 
 from cryoxplorer.evaluation.selection import (
-    RankedStructure, copy_selected_structures,
-    select_lowest_energy_structures, select_task_structures,
+    RankedStructure,
+    copy_selected_structures,
+    select_lowest_energy_structures,
+    select_task_structures,
 )
-
 
 FIELDS = ("rank", "candidate_id", "result_path", "enthalpy_ev", "atom_count", "enthalpy_per_atom_ev")
 
@@ -37,12 +38,17 @@ def write_selection_csv(selected: Iterable[RankedStructure], handle: TextIO) -> 
     writer = csv.DictWriter(handle, fieldnames=(*FIELDS, "task_id", "composition") if task_rows else FIELDS)
     writer.writeheader()
     for rank, item in enumerate(selected, start=1):
-        writer.writerow({
-            "rank": rank, "candidate_id": item.candidate_id, "result_path": str(item.result_path),
-            "enthalpy_ev": item.enthalpy_ev, "atom_count": item.atom_count,
-            "enthalpy_per_atom_ev": item.enthalpy_per_atom_ev,
-            **({"task_id": item.task_id, "composition": item.composition} if task_rows else {}),
-        })
+        writer.writerow(
+            {
+                "rank": rank,
+                "candidate_id": item.candidate_id,
+                "result_path": str(item.result_path),
+                "enthalpy_ev": item.enthalpy_ev,
+                "atom_count": item.atom_count,
+                "enthalpy_per_atom_ev": item.enthalpy_per_atom_ev,
+                **({"task_id": item.task_id, "composition": item.composition} if task_rows else {}),
+            }
+        )
 
 
 def main(argv: list[str] | None = None) -> int:

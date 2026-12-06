@@ -7,8 +7,8 @@ import filecmp
 import json
 import math
 import re
-from collections.abc import Iterable
 import shutil
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
@@ -17,14 +17,25 @@ from pymatgen.core import Element, Lattice, Structure
 
 from cryoxplorer.datasets.schema import normalize_formula
 from cryoxplorer.evaluation.selection import (
-    RankedStructure, select_lowest_energy_structures,
+    RankedStructure,
+    select_lowest_energy_structures,
 )
 from cryoxplorer.records import artifact_path, commit_path, read_run, validate_commit
 
-
 MATCH_FIELDS = (
-    "formula", "candidate_id", "stage", "reference_path", "candidate_path", "is_match", "rms_distance",
-    "max_distance", "enthalpy_per_atom_ev", "relax_status", "evaluation", "reason", "saved_candidate_path",
+    "formula",
+    "candidate_id",
+    "stage",
+    "reference_path",
+    "candidate_path",
+    "is_match",
+    "rms_distance",
+    "max_distance",
+    "enthalpy_per_atom_ev",
+    "relax_status",
+    "evaluation",
+    "reason",
+    "saved_candidate_path",
 )
 MISSING_REFERENCE_VALUES = frozenset(("", "无", "none", "null", "nan"))
 
@@ -46,8 +57,12 @@ class StructureMatchConfig:
 
     def matcher(self) -> StructureMatcher:
         return StructureMatcher(
-            ltol=self.ltol, stol=self.stol, angle_tol=self.angle_tolerance,
-            primitive_cell=self.primitive_cell, scale=self.scale, attempt_supercell=self.attempt_supercell
+            ltol=self.ltol,
+            stol=self.stol,
+            angle_tol=self.angle_tolerance,
+            primitive_cell=self.primitive_cell,
+            scale=self.scale,
+            attempt_supercell=self.attempt_supercell,
         )
 
 
@@ -98,8 +113,9 @@ def load_structure(path: Path) -> Structure:
             from pymatgen.io.ase import AseAtomsAdaptor
 
             # Offline geometry parsing: never discover CASTEP keywords or start CASTEP.
-            return AseAtomsAdaptor.get_structure(read(path, format="castep-cell",
-                                                     calculator_args={"keyword_tolerance": 3}))
+            return AseAtomsAdaptor.get_structure(
+                read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
+            )
         return Structure.from_file(path)
     except Exception as error:  # Pymatgen raises several format-specific error types.
         raise ValueError(f"无法读取结构文件：{path}: {error}") from error
@@ -132,8 +148,10 @@ def _match_loaded_structures(
 
 
 def match_ranked_structures(
-    formula: str, reference_path: Path, ranked_structures: Iterable[RankedStructure],
-    config: StructureMatchConfig | None = None
+    formula: str,
+    reference_path: Path,
+    ranked_structures: Iterable[RankedStructure],
+    config: StructureMatchConfig | None = None,
 ) -> list[StructureMatch]:
     """Match pre-ranked relaxed candidates for one formula against a reference CIF."""
     reference_path = reference_path.expanduser().resolve()
@@ -142,9 +160,15 @@ def match_ranked_structures(
     results = []
     for ranked in ranked_structures:
         result = StructureMatch(
-            formula=formula, candidate_id=ranked.candidate_id, reference_path=reference_path,
-            candidate_path=ranked.result_path, is_match=None, rms_distance=None, max_distance=None,
-            enthalpy_per_atom_ev=ranked.enthalpy_per_atom_ev, relax_status="CONVERGED"
+            formula=formula,
+            candidate_id=ranked.candidate_id,
+            reference_path=reference_path,
+            candidate_path=ranked.result_path,
+            is_match=None,
+            rms_distance=None,
+            max_distance=None,
+            enthalpy_per_atom_ev=ranked.enthalpy_per_atom_ev,
+            relax_status="CONVERGED",
         )
         results.append(_evaluate_candidate(result, reference, matcher))
     return results
@@ -153,8 +177,12 @@ def match_ranked_structures(
 def _evaluate_candidate(result: StructureMatch, reference: Structure, matcher: StructureMatcher) -> StructureMatch:
     try:
         candidate = load_structure(result.candidate_path)
-        if (not candidate.is_ordered or not len(candidate)
-                or not math.isfinite(candidate.volume) or candidate.volume <= 0):
+        if (
+            not candidate.is_ordered
+            or not len(candidate)
+            or not math.isfinite(candidate.volume)
+            or candidate.volume <= 0
+        ):
             raise ValueError("Structure must be nonempty, ordered and have a finite positive volume")
         if any(not math.isfinite(float(x)) for site in candidate.frac_coords for x in site):
             raise ValueError("Structure contains nonfinite coordinates")
@@ -176,8 +204,13 @@ def match_lowest_energy_structures(
 
 
 def match_benchmark_csv(
-    csv_path: Path, run: Path, n: int | None = None, config: StructureMatchConfig | None = None,
-    *, stage: str = "relax", task_id: str | None = None,
+    csv_path: Path,
+    run: Path,
+    n: int | None = None,
+    config: StructureMatchConfig | None = None,
+    *,
+    stage: str = "relax",
+    task_id: str | None = None,
 ) -> list[StructureMatch]:
     """Compare committed inputs and/or converged endpoints; None means all candidates.
 
@@ -199,8 +232,7 @@ def match_benchmark_csv(
     if manifest is not None and "tasks" in manifest["spec"]:
         from cryoxplorer.evaluation.tasks import match_task_run
 
-        return match_task_run(csv_path, run, n=n, config=config, stage=stage, task_id=task_id,
-                              manifest=manifest)
+        return match_task_run(csv_path, run, n=n, config=config, stage=stage, task_id=task_id, manifest=manifest)
     if csv_path is None or task_id is not None:
         raise ValueError("Formula matching requires --csv; --task-id is only for task runs")
     csv_path, run = csv_path.expanduser().resolve(), run.expanduser().resolve()
@@ -217,23 +249,27 @@ def match_benchmark_csv(
     for row in rows:
         formula = (row.get("formula") or "").strip()
         reference_text = (row.get("reference_cif") or "").strip()
-        reference_path = None if reference_text.casefold() in MISSING_REFERENCE_VALUES else _resolve_reference_path(
-            reference_text, csv_path.parent
-        ).resolve()
+        reference_path = (
+            None
+            if reference_text.casefold() in MISSING_REFERENCE_VALUES
+            else _resolve_reference_path(reference_text, csv_path.parent).resolve()
+        )
         reason = None
         if not formula:
             reason = "benchmark CSV 的 formula 为空"
         elif reference_path is None:
             reason = "benchmark CSV 的 reference_cif 为空"
         if reason:
-            results.extend(_failed_system_match(formula, reference_path, reason, item, "reference_error")
-                           for item in stages)
+            results.extend(
+                _failed_system_match(formula, reference_path, reason, item, "reference_error") for item in stages
+            )
             continue
         try:
             formula = normalize_formula(formula)
         except ValueError as error:
-            results.extend(_failed_system_match(formula, reference_path, str(error), item, "input_error")
-                           for item in stages)
+            results.extend(
+                _failed_system_match(formula, reference_path, str(error), item, "input_error") for item in stages
+            )
             continue
         identity = (formula, reference_path)
         if identity in seen:
@@ -242,8 +278,9 @@ def match_benchmark_csv(
         try:
             reference = load_structure(reference_path)
         except Exception as error:
-            results.extend(_failed_system_match(formula, reference_path, str(error), item, "reference_error")
-                           for item in stages)
+            results.extend(
+                _failed_system_match(formula, reference_path, str(error), item, "reference_error") for item in stages
+            )
             continue
         if run_error is not None or formula not in manifest["spec"]["formulas"]:
             reason = run_error or f"Formula is not in run: {formula}"
@@ -264,7 +301,10 @@ def match_benchmark_csv(
                     raise ValueError("Candidate commit filename mismatch")
                 # Validate only records relevant to the requested stage, retaining full commit checks.
                 if stage == "relax" and record.get("status") in {
-                    "GENERATED", "GENERATION_FAILED", "NONCONVERGED", "INVALID"
+                    "GENERATED",
+                    "GENERATION_FAILED",
+                    "NONCONVERGED",
+                    "INVALID",
                 }:
                     continue
                 validate_commit(formula_dir, record, manifest=manifest)
@@ -276,23 +316,35 @@ def match_benchmark_csv(
                 for item in stages:
                     if item == "relax" and status in {"GENERATED", "GENERATION_FAILED", "NONCONVERGED", "INVALID"}:
                         continue
-                    candidates[item].append(replace(
-                        _failed_system_match(formula, reference_path, f"{record_path}: {error}",
-                                             item, "integrity_error"),
-                        candidate_id=candidate_id, relax_status=status,
-                    ))
+                    candidates[item].append(
+                        replace(
+                            _failed_system_match(
+                                formula, reference_path, f"{record_path}: {error}", item, "integrity_error"
+                            ),
+                            candidate_id=candidate_id,
+                            relax_status=status,
+                        )
+                    )
                 continue
             for item in stages:
                 if item == "relax" and record["status"] != "CONVERGED":
                     continue
                 key = "input_path" if item == "generation" else "result_path"
                 result = StructureMatch(
-                    formula, record["candidate_id"], reference_path, None, None, None, None,
-                    stage=item, relax_status=record["status"],
+                    formula,
+                    record["candidate_id"],
+                    reference_path,
+                    None,
+                    None,
+                    None,
+                    None,
+                    stage=item,
+                    relax_status=record["status"],
                 )
                 if key not in record:
-                    candidates[item].append(replace(result, evaluation="missing_structure",
-                                                     reason="No committed structure for this stage"))
+                    candidates[item].append(
+                        replace(result, evaluation="missing_structure", reason="No committed structure for this stage")
+                    )
                     continue
                 path = artifact_path(formula_dir, record[key], manifest=manifest)
                 energy = record["energy_ev"] / record["atom_count"] if item == "relax" else None
@@ -304,60 +356,106 @@ def match_benchmark_csv(
             if n is not None:
                 if len(valid) < n:
                     results.extend(errors)
-                    results.append(_failed_system_match(
-                        formula, reference_path, f"{formula} 的有效收敛结果不足：需要 {n} 个，实际 {len(valid)} 个。",
-                        item, "insufficient_candidates",
-                    ))
+                    results.append(
+                        _failed_system_match(
+                            formula,
+                            reference_path,
+                            f"{formula} 的有效收敛结果不足：需要 {n} 个，实际 {len(valid)} 个。",
+                            item,
+                            "insufficient_candidates",
+                        )
+                    )
                     continue
                 valid = valid[:n]
             results.extend(errors)
             results.extend(_evaluate_candidate(result, reference, matcher) for result in valid)
             if not selected:
-                results.append(_failed_system_match(formula, reference_path, "No eligible committed candidates",
-                                                    item, "no_candidates"))
+                results.append(
+                    _failed_system_match(
+                        formula, reference_path, "No eligible committed candidates", item, "no_candidates"
+                    )
+                )
     return sort_match_results(results)
 
 
 def _failed_system_match(
-    formula: str, reference_path: Path | None, reason: str, stage: str = "relax", evaluation: str = "run_error",
+    formula: str,
+    reference_path: Path | None,
+    reason: str,
+    stage: str = "relax",
+    evaluation: str = "run_error",
 ) -> StructureMatch:
     return StructureMatch(
-        formula=formula, candidate_id="", reference_path=reference_path, candidate_path=None, is_match=None,
-        rms_distance=None, max_distance=None, reason=reason, stage=stage, evaluation=evaluation,
+        formula=formula,
+        candidate_id="",
+        reference_path=reference_path,
+        candidate_path=None,
+        is_match=None,
+        rms_distance=None,
+        max_distance=None,
+        reason=reason,
+        stage=stage,
+        evaluation=evaluation,
     )
 
 
 def sort_match_results(results: Iterable[StructureMatch]) -> list[StructureMatch]:
-    return sorted(results, key=lambda item: (
-        item.task_id or "", item.formula, str(item.reference_path or ""), {"generation": 0, "relax": 1}[item.stage],
-        item.enthalpy_per_atom_ev if item.stage == "relax" and item.enthalpy_per_atom_ev is not None else float("inf"),
-        item.candidate_id,
-    ))
+    return sorted(
+        results,
+        key=lambda item: (
+            item.task_id or "",
+            item.formula,
+            str(item.reference_path or ""),
+            {"generation": 0, "relax": 1}[item.stage],
+            item.enthalpy_per_atom_ev
+            if item.stage == "relax" and item.enthalpy_per_atom_ev is not None
+            else float("inf"),
+            item.candidate_id,
+        ),
+    )
 
 
 def match_summary(results: Iterable[StructureMatch]) -> list[dict]:
     grouped = {}
     for result in sort_match_results(results):
-        grouped.setdefault((result.task_id, result.formula, str(result.reference_path or ""), result.stage), []).append(result)
+        grouped.setdefault((result.task_id, result.formula, str(result.reference_path or ""), result.stage), []).append(
+            result
+        )
     summaries = []
     for (task_id, formula, reference, stage), group in grouped.items():
         matched = sum(item.is_match is True for item in group)
         errors = sum(item.is_match is None for item in group)
         status = "success" if matched else "unknown" if errors else "fail"
-        summaries.append({**({"task_id": task_id} if task_id is not None else {}), "formula": formula, "reference_path": reference, "stage": stage,
-                          "candidate_count": sum(bool(item.candidate_id) for item in group),
-                          "evaluated_count": sum(item.is_match is not None for item in group),
-                          "match_count": matched, "mismatch_count": sum(item.is_match is False for item in group),
-                          "error_count": sum(item.is_match is None and item.evaluation != "no_candidates"
-                                             for item in group),
-                          "status": status})
+        summaries.append(
+            {
+                **({"task_id": task_id} if task_id is not None else {}),
+                "formula": formula,
+                "reference_path": reference,
+                "stage": stage,
+                "candidate_count": sum(bool(item.candidate_id) for item in group),
+                "evaluated_count": sum(item.is_match is not None for item in group),
+                "match_count": matched,
+                "mismatch_count": sum(item.is_match is False for item in group),
+                "error_count": sum(item.is_match is None and item.evaluation != "no_candidates" for item in group),
+                "status": status,
+            }
+        )
     return summaries
 
 
 def write_formula_summary_csv(results: Iterable[StructureMatch], output_path: Path) -> Path:
     rows = match_summary(results)
-    fields = ("formula", "reference_path", "stage", "candidate_count", "evaluated_count", "match_count",
-              "mismatch_count", "error_count", "status")
+    fields = (
+        "formula",
+        "reference_path",
+        "stage",
+        "candidate_count",
+        "evaluated_count",
+        "match_count",
+        "mismatch_count",
+        "error_count",
+        "status",
+    )
     output_path = output_path.expanduser().resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if any("task_id" in row for row in rows):
@@ -382,13 +480,13 @@ def write_match_csv(results: Iterable[StructureMatch], output_path: Path) -> Pat
     return output_path
 
 
-def write_match_split_csv(
-    results: Iterable[StructureMatch], success_path: Path, fail_path: Path
-) -> tuple[Path, Path]:
+def write_match_split_csv(results: Iterable[StructureMatch], success_path: Path, fail_path: Path) -> tuple[Path, Path]:
     """Group by formula/reference/stage; unknown groups remain in the main report and summary."""
     results = sort_match_results(results)
-    statuses = {(row.get("task_id"), row["formula"], row["reference_path"], row["stage"]): row["status"]
-                for row in match_summary(results)}
+    statuses = {
+        (row.get("task_id"), row["formula"], row["reference_path"], row["stage"]): row["status"]
+        for row in match_summary(results)
+    }
     classified = {"success": [], "fail": []}
     for result in results:
         status = statuses[(result.task_id, result.formula, str(result.reference_path or ""), result.stage)]

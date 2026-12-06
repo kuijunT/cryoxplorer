@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-import json
 import ctypes
+import json
 import math
 import os
 import re
 import resource
 import signal
 import stat
-import tempfile
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -55,20 +55,41 @@ def prepare_symmetrix_cache(environment: dict, work: Path) -> None:
         source.mkdir()
         if rename(-100, os.fsencode(source), -100, os.fsencode(target), 1) != 0:
             code = ctypes.get_errno()
-            raise OSError(code, "Symmetrix JIT cache does not support atomic no-replace rename; "
-                          f"set SYMMETRIX_JIT_CACHE to a private local /tmp directory: {jit}")
+            raise OSError(
+                code,
+                "Symmetrix JIT cache does not support atomic no-replace rename; "
+                f"set SYMMETRIX_JIT_CACHE to a private local /tmp directory: {jit}",
+            )
+
 
 def command(record: dict, work: Path, operation: str, size: int) -> list[str]:
     if operation == "finalize":
-        return [sys.executable, "-m", "cryoxplorer.generation.worker", str(work.parent.parent),
-                work.parent.name, str(work), "--external-result"]
+        return [
+            sys.executable,
+            "-m",
+            "cryoxplorer.generation.worker",
+            str(work.parent.parent),
+            work.parent.name,
+            str(work),
+            "--external-result",
+        ]
     if operation == "prepare":
         runtime = record["spec"].get("generator_config", {}).get("runtime", {})
         if runtime.get("python"):
-            return [runtime["python"], "-I", str(Path(__file__).parent / "generation/bridge.py"),
-                    str(work / "bridge-request.json")]
-        return [sys.executable, "-m", "cryoxplorer.generation.worker", str(work.parent.parent),
-                work.parent.name, str(work)]
+            return [
+                runtime["python"],
+                "-I",
+                str(Path(__file__).parent / "generation/bridge.py"),
+                str(work / "bridge-request.json"),
+            ]
+        return [
+            sys.executable,
+            "-m",
+            "cryoxplorer.generation.worker",
+            str(work.parent.parent),
+            work.parent.name,
+            str(work),
+        ]
     config = RelaxationConfig(**record["spec"]["relaxation"])
     argv = [record["spec"]["ap_executable"], "run", operation]
     if operation == "search":
@@ -140,22 +161,29 @@ def _reap_generation_group(pgid, killed_at):
         time.sleep(0.02)
 
 
-
 def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, time_limit=None) -> dict:
     config = RelaxationConfig(**record["spec"]["relaxation"])
     argv = command(record, work, operation, size)
     generation = operation in {"prepare", "finalize"} or record["spec"]["mode"] == "generate"
     if generation:
         from cryoxplorer.generation.runtime import environment as generation_environment
+
         environment = generation_environment(record["spec"], for_core=operation == "finalize")
     else:
         environment = config.environment(for_relaxation=True)
-    if config.backend == "symmetrix" and operation not in {"prepare", "finalize"} and record["spec"]["mode"] != "generate":
+    if (
+        config.backend == "symmetrix"
+        and operation not in {"prepare", "finalize"}
+        and record["spec"]["mode"] != "generate"
+    ):
         prepare_symmetrix_cache(environment, work)
     from cryoxplorer.records import artifact_path, formula_paths
 
-    log_path = (work.parent / "generation.log" if operation in {"prepare", "finalize"} or record["spec"]["mode"] == "generate"
-                else formula_paths(work.parent)[1] / "ap.log")
+    log_path = (
+        work.parent / "generation.log"
+        if operation in {"prepare", "finalize"} or record["spec"]["mode"] == "generate"
+        else formula_paths(work.parent)[1] / "ap.log"
+    )
     if record["spec"]["mode"] != "generate" and operation not in {"prepare", "finalize"}:
         output, _ = formula_paths(work.parent)
         artifact_path(work.parent, log_path.relative_to(output).as_posix())
@@ -168,30 +196,60 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
         timeout = generation_timeout
     limited_by_budget = time_limit is not None and time_limit < timeout
     timeout = min(timeout, time_limit) if time_limit is not None else timeout
-    external = operation == "prepare" and bool(record["spec"].get("generator_config", {}).get("runtime", {}).get("python"))
+    external = operation == "prepare" and bool(
+        record["spec"].get("generator_config", {}).get("runtime", {}).get("python")
+    )
     reason = ""
     interrupted = False
     killed_at = None
     peak_rss = 0
     optimization_seen = False
     with log_path.open("a", encoding="utf-8") as log:
-        runtime = {key: environment.get(key) for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "KOKKOS_NUM_THREADS",
-                   "OMP_PROC_BIND", "CUDA_VISIBLE_DEVICES", "CRYOX_GENERATOR_DEVICE", "SYMMETRIX_BACKEND", "SYMMETRIX_JIT_CACHE", "AIRSSPY_SYMMETRIX_CACHE")}
-        log.write(json.dumps({"event": "ap_start", "at": now(), "command": argv,
-                              "cpu_affinity": sorted(os.sched_getaffinity(0)), "environment": runtime}) + "\n")
+        runtime = {
+            key: environment.get(key)
+            for key in (
+                "OMP_NUM_THREADS",
+                "MKL_NUM_THREADS",
+                "KOKKOS_NUM_THREADS",
+                "OMP_PROC_BIND",
+                "CUDA_VISIBLE_DEVICES",
+                "CRYOX_GENERATOR_DEVICE",
+                "SYMMETRIX_BACKEND",
+                "SYMMETRIX_JIT_CACHE",
+                "AIRSSPY_SYMMETRIX_CACHE",
+            )
+        }
+        log.write(
+            json.dumps(
+                {
+                    "event": "ap_start",
+                    "at": now(),
+                    "command": argv,
+                    "cpu_affinity": sorted(os.sched_getaffinity(0)),
+                    "environment": runtime,
+                }
+            )
+            + "\n"
+        )
         log.flush()
         offset = log_path.stat().st_size
         subreaper = _subreaper(external)
         try:
-            process = subprocess.Popen(argv, cwd=work, env=environment, stdout=log,
-                                       stderr=subprocess.STDOUT, start_new_session=True)
+            process = subprocess.Popen(
+                argv, cwd=work, env=environment, stdout=log, stderr=subprocess.STDOUT, start_new_session=True
+            )
         except OSError as error:
             if subreaper is not None:
                 ctypes.CDLL(None).prctl(36, subreaper, 0, 0, 0)
             if not external:
                 raise
-            outcome = {"returncode": 127, "reason": "startup_error", "interrupted": False,
-                       "elapsed_seconds": time.monotonic() - begin, "cpu_seconds": 0}
+            outcome = {
+                "returncode": 127,
+                "reason": "startup_error",
+                "interrupted": False,
+                "elapsed_seconds": time.monotonic() - begin,
+                "cpu_seconds": 0,
+            }
             log.write(f"External Generator startup_error: {error}\n")
             write_json(work / "exit.json", outcome)
             return outcome
@@ -223,8 +281,15 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
                     if cancelled.is_set():
                         reason, interrupted = "interrupted", True
                     elif not reason and time.monotonic() - begin > timeout:
-                        reason = "time_budget" if limited_by_budget else (
-                            "generation_timeout" if generation and operation != "finalize" and generation_timeout is not None else "candidate_timeout")
+                        reason = (
+                            "time_budget"
+                            if limited_by_budget
+                            else (
+                                "generation_timeout"
+                                if generation and operation != "finalize" and generation_timeout is not None
+                                else "candidate_timeout"
+                            )
+                        )
                         interrupted = limited_by_budget
                     if reason and killed_at is None:
                         try:
@@ -254,14 +319,27 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
             optimization_seen |= bool(re.search(r"^(?:FIRE|BFGS):", tail, re.MULTILINE))
             # Some AP versions suppress calculator exceptions while still returning zero.
             # Do not burn the attempt budget on an opaque failure before optimization began.
-            formula = work.parent.name if operation in {"prepare", "finalize"} else (
-                json.loads((work / "batch.json").read_text())["formula"])
+            formula = (
+                work.parent.name
+                if operation in {"prepare", "finalize"}
+                else (json.loads((work / "batch.json").read_text())["formula"])
+            )
             has_candidate = any(p.stem != formula for p in work.glob("*.cell"))
-            expected = ([p.stem for p in (work / "inputs").glob("*.cell")] if operation == "relax"
-                        else [p.name.removesuffix("-orig.cell") for p in work.glob("*-orig.cell")])
+            expected = (
+                [p.stem for p in (work / "inputs").glob("*.cell")]
+                if operation == "relax"
+                else [p.name.removesuffix("-orig.cell") for p in work.glob("*-orig.cell")]
+            )
             has_result = any((work / f"{name}.res").is_file() for name in expected)
-            if (operation not in {"prepare", "finalize"} and not reason and returncode == 0 and record["spec"]["mode"] != "generate"
-                    and has_candidate and not optimization_seen and not has_result):
+            if (
+                operation not in {"prepare", "finalize"}
+                and not reason
+                and returncode == 0
+                and record["spec"]["mode"] != "generate"
+                and has_candidate
+                and not optimization_seen
+                and not has_result
+            ):
                 reason = "environment_error"
                 log.write("AP produced no optimization evidence or result; refusing silent retries.\n")
         except BaseException:
@@ -279,10 +357,16 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
                     ctypes.CDLL(None).prctl(36, subreaper, 0, 0, 0)
         usage_end = resource.getrusage(resource.RUSAGE_CHILDREN)
         cpu_seconds = usage_end.ru_utime + usage_end.ru_stime - usage_start.ru_utime - usage_start.ru_stime
-        outcome = {"returncode": returncode, "reason": reason, "interrupted": interrupted,
-                   "elapsed_seconds": round(time.monotonic() - begin, 6), "peak_rss_mb": peak_rss / 1024,
-                   "cpu_seconds": round(cpu_seconds, 6),
-                   "finished_at": now(), "log_offset": offset}
+        outcome = {
+            "returncode": returncode,
+            "reason": reason,
+            "interrupted": interrupted,
+            "elapsed_seconds": round(time.monotonic() - begin, 6),
+            "peak_rss_mb": peak_rss / 1024,
+            "cpu_seconds": round(cpu_seconds, 6),
+            "finished_at": now(),
+            "log_offset": offset,
+        }
         log.write(json.dumps({"event": "ap_end", **outcome}) + "\n")
     write_json(work / "exit.json", outcome)
     return outcome

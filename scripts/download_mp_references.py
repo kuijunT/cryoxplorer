@@ -15,8 +15,12 @@ from cryoxplorer.datasets.schema import load_rows, normalize_formula, safe_name,
 
 
 def download_mp_references(
-    csv_path: Path, output_dir: Path | None = None, api_key: str = "", timeout: int = 180,
-    missing_csv: Path | None = None, output_csv: Path | None = None
+    csv_path: Path,
+    output_dir: Path | None = None,
+    api_key: str = "",
+    timeout: int = 180,
+    missing_csv: Path | None = None,
+    output_csv: Path | None = None,
 ) -> dict[str, Path]:
     """Annotate a benchmark CSV with local MP reference paths and optionally download CIFs."""
     csv_path = csv_path.expanduser().resolve()
@@ -35,17 +39,20 @@ def download_mp_references(
     for row in rows:
         formula_text = (row.get("formula") or "").strip()
         if not formula_text:
-            missing.append({
-                "formula": "", "material_id": (row.get("material_id") or "").strip(), "reason": "formula 为空"
-            })
+            missing.append(
+                {"formula": "", "material_id": (row.get("material_id") or "").strip(), "reason": "formula 为空"}
+            )
             continue
         try:
             formula = normalize_formula(formula_text)
         except ValueError:
-            missing.append({
-                "formula": formula_text, "material_id": (row.get("material_id") or "").strip(),
-                "reason": "formula 无效",
-            })
+            missing.append(
+                {
+                    "formula": formula_text,
+                    "material_id": (row.get("material_id") or "").strip(),
+                    "reason": "formula 无效",
+                }
+            )
             continue
         material_id = (row.get("material_id") or "").strip()
         material_id = material_id if material_id.startswith("mp-") else ""
@@ -57,20 +64,20 @@ def download_mp_references(
     fallback_formulas = sorted(formula for formula, material_id in requests.items() if not material_id)
     documents = []
     if exact_ids or fallback_formulas:
-        documents = query_mp_documents(
-            api_key, material_ids=exact_ids, formulas=fallback_formulas, timeout=timeout
-        )
+        documents = query_mp_documents(api_key, material_ids=exact_ids, formulas=fallback_formulas, timeout=timeout)
     by_id, by_formula = index_mp_structures(documents)
 
     selected: dict[str, tuple[str, Structure]] = {}
     for formula, material_id in requests.items():
         candidate = select_mp_structure(by_id, by_formula, formula=formula, material_id=material_id)
         if candidate is None:
-            missing.append({
-                "formula": formula,
-                "material_id": material_id,
-                "reason": "MP 中没有有效结构或组成不匹配" if material_id else "MP 中没有有效结构",
-            })
+            missing.append(
+                {
+                    "formula": formula,
+                    "material_id": material_id,
+                    "reason": "MP 中没有有效结构或组成不匹配" if material_id else "MP 中没有有效结构",
+                }
+            )
             continue
         selected_id, structure, _ = candidate
         selected[formula] = (selected_id, structure)
@@ -122,7 +129,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--csv", type=Path, required=True)
     parser.add_argument(
-        "--output-csv", type=Path,
+        "--output-csv",
+        type=Path,
         help="Augmented CSV path; defaults to updating the input CSV in place.",
     )
     parser.add_argument("--output-dir", type=Path, help="Optional directory for downloaded reference CIFs.")

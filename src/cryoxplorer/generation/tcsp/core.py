@@ -5,11 +5,11 @@ find_similarformula/find_compositionX_new3.py, commit 428dc70cf1844252f2e950796c
 See LICENSE-TCSP.txt. The broken oxidation-state fallback is explicitly refused.
 """
 
-from dataclasses import dataclass
 import itertools
 import json
 import logging
 import math
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -17,8 +17,8 @@ import pandas as pd
 from pymatgen.core import Composition, Element, Structure
 from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 
-from cryoxplorer.records import component, digest
 from cryoxplorer.generation.tcsp.bertos import BertosPredictor
+from cryoxplorer.records import component, digest
 
 logger = logging.getLogger(__name__)
 
@@ -40,8 +40,9 @@ def generate_full_anonymized_formula(formula):
     """Preserve original element order, full counts and int conversion; do not reduce."""
     comp = Composition(formula)
     element_map = {element: chr(65 + i) for i, element in enumerate(comp.as_dict())}
-    return ''.join(f"{element_map[element]}{int(count) if count != 1 else ''}"
-                   for element, count in comp.as_dict().items())
+    return "".join(
+        f"{element_map[element]}{int(count) if count != 1 else ''}" for element, count in comp.as_dict().items()
+    )
 
 
 def formula_euclidean_distance(formula1, formula2, embeddings):
@@ -98,9 +99,14 @@ def element_replace(structure: Structure, applied_pairs) -> Structure:
 def validate_candidate(structure, formula):
     if structure.composition.reduced_composition != Composition(formula).reduced_composition:
         raise ValueError(f"TCSP replacement produced {structure.composition}, expected {formula}")
-    if (not structure.is_ordered or not np.isfinite(structure.lattice.matrix).all()
-            or not np.isfinite(structure.frac_coords).all() or not math.isfinite(structure.volume)
-            or structure.volume <= 0 or not structure.is_valid(tol=0.5)):
+    if (
+        not structure.is_ordered
+        or not np.isfinite(structure.lattice.matrix).all()
+        or not np.isfinite(structure.frac_coords).all()
+        or not math.isfinite(structure.volume)
+        or structure.volume <= 0
+        or not structure.is_valid(tol=0.5)
+    ):
         raise ValueError("TCSP replacement produced an invalid/disordered/overlapping structure")
 
 
@@ -113,8 +119,9 @@ class TCSPGenerator:
 
     def __init__(self, resources: TCSPResources, *, predictor=None):
         self.resources = resources
-        self.predictor = (predictor if predictor is not None
-                          else BertosPredictor(resources.model_dir, resources.tokenizer_dir))
+        self.predictor = (
+            predictor if predictor is not None else BertosPredictor(resources.model_dir, resources.tokenizer_dir)
+        )
         self._resource_hashes = None
 
     def _hash_resources(self):
@@ -138,12 +145,14 @@ class TCSPGenerator:
         self._resource_hashes = hashes
         embeddings = json.loads(resources.embeddings.read_text())
         database = pd.read_csv(resources.database, dtype={"full_formula": str}).fillna("NaN")
-        if (database.columns[0] != "material_id"
-                or not {"material_id", "full_formula", "source_database"}.issubset(database.columns)):
+        if database.columns[0] != "material_id" or not {"material_id", "full_formula", "source_database"}.issubset(
+            database.columns
+        ):
             raise ValueError("TCSP database requires material_id as first column, full_formula and source_database")
         anonymous = generate_full_anonymized_formula(formula)
-        matching = database.loc[[generate_full_anonymized_formula(value) == anonymous
-                                 for value in database["full_formula"]]]
+        matching = database.loc[
+            [generate_full_anonymized_formula(value) == anonymous for value in database["full_formula"]]
+        ]
         if matching.empty:
             raise ValueError(f"No TCSP templates with original anonymous formula {anonymous}")
         scores = {}
@@ -153,8 +162,10 @@ class TCSPGenerator:
             except Exception:
                 score = 99999  # Original calc() ranks failed template distances last.
             scores[template_formula] = score
-        ranked = [{"rank": i, "formula": name, "score": score}
-                  for i, (name, score) in enumerate(sorted(scores.items(), key=lambda item: item[1]), 1)]
+        ranked = [
+            {"rank": i, "formula": name, "score": score}
+            for i, (name, score) in enumerate(sorted(scores.items(), key=lambda item: item[1]), 1)
+        ]
         predictions = []
 
         def guess(value):
@@ -172,19 +183,31 @@ class TCSPGenerator:
         fallback_used = not valid
         if fallback_used:
             valid = [str(Composition(value)).replace(" ", "") for value in formulas]
-        selected = valid[:min(len(valid), topn)]
-        selection = {"anonymous_formula": anonymous, "matching_template_rows": len(matching),
-                     "ranked_unique_formulas": len(ranked), "skipped_first_row": ranked[:1],
-                     "formulas_after_original_first_row_skip": formulas,
-                     "valid_candidates_in_original_order": valid, "top_templates": selected,
-                     "query_oxidation": [target_states], "ranked_formulas": ranked}
+        selected = valid[: min(len(valid), topn)]
+        selection = {
+            "anonymous_formula": anonymous,
+            "matching_template_rows": len(matching),
+            "ranked_unique_formulas": len(ranked),
+            "skipped_first_row": ranked[:1],
+            "formulas_after_original_first_row_skip": formulas,
+            "valid_candidates_in_original_order": valid,
+            "top_templates": selected,
+            "query_oxidation": [target_states],
+            "ranked_formulas": ranked,
+        }
         candidates = []
         candidate_errors = []
 
         def reject(error, template_id, template_formula, path, applied=None):
-            detail = {"formula": formula, "template_id": template_id, "template_formula": template_formula,
-                      "template_path": str(path), "applied_template_to_query_pairs": applied,
-                      "error_type": type(error).__name__, "error": str(error)}
+            detail = {
+                "formula": formula,
+                "template_id": template_id,
+                "template_formula": template_formula,
+                "template_path": str(path),
+                "applied_template_to_query_pairs": applied,
+                "error_type": type(error).__name__,
+                "error": str(error),
+            }
             candidate_errors.append(detail)
             logger.warning("TCSP candidate rejected: %s", json.dumps(detail, ensure_ascii=False))
 
@@ -217,14 +240,19 @@ class TCSPGenerator:
                         reject(error, template_id, template_formula, path, applied)
                         continue
                     metadata = {
-                        "candidate_order": len(candidates) + 1, "template_id": template_id,
-                        "template_formula": template_formula, "template_path": str(path),
-                        "template_sha256": template_hashes[str(path)], "source_database": [str(row["source_database"])],
+                        "candidate_order": len(candidates) + 1,
+                        "template_id": template_id,
+                        "template_formula": template_formula,
+                        "template_path": str(path),
+                        "template_sha256": template_hashes[str(path)],
+                        "source_database": [str(row["source_database"])],
                         "replacement_pairs_as_returned": [list(pair) for pair in replacement],
                         "applied_template_to_query_pairs": [list(pair) for pair in applied],
-                        "replacement_score": score, "template_similarity": similarities[template_formula],
+                        "replacement_score": score,
+                        "template_similarity": similarities[template_formula],
                         "spacegroup_before_relaxation": spacegroup,
-                        "composition": structure.composition.as_dict(), "atom_count": len(structure),
+                        "composition": structure.composition.as_dict(),
+                        "atom_count": len(structure),
                         "oxidation_call_count_at_capture": len(predictions),
                     }
                     candidates.append({"structure": structure, "metadata": metadata})
@@ -232,11 +260,19 @@ class TCSPGenerator:
         if hashes != self._hash_resources() or templates_changed:
             raise ValueError("TCSP scientific resources changed during generation")
         if not candidates:
-            reasons = "; ".join(f"{entry['template_id']}: {entry['error_type']}: {entry['error']}"
-                                for entry in candidate_errors)
-            raise ValueError(f"No valid TCSP candidates for {formula} (topn={topn}): "
-                             + (reasons or "Selected template formulas produced no candidates; topn was not refilled"))
-        return {"candidates": candidates, "selection": selection, "oxidation_predictions": predictions,
-                "candidate_errors": candidate_errors,
-                "resource_sha256": {**hashes, **template_hashes}, "oxidation_filter_fallback_used": fallback_used,
-                "algorithm": "TCSP-2.0-normal-path-original-first-row-skip"}
+            reasons = "; ".join(
+                f"{entry['template_id']}: {entry['error_type']}: {entry['error']}" for entry in candidate_errors
+            )
+            raise ValueError(
+                f"No valid TCSP candidates for {formula} (topn={topn}): "
+                + (reasons or "Selected template formulas produced no candidates; topn was not refilled")
+            )
+        return {
+            "candidates": candidates,
+            "selection": selection,
+            "oxidation_predictions": predictions,
+            "candidate_errors": candidate_errors,
+            "resource_sha256": {**hashes, **template_hashes},
+            "oxidation_filter_fallback_used": fallback_used,
+            "algorithm": "TCSP-2.0-normal-path-original-first-row-skip",
+        }

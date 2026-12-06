@@ -13,11 +13,19 @@ from pymatgen.io.cif import CifWriter
 from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 
 from cryoxplorer.datasets.mp import (
-    DEFAULT_MP_TIMEOUT, index_mp_structures, normalize_energy, normalize_material_id,
-    query_mp_documents, select_mp_structure,
+    DEFAULT_MP_TIMEOUT,
+    index_mp_structures,
+    normalize_energy,
+    normalize_material_id,
+    query_mp_documents,
+    select_mp_structure,
 )
 from cryoxplorer.datasets.schema import (
-    is_missing_reference, normalize_formula, normalize_structure, resolve_reference_path, safe_name,
+    is_missing_reference,
+    normalize_formula,
+    normalize_structure,
+    resolve_reference_path,
+    safe_name,
 )
 
 N_DIFFICULTY_LEVELS = 8
@@ -116,9 +124,7 @@ def read_from_csv(
     return _read_metadata_csv(dataframe, path, api_key=api_key, timeout=timeout)
 
 
-def _read_metadata_csv(
-    dataframe: pd.DataFrame, path: Path, *, api_key: str | None, timeout: int
-) -> pd.DataFrame:
+def _read_metadata_csv(dataframe: pd.DataFrame, path: Path, *, api_key: str | None, timeout: int) -> pd.DataFrame:
     """Build structure records from formula/material metadata and MP references."""
     if "cif_string" in dataframe.columns:
         raise ValueError(f"{path} 不再支持 cif_string 输入；请使用仅含 formula/material_id 的元数据 CSV。")
@@ -146,12 +152,14 @@ def _read_metadata_csv(
         if structure is not None:
             if formula and structure.composition.reduced_composition != Composition(formula).reduced_composition:
                 raise ValueError(f"{path}:{row_number} 的 reference CIF 与 formula 组成不一致")
-            rows.append({
-                "source": source,
-                "material_id": material_id,
-                "formula": formula or structure.composition.reduced_formula,
-                "structure": structure,
-            })
+            rows.append(
+                {
+                    "source": source,
+                    "material_id": material_id,
+                    "formula": formula or structure.composition.reduced_formula,
+                    "structure": structure,
+                }
+            )
             continue
         if not formula and not material_id.startswith("mp-"):
             raise ValueError(f"{path}:{row_number} 缺少 formula 或有效 material_id")
@@ -160,12 +168,10 @@ def _read_metadata_csv(
     if pending:
         if not api_key:
             raise RuntimeError("元数据 CSV 需要从 Materials Project 获取结构；请设置 MP_API_KEY。")
-        material_ids = sorted({
-            material_id for _, _, material_id, _ in pending if material_id.startswith("mp-")
-        })
-        formulas = sorted({
-            formula for _, formula, material_id, _ in pending if formula and not material_id.startswith("mp-")
-        })
+        material_ids = sorted({material_id for _, _, material_id, _ in pending if material_id.startswith("mp-")})
+        formulas = sorted(
+            {formula for _, formula, material_id, _ in pending if formula and not material_id.startswith("mp-")}
+        )
         documents = query_mp_documents(api_key, material_ids=material_ids, formulas=formulas, timeout=timeout)
         rows.extend(_resolve_metadata_rows(pending, documents, path))
     return _records_dataframe(rows)
@@ -210,13 +216,15 @@ def _resolve_metadata_rows(
             print(f"未找到参考结构：formula={formula or '无'}，material_id={material_id or '无'}")
             raise ValueError(f"{path}:{row_number} 在 Materials Project 中没有找到有效参考结构")
         selected_id, structure, selected_energy = selected
-        rows.append({
-            "source": source,
-            "material_id": selected_id,
-            "formula": formula or structure.composition.reduced_formula,
-            "structure": structure,
-            "energy_above_hull": selected_energy,
-        })
+        rows.append(
+            {
+                "source": source,
+                "material_id": selected_id,
+                "formula": formula or structure.composition.reduced_formula,
+                "structure": structure,
+                "energy_above_hull": selected_energy,
+            }
+        )
     return rows
 
 
@@ -355,9 +363,7 @@ def split_structures_by_difficulty(
     if len(dataframe) < len(levels):
         raise RuntimeError(f"结构数量为 {len(dataframe)}，不足以划分为 {len(levels)} 个难度文件。")
 
-    ordered = dataframe.sort_values(
-        ["complexity_score", "material_id"], kind="mergesort"
-    ).reset_index(drop=True).copy()
+    ordered = dataframe.sort_values(["complexity_score", "material_id"], kind="mergesort").reset_index(drop=True).copy()
     base_size, remainder = divmod(len(ordered), len(levels))
     assignments: list[str] = []
     for index, level in enumerate(levels):

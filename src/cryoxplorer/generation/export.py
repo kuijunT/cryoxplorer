@@ -35,16 +35,28 @@ def export_candidates(candidates: list[dict], output_dir: Path, *, save_metadata
     # Validate before creating the output directory; metadata is not consulted in CELL-only mode.
     for order, candidate in enumerate(candidates, 1):
         structure = candidate["structure"]
-        if (not isinstance(structure, Structure) or not len(structure) or not structure.is_ordered
-                or not np.isfinite(structure.lattice.matrix).all() or not np.isfinite(structure.frac_coords).all()
-                or not np.isfinite(structure.volume) or structure.volume <= 0):
+        if (
+            not isinstance(structure, Structure)
+            or not len(structure)
+            or not structure.is_ordered
+            or not np.isfinite(structure.lattice.matrix).all()
+            or not np.isfinite(structure.frac_coords).all()
+            or not np.isfinite(structure.volume)
+            or structure.volume <= 0
+        ):
             raise ValueError(f"Invalid export structure at candidate {order}")
         formula = normalize_formula(structure.composition.formula)
         names.append(f"{formula}-{timestamp}-{order:0{width}d}-{uuid4().hex[:6]}.cell")
         if save_metadata:
-            sidecars.append(json.dumps({"export_order": order, "cell_file": names[-1],
-                                        "metadata": candidate.get("metadata", {})},
-                                       ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+            sidecars.append(
+                json.dumps(
+                    {"export_order": order, "cell_file": names[-1], "metadata": candidate.get("metadata", {})},
+                    ensure_ascii=False,
+                    indent=2,
+                    allow_nan=False,
+                )
+                + "\n"
+            )
     output_dir.mkdir(parents=True, exist_ok=False)
     created, cells = [], []
     try:
@@ -57,11 +69,15 @@ def export_candidates(candidates: list[dict], output_dir: Path, *, save_metadata
             with path.open("x") as stream:
                 created.append(path)
                 write(stream, atoms, format="castep-cell", positions_frac=True, precision=16)
-            restored = AseAtomsAdaptor.get_structure(read(path, format="castep-cell",
-                                                         calculator_args={"keyword_tolerance": 3}))
-            if (len(restored) != len(structure) or restored.species != structure.species
-                    or restored.composition != structure.composition
-                    or not np.allclose(restored.lattice.matrix, structure.lattice.matrix, rtol=0, atol=1e-8)):
+            restored = AseAtomsAdaptor.get_structure(
+                read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
+            )
+            if (
+                len(restored) != len(structure)
+                or restored.species != structure.species
+                or restored.composition != structure.composition
+                or not np.allclose(restored.lattice.matrix, structure.lattice.matrix, rtol=0, atol=1e-8)
+            ):
                 raise ValueError(f"CELL roundtrip changed lattice or species: {path.name}")
             delta = restored.frac_coords - structure.frac_coords
             if not np.allclose(delta - np.rint(delta), 0, rtol=0, atol=1e-8):

@@ -1,6 +1,4 @@
 import json
-import sys
-from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -10,8 +8,11 @@ from cryoxplorer.tasks import execution_ids, identity_field, load_task_config
 
 
 def write_task(tmp_path, **overrides):
-    data = {"version": 1, "generator": "airss", "tasks": [
-        {"task_id": "task-001", "generation_mode": "formula", "conditions": {"formula": "Si"}}]}
+    data = {
+        "version": 1,
+        "generator": "airss",
+        "tasks": [{"task_id": "task-001", "generation_mode": "formula", "conditions": {"formula": "Si"}}],
+    }
     data.update(overrides)
     path = tmp_path / "tasks.yaml"
     path.write_text(yaml.safe_dump(data))
@@ -38,12 +39,18 @@ def test_airss_modes_are_not_fabricated(mode):
 def test_invalid_tasks_do_not_create_run(tmp_path, change):
     row = {"task_id": "task-a", "generation_mode": "formula", "conditions": {"formula": "Si"}}
     rows = [row]
-    if change == "duplicate": rows.append(dict(row))
-    if change == "reserved": row["task_id"] = "inputs"
-    if change == "unsafe": row["task_id"] = "../outside"
-    if change == "extra": row["ignored"] = True
-    if change == "empty": rows = []
-    if change == "chemical-as-formula": row["conditions"] = {"chemical_system": "Li-O"}
+    if change == "duplicate":
+        rows.append(dict(row))
+    if change == "reserved":
+        row["task_id"] = "inputs"
+    if change == "unsafe":
+        row["task_id"] = "../outside"
+    if change == "extra":
+        row["ignored"] = True
+    if change == "empty":
+        rows = []
+    if change == "chemical-as-formula":
+        row["conditions"] = {"chemical_system": "Li-O"}
     with pytest.raises(ValueError):
         load_task_config(write_task(tmp_path, tasks=rows))
     assert not (tmp_path / "runs").exists()

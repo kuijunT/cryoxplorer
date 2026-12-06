@@ -1,4 +1,5 @@
 """CrystalFlow local assets and exact crystal-cell count constraints."""
+
 from pathlib import Path
 
 import yaml
@@ -8,8 +9,14 @@ from cryoxplorer.generation.pyxtal import _counts
 
 
 def normalize_config(data, path, runtime_options):
-    config = deep_resources.normalize(data, path, runtime_options, project="crystalflow",
-        commit="9c25ff0245d787efd87c9d1d797a8968443608cc", defaults={"ode_steps": 100})
+    config = deep_resources.normalize(
+        data,
+        path,
+        runtime_options,
+        project="crystalflow",
+        commit="9c25ff0245d787efd87c9d1d797a8968443608cc",
+        defaults={"ode_steps": 100},
+    )
     hp = yaml.safe_load((Path(config["model_dir"]) / "hparams.yaml").read_text())
     model = hp.get("model") if isinstance(hp, dict) else None
     decoder = model.get("decoder") if isinstance(model, dict) else None

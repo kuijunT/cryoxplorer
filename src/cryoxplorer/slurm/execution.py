@@ -9,11 +9,11 @@ from pathlib import Path
 from uuid import uuid4
 
 from cryoxplorer.locking import file_lock
-from cryoxplorer.tasks import identity_field
-from cryoxplorer.records import progress, read_run, write_json, structure_limit
+from cryoxplorer.records import progress, read_run, structure_limit, write_json
 from cryoxplorer.relaxation.config import RelaxationConfig
 from cryoxplorer.slurm.scheduler import _format_array_indices, submit_job
 from cryoxplorer.slurm.status import status
+from cryoxplorer.tasks import identity_field
 
 
 @dataclass(frozen=True)
@@ -46,7 +46,7 @@ def submit(root: Path, workers: int = 1, options: SlurmOptions = SlurmOptions(),
         raise ValueError("Invalid concurrency, array size or retry limit")
     record = read_run(root)
     label = identity_field(record["spec"])
-    config = RelaxationConfig(**record["spec"]["relaxation"])
+    RelaxationConfig(**record["spec"]["relaxation"])  # Validate the frozen relaxation settings.
     from cryoxplorer.generation.runtime import resource_requirements
 
     resources = resource_requirements(record["spec"])
@@ -62,13 +62,14 @@ def submit(root: Path, workers: int = 1, options: SlurmOptions = SlurmOptions(),
     root = root.resolve()
     with file_lock(root / ".locks/submission.lock", blocking=False):
         observed = status(root, squeue=options.squeue, sacct=options.sacct)
-        if any(row["status"] in {"PENDING", "RUNNING", "UNKNOWN"} and row.get("job_id")
-               for row in observed["tasks"]):
+        if any(row["status"] in {"PENDING", "RUNNING", "UNKNOWN"} and row.get("job_id") for row in observed["tasks"]):
             raise RuntimeError("Run has active or unknown scheduler jobs; refusing duplicate submission")
         if any(row["status"] == "RUNNING" for row in observed["tasks"]):
             raise RuntimeError("A local worker is already running")
-        prior = sorted((json.loads(p.read_text()) for p in (root / "submissions").glob("*.json")),
-                       key=lambda item: item["sequence"])
+        prior = sorted(
+            (json.loads(p.read_text()) for p in (root / "submissions").glob("*.json")),
+            key=lambda item: item["sequence"],
+        )
         eligible = []
         for row in observed["tasks"]:
             if row["status"] == "DONE":
@@ -101,19 +102,30 @@ def submit(root: Path, workers: int = 1, options: SlurmOptions = SlurmOptions(),
         script = root / "worker.sbatch"
         source = f"source {shlex.quote(str(activation))}\n" if activation is not None else ""
         text = (
-            "#!/usr/bin/env bash\n#SBATCH --signal=B:TERM@60\nset -euo pipefail\n" + source
-            + f"exec {shlex.quote(sys.executable)} -m cryoxplorer.worker \"$1\" "
-              '--index "$((SLURM_ARRAY_TASK_ID + $2))"\n'
+            "#!/usr/bin/env bash\n#SBATCH --signal=B:TERM@60\nset -euo pipefail\n"
+            + source
+            + f'exec {shlex.quote(sys.executable)} -m cryoxplorer.worker "$1" '
+            '--index "$((SLURM_ARRAY_TASK_ID + $2))"\n'
         )
         commands, dependency = [], None
         for offset in sorted({index // options.array_batch_size * options.array_batch_size for index in eligible}):
             indices = [index for index in eligible if offset <= index < offset + options.array_batch_size]
-            command = [options.sbatch, "--parsable",
-                       f"--array={_format_array_indices(i - offset for i in indices)}%{workers}",
-                       f"--job-name=cryox-{record['run_id'][:8]}", f"--output={root / 'slurm-%A_%a.log'}",
-                       f"--cpus-per-task={cpus}"]
-            for key, value in {"partition": options.partition, "account": options.account, "time": options.time_limit,
-                               "mem": options.memory, "gres": options.gres, "exclude": options.exclude}.items():
+            command = [
+                options.sbatch,
+                "--parsable",
+                f"--array={_format_array_indices(i - offset for i in indices)}%{workers}",
+                f"--job-name=cryox-{record['run_id'][:8]}",
+                f"--output={root / 'slurm-%A_%a.log'}",
+                f"--cpus-per-task={cpus}",
+            ]
+            for key, value in {
+                "partition": options.partition,
+                "account": options.account,
+                "time": options.time_limit,
+                "mem": options.memory,
+                "gres": options.gres,
+                "exclude": options.exclude,
+            }.items():
                 if value is not None:
                     command.append(f"--{key}={value}")
             if dependency is not None:
@@ -127,10 +139,16 @@ def submit(root: Path, workers: int = 1, options: SlurmOptions = SlurmOptions(),
                 script.write_text(text)
                 script.chmod(0o755)
                 job_id = submit_job(command)
-                write_json(root / "submissions" / f"{uuid4().hex}.json", {
-                    "job_id": job_id, "indices": indices, "offset": offset,
-                    "sequence": len(prior), "command": command,
-                })
+                write_json(
+                    root / "submissions" / f"{uuid4().hex}.json",
+                    {
+                        "job_id": job_id,
+                        "indices": indices,
+                        "offset": offset,
+                        "sequence": len(prior),
+                        "command": command,
+                    },
+                )
                 prior.append({"indices": indices})
                 dependency = job_id
         return commands

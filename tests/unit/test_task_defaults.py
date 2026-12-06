@@ -25,15 +25,27 @@ def test_formula_defaults_and_explicit_paths(tmp_path, monkeypatch, fake_ap, ext
     assert record["spec"]["mode"] == "generate"
     assert root == (tmp_path / "explicit-run" if control else tmp_path / "runs" / record["run_id"])
     assert Path(record["spec"]["output_dir"]) == (
-        tmp_path / "explicit-output" if output else tmp_path / "outputs" / record["run_id"])
+        tmp_path / "explicit-output" if output else tmp_path / "outputs" / record["run_id"]
+    )
     assert len(record["spec"]["formulas"]) == (2 if extra else 1)
 
 
-@pytest.mark.parametrize("extra", [["--model", "missing"], ["--fmax", "0.1"], ["--device", "cpu"],
-                                  ["--optimizer", "FIRE"], ["--max-iterations", "200"],
-                                  ["--pressure", "0.001"], ["--batch-size", "1"], ["--keep-trajectories"],
-                                  ["--calculator", "ase:fake"], ["--input-candidates", "library"],
-                                  ["--generate-only", "--backend", "ase"]])
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ["--model", "missing"],
+        ["--fmax", "0.1"],
+        ["--device", "cpu"],
+        ["--optimizer", "FIRE"],
+        ["--max-iterations", "200"],
+        ["--pressure", "0.001"],
+        ["--batch-size", "1"],
+        ["--keep-trajectories"],
+        ["--calculator", "ase:fake"],
+        ["--input-candidates", "library"],
+        ["--generate-only", "--backend", "ase"],
+    ],
+)
 def test_mode_conflicts_leave_no_run(tmp_path, monkeypatch, fake_ap, extra):
     monkeypatch.chdir(tmp_path)
     assert cli.main([*arguments(fake_ap), "--formula", "Si", *extra]) == 1
@@ -63,7 +75,8 @@ def test_csv_independent_runs(tmp_path, monkeypatch, fake_ap, containers):
         assert record["spec"]["formulas"] == ["Si"]
         assert root.name == record["run_id"]
         assert Path(record["spec"]["output_dir"]) == (
-            (tmp_path / "out" if containers else csv.parent / "outputs") / record["run_id"])
+            (tmp_path / "out" if containers else csv.parent / "outputs") / record["run_id"]
+        )
     assert len(set(ids)) == 2
 
 
@@ -119,12 +132,13 @@ def test_csv_local_execution_order(tmp_path, monkeypatch, fake_ap):
     for csv in csvs:
         csv.write_text("formula\nSi\n")
     seen = []
+
     def execute(root, workers, **kwargs):
         seen.append(read_run(root)["spec"]["sources"][0]["path"])
         return len(seen) != 1
+
     monkeypatch.setattr(execution, "execute_local", execute)
-    assert cli.main(["run", "--csv", str(csvs[0]), "--csv", str(csvs[1]),
-                     "--ap-executable", str(fake_ap[0])]) == 1
+    assert cli.main(["run", "--csv", str(csvs[0]), "--csv", str(csvs[1]), "--ap-executable", str(fake_ap[0])]) == 1
     assert seen == list(map(str, csvs))
 
 
@@ -133,13 +147,20 @@ def test_slurm_submits_each_csv_independently(tmp_path, monkeypatch, fake_ap, ca
 
     monkeypatch.chdir(tmp_path)
     seen = []
-    monkeypatch.setattr(execution, "submit", lambda root, workers, options, **kwargs:
-                        seen.append((read_run(root), workers, kwargs["dry_run"])))
+    monkeypatch.setattr(
+        execution,
+        "submit",
+        lambda root, workers, options, **kwargs: seen.append((read_run(root), workers, kwargs["dry_run"])),
+    )
     csvs = [tmp_path / name for name in ("one.csv", "two.csv")]
     for csv in csvs:
         csv.write_text("formula\nSi\n")
-    assert cli.main([*arguments(fake_ap), "--csv", str(csvs[0]), "--csv", str(csvs[1]),
-                     "--executor", "slurm", "--workers", "3"]) == 0
+    assert (
+        cli.main(
+            [*arguments(fake_ap), "--csv", str(csvs[0]), "--csv", str(csvs[1]), "--executor", "slurm", "--workers", "3"]
+        )
+        == 0
+    )
     assert len(seen) == 2 and all(workers == 3 and dry for _, workers, dry in seen)
     assert [record["spec"]["sources"][0]["path"] for record, _, _ in seen] == list(map(str, csvs))
     assert "total concurrency may add up" in capsys.readouterr().out
@@ -163,8 +184,7 @@ def test_single_csv_real_parent_and_explicit_paths(tmp_path, monkeypatch, fake_a
     root = tmp_path / "run" if control else next((data / "runs").iterdir())
     record = read_run(root)
     assert root == (tmp_path / "run" if control else data / "runs" / record["run_id"])
-    assert Path(record["spec"]["output_dir"]) == (
-        tmp_path / "out" if output else data / "outputs" / record["run_id"])
+    assert Path(record["spec"]["output_dir"]) == (tmp_path / "out" if output else data / "outputs" / record["run_id"])
 
 
 def test_yaml_only_seed_does_not_anchor(tmp_path, monkeypatch, fake_ap):

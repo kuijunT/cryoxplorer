@@ -5,16 +5,25 @@ from ase import Atoms
 from cryoxplorer.candidates import candidate_info, inspect_input
 
 
-@pytest.mark.parametrize("kind", ["empty", "nan_positions", "inf_lattice", "singular", "nonperiodic", "unknown_element"])
+@pytest.mark.parametrize(
+    "kind", ["empty", "nan_positions", "inf_lattice", "singular", "nonperiodic", "unknown_element"]
+)
 def test_invalid_periodic_structure_is_rejected(tmp_path, monkeypatch, kind):
     from ase import io
+
     atoms = Atoms("LiO", positions=[[0, 0, 0], [1, 1, 1]], cell=[4, 4, 4], pbc=True)
-    if kind == "empty": atoms = Atoms(cell=[4, 4, 4], pbc=True)
-    if kind == "nan_positions": atoms.positions[0, 0] = np.nan
-    if kind == "inf_lattice": atoms.cell[0, 0] = np.inf
-    if kind == "singular": atoms.cell[1] = atoms.cell[0]
-    if kind == "nonperiodic": atoms.pbc = [True, True, False]
-    if kind == "unknown_element": atoms.numbers[0] = 0
+    if kind == "empty":
+        atoms = Atoms(cell=[4, 4, 4], pbc=True)
+    if kind == "nan_positions":
+        atoms.positions[0, 0] = np.nan
+    if kind == "inf_lattice":
+        atoms.cell[0, 0] = np.inf
+    if kind == "singular":
+        atoms.cell[1] = atoms.cell[0]
+    if kind == "nonperiodic":
+        atoms.pbc = [True, True, False]
+    if kind == "unknown_element":
+        atoms.numbers[0] = 0
     path = tmp_path / "candidate.cell"
     path.write_text("fake parser input")
     monkeypatch.setattr(io, "read", lambda *args, **kwargs: atoms)

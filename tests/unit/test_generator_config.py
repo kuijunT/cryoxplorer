@@ -35,8 +35,19 @@ def test_automatic_and_custom_configuration(tmp_path, resource_root, monkeypatch
         generators.load_generator_config("airss", tmp_path / "missing.yaml")
 
 
-@pytest.mark.parametrize("data", [[], {"formula": "Si"}, {"backend": "ase"}, {"model": "x"},
-                                  {"topn": 1}, {"save_metadata": 1}, {"resource_root": 3}, {"database": 2}])
+@pytest.mark.parametrize(
+    "data",
+    [
+        [],
+        {"formula": "Si"},
+        {"backend": "ase"},
+        {"model": "x"},
+        {"topn": 1},
+        {"save_metadata": 1},
+        {"resource_root": 3},
+        {"database": 2},
+    ],
+)
 def test_invalid_configuration(tmp_path, resource_root, data):
     path = tmp_path / "config.yaml"
     path.write_text(yaml.safe_dump({"resource_root": str(resource_root), **data} if isinstance(data, dict) else data))
@@ -86,11 +97,14 @@ def test_resource_overrides_all_use_resource_root(tmp_path, resource_root):
     config = generators.load_generator_config("tcsp", path)
     assert config["database"] == str(database) and config["model_dir"] == str(model)
     assert generators.tcsp_resource_paths(config, validate=True)["tokenizer_dir"] == (
-        resource_root / "BERTOS/tokenizer")
+        resource_root / "BERTOS/tokenizer"
+    )
 
 
-@pytest.mark.parametrize("content", ["1: value\nother: value\n", "!!python/object/apply:os.system ['false']",
-                                     "database: [\n", "---\n{}\n---\n{}\n"])
+@pytest.mark.parametrize(
+    "content",
+    ["1: value\nother: value\n", "!!python/object/apply:os.system ['false']", "database: [\n", "---\n{}\n---\n{}\n"],
+)
 def test_unsafe_or_invalid_yaml_is_rejected(tmp_path, content):
     path = tmp_path / "invalid.yaml"
     path.write_text(content)

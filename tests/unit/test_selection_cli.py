@@ -8,8 +8,7 @@ from cryoxplorer.evaluation.selection import RankedStructure
 
 def ranked(candidate_id: str, enthalpy: float, atom_count: int, root: Path) -> RankedStructure:
     return RankedStructure(
-        candidate_id=candidate_id, result_path=root / f"{candidate_id}.res", enthalpy_ev=enthalpy,
-        atom_count=atom_count
+        candidate_id=candidate_id, result_path=root / f"{candidate_id}.res", enthalpy_ev=enthalpy, atom_count=atom_count
     )
 
 
@@ -17,21 +16,34 @@ def test_cli_writes_ranked_csv_to_stdout(monkeypatch, tmp_path: Path, capsys) ->
     captured = {}
 
     def fake_select(formula, n, run):
-        captured.update({
-            "formula": formula, "n": n, "run": run,
-        })
+        captured.update(
+            {
+                "formula": formula,
+                "n": n,
+                "run": run,
+            }
+        )
         return [ranked("DyCu-002", -10.0, 2, tmp_path), ranked("DyCu-001", -9.0, 2, tmp_path)]
 
     monkeypatch.setattr(cli_module, "select_lowest_energy_structures", fake_select)
 
-    returncode = cli_module.main([
-        "--formula", "DyCu", "--top-n", "2", "--run", str(tmp_path),
-    ])
+    returncode = cli_module.main(
+        [
+            "--formula",
+            "DyCu",
+            "--top-n",
+            "2",
+            "--run",
+            str(tmp_path),
+        ]
+    )
 
     output = capsys.readouterr().out
     assert returncode == 0
     assert captured == {
-        "formula": "DyCu", "n": 2, "run": tmp_path,
+        "formula": "DyCu",
+        "n": 2,
+        "run": tmp_path,
     }
     assert output.splitlines()[0] == ",".join(cli_module.FIELDS)
     assert output.splitlines()[1].startswith("1,DyCu-002,")
@@ -40,7 +52,8 @@ def test_cli_writes_ranked_csv_to_stdout(monkeypatch, tmp_path: Path, capsys) ->
 
 def test_cli_writes_csv_file_and_summary(monkeypatch, tmp_path: Path, capsys) -> None:
     monkeypatch.setattr(
-        cli_module, "select_lowest_energy_structures",
+        cli_module,
+        "select_lowest_energy_structures",
         lambda *args, **kwargs: [ranked("Si-001", -5.0, 1, tmp_path)],
     )
     output_path = tmp_path / "reports" / "selected.csv"

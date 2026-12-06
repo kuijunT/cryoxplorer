@@ -1,7 +1,8 @@
 """Offline CELL handoff and deployment checks; no Workflow or process management."""
+
 import hashlib
-from importlib.metadata import version
 import json
+from importlib.metadata import version
 from pathlib import Path
 from time import strftime
 from uuid import uuid4
@@ -9,6 +10,7 @@ from uuid import uuid4
 
 def verify(config, module_file, project):
     import torch
+
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA generation requested but CUDA is unavailable")
     for name, expected in json.loads(Path(config["environment_file"]).read_text())["versions"].items():
@@ -28,14 +30,21 @@ def export(structures, workdir, generated, errors):
     from ase.calculators.castep import Castep
     from ase.io import read, write
     from pymatgen.io.ase import AseAtomsAdaptor
+
     directory = workdir / "candidates"
     directory.mkdir(exist_ok=False)
     cells = []
     for index, structure in enumerate(structures, 1):
         path = None
         try:
-            if (not len(structure) or not structure.is_ordered or not np.isfinite(structure.volume) or structure.volume <= 0
-                    or not np.isfinite(structure.lattice.matrix).all() or not np.isfinite(structure.frac_coords).all()):
+            if (
+                not len(structure)
+                or not structure.is_ordered
+                or not np.isfinite(structure.volume)
+                or structure.volume <= 0
+                or not np.isfinite(structure.lattice.matrix).all()
+                or not np.isfinite(structure.frac_coords).all()
+            ):
                 raise ValueError("Invalid periodic endpoint")
             formula = structure.composition.reduced_formula
             if any(x not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789()." for x in formula):
@@ -47,9 +56,11 @@ def export(structures, workdir, generated, errors):
                 write(stream, atoms, format="castep-cell", positions_frac=True, precision=16)
             restored = read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
             delta = restored.get_scaled_positions(wrap=False) - structure.frac_coords
-            if (list(restored.get_chemical_symbols()) != [str(x) for x in structure.species]
-                    or not np.allclose(restored.cell.array, structure.lattice.matrix, rtol=0, atol=1e-8)
-                    or not np.allclose(delta - np.round(delta), 0, rtol=0, atol=1e-8)):
+            if (
+                list(restored.get_chemical_symbols()) != [str(x) for x in structure.species]
+                or not np.allclose(restored.cell.array, structure.lattice.matrix, rtol=0, atol=1e-8)
+                or not np.allclose(delta - np.round(delta), 0, rtol=0, atol=1e-8)
+            ):
                 raise ValueError("CELL roundtrip changed structure")
             cells.append(path)
         except (ValueError, TypeError, AttributeError) as error:

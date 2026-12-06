@@ -3,7 +3,6 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from pymatgen.core import Lattice, Structure
-
 from scripts.download_mp_references import download_mp_references
 
 
@@ -18,10 +17,7 @@ class FakeSummary:
             requested = set(kwargs["material_ids"])
             return [document for document in self.documents if str(document.material_id) in requested]
         requested = set(kwargs["formula"])
-        return [
-            document for document in self.documents
-            if document.structure.composition.reduced_formula in requested
-        ]
+        return [document for document in self.documents if document.structure.composition.reduced_formula in requested]
 
 
 class FakeMPRester:
@@ -39,9 +35,7 @@ class FakeMPRester:
 
 def document(material_id: str, formula: str, energy_above_hull: float, lattice: float = 4.0):
     structure = Structure(Lattice.cubic(lattice), [formula], [[0, 0, 0]])
-    return SimpleNamespace(
-        material_id=material_id, structure=structure, energy_above_hull=energy_above_hull
-    )
+    return SimpleNamespace(material_id=material_id, structure=structure, energy_above_hull=energy_above_hull)
 
 
 def install_fake_mp(monkeypatch, documents):
@@ -64,9 +58,7 @@ def test_downloads_exact_material_id_and_is_idempotent(monkeypatch, tmp_path) ->
     assert outputs["Si"].name == "Si__mp-1.cif"
     assert outputs["Si"].is_file()
     assert summary.calls[0]["material_ids"] == ["mp-1"]
-    assert missing_csv.read_text(encoding="utf-8").splitlines() == [
-        "formula,material_id,reason"
-    ]
+    assert missing_csv.read_text(encoding="utf-8").splitlines() == ["formula,material_id,reason"]
     assert "reference_cif" in csv_path.read_text(encoding="utf-8")
 
 

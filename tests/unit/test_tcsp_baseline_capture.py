@@ -1,12 +1,11 @@
 """Offline harness checks; no TCSP tree, model, database or production results are accessed."""
 
 import importlib.util
-from pathlib import Path
 import runpy
 import sys
+from pathlib import Path
 
 import pytest
-
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/analysis/tcsp_unrelaxed_baseline.py"
 spec = importlib.util.spec_from_file_location("tcsp_baseline_capture", SCRIPT)
@@ -14,7 +13,7 @@ baseline = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(baseline)
 
 
-FAKE_MAIN = '''import os
+FAKE_MAIN = """import os
 from chgnet.model import StructOptimizer
 
 def get_relaxed_structure_and_energy(structure):
@@ -34,7 +33,7 @@ for formulaT in ["template"]:
             best_template_results[formulaT] = output_filepath
             os.remove(temp_replaced_file)
 completed = True
-'''
+"""
 
 
 def test_line_capture_skips_all_relaxation_and_preserves_every_candidate(tmp_path, monkeypatch):
@@ -73,13 +72,16 @@ def test_changed_relaxation_tail_fails_closed():
 
 def test_reference_comparison_counts_multiplicity_and_does_not_invent_order(tmp_path):
     (tmp_path / "0.477_-8.42_sg99_Ba1Ti1O3_mp-5986.cif").write_text("relaxed reference")
-    candidate = {"template_id": "mp-5986", "template_formula": "Ba1Ti1O3",
-                 "replacement_score": 0.47696110502104794, "spacegroup_before_relaxation": 99}
+    candidate = {
+        "template_id": "mp-5986",
+        "template_formula": "Ba1Ti1O3",
+        "replacement_score": 0.47696110502104794,
+        "spacegroup_before_relaxation": 99,
+    }
     assert baseline.compare_reference([candidate], tmp_path)["all_passed"]
     assert not baseline.compare_reference([candidate, candidate], tmp_path)["all_passed"]
     (tmp_path / "unknown.cif").write_text("unknown")
     assert not baseline.compare_reference([candidate], tmp_path)["all_passed"]
-
 
 
 def test_structure_validation_detects_geometry_and_species_changes():

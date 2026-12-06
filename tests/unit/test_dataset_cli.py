@@ -12,9 +12,18 @@ def test_dataset_cli_build_dispatches_to_builder(monkeypatch, tmp_path: Path, ca
 
     monkeypatch.setattr(dataset_cli, "build_dataset", fake_build)
 
-    assert dataset_cli.main([
-        "build", str(tmp_path / "input.csv"), "--output-dir", str(tmp_path / "dataset"), "--from-mp",
-    ]) == 0
+    assert (
+        dataset_cli.main(
+            [
+                "build",
+                str(tmp_path / "input.csv"),
+                "--output-dir",
+                str(tmp_path / "dataset"),
+                "--from-mp",
+            ]
+        )
+        == 0
+    )
     assert captured["input_csv"] == tmp_path / "input.csv"
     assert captured["output_dir"] == tmp_path / "dataset"
     assert captured["from_mp"] is True

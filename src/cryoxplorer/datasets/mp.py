@@ -20,7 +20,10 @@ def normalize_material_id(value: Any) -> str:
 
 
 def query_mp_documents(
-    api_key: str, *, material_ids: Sequence[str] = (), formulas: Sequence[str] = (),
+    api_key: str,
+    *,
+    material_ids: Sequence[str] = (),
+    formulas: Sequence[str] = (),
     timeout: int = DEFAULT_MP_TIMEOUT,
 ) -> list[Any]:
     """Fetch MP summary documents for exact IDs and formulas using one client session."""
@@ -30,14 +33,23 @@ def query_mp_documents(
 
         with MPRester(api_key, timeout=timeout) as mpr:
             if material_ids:
-                documents.extend(mpr.materials.summary.search(
-                    material_ids=list(material_ids), deprecated=False, all_fields=False,
-                    fields=list(MP_STRUCTURE_FIELDS),
-                ))
+                documents.extend(
+                    mpr.materials.summary.search(
+                        material_ids=list(material_ids),
+                        deprecated=False,
+                        all_fields=False,
+                        fields=list(MP_STRUCTURE_FIELDS),
+                    )
+                )
             if formulas:
-                documents.extend(mpr.materials.summary.search(
-                    formula=list(formulas), deprecated=False, all_fields=False, fields=list(MP_STRUCTURE_FIELDS),
-                ))
+                documents.extend(
+                    mpr.materials.summary.search(
+                        formula=list(formulas),
+                        deprecated=False,
+                        all_fields=False,
+                        fields=list(MP_STRUCTURE_FIELDS),
+                    )
+                )
     except Exception as error:
         raise RuntimeError(f"Materials Project 查询失败：{error}") from error
     return documents

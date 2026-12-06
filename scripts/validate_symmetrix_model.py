@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 
 import numpy as np
+import symmetrix.extract_mace_data as symmetrix_extract
 from ase.io import read
 from mace.calculators import MACECalculator
 from symmetrix import Symmetrix
-import symmetrix.extract_mace_data as symmetrix_extract
 
 
 def parse_args() -> argparse.Namespace:
@@ -42,7 +42,9 @@ def main() -> None:
     symmetrix_forces = atoms.get_forces().copy()
     symmetrix_stress = atoms.get_stress().copy()
     result = {
-        "model": str(model_path), "cell": str(cell_path), "symmetrix_json": str(json_path),
+        "model": str(model_path),
+        "cell": str(cell_path),
+        "symmetrix_json": str(json_path),
         "energy_difference_ev": abs(mace_energy - symmetrix_energy),
         "energy_difference_ev_per_atom": abs(mace_energy - symmetrix_energy) / len(atoms),
         "max_force_difference_ev_per_angstrom": float(np.max(np.abs(mace_forces - symmetrix_forces))),

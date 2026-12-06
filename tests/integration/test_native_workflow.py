@@ -1,7 +1,7 @@
 """Explicit opt-in AP/buildcell/Symmetrix check; never uses a production candidate library."""
 
-import os
 import json
+import os
 import shutil
 import stat
 from pathlib import Path
@@ -23,9 +23,15 @@ def test_native_search_preserves_initial_candidate_and_convergence_metadata(tmp_
         pytest.skip("Requires AP")
     seed = tmp_path / "seed.cell"
     seed.write_text("#VARVOL=20\n#MINSEP=1.5\n#NFORM=1\n#SYMMOPS=1\n")
-    root = prepare_run(tmp_path / "run", get_relaxation_config(max_iterations=2, keep=True),
-                       RunOptions(num_structures=2, candidate_timeout=90),
-                       formulas=["Si"], seed_cell=seed, ap_executable=executable, output_dir=tmp_path / "structures")
+    root = prepare_run(
+        tmp_path / "run",
+        get_relaxation_config(max_iterations=2, keep=True),
+        RunOptions(num_structures=2, candidate_timeout=90),
+        formulas=["Si"],
+        seed_cell=seed,
+        ap_executable=executable,
+        output_dir=tmp_path / "structures",
+    )
     execute_local(root)
     records = candidate_records(root / "Si")
     log = (formula_paths(root / "Si")[1] / "ap.log").read_text()
@@ -33,6 +39,6 @@ def test_native_search_preserves_initial_candidate_and_convergence_metadata(tmp_
     assert all(row["status"] in {"CONVERGED", "NONCONVERGED"} for row in records), log[-8000:]
     assert log.count('"event": "ap_end"') == 2
     start = next(json.loads(line) for line in log.splitlines() if line.startswith('{"event": "ap_start"'))
-    assert stat.S_IMODE(Path(start['environment']['SYMMETRIX_JIT_CACHE']).stat().st_mode) == 0o700
+    assert stat.S_IMODE(Path(start["environment"]["SYMMETRIX_JIT_CACHE"]).stat().st_mode) == 0o700
     assert artifact_path(root / "Si", records[0]["input_path"]).stat().st_size > 0
     assert artifact_path(root / "Si", records[0]["extxyz_path"]).is_file()

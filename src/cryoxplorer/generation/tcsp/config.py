@@ -3,8 +3,10 @@
 from pathlib import Path
 
 TCSP_PATHS = {
-    "database": "data/data.csv", "template_dir": "data/mixed_data4",
-    "embeddings": "data/matscholar-embedding.json", "model_dir": "BERTOS/trained_models/ICSD_CN",
+    "database": "data/data.csv",
+    "template_dir": "data/mixed_data4",
+    "embeddings": "data/matscholar-embedding.json",
+    "model_dir": "BERTOS/trained_models/ICSD_CN",
     "tokenizer_dir": "BERTOS/tokenizer",
 }
 
@@ -45,5 +47,9 @@ def normalize_config(data, path, runtime_options):
         if key in data and (not isinstance(data[key], str) or not data[key].strip()):
             raise ValueError(f"TCSP {key} must be a nonempty path")
     settings = {**data, "resource_root": str(root), "save_metadata": metadata}
-    return {"resource_root": str(root), "save_metadata": metadata, "topn": topn,
-            **{key: str(value) for key, value in tcsp_resource_paths(settings, validate=True).items()}}
+    return {
+        "resource_root": str(root),
+        "save_metadata": metadata,
+        "topn": topn,
+        **{key: str(value) for key, value in tcsp_resource_paths(settings, validate=True).items()},
+    }

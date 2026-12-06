@@ -1,13 +1,9 @@
 import json
-import os
 from pathlib import Path
 
 import pytest
-import yaml
 
 from cryoxplorer import records, workflow
-from cryoxplorer.generation import registry
-from cryoxplorer.relaxation.config import RelaxationConfig
 
 
 @pytest.mark.parametrize("generate_only", [True, False])
@@ -25,8 +21,12 @@ def test_mixed_compositions_share_existing_loop(task_setup, fake_ap, generate_on
     assert all(row["task_id"] == "sample-001" and row["generator"] == "p2-fake" for row in rows)
     assert all("Fake" not in row.get("composition", {}) for row in rows)
     assert all(row["schema_version"] == 4 for row in rows)
-    assert all(records.artifact_path(root / "sample-001", row["input_path"]).is_relative_to(
-        Path(manifest["spec"]["output_dir"]) / "tasks/sample-001") for row in rows)
+    assert all(
+        records.artifact_path(root / "sample-001", row["input_path"]).is_relative_to(
+            Path(manifest["spec"]["output_dir"]) / "tasks/sample-001"
+        )
+        for row in rows
+    )
     before = {p: p.read_bytes() for p in (root / "sample-001/records").glob("a*.json")}
     task_file.unlink()
     assert workflow.run_task(root, "sample-001")["status"] == "DONE"
@@ -38,8 +38,9 @@ def test_mixed_compositions_share_existing_loop(task_setup, fake_ap, generate_on
         assert [n for line in fake_ap[1].read_text().splitlines() for n in json.loads(line)["attempts"]] == [1, 2, 3]
 
 
-@pytest.mark.parametrize("mode,conditions", [("unconditional", {}), ("property", {"max_atoms": 3}),
-                                              ("formula", {"formula": "Li2O"})])
+@pytest.mark.parametrize(
+    "mode,conditions", [("unconditional", {}), ("property", {"max_atoms": 3}), ("formula", {"formula": "Li2O"})]
+)
 def test_supported_modes(task_setup, mode, conditions):
     create, calls, _, _ = task_setup
     root = create(mode=mode, conditions=conditions)

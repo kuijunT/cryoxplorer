@@ -27,6 +27,23 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests/unit", "tests/integration"]
 
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+src = ["src"]
+extend-exclude = ["external/generators/build"]
+
+[tool.ruff.lint]
+# Phase 0 baseline: correctness, unused code, import order and pyupgrade only.
+# Broader families (B, SIM, TRY, PL) are tracked for a later phase.
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["E701"]
+
+[tool.ruff.format]
+quote-style = "double"
+
 [tool.setuptools.package-data]
 "cryoxplorer.config" = ["*.yaml", "*.cell"]
 "cryoxplorer.generation.tcsp" = ["LICENSE-TCSP.txt"]

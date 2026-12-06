@@ -2,21 +2,24 @@
 
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
+import pytest
 from pymatgen.core import Composition, Lattice, Structure
 from pymatgen.io.cif import CifWriter
-import pytest
 
 from cryoxplorer.generation.tcsp import TCSPGenerator, TCSPResources
 from cryoxplorer.generation.tcsp.core import (
-    element_replace, formula_euclidean_distance, generate_full_anonymized_formula,
-    pair_euclidean_distance, replacement_pairs, validate_candidate,
+    element_replace,
+    formula_euclidean_distance,
+    generate_full_anonymized_formula,
+    pair_euclidean_distance,
+    replacement_pairs,
+    validate_candidate,
 )
-
 
 COORDINATES = [[0, 0, 0], [0.5, 0.5, 0.5], [0.5, 0, 0], [0, 0.5, 0], [0, 0, 0.5]]
 
@@ -26,8 +29,10 @@ def resources(tmp_path):
     for name in ("templates", "model", "tokenizer"):
         (tmp_path / name).mkdir()
     database = tmp_path / "data.csv"
-    database.write_text("material_id,full_formula,source_database\nself,Sr1Ti1O3,test\n"
-                        "b2,Ba1Ti1O3,test\nc1,Ca1Ti1O3,test\nb1,Ba1Ti1O3,test\n")
+    database.write_text(
+        "material_id,full_formula,source_database\nself,Sr1Ti1O3,test\n"
+        "b2,Ba1Ti1O3,test\nc1,Ca1Ti1O3,test\nb1,Ba1Ti1O3,test\n"
+    )
     embeddings = tmp_path / "embeddings.json"
     embeddings.write_text(json.dumps({"Sr": [0], "Ba": [1], "Ca": [1], "Ti": [0], "O": [0]}))
     for name, element in (("b2", "Ba"), ("b1", "Ba"), ("c1", "Ca")):
@@ -39,12 +44,11 @@ def resources(tmp_path):
 def predictor(formula):
     from pymatgen.core import Composition
 
-    return {symbol: {"Sr": 2, "Ba": 2, "Ca": 2, "Ti": 4, "O": -2}[symbol]
-            for symbol in Composition(formula).as_dict()}
+    return {symbol: {"Sr": 2, "Ba": 2, "Ca": 2, "Ti": 4, "O": -2}[symbol] for symbol in Composition(formula).as_dict()}
 
 
 def test_full_order_scores_predictions_and_read_only_generation(resources, monkeypatch, tmp_path):
-    before = {p: p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()}
+    before = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "leave-me")
     cwd = Path.cwd()
     result = TCSPGenerator(resources, predictor=predictor).generate("SrTiO3", topn=2)
@@ -62,7 +66,7 @@ def test_full_order_scores_predictions_and_read_only_generation(resources, monke
         assert meta["replacement_pairs_as_returned"] in ([["Sr", "Ba"]], [["Sr", "Ca"]])
         assert structure.composition.formula == "Sr1 Ti1 O3"
         np.testing.assert_allclose(structure.lattice.matrix, np.eye(3) * 4, rtol=0, atol=1e-8)
-    assert before == {p: p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()}
+    assert before == {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
     assert Path.cwd() == cwd and os.environ["CUDA_VISIBLE_DEVICES"] == "leave-me"
 
 
@@ -137,24 +141,31 @@ def test_candidate_rejects_incorrect_composition_in_generation(resources, caplog
     path.write_text(path.read_text().replace("Ba", "Ca"))
     result = TCSPGenerator(resources, predictor=predictor).generate("SrTiO3", topn=1)
     assert [c["metadata"]["template_id"] for c in result["candidates"]] == ["b1"]
-    error, = result["candidate_errors"]
+    (error,) = result["candidate_errors"]
     assert error["formula"] == "SrTiO3" and error["template_id"] == "b2"
     assert "expected SrTiO3" in error["error"] and "b2" in caplog.text
 
 
-@pytest.mark.parametrize("species,mapping,expected", [
-    (["Ba", "Ca"], [("Ba", "Ca"), ("Ca", "Sr")], ["Ca", "Sr"]),
-    (["S", "Sc", "C", "Co", "P", "Pa", "O"], [("S", "Se"), ("C", "N"), ("P", "As")],
-     ["Se", "Sc", "N", "Co", "As", "Pa", "O"]),
-    (["Na", "Li", "Na"], [("Na", "Li"), ("Li", "Na")], ["Li", "Na", "Li"]),
-    (["Ba", "Ti", "O", "O", "O"], [("Ba", "Sr"), ("Ti", "Zr")], ["Sr", "Zr", "O", "O", "O"]),
-    (["Na", "Cl"], [], ["Na", "Cl"]),
-])
+@pytest.mark.parametrize(
+    "species,mapping,expected",
+    [
+        (["Ba", "Ca"], [("Ba", "Ca"), ("Ca", "Sr")], ["Ca", "Sr"]),
+        (
+            ["S", "Sc", "C", "Co", "P", "Pa", "O"],
+            [("S", "Se"), ("C", "N"), ("P", "As")],
+            ["Se", "Sc", "N", "Co", "As", "Pa", "O"],
+        ),
+        (["Na", "Li", "Na"], [("Na", "Li"), ("Li", "Na")], ["Li", "Na", "Li"]),
+        (["Ba", "Ti", "O", "O", "O"], [("Ba", "Sr"), ("Ti", "Zr")], ["Sr", "Zr", "O", "O", "O"]),
+        (["Na", "Cl"], [], ["Na", "Cl"]),
+    ],
+)
 def test_species_mapping_preserves_sites_geometry_properties_and_pbc(species, mapping, expected):
-    lattice = Lattice([[10, 0, 0], [.2, 11, 0], [.1, .3, 12]], pbc=(True, False, True))
-    coordinates = [[i / len(species), .2, .3] for i in range(len(species))]
-    source = Structure(lattice, species, coordinates, site_properties={"tag": list(range(len(species)))},
-                       properties={"origin": "test"})
+    lattice = Lattice([[10, 0, 0], [0.2, 11, 0], [0.1, 0.3, 12]], pbc=(True, False, True))
+    coordinates = [[i / len(species), 0.2, 0.3] for i in range(len(species))]
+    source = Structure(
+        lattice, species, coordinates, site_properties={"tag": list(range(len(species)))}, properties={"origin": "test"}
+    )
     before = source.as_dict()
     actual = element_replace(source, mapping)
     assert [site.specie.symbol for site in actual] == expected  # Check each site, not just counts.
@@ -167,10 +178,13 @@ def test_species_mapping_preserves_sites_geometry_properties_and_pbc(species, ma
     np.testing.assert_array_equal(actual.frac_coords, source.frac_coords)
 
 
-@pytest.mark.parametrize("formula,template_id,mapping", [
-    ("GaCo", "mp-2444", [("Rh", "Ga"), ("Ga", "Co")]),
-    ("PaO", "mp-1476", [("S", "O"), ("Sc", "Pa")]),
-])
+@pytest.mark.parametrize(
+    "formula,template_id,mapping",
+    [
+        ("GaCo", "mp-2444", [("Rh", "Ga"), ("Ga", "Co")]),
+        ("PaO", "mp-1476", [("S", "O"), ("Sc", "Pa")]),
+    ],
+)
 def test_actual_failed_templates_species_and_cif_roundtrip(tmp_path, formula, template_id, mapping):
     path = Path(__file__).resolve().parents[1] / "fixtures/tcsp" / f"{template_id}.cif"
     original_bytes = path.read_bytes()
@@ -190,8 +204,13 @@ def test_actual_failed_templates_species_and_cif_roundtrip(tmp_path, formula, te
     assert len(restored) == 2 and restored.composition == Composition(formula)
     np.testing.assert_allclose(restored.lattice.matrix, source.lattice.matrix, rtol=0, atol=1e-8)
     for site, expected in zip(source, expected_species):
-        matches = [other for other in restored if np.allclose(
-            (other.frac_coords - site.frac_coords) - np.rint(other.frac_coords - site.frac_coords), 0, atol=1e-8)]
+        matches = [
+            other
+            for other in restored
+            if np.allclose(
+                (other.frac_coords - site.frac_coords) - np.rint(other.frac_coords - site.frac_coords), 0, atol=1e-8
+            )
+        ]
         assert len(matches) == 1 and matches[0].specie.symbol == expected
     assert path.read_bytes() == original_bytes
 
@@ -206,7 +225,7 @@ def test_bad_template_is_logged_and_later_templates_continue(resources, caplog, 
     result = TCSPGenerator(resources, predictor=predictor).generate("SrTiO3", topn=2)
     assert [c["metadata"]["template_id"] for c in result["candidates"]] == ["b1", "c1"]
     assert [c["metadata"]["candidate_order"] for c in result["candidates"]] == [1, 2]
-    error, = result["candidate_errors"]
+    (error,) = result["candidate_errors"]
     assert error["formula"] == "SrTiO3" and error["template_id"] == "b2"
     assert error["error"] and error["template_path"] == str(path)
     assert error["applied_template_to_query_pairs"] is None
@@ -228,7 +247,7 @@ def test_failed_mapping_does_not_abort_other_mappings(resources, monkeypatch, ca
     monkeypatch.setattr(core, "element_replace", flaky)
     result = TCSPGenerator(resources, predictor=predictor).generate("SrTiO3", topn=2)
     assert len(calls) == 3 and len(result["candidates"]) == 2
-    error, = result["candidate_errors"]
+    (error,) = result["candidate_errors"]
     assert error["error_type"] == "RuntimeError" and error["applied_template_to_query_pairs"] == [("Ba", "Sr")]
     assert "deliberate species replacement failure" in caplog.text
 
@@ -250,13 +269,13 @@ assert not any(name.startswith('cryoxplorer.generation.tcsp') for name in sys.mo
 assert not any(name in sys.modules for name in ('torch', 'transformers', 'chgnet'))
 """
     subprocess.run([sys.executable, "-B", "-c", default], check=True)
-    code = f'''import sys
+    code = f"""import sys
 from pathlib import Path
 from cryoxplorer.generation.tcsp import TCSPGenerator, TCSPResources
 r = TCSPResources(*([Path({str(tmp_path)!r})] * 5))
 generator = TCSPGenerator(r)
 assert not any(name in sys.modules for name in ('torch', 'transformers', 'chgnet'))
-'''
+"""
     subprocess.run([sys.executable, "-B", "-c", code], check=True)
 
 
@@ -264,13 +283,21 @@ def test_local_predictor_loads_once_last_token_wins_and_position_limit(tmp_path,
     pytest.importorskip("transformers")
     import torch
     from transformers import BertConfig, BertForTokenClassification
+
     from cryoxplorer.generation.tcsp.bertos import BertosPredictor
 
     model_dir, tokenizer_dir = tmp_path / "model", tmp_path / "tokenizer"
     tokenizer_dir.mkdir()
     (tokenizer_dir / "vocab.txt").write_text("[PAD]\n[UNK]\n[CLS]\n[SEP]\n[MASK]\nSr\nTi\nO\nNb  \nRe  \n")
-    config = BertConfig(vocab_size=10, hidden_size=8, num_hidden_layers=1, num_attention_heads=2,
-                        intermediate_size=16, num_labels=14, max_position_embeddings=20)
+    config = BertConfig(
+        vocab_size=10,
+        hidden_size=8,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        intermediate_size=16,
+        num_labels=14,
+        max_position_embeddings=20,
+    )
     model = BertForTokenClassification(config)
     with torch.no_grad():
         model.classifier.weight.zero_()
@@ -291,6 +318,7 @@ def test_local_predictor_loads_once_last_token_wins_and_position_limit(tmp_path,
 
     def forward(tokens):
         from types import SimpleNamespace
+
         logits = torch.zeros((1, 7, 14))
         for i, label in enumerate([5, 7, 9, 3, 4, 5, 5]):
             logits[0, i, label] = 1
@@ -311,8 +339,7 @@ def test_local_predictor_loads_once_last_token_wins_and_position_limit(tmp_path,
 def test_same_valence_unequal_counts_does_not_silently_accept_wrong_permutation(resources):
     from pymatgen.core import Composition
 
-    resources.database.write_text("material_id,full_formula,source_database\n"
-                                  "self,Sr1Ca2O3,test\nmixed,Ba1Mg2O3,test\n")
+    resources.database.write_text("material_id,full_formula,source_database\nself,Sr1Ca2O3,test\nmixed,Ba1Mg2O3,test\n")
     resources.embeddings.write_text(json.dumps({symbol: [0] for symbol in ("Sr", "Ca", "Ba", "Mg", "O")}))
     coordinates = [[0, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0.5], [0, 0.5, 0.5], [0.5, 0, 0], [0, 0.5, 0]]
     structure = Structure(Lattice.cubic(6), ["Ba", "Mg", "Mg", "O", "O", "O"], coordinates)
@@ -324,7 +351,7 @@ def test_same_valence_unequal_counts_does_not_silently_accept_wrong_permutation(
     result = TCSPGenerator(resources, predictor=same_valence).generate("Sr1Ca2O3", topn=1)
     assert len(result["candidates"]) == 1
     assert result["candidates"][0]["structure"].composition == Composition("Sr1Ca2O3")
-    error, = result["candidate_errors"]
+    (error,) = result["candidate_errors"]
     assert error["template_id"] == "mixed" and "expected Sr1Ca2O3" in error["error"]
 
 
@@ -332,7 +359,9 @@ def test_same_valence_unequal_counts_does_not_silently_accept_wrong_permutation(
 def test_predictor_refuses_incomplete_loading_report(tmp_path, monkeypatch, field):
     pytest.importorskip("transformers")
     from types import SimpleNamespace
+
     from transformers import AutoModelForTokenClassification
+
     from cryoxplorer.generation.tcsp.bertos import BertosPredictor
 
     model_dir, tokenizer_dir = tmp_path / "model", tmp_path / "tokenizer"
@@ -340,8 +369,11 @@ def test_predictor_refuses_incomplete_loading_report(tmp_path, monkeypatch, fiel
     tokenizer_dir.mkdir()
     (tokenizer_dir / "vocab.txt").write_text("[PAD]\n[UNK]\n[CLS]\n[SEP]\n[MASK]\nSr\nTi\nO\n")
     model = SimpleNamespace(config=SimpleNamespace(num_labels=14, vocab_size=8))
-    monkeypatch.setattr(AutoModelForTokenClassification, "from_pretrained",
-                        lambda *args, **kwargs: (model, {field: ["incomplete checkpoint"]}))
+    monkeypatch.setattr(
+        AutoModelForTokenClassification,
+        "from_pretrained",
+        lambda *args, **kwargs: (model, {field: ["incomplete checkpoint"]}),
+    )
     predictor = BertosPredictor(model_dir, tokenizer_dir)
     with pytest.raises(ValueError, match="complete 14-label"):
         predictor("SrTiO3")

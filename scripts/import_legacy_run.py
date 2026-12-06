@@ -5,13 +5,22 @@ import hashlib
 import json
 import shutil
 import tempfile
-from pathlib import Path
-from uuid import uuid4
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
+from pathlib import Path
+from uuid import uuid4
 
 from cryoxplorer.records import (
-    SCHEMA, canonical, checkpoint, commit_candidate, component, digest, now, parse_res, progress, write_json,
+    SCHEMA,
+    canonical,
+    checkpoint,
+    commit_candidate,
+    component,
+    digest,
+    now,
+    parse_res,
+    progress,
+    write_json,
 )
 
 
@@ -35,8 +44,13 @@ def import_legacy_level(source_root: Path, destination: Path, run_map: dict[str,
     for original, run_id in sorted(run_map.items()):
         component(original)
         component(run_id)
-        selected.append((normalize_formula(original), source_root / original / "generation",
-                         source_root / original / "relax" / backend / run_id))
+        selected.append(
+            (
+                normalize_formula(original),
+                source_root / original / "generation",
+                source_root / original / "relax" / backend / run_id,
+            )
+        )
     return _import_selected(selected, Path(destination), backend)
 
 
@@ -67,11 +81,21 @@ def _import_selected(selected, destination: Path, backend: str) -> Path:
             raise ValueError(f"Failed candidate IDs are absent from the source library: {formula}")
         sources[formula] = {"generation": str(source), "results": str(result_dir), "run_id": result_dir.name}
         inputs.append((formula, candidates, result_dir, summary, failed))
-    spec = {"mode": "import", "formulas": list(sources), "legacy_sources": sources,
-            "relaxation": {"backend": backend},
-            "model_provenance": "historical per-formula metadata preserved in inputs/legacy; not re-inferred"}
-    header = {"schema_version": SCHEMA, "kind": "workflow", "run_id": uuid4().hex, "imported": True,
-              "created_at": now(), "spec": spec}
+    spec = {
+        "mode": "import",
+        "formulas": list(sources),
+        "legacy_sources": sources,
+        "relaxation": {"backend": backend},
+        "model_provenance": "historical per-formula metadata preserved in inputs/legacy; not re-inferred",
+    }
+    header = {
+        "schema_version": SCHEMA,
+        "kind": "workflow",
+        "run_id": uuid4().hex,
+        "imported": True,
+        "created_at": now(),
+        "spec": spec,
+    }
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".import-", dir=destination.parent) as temporary:
         stage = Path(temporary) / "run"
@@ -98,7 +122,6 @@ def _import_selected(selected, destination: Path, backend: str) -> Path:
     return destination
 
 
-
 def _import_formula(task):
     from pymatgen.core import Composition
 
@@ -115,9 +138,14 @@ def _import_formula(task):
         result = result_dir / f"{raw.stem}.res"
         if not result.is_file():
             result = result_dir / "fail" / f"{raw.stem}.res"
-        metadata = {"native_id": raw.stem, "legacy_candidate_id": raw.stem, "legacy_input": str(raw),
-                    "legacy_result_dir": str(result_dir), "legacy_input_sha256": digest(raw),
-                    "reason": "historical_input"}
+        metadata = {
+            "native_id": raw.stem,
+            "legacy_candidate_id": raw.stem,
+            "legacy_input": str(raw),
+            "legacy_result_dir": str(result_dir),
+            "legacy_input_sha256": digest(raw),
+            "reason": "historical_input",
+        }
         if result.is_file():
             metadata.update(legacy_result=str(result), legacy_result_sha256=digest(result))
         failed_result = None
@@ -134,9 +162,15 @@ def _import_formula(task):
             status = "CONVERGED" if parsed["converged"] else "NONCONVERGED"
             if status == "CONVERGED" and raw.stem in failed:
                 raise ValueError(f"Historical failure list disagrees with converged result: {result}")
-        record = commit_candidate(stage / formula, index, status, raw=raw, result=result,
-                                  failed_result=failed_result if status == "INVALID" else None,
-                                  metadata=metadata)
+        record = commit_candidate(
+            stage / formula,
+            index,
+            status,
+            raw=raw,
+            result=result,
+            failed_result=failed_result if status == "INVALID" else None,
+            metadata=metadata,
+        )
         if record["input_sha256"] != metadata["legacy_input_sha256"]:
             raise ValueError(f"Imported input differs from source: {raw}")
         if "result_sha256" in record and record["result_sha256"] != metadata["legacy_result_sha256"]:
@@ -149,9 +183,11 @@ def _import_formula(task):
             raise ValueError(f"Historical/imported counts disagree for {formula}: {expected} != {actual}")
     checkpoint(stage / formula, counters, "DONE", "historical_import")
     if total_formulas > 1:
-        print(f"{formula}: imported={counters['attempted']} converged={counters['converged']} "
-              f"failed={counters['failed']}", flush=True)
-
+        print(
+            f"{formula}: imported={counters['attempted']} converged={counters['converged']} "
+            f"failed={counters['failed']}",
+            flush=True,
+        )
 
 
 def main(argv=None):

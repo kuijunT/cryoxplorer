@@ -9,7 +9,7 @@ import os
 import re
 import tempfile
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from cryoxplorer.tasks import TASK_SCHEMA, execution_ids, identity_field
@@ -19,7 +19,7 @@ TERMINAL = {"CONVERGED", "NONCONVERGED", "INVALID", "GENERATION_FAILED", "GENERA
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def canonical(value) -> str:
@@ -65,8 +65,13 @@ def read_run(root: Path) -> dict:
     if (root / "run.json").is_symlink():
         raise ValueError("Run manifest cannot be a symlink")
     record = json.loads((root / "run.json").read_text())
-    if (record.get("schema_version"), record.get("kind")) not in {(SCHEMA, "workflow"), (TASK_SCHEMA, "generation-tasks")}:
-        raise ValueError(f"Only schema-{SCHEMA} workflows and schema-{TASK_SCHEMA} generation-tasks are supported; create a new run in a new output root.")
+    if (record.get("schema_version"), record.get("kind")) not in {
+        (SCHEMA, "workflow"),
+        (TASK_SCHEMA, "generation-tasks"),
+    }:
+        raise ValueError(
+            f"Only schema-{SCHEMA} workflows and schema-{TASK_SCHEMA} generation-tasks are supported; create a new run in a new output root."
+        )
     expected = hashlib.sha256(canonical(record["spec"]).encode()).hexdigest()
     if record.get("config_hash") != expected:
         raise ValueError("Run configuration hash mismatch")
@@ -132,12 +137,17 @@ def parse_res(path: Path, expected_id: str | None = None) -> dict:
             atoms.append(species[int(row[1]) - 1])
     if len(atoms) != natoms:
         raise ValueError("RES atom count disagrees with coordinates")
-    convergence = next((row[4] for row in lines if row[:4] == ["REM", "ML", "Relax", "converged"]
-                        and len(row) == 5), None)
+    convergence = next(
+        (row[4] for row in lines if row[:4] == ["REM", "ML", "Relax", "converged"] and len(row) == 5), None
+    )
     if convergence not in {"True", "False"}:
         raise ValueError("RES is missing an explicit convergence flag")
-    return {"converged": convergence == "True", "energy_ev": energy, "atom_count": natoms,
-            "composition": dict(Counter(atoms))}
+    return {
+        "converged": convergence == "True",
+        "energy_ev": energy,
+        "atom_count": natoms,
+        "composition": dict(Counter(atoms)),
+    }
 
 
 def formula_paths(directory: Path, *, manifest: dict | None = None) -> tuple[Path, Path]:
@@ -172,8 +182,15 @@ def commit_path(directory: Path, attempt: int) -> Path:
 
 
 def commit_candidate(
-    formula_dir: Path, attempt: int, status: str, *, raw: Path | None = None, result: Path | None = None,
-    metadata: dict | None = None, keep_trajectory: bool = False, failed_result: Path | None = None,
+    formula_dir: Path,
+    attempt: int,
+    status: str,
+    *,
+    raw: Path | None = None,
+    result: Path | None = None,
+    metadata: dict | None = None,
+    keep_trajectory: bool = False,
+    failed_result: Path | None = None,
 ) -> dict:
     """Keep native filenames; a durable intent makes interrupted publication safely resumable."""
     from cryoxplorer.locking import file_lock
@@ -185,28 +202,52 @@ def commit_candidate(
             raise ValueError("Candidate store directories cannot be symlinks")
     manifest = read_run(formula_dir.parent)
     task_run = manifest["schema_version"] == TASK_SCHEMA
-    reserved = {"composition", "atom_count", "reduced_formula", "input_composition", "input_error",
-                "task_id", "run_id", "generator", "generation_mode", "generator_assets", "task_config_hash"}
+    reserved = {
+        "composition",
+        "atom_count",
+        "reduced_formula",
+        "input_composition",
+        "input_error",
+        "task_id",
+        "run_id",
+        "generator",
+        "generation_mode",
+        "generator_assets",
+        "task_config_hash",
+    }
     if task_run and any(key in reserved or key.endswith(("_path", "_sha256")) for key in metadata or {}):
         raise ValueError("Candidate metadata cannot declare reserved identity/composition fields")
     target = commit_path(formula_dir, attempt)
     if target.exists():
         stored = json.loads(target.read_text())
         validate_commit(formula_dir, stored)
-        if task_run and (stored["status"] != status or (raw is not None and digest(raw) != stored.get("input_sha256"))
-                         or ((metadata or {}).get("native_id") not in (None, stored["candidate_id"]))):
+        if task_run and (
+            stored["status"] != status
+            or (raw is not None and digest(raw) != stored.get("input_sha256"))
+            or ((metadata or {}).get("native_id") not in (None, stored["candidate_id"]))
+        ):
             raise ValueError("Duplicate candidate submission disagrees with committed identity")
         return stored
     candidate_id = component((metadata or {}).get("native_id") or (raw.stem if raw else f"attempt-{attempt}"))
     output, relaxation = formula_paths(formula_dir)
-    record = {**(metadata or {}), "schema_version": manifest["schema_version"], "candidate_id": candidate_id,
-              "attempt": attempt, "status": status, "committed_at": now()}
+    record = {
+        **(metadata or {}),
+        "schema_version": manifest["schema_version"],
+        "candidate_id": candidate_id,
+        "attempt": attempt,
+        "status": status,
+        "committed_at": now(),
+    }
     if task_run:
         request = manifest["spec"]["tasks"][formula_dir.name]
-        record.update(task_id=formula_dir.name, run_id=manifest["run_id"],
-                      task_config_hash=hashlib.sha256(canonical(request).encode()).hexdigest(),
-                      generator=request["generator"],
-                      generation_mode=request["generation_mode"], generator_assets=manifest["spec"]["generator_assets"])
+        record.update(
+            task_id=formula_dir.name,
+            run_id=manifest["run_id"],
+            task_config_hash=hashlib.sha256(canonical(request).encode()).hexdigest(),
+            generator=request["generator"],
+            generation_mode=request["generation_mode"],
+            generator_assets=manifest["spec"]["generator_assets"],
+        )
     artifacts = {}
 
     def add(key, destination, data):
@@ -257,8 +298,11 @@ def commit_candidate(
     if status in {"CONVERGED", "NONCONVERGED"} and result is None:
         raise ValueError("Convergence status requires a verified RES")
     intent_path = target.with_name("." + target.name + ".pending")
-    intent = {"candidate_id": candidate_id, "status": status,
-              "artifacts": {name: hashlib.sha256(data).hexdigest() for name, data in artifacts.items()}}
+    intent = {
+        "candidate_id": candidate_id,
+        "status": status,
+        "artifacts": {name: hashlib.sha256(data).hexdigest() for name, data in artifacts.items()},
+    }
     if task_run:
         intent.update(task_id=formula_dir.name, run_id=manifest["run_id"], config_hash=manifest["config_hash"])
     lock = output.parent / ".workflow" / ".locks" / f"{output.name}.publish.lock"
@@ -274,8 +318,11 @@ def commit_candidate(
         for relative, data in artifacts.items():
             path = artifact_path(formula_dir, relative)
             # Explicit replay may reuse the same frozen library, without rewriting its input.
-            reuse = (source is not None and Path(source["path"]) == output / "generation" / f"{candidate_id}.cell"
-                     and relative.startswith("generation/"))
+            reuse = (
+                source is not None
+                and Path(source["path"]) == output / "generation" / f"{candidate_id}.cell"
+                and relative.startswith("generation/")
+            )
             if path.exists():
                 if (pending is None and not reuse) or digest(path) != intent["artifacts"][relative]:
                     raise FileExistsError(f"Refusing to overwrite existing structure: {path}")
@@ -293,16 +340,22 @@ def validate_commit(formula_dir: Path, record: dict, *, manifest: dict | None = 
     """Validate every committed artifact; callers may reuse a manifest already verified by read_run."""
     manifest = read_run(formula_dir.parent) if manifest is None else manifest
     candidate_id = component(record["candidate_id"])
-    if (record.get("schema_version") != manifest["schema_version"] or record["status"] not in TERMINAL
-            or not isinstance(record["attempt"], int) or record["attempt"] < 1):
+    if (
+        record.get("schema_version") != manifest["schema_version"]
+        or record["status"] not in TERMINAL
+        or not isinstance(record["attempt"], int)
+        or record["attempt"] < 1
+    ):
         raise ValueError("Invalid candidate commit")
     output, relaxation = formula_paths(formula_dir, manifest=manifest)
     expected_result = relaxation / ("fail" if record["status"] in {"NONCONVERGED", "INVALID"} else "")
-    expected = {"input": output / "generation" / f"{candidate_id}.cell",
-                "failed_input": relaxation / "fail" / f"{candidate_id}.cell",
-                "result": expected_result / f"{candidate_id}.res",
-                "extxyz": expected_result / f"{candidate_id}.extxyz",
-                "traj": expected_result / f"{candidate_id}.traj"}
+    expected = {
+        "input": output / "generation" / f"{candidate_id}.cell",
+        "failed_input": relaxation / "fail" / f"{candidate_id}.cell",
+        "result": expected_result / f"{candidate_id}.res",
+        "extxyz": expected_result / f"{candidate_id}.extxyz",
+        "traj": expected_result / f"{candidate_id}.traj",
+    }
     for key in ("input", "failed_input", "result", "extxyz", "traj"):
         if key + "_sha256" in record:
             path = artifact_path(formula_dir, record[key + "_path"], manifest=manifest)
@@ -316,17 +369,24 @@ def validate_commit(formula_dir: Path, record: dict, *, manifest: dict | None = 
         from cryoxplorer.candidates import inspect_input
 
         request = manifest["spec"]["tasks"][formula_dir.name]
-        if (record.get("task_id") != formula_dir.name or record.get("run_id") != manifest["run_id"]
-                or record.get("task_config_hash") != hashlib.sha256(canonical(request).encode()).hexdigest()
-                or record.get("generator") != request["generator"]
-                or record.get("generation_mode") != request["generation_mode"]
-                or record.get("generator_assets") != manifest["spec"]["generator_assets"]):
+        if (
+            record.get("task_id") != formula_dir.name
+            or record.get("run_id") != manifest["run_id"]
+            or record.get("task_config_hash") != hashlib.sha256(canonical(request).encode()).hexdigest()
+            or record.get("generator") != request["generator"]
+            or record.get("generation_mode") != request["generation_mode"]
+            or record.get("generator_assets") != manifest["spec"]["generator_assets"]
+        ):
             raise ValueError("Candidate task/resource identity mismatch")
         if "input_path" in record:
-            info, error = inspect_input(artifact_path(formula_dir, record["input_path"], manifest=manifest),
-                                        manifest["spec"], formula_dir.name)
-            if ((error and record["status"] != "INVALID") or info.get("composition") != record.get("input_composition")
-                    or error != record.get("input_error", "")):
+            info, error = inspect_input(
+                artifact_path(formula_dir, record["input_path"], manifest=manifest), manifest["spec"], formula_dir.name
+            )
+            if (
+                (error and record["status"] != "INVALID")
+                or info.get("composition") != record.get("input_composition")
+                or error != record.get("input_error", "")
+            ):
                 raise ValueError("Candidate composition/validation disagrees with input")
             if info and any(record.get(k) != value for k, value in info.items()):
                 raise ValueError("Candidate metadata disagrees with actual structure")
@@ -361,15 +421,27 @@ def progress(formula_dir: Path, *, verify: bool = True) -> dict:
     records = candidate_records(formula_dir, verify=verify)
     attempts = [record["attempt"] for record in records]
     counts = Counter(record["status"] for record in records)
-    return {"attempted": len(records), "converged": counts["CONVERGED"],
-            "failed": sum(counts[key] for key in ("NONCONVERGED", "INVALID", "GENERATION_FAILED")),
-            "generated": counts["GENERATED"], "next_attempt": max(attempts, default=0) + 1,
-            "statuses": dict(counts), "cpu_seconds": sum(row.get("cpu_seconds", 0) for row in records),
-            "ap_seconds": sum(row.get("elapsed_seconds", 0) for row in records), "updated_at": now()}
+    return {
+        "attempted": len(records),
+        "converged": counts["CONVERGED"],
+        "failed": sum(counts[key] for key in ("NONCONVERGED", "INVALID", "GENERATION_FAILED")),
+        "generated": counts["GENERATED"],
+        "next_attempt": max(attempts, default=0) + 1,
+        "statuses": dict(counts),
+        "cpu_seconds": sum(row.get("cpu_seconds", 0) for row in records),
+        "ap_seconds": sum(row.get("elapsed_seconds", 0) for row in records),
+        "updated_at": now(),
+    }
 
 
 def checkpoint(
-    formula_dir: Path, counters: dict, status: str, reason: str = "", *, activity=None, cache_only=False,
+    formula_dir: Path,
+    counters: dict,
+    status: str,
+    reason: str = "",
+    *,
+    activity=None,
+    cache_only=False,
 ) -> dict:
     record = {**counters, "status": status, "reason": reason, "updated_at": now()}
     # Optional activity is UI-only: never copy it into result summaries or authoritative records.
@@ -380,22 +452,33 @@ def checkpoint(
     if manifest["spec"].get("mode") != "generate":
         output, relaxation = formula_paths(formula_dir)
         artifact_path(formula_dir, (relaxation / "summary.json").relative_to(output).as_posix())
-        summary = {**record, identity_field(manifest["spec"]): formula_dir.name, "run_id": manifest["run_id"],
-                   "backend": manifest["spec"]["relaxation"]["backend"],
-                   "input_count": record.get("attempted", 0) - record.get("statuses", {}).get("GENERATION_FAILED", 0),
-                   "output_count": record.get("converged", 0),
-                   "failed_count": record.get("failed", 0), "converged_count": record.get("converged", 0),
-                   "target_successes": manifest["spec"].get("target_successes"),
-                   "goal_reached": reason == "target_reached"}
-        write_json(relaxation / "run.json", {**summary, "config": manifest["spec"],
-                                            "control_run": str(formula_dir.parent)})
+        summary = {
+            **record,
+            identity_field(manifest["spec"]): formula_dir.name,
+            "run_id": manifest["run_id"],
+            "backend": manifest["spec"]["relaxation"]["backend"],
+            "input_count": record.get("attempted", 0) - record.get("statuses", {}).get("GENERATION_FAILED", 0),
+            "output_count": record.get("converged", 0),
+            "failed_count": record.get("failed", 0),
+            "converged_count": record.get("converged", 0),
+            "target_successes": manifest["spec"].get("target_successes"),
+            "goal_reached": reason == "target_reached",
+        }
+        write_json(
+            relaxation / "run.json", {**summary, "config": manifest["spec"], "control_run": str(formula_dir.parent)}
+        )
         write_json(relaxation / "summary.json", summary)
         if status != "RUNNING":
             artifact_path(formula_dir, (relaxation / "packed.res").relative_to(output).as_posix())
             rows = candidate_records(formula_dir, verify=False)
-            atomic_bytes(relaxation / "packed.res", b"".join(
-                artifact_path(formula_dir, row["result_path"]).read_bytes()
-                for row in rows if row["status"] == "CONVERGED"))
+            atomic_bytes(
+                relaxation / "packed.res",
+                b"".join(
+                    artifact_path(formula_dir, row["result_path"]).read_bytes()
+                    for row in rows
+                    if row["status"] == "CONVERGED"
+                ),
+            )
     return record
 
 

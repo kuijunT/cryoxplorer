@@ -27,8 +27,13 @@ def build_dataset(
     if dataset_path.exists() and not overwrite:
         raise FileExistsError(f"dataset 已存在；使用 --overwrite 允许覆盖：{dataset_path}")
     enriched, issues = prepare_reference_cifs(
-        rows, dataset_dir, reference_dir=reference_dir, from_mp=from_mp,
-        api_key=api_key, timeout=timeout, csv_parent=input_path.parent,
+        rows,
+        dataset_dir,
+        reference_dir=reference_dir,
+        from_mp=from_mp,
+        api_key=api_key,
+        timeout=timeout,
+        csv_parent=input_path.parent,
     )
     if issues:
         details = "; ".join(

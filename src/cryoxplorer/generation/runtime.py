@@ -1,15 +1,29 @@
 """Optional generation resources; reuse existing executors and AP process supervision."""
+
 import json
 import math
 import os
-from pathlib import Path
 import re
 import subprocess
+from pathlib import Path
 
-MANAGED_ENV = {"OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS",
-               "OMP_PLACES", "GOMP_CPU_AFFINITY", "KMP_AFFINITY", "CUDA_VISIBLE_DEVICES", "PYTHONPATH",
-               "PYTHONHOME", "VIRTUAL_ENV", "CONDA_PREFIX", "CRYOX_GENERATOR_DEVICE",
-               "SYMMETRIX_BACKEND", "KOKKOS_NUM_THREADS"}
+MANAGED_ENV = {
+    "OMP_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "OMP_PLACES",
+    "GOMP_CPU_AFFINITY",
+    "KMP_AFFINITY",
+    "CUDA_VISIBLE_DEVICES",
+    "PYTHONPATH",
+    "PYTHONHOME",
+    "VIRTUAL_ENV",
+    "CONDA_PREFIX",
+    "CRYOX_GENERATOR_DEVICE",
+    "SYMMETRIX_BACKEND",
+    "KOKKOS_NUM_THREADS",
+}
 
 
 def normalize_runtime(data, base):
@@ -20,18 +34,29 @@ def normalize_runtime(data, base):
     for name in ("omp_threads", "mkl_threads"):
         if name in data and (type(data[name]) is not int or data[name] < 1):
             raise ValueError(f"Generator runtime {name} must be a positive integer")
-    if "timeout" in data and (isinstance(data["timeout"], bool) or not isinstance(data["timeout"], (int, float))
-                              or not math.isfinite(data["timeout"]) or data["timeout"] <= 0):
+    if "timeout" in data and (
+        isinstance(data["timeout"], bool)
+        or not isinstance(data["timeout"], (int, float))
+        or not math.isfinite(data["timeout"])
+        or data["timeout"] <= 0
+    ):
         raise ValueError("Generator timeout must be positive and finite")
     if data.get("device", "cpu") not in {"cpu", "cuda"}:
         raise ValueError("Generator device must be cpu or cuda")
     visible = data.get("cuda_visible_devices")
-    if visible is not None and (not isinstance(visible, str) or not visible.strip()
-                                or "," in visible or data.get("device", "cpu") != "cuda"):
+    if visible is not None and (
+        not isinstance(visible, str) or not visible.strip() or "," in visible or data.get("device", "cpu") != "cuda"
+    ):
         raise ValueError("cuda_visible_devices requires device=cuda and one nonempty device ID")
     env = data.get("env", {})
-    if (not isinstance(env, dict) or any(not isinstance(k, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k)
-            or not isinstance(v, str) or "\x00" in v or k in MANAGED_ENV for k, v in env.items())):
+    if not isinstance(env, dict) or any(
+        not isinstance(k, str)
+        or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k)
+        or not isinstance(v, str)
+        or "\x00" in v
+        or k in MANAGED_ENV
+        for k, v in env.items()
+    ):
         raise ValueError("Generator env requires string values and cannot override managed resource variables")
     if "python" in data:
         value = data["python"]
@@ -48,8 +73,13 @@ def normalize_runtime(data, base):
 def settings(spec):
     raw = spec.get("generator_config", {}).get("runtime", {})
     relax = spec["relaxation"]
-    return {"omp_threads": relax["omp_num_threads"], "mkl_threads": relax["mkl_num_threads"],
-            "device": "cpu", "env": {}, **raw}
+    return {
+        "omp_threads": relax["omp_num_threads"],
+        "mkl_threads": relax["mkl_num_threads"],
+        "device": "cpu",
+        "env": {},
+        **raw,
+    }
 
 
 def resource_requirements(spec):
@@ -57,27 +87,40 @@ def resource_requirements(spec):
     generates = spec["mode"] != "replay"
     relaxes = spec["mode"] != "generate"
     relax = spec["relaxation"]
-    return {"threads": max(runtime["omp_threads"] if generates else 1, runtime["mkl_threads"] if generates else 1,
-                           relax["omp_num_threads"] if relaxes else 1, relax["mkl_num_threads"] if relaxes else 1),
-            "uses_cuda": (generates and runtime["device"] == "cuda") or (relaxes and relax["device"].startswith("cuda"))}
+    return {
+        "threads": max(
+            runtime["omp_threads"] if generates else 1,
+            runtime["mkl_threads"] if generates else 1,
+            relax["omp_num_threads"] if relaxes else 1,
+            relax["mkl_num_threads"] if relaxes else 1,
+        ),
+        "uses_cuda": (generates and runtime["device"] == "cuda") or (relaxes and relax["device"].startswith("cuda")),
+    }
 
 
 def validate_cuda(environment, inherited=None):
     """Check requested visibility, not CUDA model compatibility or exclusive GPU ownership."""
     try:
-        probe = subprocess.run(["nvidia-smi", "--query-gpu=index,uuid", "--format=csv,noheader"],
-                               capture_output=True, text=True, timeout=5, check=True)
+        probe = subprocess.run(
+            ["nvidia-smi", "--query-gpu=index,uuid", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=True,
+        )
     except (OSError, subprocess.SubprocessError) as error:
         raise ValueError("Requested CUDA generation/execution has no usable nvidia-smi GPU inventory") from error
     inventory = {}
     for line in probe.stdout.splitlines():
         index, uuid = (part.strip() for part in line.split(",", 1))
         inventory[index] = inventory[uuid] = uuid
+
     def selected(value):
         tokens = list(inventory) if value is None else [v.strip() for v in value.split(",")]
         if not tokens or any(token not in inventory for token in tokens):
             raise ValueError("Requested CUDA_VISIBLE_DEVICES is empty or contains unavailable GPUs")
         return {inventory[token] for token in tokens}
+
     requested = selected(environment.get("CUDA_VISIBLE_DEVICES"))
     if inherited is not None and not requested.issubset(selected(inherited)):
         raise ValueError("Generator visibility cannot expand the inherited GPU allocation")
@@ -87,11 +130,23 @@ def environment(spec, *, for_core=False):
     runtime = settings(spec)
     env = os.environ.copy()
     inherited = env.get("CUDA_VISIBLE_DEVICES")
-    for key in ("GOMP_CPU_AFFINITY", "KMP_AFFINITY", "SYMMETRIX_BACKEND", "KOKKOS_NUM_THREADS",
-                "SYMMETRIX_JIT_CACHE", "AIRSSPY_SYMMETRIX_CACHE"):
+    for key in (
+        "GOMP_CPU_AFFINITY",
+        "KMP_AFFINITY",
+        "SYMMETRIX_BACKEND",
+        "KOKKOS_NUM_THREADS",
+        "SYMMETRIX_JIT_CACHE",
+        "AIRSSPY_SYMMETRIX_CACHE",
+    ):
         env.pop(key, None)
-    env.update(CRYOX_GENERATOR_DEVICE=runtime["device"], OMP_NUM_THREADS=str(runtime["omp_threads"]), MKL_NUM_THREADS=str(runtime["mkl_threads"]),
-               OPENBLAS_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1", OMP_PLACES="threads")
+    env.update(
+        CRYOX_GENERATOR_DEVICE=runtime["device"],
+        OMP_NUM_THREADS=str(runtime["omp_threads"]),
+        MKL_NUM_THREADS=str(runtime["mkl_threads"]),
+        OPENBLAS_NUM_THREADS="1",
+        NUMEXPR_NUM_THREADS="1",
+        OMP_PLACES="threads",
+    )
     env.update(runtime["env"])
     if for_core:
         env["CRYOX_GENERATOR_DEVICE"] = "cpu"
@@ -131,27 +186,38 @@ def validate_configuration(spec):
         raise ValueError("Combined seed/search uses relaxation resources; separate generator runtime is unsupported")
     if runtime.get("python"):
         from cryoxplorer.generation.registry import GENERATORS
+
         if spec["generation_kind"] != "candidates" or not GENERATORS[spec["generator"]].external_adapter:
             raise ValueError("Generator does not declare a finite-candidate external Adapter")
         script = "import json,sys; print(json.dumps({'executable':sys.executable,'prefix':sys.prefix,'version':list(sys.version_info[:3])}))"
         try:
-            probe = subprocess.run([runtime["python"], "-I", "-c", script], capture_output=True,
-                                   text=True, timeout=10, check=True)
+            probe = subprocess.run(
+                [runtime["python"], "-I", "-c", script], capture_output=True, text=True, timeout=10, check=True
+            )
             info = json.loads(probe.stdout)
-            if info["version"] < [3, 10]: raise ValueError("External Python requires version >=3.10")
+            if info["version"] < [3, 10]:
+                raise ValueError("External Python requires version >=3.10")
         except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
             raise ValueError(f"Cannot execute Generator Python {runtime['python']}: {error}") from error
         from cryoxplorer.records import digest
-        runtime.update(external_adapter=GENERATORS[spec["generator"]].external_adapter, python_info=info, python_sha256=digest(Path(runtime["python"])),
-                       bridge_sha256=digest(Path(__file__).with_name("bridge.py")))
+
+        runtime.update(
+            external_adapter=GENERATORS[spec["generator"]].external_adapter,
+            python_info=info,
+            python_sha256=digest(Path(runtime["python"])),
+            bridge_sha256=digest(Path(__file__).with_name("bridge.py")),
+        )
 
 
 def verify_runtime(spec):
     runtime = settings(spec)
     if runtime.get("python"):
         from cryoxplorer.records import digest
-        if (digest(Path(runtime["python"])) != runtime["python_sha256"]
-                or digest(Path(__file__).with_name("bridge.py")) != runtime["bridge_sha256"]):
+
+        if (
+            digest(Path(runtime["python"])) != runtime["python_sha256"]
+            or digest(Path(__file__).with_name("bridge.py")) != runtime["bridge_sha256"]
+        ):
             raise ValueError("Generator Python or bridge changed since preparation")
 
 
@@ -162,11 +228,17 @@ def write_external_request(record, key, work):
     spec = record["spec"]
     runtime = settings(spec)
     verify_runtime(spec)
-    request = {"version": 1, "adapter": runtime["external_adapter"], "python_info": runtime["python_info"],
-               "work": str(work), "task": spec.get("tasks", {}).get(key),
-               "formula": spec.get("generation_formulas", {}).get(key),
-               "config": algorithm_config(spec["generator_config"]), "num_structures": spec.get("num_structures"),
-               "resource_sha256": spec["generator_assets"]}
+    request = {
+        "version": 1,
+        "adapter": runtime["external_adapter"],
+        "python_info": runtime["python_info"],
+        "work": str(work),
+        "task": spec.get("tasks", {}).get(key),
+        "formula": spec.get("generation_formulas", {}).get(key),
+        "config": algorithm_config(spec["generator_config"]),
+        "num_structures": spec.get("num_structures"),
+        "resource_sha256": spec["generator_assets"],
+    }
     write_json(work / "bridge-request.json", request)
 
 
@@ -178,12 +250,19 @@ def finish_external(record, key, work):
     if path.is_symlink():
         raise ValueError("External manifest cannot be a symlink")
     response = json.loads(path.read_text())
-    if (not isinstance(response, dict) or type(response.get("version")) is not int
-            or response.get("version") != 1 or response.get("python_info") != settings(record["spec"])["python_info"]
-            or not isinstance(response.get("cells"), list) or not response["cells"]):
+    if (
+        not isinstance(response, dict)
+        or type(response.get("version")) is not int
+        or response.get("version") != 1
+        or response.get("python_info") != settings(record["spec"])["python_info"]
+        or not isinstance(response.get("cells"), list)
+        or not response["cells"]
+    ):
         raise ValueError("Invalid external generation manifest/interpreter")
     resources = response.get("resource_sha256")
-    if not isinstance(resources, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k,v in resources.items()):
+    if not isinstance(resources, dict) or any(
+        not isinstance(k, str) or not isinstance(v, str) for k, v in resources.items()
+    ):
         raise ValueError("Invalid external resource manifest")
     cells = []
     for name in response["cells"]:

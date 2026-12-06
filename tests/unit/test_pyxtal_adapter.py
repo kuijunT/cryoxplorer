@@ -1,14 +1,15 @@
 """Fake upstream sampling; real CELL, symmetry, freezing and Workflow contracts."""
-from importlib.metadata import PackagePath
-from pathlib import Path
+
 import subprocess
 import sys
+from importlib.metadata import PackagePath
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from pymatgen.core import Lattice, Structure
 import yaml
+from pymatgen.core import Lattice, Structure
 
 from cryoxplorer.generation import pyxtal as adapter
 
@@ -38,13 +39,14 @@ def sampler(tmp_path, monkeypatch):
                 raise RuntimeError("bounded search exhausted")
             self.valid = mode != "invalid"
             a = 5.6 + kwargs["random_state"].random()
-            fcc = np.array([[0, 0, 0], [0, .5, .5], [.5, 0, .5], [.5, .5, 0]])
-            self.structure = Structure(Lattice.cubic(a), ["Na"] * 4 + ["Cl"] * 4,
-                                       np.concatenate([fcc, (fcc + .5) % 1]))
+            fcc = np.array([[0, 0, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]])
+            self.structure = Structure(
+                Lattice.cubic(a), ["Na"] * 4 + ["Cl"] * 4, np.concatenate([fcc, (fcc + 0.5) % 1])
+            )
             if mode == "composition":
                 self.structure.replace(0, "K")
             if mode == "symmetry":
-                self.structure.translate_sites([0], [.1, 0, 0], frac_coords=True)
+                self.structure.translate_sites([0], [0.1, 0, 0], frac_coords=True)
 
         def to_pymatgen(self, resort):
             assert resort is False
@@ -57,14 +59,34 @@ def sampler(tmp_path, monkeypatch):
 
 
 def test_registration_remains_lazy():
-    subprocess.run([sys.executable, "-c", "import sys; from cryoxplorer.generation.registry import generator_kind; "
-                    "assert generator_kind('pyxtal') == 'candidates'; "
-                    "assert 'pyxtal' not in sys.modules and 'torch' not in sys.modules"], check=True)
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; from cryoxplorer.generation.registry import generator_kind; "
+            "assert generator_kind('pyxtal') == 'candidates'; "
+            "assert 'pyxtal' not in sys.modules and 'torch' not in sys.modules",
+        ],
+        check=True,
+    )
 
 
-@pytest.mark.parametrize("field,value", [("space_group", 0), ("space_group", 231), ("space_group", True),
-    ("space_group", 1.2), ("formula_units", 0), ("formula_units", False), ("seed", -1),
-    ("seed", 2**32), ("seed", True), ("max_count", 0), ("max_count", "10")])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("space_group", 0),
+        ("space_group", 231),
+        ("space_group", True),
+        ("space_group", 1.2),
+        ("formula_units", 0),
+        ("formula_units", False),
+        ("seed", -1),
+        ("seed", 2**32),
+        ("seed", True),
+        ("max_count", 0),
+        ("max_count", "10"),
+    ],
+)
 def test_invalid_config(sampler, field, value):
     with pytest.raises(ValueError, match=field):
         adapter.normalize_config({"space_group": 225, "seed": 1, field: value}, Path("p.yaml"), {})
@@ -98,8 +120,10 @@ def test_conditions_are_idempotent_and_keep_cell_counts(sampler):
 
 @pytest.mark.parametrize("count", [None, 1, 3])
 def test_count_rng_and_cell_order(sampler, tmp_path, count):
-    from cryoxplorer.candidates import candidate_info
     from ase.io import read
+
+    from cryoxplorer.candidates import candidate_info
+
     config, _, calls, _ = sampler
     first = adapter.prepare("NaCl", None, tmp_path / "first", config, count)
     second = adapter.prepare("NaCl", None, tmp_path / "second", config, count)
@@ -134,7 +158,11 @@ def test_partial_failures_are_bounded_and_audited(sampler, tmp_path):
     assert len(calls) == 5 and len(result["cells"]) == 1 and result["generated_count"] == 3
     assert [row["sample_index"] for row in result["candidate_errors"]] == [1, 2, 3, 4]
     assert [row["reason"] for row in result["candidate_errors"]] == [
-        "search_exhausted", "space_group_mismatch", "invalid_structure", "search_exhausted"]
+        "search_exhausted",
+        "space_group_mismatch",
+        "invalid_structure",
+        "search_exhausted",
+    ]
 
 
 @pytest.mark.parametrize("mode", ["invalid", "exhausted", "composition", "symmetry"])
@@ -155,8 +183,10 @@ def test_incompatible_formula_aborts_without_retry(sampler, tmp_path):
 
 def test_symmetry_detection_failure_is_distinct(sampler, tmp_path, monkeypatch):
     from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
+
     def fail(self):
         raise ValueError("cannot identify group")
+
     monkeypatch.setattr(SpacegroupAnalyzer, "get_space_group_number", fail)
     with pytest.raises(ValueError, match="symmetry_detection_failed.*cannot identify group"):
         adapter.prepare("NaCl", None, tmp_path, sampler[0])
@@ -164,6 +194,7 @@ def test_symmetry_detection_failure_is_distinct(sampler, tmp_path, monkeypatch):
 
 def test_resource_identity_tracks_table_and_version(sampler, tmp_path, monkeypatch):
     from cryoxplorer.generation.registry import generator_assets
+
     config, _, _, source = sampler
     before = generator_assets("pyxtal", config)
     source.write_text("changed resource")
@@ -176,6 +207,7 @@ def test_resource_identity_tracks_table_and_version(sampler, tmp_path, monkeypat
 @pytest.mark.parametrize("task", [False, True])
 def test_shared_workflow_freezes_resumes_and_preserves_counts(sampler, tmp_path, monkeypatch, fake_ap, relax, task):
     import threading
+
     from cryoxplorer import ap, records, workflow
     from cryoxplorer.generation.worker import write_prepared
     from cryoxplorer.relaxation.config import RelaxationConfig
@@ -186,21 +218,37 @@ def test_shared_workflow_freezes_resumes_and_preserves_counts(sampler, tmp_path,
     inputs = {"formulas": ["NaCl"], "generator": "pyxtal", "generator_config": filename}
     if task:
         tasks = tmp_path / "tasks.yaml"
-        tasks.write_text(yaml.safe_dump({"version": 1, "generator": "pyxtal", "generator_config": "generator.yaml",
-            "tasks": [{"task_id": "nacl", "generation_mode": "formula", "conditions": {"formula": "NaCl"}}]}))
+        tasks.write_text(
+            yaml.safe_dump(
+                {
+                    "version": 1,
+                    "generator": "pyxtal",
+                    "generator_config": "generator.yaml",
+                    "tasks": [{"task_id": "nacl", "generation_mode": "formula", "conditions": {"formula": "NaCl"}}],
+                }
+            )
+        )
         inputs = {"task_config": tasks}
     key = "nacl" if task else "NaCl"
     original = ap.execute
+
     def execute(record, work, operation, threads, cancelled, **kwargs):
         if operation != "prepare":
             return original(record, work, operation, threads, cancelled, **kwargs)
         write_prepared(record, key, work, adapter.prepare("NaCl", None, work, config, 2))
         return {"returncode": 0, "reason": "", "elapsed_seconds": 0.0}
+
     monkeypatch.setattr(ap, "execute", execute)
     monkeypatch.setenv("FAKE_PARSE_CELL", "1")
-    root = workflow.prepare_run(tmp_path / "run", RelaxationConfig("ase", "ase:fake"), workflow.RunOptions(2),
-                                generate_only=not relax, output_dir=tmp_path / "output",
-                                ap_executable=str(fake_ap[0]), **inputs)
+    root = workflow.prepare_run(
+        tmp_path / "run",
+        RelaxationConfig("ase", "ase:fake"),
+        workflow.RunOptions(2),
+        generate_only=not relax,
+        output_dir=tmp_path / "output",
+        ap_executable=str(fake_ap[0]),
+        **inputs,
+    )
     run = workflow.run_task if task else workflow.run_formula
     assert run(root, key)["status"] == "DONE"
     rows = records.candidate_records(root / key)
@@ -212,6 +260,7 @@ def test_shared_workflow_freezes_resumes_and_preserves_counts(sampler, tmp_path,
     assert run(root, key)["status"] == "DONE" and len(calls) == 2
     assert all(path.read_bytes() == content for path, content in before.items())
     from cryoxplorer.generation.frozen import freeze_candidates
+
     cell = next((root / key / ".prepared/candidates").glob("*.cell"))
     cell.write_text("corrupted frozen CELL")
     with pytest.raises(ValueError, match="hash mismatch"):

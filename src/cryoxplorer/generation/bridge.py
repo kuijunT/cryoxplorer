@@ -1,12 +1,13 @@
 """Standalone stdlib-only candidate bridge; run by the selected external Python, without Core installed."""
+
 import hashlib
 import importlib
 import json
 import os
-from pathlib import Path
 import sys
 import tempfile
 import traceback
+from pathlib import Path
 
 
 def digest(path):
@@ -40,9 +41,14 @@ def main(filename):
     resources = {**expected, **result.get("resource_sha256", {})}
     if any(digest(path) != value for path, value in resources.items()):
         raise ValueError("Generator resources changed during external preparation")
-    response = {"version": 1, "cells": [str(Path(path).relative_to(work)) for path in result["cells"]],
-                "resource_sha256": resources, "generated_count": result.get("generated_count", len(result["cells"])),
-                "candidate_errors": result.get("candidate_errors", []), "python_info": info}
+    response = {
+        "version": 1,
+        "cells": [str(Path(path).relative_to(work)) for path in result["cells"]],
+        "resource_sha256": resources,
+        "generated_count": result.get("generated_count", len(result["cells"])),
+        "candidate_errors": result.get("candidate_errors", []),
+        "python_info": info,
+    }
     # IPC only; Core validates structures and writes the authoritative prepared checkpoint.
     with tempfile.NamedTemporaryFile(mode="w", dir=work, prefix=".bridge-", delete=False) as stream:
         temporary = Path(stream.name)
@@ -61,7 +67,10 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main(sys.argv[1]))
     except Exception as error:
-        print(json.dumps({"event": "generator_error", "type": type(error).__name__, "message": str(error)}),
-              file=sys.stderr, flush=True)
+        print(
+            json.dumps({"event": "generator_error", "type": type(error).__name__, "message": str(error)}),
+            file=sys.stderr,
+            flush=True,
+        )
         traceback.print_exc()
         raise SystemExit(2 if isinstance(error, ImportError) else 1)

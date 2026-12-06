@@ -1,4 +1,5 @@
 """Public preflight requirements for external-only finite generators."""
+
 import subprocess
 import sys
 from pathlib import Path
@@ -26,13 +27,18 @@ def test_source_changes_recorded_without_model_noise(tmp_path, project, package)
     commit = git("rev-parse", "HEAD")
     environment = tmp_path / "environment.json"
     environment.write_text('{"versions": {}}')
-    config = {"source_root": str(tmp_path), "model_dir": str(tmp_path / "weights"),
-              "environment_file": str(environment), "seed": 1}
+    config = {
+        "source_root": str(tmp_path),
+        "model_dir": str(tmp_path / "weights"),
+        "environment_file": str(environment),
+        "seed": 1,
+    }
     defaults = {"ode_steps": 10} if project == "crystalflow" else {}
 
     def read_config():
-        return deep_resources.normalize(config, tmp_path / "config.yaml", {}, project=project,
-                                        commit=commit, defaults=defaults)
+        return deep_resources.normalize(
+            config, tmp_path / "config.yaml", {}, project=project, commit=commit, defaults=defaults
+        )
 
     assert read_config()["source_changes"] == {}
     (tmp_path / "weights").mkdir()
@@ -43,9 +49,16 @@ def test_source_changes_recorded_without_model_noise(tmp_path, project, package)
     info = read_config()
     assert info["source_commit"] == commit
     assert info["source_changes"] == {f"{package}/sampler.py": " M", f"{package}/new sampler.py": "??"}
-    record = {"spec": {"generator_config": info, "relaxation": {"omp_num_threads": 1, "mkl_num_threads": 1},
-                       "model_hashes": {}, "generator_assets": {str(tracked): digest(tracked)},
-                       "seed_sha256": None, "sources": []}}
+    record = {
+        "spec": {
+            "generator_config": info,
+            "relaxation": {"omp_num_threads": 1, "mkl_num_threads": 1},
+            "model_hashes": {},
+            "generator_assets": {str(tracked): digest(tracked)},
+            "seed_sha256": None,
+            "sources": [],
+        }
+    }
     verify_assets(tmp_path, record)
     tracked.write_text("original = True\n")
     with pytest.raises(ValueError, match="Generator resource changed"):
@@ -60,9 +73,14 @@ def test_external_model_config_requires_expected_mapping(tmp_path, monkeypatch, 
     model = tmp_path / "mattergen_base"
     model.mkdir()
     (model / filename).write_text(contents)
-    monkeypatch.setattr(deep_resources, "normalize", lambda *a, **k: {
-        "model_dir": str(model), "diffusion_guidance_factor": 2.0,
-    })
+    monkeypatch.setattr(
+        deep_resources,
+        "normalize",
+        lambda *a, **k: {
+            "model_dir": str(model),
+            "diffusion_guidance_factor": 2.0,
+        },
+    )
     adapter = mattergen if project == "mattergen" else crystalflow
     with pytest.raises(ValueError, match=f"Invalid {project} model configuration"):
         adapter.normalize_config({}, tmp_path / "config.yaml", {})
@@ -70,8 +88,11 @@ def test_external_model_config_requires_expected_mapping(tmp_path, monkeypatch, 
 
 @pytest.mark.parametrize("task,reason", [(True, "external Python"), (False, "formula")])
 def test_external_only_requirements(monkeypatch, task, reason):
-    monkeypatch.setitem(registry.GENERATORS, "deep-probe", SimpleNamespace(
-        requires_external_python=True, modes=("unconditional",), devices=("cpu",)))
+    monkeypatch.setitem(
+        registry.GENERATORS,
+        "deep-probe",
+        SimpleNamespace(requires_external_python=True, modes=("unconditional",), devices=("cpu",)),
+    )
     spec = {"mode": "generate", "generator": "deep-probe", "generator_config": {}, "generation_kind": "candidates"}
     if task:
         spec["tasks"] = {"x": {}}
@@ -85,6 +106,7 @@ def test_replay_skips_external_requirements():
 
 def test_core_modes_and_full_counts(tmp_path):
     from cryoxplorer.generation import crystalflow, mattergen
+
     cfg = {"predict_types": False}
     assert crystalflow.normalize_conditions("formula", {"formula": "Na4Cl4"}, cfg) == {"formula": "Na4Cl4"}
     with pytest.raises(ValueError, match="full crystal-cell"):
@@ -101,6 +123,7 @@ def external(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "external/generators"))
     import cryox_cells
     import cryox_mattergen
+
     monkeypatch.setattr(cryox_mattergen, "verify", lambda *args: None)
     return cryox_cells, cryox_mattergen
 
@@ -111,11 +134,12 @@ def test_external_cell_matches_core_export(external, tmp_path):
     from pymatgen.core import Lattice, Structure
 
     from cryoxplorer.generation.export import export_candidates
-    structure = Structure(Lattice.cubic(4), ["Li", "Li", "O"], [[0, 0, 0], [.5, .5, .5], [.2, .3, .4]])
+
+    structure = Structure(Lattice.cubic(4), ["Li", "Li", "O"], [[0, 0, 0], [0.5, 0.5, 0.5], [0.2, 0.3, 0.4]])
     work = tmp_path / "external"
     work.mkdir()
     cell = external[0].export([structure], work, 1, [])["cells"][0]
-    core, = export_candidates([{"structure": structure}], tmp_path / "core")
+    (core,) = export_candidates([{"structure": structure}], tmp_path / "core")
     a, b = [read(p, calculator_args={"keyword_tolerance": 3}) for p in [cell, core]]
     assert a.get_chemical_symbols() == b.get_chemical_symbols()
     assert np.allclose(a.cell.array, b.cell.array, rtol=0, atol=1e-8)
@@ -125,15 +149,19 @@ def test_external_cell_matches_core_export(external, tmp_path):
 @pytest.mark.parametrize("count", [None, 1, 3, 4])
 def test_mattergen_batch_sizes_and_independent_seeds(external, tmp_path, monkeypatch, count):
     from pymatgen.core import Lattice, Structure
+
     calls = []
     structure = Structure(Lattice.cubic(4), ["Li"], [[0, 0, 0]])
+
     def generate(**kwargs):
         calls.append(kwargs)
         return [structure] * (kwargs["batch_size"] * kwargs["num_batches"])
+
     monkeypatch.setitem(sys.modules, "mattergen.scripts.generate", SimpleNamespace(main=generate))
     config = {"sampling_batch_size": 2, "seed": 2718, "model_dir": "unused"}
-    result = external[1].prepare_task({"generation_mode": "unconditional", "conditions": {}},
-                                      None, tmp_path, config, count)
+    result = external[1].prepare_task(
+        {"generation_mode": "unconditional", "conditions": {}}, None, tmp_path, config, count
+    )
     assert len(result["cells"]) == result["generated_count"] == (count or 1)
     if count == 3:
         assert [(x["batch_size"], x["num_batches"], x["seed"]) for x in calls] == [(2, 1, 2718), (1, 1, 2719)]
@@ -142,6 +170,7 @@ def test_mattergen_batch_sizes_and_independent_seeds(external, tmp_path, monkeyp
 
 def test_partial_and_empty_export_are_audited(external, tmp_path):
     from pymatgen.core import Lattice, Structure
+
     structure = Structure(Lattice.cubic(4), ["Li"], [[0, 0, 0]])
     result = external[0].export([structure, None, structure], tmp_path, 3, [])
     assert len(result["cells"]) == 2 and result["generated_count"] == 3

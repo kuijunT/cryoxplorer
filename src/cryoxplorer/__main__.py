@@ -2,5 +2,4 @@
 
 from cryoxplorer.cli import main
 
-
 raise SystemExit(main())

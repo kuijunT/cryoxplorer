@@ -6,10 +6,10 @@ import json
 import re
 import shutil
 import subprocess
+from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -53,16 +53,14 @@ def query_jobs(
     errors = []
     job_argument = ",".join(unique_ids)
     try:
-        squeue = _run([
-            squeue_executable, "--noheader", "--array", "--format=%i|%T", f"--jobs={job_argument}"
-        ])
+        squeue = _run([squeue_executable, "--noheader", "--array", "--format=%i|%T", f"--jobs={job_argument}"])
         states.update(_parse_state_lines(squeue.stdout))
     except (OSError, RuntimeError) as error:
         errors.append(f"squeue: {error}")
     try:
-        sacct = _run([
-            sacct_executable, "--noheader", "--parsable2", "--format=JobIDRaw,State", f"--jobs={job_argument}"
-        ])
+        sacct = _run(
+            [sacct_executable, "--noheader", "--parsable2", "--format=JobIDRaw,State", f"--jobs={job_argument}"]
+        )
         accounting_states = _parse_state_lines(sacct.stdout)
         # squeue is fresher for active jobs; sacct fills in tasks that already left the queue.
         states = {**accounting_states, **states}
@@ -89,10 +87,7 @@ def _run(command: list[str]) -> subprocess.CompletedProcess[str]:
     executable = shutil.which(command[0])
     if executable is None:
         raise FileNotFoundError(f"找不到命令：{command[0]}")
-    completed = subprocess.run(
-        [executable, *command[1:]], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        check=False, timeout=30
-    )
+    completed = subprocess.run([executable, *command[1:]], text=True, capture_output=True, check=False, timeout=30)
     if completed.returncode:
         detail = completed.stderr.strip() or completed.stdout.strip() or f"exit code {completed.returncode}"
         raise RuntimeError(f"{command[0]} 执行失败：{detail}")

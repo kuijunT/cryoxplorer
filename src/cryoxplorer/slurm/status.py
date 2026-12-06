@@ -5,19 +5,23 @@ import time
 from pathlib import Path
 
 from cryoxplorer.locking import lock_is_held
-from cryoxplorer.tasks import execution_ids, identity_field
 from cryoxplorer.records import cached_progress, read_run
 from cryoxplorer.slurm.scheduler import query_jobs
+from cryoxplorer.tasks import execution_ids, identity_field
 
 
 def status(root: Path, *, squeue="squeue", sacct="sacct", scheduler_cache=None) -> dict:
     record = read_run(root)
-    submissions = sorted((json.loads(p.read_text()) for p in (root / "submissions").glob("*.json")),
-                         key=lambda item: item["sequence"])
+    submissions = sorted(
+        (json.loads(p.read_text()) for p in (root / "submissions").glob("*.json")), key=lambda item: item["sequence"]
+    )
     ids = tuple(row["job_id"] for row in submissions)
     current = time.monotonic()
-    if (scheduler_cache is not None and scheduler_cache.get("ids") == ids
-            and current - scheduler_cache["queried_at"] < 10):
+    if (
+        scheduler_cache is not None
+        and scheduler_cache.get("ids") == ids
+        and current - scheduler_cache["queried_at"] < 10
+    ):
         jobs = scheduler_cache["jobs"]
     else:
         jobs = query_jobs(ids, squeue, sacct)

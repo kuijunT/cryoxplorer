@@ -1,12 +1,12 @@
 """Composition-scoped evaluation of committed task candidates using the existing matcher."""
 
-import csv
 from collections import defaultdict
 from dataclasses import replace
 from pathlib import Path
 
 from pymatgen.core import Composition
 
+from cryoxplorer.csvio import read_dict_rows
 from cryoxplorer.evaluation.matching import StructureMatch, StructureMatchConfig, _evaluate_candidate, load_structure
 from cryoxplorer.records import artifact_path, candidate_records, read_run
 
@@ -21,19 +21,18 @@ def match_task_run(csv_path, run, *, n=None, config=None, stage="relax", task_id
     references = defaultdict(list)
     if csv_path is not None:
         path = Path(csv_path).expanduser().resolve()
-        with path.open(encoding="utf-8-sig", newline="") as stream:
-            reader = csv.DictReader(stream)
-            if not {"formula", "reference_cif"}.issubset(reader.fieldnames or []):
-                raise ValueError("References require formula,reference_cif columns")
-            for row in reader:
-                formula = Composition(row["formula"]).reduced_formula
-                value = (row.get("reference_cif") or "").strip()
-                if not value or value.casefold() in {"none", "null", "nan", "无"}:
-                    continue
-                reference = (path.parent / Path(value).expanduser()).resolve()
-                if reference in references[formula]:
-                    raise ValueError("Duplicate composition/reference")
-                references[formula].append(reference)
+        fields, rows = read_dict_rows(path)
+        if not {"formula", "reference_cif"}.issubset(fields):
+            raise ValueError("References require formula,reference_cif columns")
+        for row in rows:
+            formula = Composition(row["formula"]).reduced_formula
+            value = (row.get("reference_cif") or "").strip()
+            if not value or value.casefold() in {"none", "null", "nan", "无"}:
+                continue
+            reference = (path.parent / Path(value).expanduser()).resolve()
+            if reference in references[formula]:
+                raise ValueError("Duplicate composition/reference")
+            references[formula].append(reference)
     matcher = (config or StructureMatchConfig()).matcher()
     results = []
     stages = ("generation", "relax") if stage == "both" else (stage,)

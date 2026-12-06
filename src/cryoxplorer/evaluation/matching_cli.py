@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from cryoxplorer.csvio import write_dict_rows
 from cryoxplorer.evaluation.matching import (
     StructureMatchConfig,
     match_benchmark_csv,
@@ -101,12 +102,7 @@ def main(argv: list[str] | None = None) -> int:
         success_path, fail_path = write_match_split_csv(results, success_path, fail_path)
         summary_path = write_formula_summary_csv(results, summary_path)
         if task_rows is not None:
-            import csv
-
-            with task_path.open("w", newline="", encoding="utf-8") as stream:
-                writer = csv.DictWriter(stream, fieldnames=tuple(task_rows[0]))
-                writer.writeheader()
-                writer.writerows(task_rows)
+            write_dict_rows(task_path, tuple(task_rows[0]), task_rows)
     except (OSError, RuntimeError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

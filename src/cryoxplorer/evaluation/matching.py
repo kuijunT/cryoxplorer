@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 import filecmp
 import json
 import math
@@ -15,7 +14,8 @@ from pathlib import Path
 from pymatgen.analysis.structure_matcher import StructureMatcher
 from pymatgen.core import Element, Lattice, Structure
 
-from cryoxplorer.datasets.schema import normalize_formula
+from cryoxplorer.csvio import read_dict_rows, write_dict_rows
+from cryoxplorer.datasets.schema import MISSING_REFERENCE_VALUES, normalize_formula, resolve_reference_path
 from cryoxplorer.evaluation.selection import (
     RankedStructure,
     select_lowest_energy_structures,
@@ -37,7 +37,6 @@ MATCH_FIELDS = (
     "reason",
     "saved_candidate_path",
 )
-MISSING_REFERENCE_VALUES = frozenset(("", "无", "none", "null", "nan"))
 
 
 @dataclass(frozen=True)
@@ -236,12 +235,10 @@ def match_benchmark_csv(
     if csv_path is None or task_id is not None:
         raise ValueError("Formula matching requires --csv; --task-id is only for task runs")
     csv_path, run = csv_path.expanduser().resolve(), run.expanduser().resolve()
-    with csv_path.open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        missing = {"formula", "reference_cif"} - set(reader.fieldnames or ())
-        if missing:
-            raise ValueError(f"benchmark CSV 缺少列：{', '.join(sorted(missing))}")
-        rows = list(reader)
+    fields, rows = read_dict_rows(csv_path)
+    missing = {"formula", "reference_cif"} - set(fields)
+    if missing:
+        raise ValueError(f"benchmark CSV 缺少列：{', '.join(sorted(missing))}")
     if not rows:
         raise ValueError("benchmark CSV 没有数据行。")
     stages = ("generation", "relax") if stage == "both" else (stage,)
@@ -252,7 +249,7 @@ def match_benchmark_csv(
         reference_path = (
             None
             if reference_text.casefold() in MISSING_REFERENCE_VALUES
-            else _resolve_reference_path(reference_text, csv_path.parent).resolve()
+            else resolve_reference_path(reference_text, csv_path.parent).resolve()
         )
         reason = None
         if not formula:
@@ -456,28 +453,16 @@ def write_formula_summary_csv(results: Iterable[StructureMatch], output_path: Pa
         "error_count",
         "status",
     )
-    output_path = output_path.expanduser().resolve()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
     if any("task_id" in row for row in rows):
         fields = (*fields, "task_id")
-    with output_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(rows)
-    return output_path
+    return write_dict_rows(output_path, fields, rows)
 
 
 def write_match_csv(results: Iterable[StructureMatch], output_path: Path) -> Path:
     """Write matching results as UTF-8 CSV and return the resolved output path."""
-    output_path = output_path.expanduser().resolve()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with output_path.open("w", encoding="utf-8", newline="") as handle:
-        results = sort_match_results(results)
-        fields = (*MATCH_FIELDS, "task_id") if any(item.task_id is not None for item in results) else MATCH_FIELDS
-        writer = csv.DictWriter(handle, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(item.to_dict() for item in results)
-    return output_path
+    results = sort_match_results(results)
+    fields = (*MATCH_FIELDS, "task_id") if any(item.task_id is not None for item in results) else MATCH_FIELDS
+    return write_dict_rows(output_path, fields, (item.to_dict() for item in results))
 
 
 def write_match_split_csv(results: Iterable[StructureMatch], success_path: Path, fail_path: Path) -> tuple[Path, Path]:
@@ -494,13 +479,13 @@ def write_match_split_csv(results: Iterable[StructureMatch], success_path: Path,
             classified[status].append((result, status))
 
     output_paths = {"success": success_path.expanduser().resolve(), "fail": fail_path.expanduser().resolve()}
+    extra = ("task_id",) if any(item.task_id is not None for item in results) else ()
     for status, output_path in output_paths.items():
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        with output_path.open("w", encoding="utf-8", newline="") as handle:
-            extra = ("task_id",) if any(item.task_id is not None for item in results) else ()
-            writer = csv.DictWriter(handle, fieldnames=(*MATCH_FIELDS, *extra, "status"))
-            writer.writeheader()
-            writer.writerows({**item.to_dict(), "status": row_status} for item, row_status in classified[status])
+        write_dict_rows(
+            output_path,
+            (*MATCH_FIELDS, *extra, "status"),
+            ({**item.to_dict(), "status": row_status} for item, row_status in classified[status]),
+        )
     return output_paths["success"], output_paths["fail"]
 
 
@@ -579,8 +564,3 @@ def _parse_sfac(tokens: list[str]) -> list[str]:
         except ValueError:
             break
     return species
-
-
-def _resolve_reference_path(value: str, csv_parent: Path) -> Path:
-    path = Path(value).expanduser()
-    return path if path.is_absolute() else csv_parent / path

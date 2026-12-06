@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import csv
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any
 
 from pymatgen.core import Composition, Structure
+
+from cryoxplorer.csvio import read_dict_rows, write_dict_rows
 
 STANDARD_COLUMNS = (
     "system_id",
@@ -75,10 +75,7 @@ def load_rows(path: str | Path) -> tuple[list[str], list[dict[str, str]]]:
     """Read CSV rows while preserving the input column order and unknown fields."""
     path = Path(path).expanduser().resolve()
     try:
-        with path.open(encoding="utf-8-sig", newline="") as handle:
-            reader = csv.DictReader(handle)
-            fields = list(reader.fieldnames or [])
-            rows = [{field: (value or "") for field, value in row.items() if field is not None} for row in reader]
+        fields, rows = read_dict_rows(path)
     except OSError as error:
         raise FileNotFoundError(f"无法读取 CSV：{path}") from error
     if "formula" not in fields and "composition" not in fields and "material_id" not in fields:
@@ -90,15 +87,7 @@ def load_rows(path: str | Path) -> tuple[list[str], list[dict[str, str]]]:
 
 def write_rows(path: str | Path, rows: list[dict[str, Any]], fields: list[str] | tuple[str, ...]) -> Path:
     """Atomically write CSV rows and return the resolved path."""
-    path = Path(path).expanduser().resolve()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    with temporary.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(fields), extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows({field: row.get(field, "") for field in fields} for row in rows)
-    os.replace(temporary, path)
-    return path
+    return write_dict_rows(path, fields, rows, extrasaction="ignore")
 
 
 def json_text(value: Any) -> str:

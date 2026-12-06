@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import sys
 from collections.abc import Iterable
 from pathlib import Path
 from typing import TextIO
 
+from cryoxplorer.csvio import write_dict_rows_to
 from cryoxplorer.evaluation.selection import (
     RankedStructure,
     copy_selected_structures,
@@ -35,10 +35,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def write_selection_csv(selected: Iterable[RankedStructure], handle: TextIO) -> None:
     selected = list(selected)
     task_rows = any(item.task_id is not None for item in selected)
-    writer = csv.DictWriter(handle, fieldnames=(*FIELDS, "task_id", "composition") if task_rows else FIELDS)
-    writer.writeheader()
-    for rank, item in enumerate(selected, start=1):
-        writer.writerow(
+    write_dict_rows_to(
+        handle,
+        (*FIELDS, "task_id", "composition") if task_rows else FIELDS,
+        (
             {
                 "rank": rank,
                 "candidate_id": item.candidate_id,
@@ -48,7 +48,9 @@ def write_selection_csv(selected: Iterable[RankedStructure], handle: TextIO) -> 
                 "enthalpy_per_atom_ev": item.enthalpy_per_atom_ev,
                 **({"task_id": item.task_id, "composition": item.composition} if task_rows else {}),
             }
-        )
+            for rank, item in enumerate(selected, start=1)
+        ),
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

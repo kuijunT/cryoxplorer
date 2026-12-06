@@ -1,8 +1,8 @@
 """Freeze formula input once, with one canonical composition normalization."""
 
-import csv
 from pathlib import Path
 
+from cryoxplorer.csvio import read_dict_rows
 from cryoxplorer.records import component, digest
 
 
@@ -14,11 +14,10 @@ def read_inputs(formulas=None, csv_paths=None, *, preserve_raw=False):
     rows, sources = [], []
     for filename in csv_paths or []:
         path = Path(filename).expanduser().resolve()
-        with path.open(encoding="utf-8-sig", newline="") as handle:
-            reader = csv.DictReader(handle)
-            if not reader.fieldnames or "formula" not in reader.fieldnames:
-                raise ValueError(f"Missing formula column: {path}")
-            rows.extend(dict(row) for row in reader)
+        fields, file_rows = read_dict_rows(path)
+        if "formula" not in fields:
+            raise ValueError(f"Missing formula column: {path}")
+        rows.extend(file_rows)
         sources.append({"path": str(path), "sha256": digest(path)})
     rows.extend({"formula": value} for value in formulas or [])
     for row in rows:

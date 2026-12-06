@@ -78,7 +78,9 @@ def run_task(root: Path, task_id: str, cancelled: threading.Event | None = None)
         return _run_formula_locked(root, root / task_id, task_id, record, cancelled or threading.Event())
 
 
-def _run_formula_locked(root, directory, formula, record, cancelled):
+def _run_formula_locked(
+    root: Path, directory: Path, formula: str, record: dict, cancelled: threading.Event
+) -> dict:
     spec = record["spec"]
     limit = attempt_limit(spec)
     time_budget = spec.get("max_running_time", spec.get("time_budget_seconds"))

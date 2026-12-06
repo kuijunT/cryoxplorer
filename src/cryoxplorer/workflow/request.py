@@ -67,7 +67,7 @@ class RunRequest:
     run_id: str | None = None
 
 
-def validate_run_paths(destination: Path, output_dir: Path, names, mode: str):
+def validate_run_paths(destination: Path, output_dir: Path, names, mode: str) -> tuple[Path, Path]:
     """Read-only checks shared by CLI preflight and immutable run creation."""
     output_dir = output_dir.expanduser().absolute()
     if contains_symlink(output_dir):

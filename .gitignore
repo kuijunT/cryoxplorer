@@ -18,3 +18,4 @@ reports/matching/
 # Test and temporary output
 .pytest_cache/
 .coverage
+external/generators/build/

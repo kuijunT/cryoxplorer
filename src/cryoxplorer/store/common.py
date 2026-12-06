@@ -9,13 +9,14 @@ import re
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 
 def now() -> str:
     return datetime.now(UTC).isoformat()
 
 
-def canonical(value) -> str:
+def canonical(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
@@ -50,5 +51,5 @@ def atomic_bytes(path: Path, data: bytes) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def write_json(path: Path, value) -> None:
+def write_json(path: Path, value: Any) -> None:
     atomic_bytes(path, (canonical(value) + "\n").encode())

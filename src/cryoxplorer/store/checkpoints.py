@@ -35,8 +35,8 @@ def checkpoint(
     status: str,
     reason: str = "",
     *,
-    activity=None,
-    cache_only=False,
+    activity: dict | None = None,
+    cache_only: bool = False,
 ) -> dict:
     record = {**counters, "status": status, "reason": reason, "updated_at": now()}
     # Optional activity is UI-only: never copy it into result summaries or authoritative records.

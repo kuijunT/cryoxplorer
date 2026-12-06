@@ -1,11 +1,71 @@
 """Public preflight requirements for external-only finite generators."""
-from types import SimpleNamespace
-from pathlib import Path
+import subprocess
 import sys
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from cryoxplorer.generation import registry, runtime
+from cryoxplorer.generation import deep_resources, registry, runtime
+from cryoxplorer.records import digest
+from cryoxplorer.workflow import verify_assets
+
+
+@pytest.mark.parametrize("project,package", [("mattergen", "mattergen"), ("crystalflow", "diffcsp")])
+def test_source_changes_recorded_without_model_noise(tmp_path, project, package):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args], text=True).strip()
+
+    git("init", "--quiet")
+    source = tmp_path / package
+    source.mkdir()
+    tracked = source / "sampler.py"
+    tracked.write_text("original = True\n")
+    git("add", package)
+    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture")
+    commit = git("rev-parse", "HEAD")
+    environment = tmp_path / "environment.json"
+    environment.write_text('{"versions": {}}')
+    config = {"source_root": str(tmp_path), "model_dir": str(tmp_path / "weights"),
+              "environment_file": str(environment), "seed": 1}
+    defaults = {"ode_steps": 10} if project == "crystalflow" else {}
+
+    def read_config():
+        return deep_resources.normalize(config, tmp_path / "config.yaml", {}, project=project,
+                                        commit=commit, defaults=defaults)
+
+    assert read_config()["source_changes"] == {}
+    (tmp_path / "weights").mkdir()
+    (tmp_path / "weights/model.py").touch()
+    tracked.write_text("original = False\n")
+    (source / "new sampler.py").touch()
+    (source / "weights.ckpt").touch()
+    info = read_config()
+    assert info["source_commit"] == commit
+    assert info["source_changes"] == {f"{package}/sampler.py": " M", f"{package}/new sampler.py": "??"}
+    record = {"spec": {"generator_config": info, "relaxation": {"omp_num_threads": 1, "mkl_num_threads": 1},
+                       "model_hashes": {}, "generator_assets": {str(tracked): digest(tracked)},
+                       "seed_sha256": None, "sources": []}}
+    verify_assets(tmp_path, record)
+    tracked.write_text("original = True\n")
+    with pytest.raises(ValueError, match="Generator resource changed"):
+        verify_assets(tmp_path, record)
+
+
+@pytest.mark.parametrize("project,filename", [("mattergen", "config.yaml"), ("crystalflow", "hparams.yaml")])
+@pytest.mark.parametrize("contents", ["", "[invalid]", "{model: []}"])
+def test_external_model_config_requires_expected_mapping(tmp_path, monkeypatch, project, filename, contents):
+    from cryoxplorer.generation import crystalflow, mattergen
+
+    model = tmp_path / "mattergen_base"
+    model.mkdir()
+    (model / filename).write_text(contents)
+    monkeypatch.setattr(deep_resources, "normalize", lambda *a, **k: {
+        "model_dir": str(model), "diffusion_guidance_factor": 2.0,
+    })
+    adapter = mattergen if project == "mattergen" else crystalflow
+    with pytest.raises(ValueError, match=f"Invalid {project} model configuration"):
+        adapter.normalize_config({}, tmp_path / "config.yaml", {})
 
 
 @pytest.mark.parametrize("task,reason", [(True, "external Python"), (False, "formula")])
@@ -39,15 +99,17 @@ def test_core_modes_and_full_counts(tmp_path):
 @pytest.fixture
 def external(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "external/generators"))
-    import cryox_cells, cryox_mattergen
+    import cryox_cells
+    import cryox_mattergen
     monkeypatch.setattr(cryox_mattergen, "verify", lambda *args: None)
     return cryox_cells, cryox_mattergen
 
 
 def test_external_cell_matches_core_export(external, tmp_path):
     import numpy as np
-    from pymatgen.core import Structure, Lattice
     from ase.io import read
+    from pymatgen.core import Lattice, Structure
+
     from cryoxplorer.generation.export import export_candidates
     structure = Structure(Lattice.cubic(4), ["Li", "Li", "O"], [[0, 0, 0], [.5, .5, .5], [.2, .3, .4]])
     work = tmp_path / "external"
@@ -62,7 +124,7 @@ def test_external_cell_matches_core_export(external, tmp_path):
 
 @pytest.mark.parametrize("count", [None, 1, 3, 4])
 def test_mattergen_batch_sizes_and_independent_seeds(external, tmp_path, monkeypatch, count):
-    from pymatgen.core import Structure, Lattice
+    from pymatgen.core import Lattice, Structure
     calls = []
     structure = Structure(Lattice.cubic(4), ["Li"], [[0, 0, 0]])
     def generate(**kwargs):
@@ -79,7 +141,7 @@ def test_mattergen_batch_sizes_and_independent_seeds(external, tmp_path, monkeyp
 
 
 def test_partial_and_empty_export_are_audited(external, tmp_path):
-    from pymatgen.core import Structure, Lattice
+    from pymatgen.core import Lattice, Structure
     structure = Structure(Lattice.cubic(4), ["Li"], [[0, 0, 0]])
     result = external[0].export([structure, None, structure], tmp_path, 3, [])
     assert len(result["cells"]) == 2 and result["generated_count"] == 3

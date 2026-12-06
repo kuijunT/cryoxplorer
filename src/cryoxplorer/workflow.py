@@ -14,17 +14,42 @@ from pathlib import Path
 from uuid import uuid4
 
 from cryoxplorer import ap
-from cryoxplorer.generation.registry import generator_kind, generator_assets, prepare_generator
-from cryoxplorer.config.generators import load_generator_config
-from cryoxplorer.inputs import read_inputs
-from cryoxplorer.tasks import TASK_SCHEMA, execution_ids, fixed_formula, generation_formula, identity_field, load_task_config
 from cryoxplorer.candidates import inspect_input
+from cryoxplorer.config.generators import load_generator_config
+from cryoxplorer.generation.registry import (
+    generator_assets,
+    generator_kind,
+    prepare_generator,
+)
+from cryoxplorer.inputs import read_inputs
 from cryoxplorer.locking import file_lock
 from cryoxplorer.records import (
-    SCHEMA, atomic_bytes, cached_progress, canonical, checkpoint, commit_candidate, digest, now, parse_res,
-    progress, read_run, write_json, commit_path, component, formula_paths, artifact_path, structure_limit,
+    SCHEMA,
+    artifact_path,
+    atomic_bytes,
+    cached_progress,
+    canonical,
+    checkpoint,
+    commit_candidate,
+    commit_path,
+    component,
+    digest,
+    formula_paths,
+    now,
+    parse_res,
+    progress,
+    read_run,
+    structure_limit,
+    write_json,
 )
 from cryoxplorer.relaxation.config import RelaxationConfig
+from cryoxplorer.tasks import (
+    TASK_SCHEMA,
+    execution_ids,
+    fixed_formula,
+    generation_formula,
+    load_task_config,
+)
 
 
 @dataclass(frozen=True)
@@ -143,7 +168,7 @@ def prepare_run(
         if not template:
             raise ValueError("Empty generation template")
         template.decode()
-    elif mode == "replay":
+    elif input_candidates is not None:
         root = Path(input_candidates).expanduser().resolve()
         for formula in names:
             directory = root / formula / "generation"
@@ -164,7 +189,7 @@ def prepare_run(
         calculator = prefix + str(model) if prefix else config.calculator.rsplit("@", 1)[0] + "@" + str(model)
         config = replace(config, calculator=calculator)
     run_id = run_id or uuid4().hex
-    task_root = Path(task_config).expanduser().resolve().parent if task_input else Path.cwd()
+    task_root = Path(task_config).expanduser().resolve().parent if task_config is not None else Path.cwd()
     if csv_paths:
         task_root = Path(csv_paths[0]).expanduser().resolve().parent
     elif seed_cell is not None and mode != "replay" and kind == "seed":
@@ -272,8 +297,8 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
     from pymatgen.core import Composition
 
     entries = _map_outputs(work, batch)
-    final = outcome is not None and not outcome["interrupted"] and outcome["reason"] != "environment_error"
-    final = final and (outcome["returncode"] == 0 or outcome["reason"] in {"divergence", "candidate_timeout"})
+    final = (outcome is not None and not outcome["interrupted"] and outcome["reason"] != "environment_error"
+             and (outcome["returncode"] == 0 or outcome["reason"] in {"divergence", "candidate_timeout"}))
     pending = []
     for entry in entries:
         attempt = entry["attempt"]
@@ -317,7 +342,9 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
                                metadata=metadata, keep_trajectory=record["spec"]["relaxation"]["keep"],
                                failed_result=result if status == "INVALID" else None)
         _add_counter(counters, new)
-    if final and outcome["returncode"] == 0:
+    if outcome is None or not final:
+        return pending
+    if outcome["returncode"] == 0:
         known = {entry["attempt"] for entry in entries}
         for attempt in range(batch["start"], batch["start"] + batch["size"]):
             if attempt not in known:
@@ -328,7 +355,7 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
                     "cpu_seconds": outcome.get("cpu_seconds", 0) / batch["size"]
                 })
                 _add_counter(counters, new)
-    elif final and not entries and outcome["reason"] in {"candidate_timeout", "divergence"}:
+    elif not entries and outcome["reason"] in {"candidate_timeout", "divergence"}:
         # A timeout before buildcell writes its first file must still consume a bounded attempt.
         attempt = batch["start"]
         if not commit_path(work.parent, attempt).exists():
@@ -532,7 +559,7 @@ def _run_formula_locked(root, directory, formula, record, cancelled):
                 fatal = outcome is not None and (outcome["reason"] == "environment_error" or
                         outcome["returncode"] and outcome["reason"] not in {
                             "divergence", "candidate_timeout", "interrupted", "time_budget"})
-                if fatal and not recovering:
+                if fatal and not recovering and outcome is not None:
                     return save("FAILED", outcome["reason"] or f"ap_exit_{outcome['returncode']}")
                 if fatal:
                     outcome = None

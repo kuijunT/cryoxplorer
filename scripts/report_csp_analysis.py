@@ -3,24 +3,23 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
 import json
 import math
 import os
-from pathlib import Path
 import shutil
+from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
-os.environ.setdefault("MPLCONFIGDIR", "/tmp/csp-analysis-mpl")
-
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from analyze_csp import CONFIGS, LEVELS, evaluate, read_candidate, write_csv, write_json
 from scipy.stats import spearmanr
 
-from analyze_csp import LEVELS, CONFIGS, evaluate, read_candidate, write_csv, write_json
 from cryoxplorer.evaluation.matching import StructureMatchConfig, load_structure
 from cryoxplorer.records import digest
 
@@ -682,10 +681,10 @@ Top-1/Top-10 按每原子焓与候选 ID 稳定排序，只在当前可评价收
 ## 9. 复现及产物
 
 ```bash
-OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR=/tmp/csp-mpl \\
+OPENBLAS_NUM_THREADS=1 \\
   /home/taokuijun/.Structure-search/bin/python scripts/analyze_csp.py \\
   --workers 32 --output reports/csp-analysis-20261102
-MPLCONFIGDIR=/tmp/csp-mpl /home/taokuijun/.Structure-search/bin/python \\
+/home/taokuijun/.Structure-search/bin/python \\
   scripts/report_csp_analysis.py --input reports/csp-analysis-20261102
 ```
 

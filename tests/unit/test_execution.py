@@ -4,11 +4,17 @@ import signal
 import subprocess
 import sys
 import time
+from pathlib import Path
+from typing import get_type_hints
 
 import pytest
 
 from cryoxplorer.execution import execute_local
 from cryoxplorer.records import cached_progress, candidate_records
+
+
+def test_local_executor_type_hints_resolve():
+    assert get_type_hints(execute_local)["root"] is Path
 
 
 def test_local_workers_keep_disjoint_cpu_slots_across_process_restarts(make_run, fake_ap):

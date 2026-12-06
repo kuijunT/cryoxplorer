@@ -1,6 +1,7 @@
 """MatterGen configuration and condition checks; inference lives in external Python."""
-from pathlib import Path
 import math
+from pathlib import Path
+
 import yaml
 
 from cryoxplorer.generation import deep_resources
@@ -14,7 +15,11 @@ def normalize_config(data, path, runtime_options):
         raise ValueError("diffusion_guidance_factor must be positive and finite")
     if Path(config["model_dir"]).name not in {"mattergen_base", "chemical_system"}:
         raise ValueError("MatterGen supports verified mattergen_base or chemical_system assets only")
-    model = yaml.safe_load((Path(config["model_dir"]) / "config.yaml").read_text())["lightning_module"]["diffusion_module"]["model"]
+    model = yaml.safe_load((Path(config["model_dir"]) / "config.yaml").read_text())
+    for key in ("lightning_module", "diffusion_module", "model"):
+        model = model.get(key) if isinstance(model, dict) else None
+    if not isinstance(model, dict):
+        raise ValueError("Invalid mattergen model configuration: expected lightning_module.diffusion_module.model mapping")
     fields = set(model.get("property_embeddings_adapt", {})) | set(model.get("property_embeddings", {}))
     expected = {"chemical_system"} if Path(config["model_dir"]).name == "chemical_system" else set()
     if fields != expected:

@@ -1144,3 +1144,9 @@ Slurm shard 和 CUDA 路径保持原资源调度。运行中的旧进程需重�
 - 隔离wheel验收发现AIRSS包内seed未打包，pyproject的cryoxplorer.config数据声明增加*.cell；不改seed内容或算法。
 
 本项验收：修改前149项基线通过，新根完整单测364项与新增脚本5项通过；隔离安装及实际安装后13模块/CLI/匹配检查通过，AIRSS/TCSP真实单候选短步数流程和重复恢复通过。仅本项目editable切换到新根，其他依赖不变。GitHub因访问/接口限制未改名，origin暂留原URL；详见交付报告。
+
+## 2026-11-24 · 模型生成配置与来源核查
+
+- 新建 MatterGen 和 CrystalFlow 任务在有效配置中记录 `source_commit` 和 `source_changes`，用于区分固定提交和实际源码工作树。模型文件仍按已有摘要追溯。
+- 空白或结构无效的模型配置会在准备阶段给出明确错误。旧 run 若冻结了修改前的 Adapter 资源摘要，使用原版本恢复。
+- 验证和加载兼容性见 [代码审查修复报告](../testing/code-review-fixes-20261124.md)。

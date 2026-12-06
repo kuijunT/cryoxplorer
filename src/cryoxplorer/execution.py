@@ -7,6 +7,7 @@ import shutil
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
+from pathlib import Path
 from queue import Queue
 from typing import Iterator
 
@@ -67,12 +68,12 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
     import subprocess
     import sys
     import threading
-    from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+    from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
     from contextlib import nullcontext
 
+    from cryoxplorer.progress import ProgressDisplay
     from cryoxplorer.records import cached_progress, read_run, write_json
     from cryoxplorer.relaxation.config import RelaxationConfig
-    from cryoxplorer.progress import ProgressDisplay
     from cryoxplorer.tasks import execution_ids, identity_field
 
     root = root.expanduser().resolve()

@@ -1,5 +1,6 @@
 """CrystalFlow local assets and exact crystal-cell count constraints."""
 from pathlib import Path
+
 import yaml
 
 from cryoxplorer.generation import deep_resources
@@ -10,7 +11,11 @@ def normalize_config(data, path, runtime_options):
     config = deep_resources.normalize(data, path, runtime_options, project="crystalflow",
         commit="9c25ff0245d787efd87c9d1d797a8968443608cc", defaults={"ode_steps": 100})
     hp = yaml.safe_load((Path(config["model_dir"]) / "hparams.yaml").read_text())
-    config["predict_types"] = bool(hp["model"]["decoder"].get("pred_type", False))
+    model = hp.get("model") if isinstance(hp, dict) else None
+    decoder = model.get("decoder") if isinstance(model, dict) else None
+    if not isinstance(decoder, dict):
+        raise ValueError("Invalid crystalflow model configuration: expected model.decoder mapping")
+    config["predict_types"] = bool(decoder.get("pred_type", False))
     return config
 
 

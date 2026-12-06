@@ -2,6 +2,14 @@
 
 ### 1. Development Environment
 
+- Agents must activate the project environment before running Python, CryoXplorer, tests, or review tools:
+
+  ```bash
+  source /home/taokuijun/.Structure-search/bin/activate
+  ```
+
+- Run activation in the same shell as the project command. Repeat it for each fresh shell invocation
+  because activation does not carry over between tool calls.
 - Run code quality and review tools from the active project-specific Python environment.
 - Do not use global Python environments or unrelated project environments.
 - Prefer tools and versions already declared in the project's dependency configuration.

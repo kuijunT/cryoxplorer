@@ -1,7 +1,8 @@
 """Local asset checks shared by the two external model Adapters; no model imports."""
 import json
-from pathlib import Path
+import os
 import subprocess
+from pathlib import Path
 
 EXTERNAL = Path(__file__).resolve().parents[3] / "external/generators"
 
@@ -24,7 +25,21 @@ def normalize(data, path, runtime_options, *, project, commit, defaults):
     actual = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
     if actual != commit:
         raise ValueError(f"{project} requires source commit {commit}")
-    config.update(source_commit=commit, external_files={name: str(EXTERNAL / name)
+    scopes = ("mattergen",) if project == "mattergen" else ("diffcsp", "scripts")
+    status = subprocess.check_output([
+        "git", "--no-optional-locks", "-C", str(root), "status",
+        "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all", "--", *scopes,
+    ])
+    source_changes = {}
+    for entry in status.split(b"\0"):
+        if not entry:
+            continue
+        relative = Path(os.fsdecode(entry[3:]))
+        if (project == "mattergen" and relative.suffix in {".py", ".yaml"}
+                or project == "crystalflow" and relative.suffix == ".py"
+                and (relative.parts[0] == "diffcsp" or relative.parent == Path("scripts"))):
+            source_changes[relative.as_posix()] = entry[:2].decode("ascii")
+    config.update(source_commit=actual, source_changes=source_changes, external_files={name: str(EXTERNAL / name)
                   for name in (f"cryox_{project}.py", "cryox_cells.py")})
     environment = json.loads(Path(config["environment_file"]).read_text())
     if not isinstance(environment.get("versions"), dict):

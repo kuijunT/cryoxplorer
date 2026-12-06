@@ -122,6 +122,143 @@ def _workflow_args(command, argv):
     return args
 
 
+def _build_slurm_options(args):
+    scheduling = (
+        args.partition,
+        args.account,
+        args.time,
+        args.mem,
+        args.gres,
+        args.exclude,
+        args.activate_script,
+        args.cpus_per_task,
+    )
+    if args.executor == "local" and any(value is not None for value in scheduling):
+        raise ValueError("Scheduler resource options require --executor slurm")
+    if args.executor != "slurm":
+        return None
+    from cryoxplorer.slurm.execution import SlurmOptions
+
+    return SlurmOptions(
+        partition=args.partition,
+        account=args.account,
+        time_limit=args.time,
+        memory=args.mem,
+        cpus_per_task=args.cpus_per_task,
+        gres=args.gres,
+        exclude=args.exclude,
+        activation_script=args.activate_script,
+        array_batch_size=args.array_batch_size,
+        max_retries=args.max_retries,
+        sbatch=args.sbatch,
+        squeue=args.squeue,
+        sacct=args.sacct,
+    )
+
+
+def _relaxation_config(args, slurm_options):
+    from dataclasses import replace
+
+    from cryoxplorer.relaxation.config import RelaxationConfig, get_relaxation_config
+
+    if args.model is not None and args.calculator is not None:
+        raise ValueError("Specify model or calculator, not both")
+    if args.generate_only and args.backend is not None:
+        raise ValueError("--generate-only conflicts with --backend")
+    if args.input_candidates is not None and args.backend is None:
+        raise ValueError("--input-candidates requires an explicit --backend")
+    relaxation = {
+        "optimizer": args.optimizer,
+        "fmax": args.fmax,
+        "max_iterations": args.max_iterations,
+        "pressure_gpa": args.pressure,
+        "device": args.device,
+        "batch_size": args.batch_size,
+        "keep": args.keep_trajectories,
+    }
+    if args.backend is None and (
+        args.model is not None or args.calculator is not None or any(value is not None for value in relaxation.values())
+    ):
+        raise ValueError("Relaxation options require an explicit --backend")
+    settings = {key: value for key, value in relaxation.items() if value is not None}
+    settings.update(
+        omp_num_threads=args.omp_threads if args.omp_threads is not None else 1, mkl_num_threads=args.mkl_threads
+    )
+    generate_only = args.backend is None
+    if generate_only:
+        config = RelaxationConfig("ase", "ase:unused", **settings)
+    else:
+        config = (
+            RelaxationConfig(args.backend, args.calculator, **settings)
+            if args.calculator is not None
+            else get_relaxation_config(
+                args.backend, model=args.model.expanduser().resolve() if args.model else None, **settings
+            )
+        )
+    automatic = args.auto_threads
+    if automatic and args.executor == "slurm":
+        if args.cpus_per_task is None:
+            raise ValueError("Slurm auto-threads requires --cpus-per-task")
+        config = replace(config, omp_num_threads=args.cpus_per_task)
+        automatic = False
+    if slurm_options is not None and slurm_options.cpus_per_task is not None:
+        if slurm_options.cpus_per_task < max(config.omp_num_threads, config.mkl_num_threads):
+            raise ValueError("Slurm CPU allocation is smaller than the effective thread budget")
+    return config, generate_only, automatic
+
+
+def _plan_runs(args, seed, generate_only, cwd):
+    from cryoxplorer.generation.registry import generator_kind
+    from cryoxplorer.inputs import read_inputs
+    from cryoxplorer.workflow import validate_run_paths
+
+    csvs = [path.expanduser().resolve() for path in args.csv or []]
+    if len(set(csvs)) != len(csvs):
+        raise ValueError("Duplicate CSV actual path")
+    if seed is not None and args.input_candidates is None and generator_kind(args.generator) == "seed":
+        if not seed.read_bytes():
+            raise ValueError("Empty generation template")
+    requests = []
+    mode = "replay" if args.input_candidates is not None else "generate" if generate_only else "search"
+    for csv in csvs or [None]:
+        names, rows, _ = read_inputs(
+            args.formula,
+            [csv] if csv else None,
+            preserve_raw=args.input_candidates is None and generator_kind(args.generator) == "candidates",
+        )
+        if rows and "original_formula" in rows[0]:
+            originals = {}
+            for row in rows:
+                previous = originals.setdefault(row["formula"], row["original_formula"])
+                if previous != row["original_formula"]:
+                    raise ValueError("Different original formulas normalize to the same generation task")
+        task_root = (
+            csv.parent
+            if csv
+            else (
+                seed.parent
+                if seed is not None and mode != "replay" and generator_kind(args.generator) == "seed"
+                else cwd
+            )
+        )
+        run_id = uuid4().hex
+        output = args.output_dir.expanduser().absolute() if args.output_dir is not None else None
+        control = args.run_dir.expanduser().absolute() if args.run_dir is not None else None
+        if len(csvs) > 1:
+            output = output / run_id if output is not None else None
+            control = control / run_id if control is not None else None
+        control, output = validate_run_paths(
+            control or task_root / "runs" / run_id, output or task_root / "outputs" / run_id, names, mode
+        )
+        requests.append((csv, run_id, control, output, names))
+    # Check interactions as well as each run's paths before publishing any run.
+    for _, _, control, _, _ in requests:
+        for _, _, _, output, names in requests:
+            if any(control == output / name or control.is_relative_to(output / name) for name in names):
+                raise ValueError("Control directory must be outside public formula directories")
+    return csvs, requests
+
+
 def _workflow_main(command, argv):
     from cryoxplorer.records import read_run
     from cryoxplorer.slurm.status import status
@@ -145,90 +282,11 @@ def _workflow_main(command, argv):
         return 0
     if args.workers < 1:
         raise ValueError("workers must be positive")
-    scheduling = (
-        args.partition,
-        args.account,
-        args.time,
-        args.mem,
-        args.gres,
-        args.exclude,
-        args.activate_script,
-        args.cpus_per_task,
-    )
-    if args.executor == "local" and any(value is not None for value in scheduling):
-        raise ValueError("Scheduler resource options require --executor slurm")
-    slurm_options = None
-    if args.executor == "slurm":
-        from cryoxplorer.slurm.execution import SlurmOptions
-
-        slurm_options = SlurmOptions(
-            partition=args.partition,
-            account=args.account,
-            time_limit=args.time,
-            memory=args.mem,
-            cpus_per_task=args.cpus_per_task,
-            gres=args.gres,
-            exclude=args.exclude,
-            activation_script=args.activate_script,
-            array_batch_size=args.array_batch_size,
-            max_retries=args.max_retries,
-            sbatch=args.sbatch,
-            squeue=args.squeue,
-            sacct=args.sacct,
-        )
+    slurm_options = _build_slurm_options(args)
     if command == "run":
-        from cryoxplorer.generation.registry import generator_kind
-        from cryoxplorer.inputs import read_inputs
-        from cryoxplorer.relaxation.config import RelaxationConfig, get_relaxation_config
-        from cryoxplorer.workflow import RunOptions, prepare_run, validate_run_paths
+        from cryoxplorer.workflow import RunOptions, RunRequest, prepare_run
 
-        if args.model is not None and args.calculator is not None:
-            raise ValueError("Specify model or calculator, not both")
-        if args.generate_only and args.backend is not None:
-            raise ValueError("--generate-only conflicts with --backend")
-        if args.input_candidates is not None and args.backend is None:
-            raise ValueError("--input-candidates requires an explicit --backend")
-        relaxation = {
-            "optimizer": args.optimizer,
-            "fmax": args.fmax,
-            "max_iterations": args.max_iterations,
-            "pressure_gpa": args.pressure,
-            "device": args.device,
-            "batch_size": args.batch_size,
-            "keep": args.keep_trajectories,
-        }
-        if args.backend is None and (
-            args.model is not None
-            or args.calculator is not None
-            or any(value is not None for value in relaxation.values())
-        ):
-            raise ValueError("Relaxation options require an explicit --backend")
-        settings = {key: value for key, value in relaxation.items() if value is not None}
-        settings.update(
-            omp_num_threads=args.omp_threads if args.omp_threads is not None else 1, mkl_num_threads=args.mkl_threads
-        )
-        generate_only = args.backend is None
-        if generate_only:
-            config = RelaxationConfig("ase", "ase:unused", **settings)
-        else:
-            config = (
-                RelaxationConfig(args.backend, args.calculator, **settings)
-                if args.calculator is not None
-                else get_relaxation_config(
-                    args.backend, model=args.model.expanduser().resolve() if args.model else None, **settings
-                )
-            )
-        automatic = args.auto_threads
-        if automatic and args.executor == "slurm":
-            if args.cpus_per_task is None:
-                raise ValueError("Slurm auto-threads requires --cpus-per-task")
-            from dataclasses import replace
-
-            config = replace(config, omp_num_threads=args.cpus_per_task)
-            automatic = False
-        if slurm_options is not None and slurm_options.cpus_per_task is not None:
-            if slurm_options.cpus_per_task < max(config.omp_num_threads, config.mkl_num_threads):
-                raise ValueError("Slurm CPU allocation is smaller than the effective thread budget")
+        config, generate_only, automatic = _relaxation_config(args, slurm_options)
         options = RunOptions(
             num_structures=args.num_structures,
             chunk_size=args.chunk_size,
@@ -242,64 +300,23 @@ def _workflow_main(command, argv):
                     "--task-config owns generator and conditions; do not combine generator/seed/replay flags"
                 )
             root = prepare_run(
-                args.run_dir,
-                config,
-                options,
-                task_config=args.task_config,
-                ap_executable=args.ap_executable,
-                generate_only=generate_only,
-                workers=args.workers,
-                auto_threads=automatic,
-                output_dir=args.output_dir,
+                RunRequest(
+                    config=config,
+                    destination=args.run_dir,
+                    options=options,
+                    task_config=args.task_config,
+                    ap_executable=args.ap_executable,
+                    generate_only=generate_only,
+                    workers=args.workers,
+                    auto_threads=automatic,
+                    output_dir=args.output_dir,
+                )
             )
             print(f"Prepared run: {root}", flush=True)
             print(f"Structures: {read_run(root)['spec']['output_dir']}", flush=True)
             return _execute_run(root, args, slurm_options)
-        csvs = [path.expanduser().resolve() for path in args.csv or []]
-        if len(set(csvs)) != len(csvs):
-            raise ValueError("Duplicate CSV actual path")
         seed = args.seed_cell.expanduser().resolve() if args.seed_cell is not None else None
-        if seed is not None and args.input_candidates is None and generator_kind(args.generator) == "seed":
-            if not seed.read_bytes():
-                raise ValueError("Empty generation template")
-        requests = []
-        mode = "replay" if args.input_candidates is not None else "generate" if generate_only else "search"
-        for csv in csvs or [None]:
-            names, rows, _ = read_inputs(
-                args.formula,
-                [csv] if csv else None,
-                preserve_raw=args.input_candidates is None and generator_kind(args.generator) == "candidates",
-            )
-            if rows and "original_formula" in rows[0]:
-                originals = {}
-                for row in rows:
-                    previous = originals.setdefault(row["formula"], row["original_formula"])
-                    if previous != row["original_formula"]:
-                        raise ValueError("Different original formulas normalize to the same generation task")
-            task_root = (
-                csv.parent
-                if csv
-                else (
-                    seed.parent
-                    if seed is not None and mode != "replay" and generator_kind(args.generator) == "seed"
-                    else cwd
-                )
-            )
-            run_id = uuid4().hex
-            output = args.output_dir.expanduser().absolute() if args.output_dir is not None else None
-            control = args.run_dir.expanduser().absolute() if args.run_dir is not None else None
-            if len(csvs) > 1:
-                output = output / run_id if output is not None else None
-                control = control / run_id if control is not None else None
-            control, output = validate_run_paths(
-                control or task_root / "runs" / run_id, output or task_root / "outputs" / run_id, names, mode
-            )
-            requests.append((csv, run_id, control, output, names))
-        # Check interactions as well as each run's paths before publishing any run.
-        for _, _, control, _, _ in requests:
-            for _, _, _, output, names in requests:
-                if any(control == output / name or control.is_relative_to(output / name) for name in names):
-                    raise ValueError("Control directory must be outside public formula directories")
+        csvs, requests = _plan_runs(args, seed, generate_only, cwd)
         if len(csvs) > 1 and args.executor == "slurm":
             print("Each CSV submits an independent run; --workers applies per run and total concurrency may add up.")
         result = 0
@@ -307,22 +324,24 @@ def _workflow_main(command, argv):
             if csv is not None:
                 print(f"CSV: {csv}", flush=True)
             root = prepare_run(
-                control,
-                config,
-                options,
-                formulas=args.formula,
-                csv_paths=[csv] if csv else None,
-                seed_cell=seed,
-                input_candidates=args.input_candidates,
-                ap_executable=args.ap_executable,
-                generator=args.generator,
-                generator_config=args.generator_config,
-                topn=args.topn,
-                generate_only=generate_only,
-                workers=args.workers,
-                auto_threads=automatic,
-                output_dir=output,
-                run_id=run_id,
+                RunRequest(
+                    config=config,
+                    destination=control,
+                    options=options,
+                    formulas=args.formula,
+                    csv_paths=[csv] if csv else None,
+                    seed_cell=seed,
+                    input_candidates=args.input_candidates,
+                    ap_executable=args.ap_executable,
+                    generator=args.generator,
+                    generator_config=args.generator_config,
+                    topn=args.topn,
+                    generate_only=generate_only,
+                    workers=args.workers,
+                    auto_threads=automatic,
+                    output_dir=output,
+                    run_id=run_id,
+                )
             )
             print(f"Prepared run: {root}", flush=True)
             print(f"Structures: {read_run(root)['spec']['output_dir']}", flush=True)

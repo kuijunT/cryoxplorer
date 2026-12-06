@@ -31,7 +31,7 @@ def test_dataset_cli_build_dispatches_to_builder(monkeypatch, tmp_path: Path, ca
 
 
 def test_benchmark_cli_without_levels_uses_auto_builder_for_all_sources(monkeypatch, tmp_path: Path) -> None:
-    from cryoxplorer.datasets import cli as benchmark_cli
+    from cryoxplorer.datasets import benchmark_cli
 
     input_path = tmp_path / "input.csv"
     input_path.write_text("formula\nSi\n", encoding="utf-8")

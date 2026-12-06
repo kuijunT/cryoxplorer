@@ -6,7 +6,9 @@ import csv
 import os
 from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Any, TextIO
+from typing import Any, Literal, TextIO
+
+ExtraAction = Literal["raise", "ignore"]
 
 
 def read_dict_rows(path: str | Path) -> tuple[list[str], list[dict[str, str]]]:
@@ -20,7 +22,7 @@ def read_dict_rows(path: str | Path) -> tuple[list[str], list[dict[str, str]]]:
 
 
 def write_dict_rows_to(
-    handle: TextIO, fields: Iterable[str], rows: Iterable[Mapping[str, Any]], *, extrasaction: str = "raise"
+    handle: TextIO, fields: Iterable[str], rows: Iterable[Mapping[str, Any]], *, extrasaction: ExtraAction = "raise"
 ) -> None:
     """Write a header and rows to an open text stream with standard DictWriter semantics."""
     writer = csv.DictWriter(handle, fieldnames=list(fields), extrasaction=extrasaction)
@@ -29,7 +31,7 @@ def write_dict_rows_to(
 
 
 def write_dict_rows(
-    path: str | Path, fields: Iterable[str], rows: Iterable[Mapping[str, Any]], *, extrasaction: str = "raise"
+    path: str | Path, fields: Iterable[str], rows: Iterable[Mapping[str, Any]], *, extrasaction: ExtraAction = "raise"
 ) -> Path:
     """Atomically write CSV rows and return the resolved path."""
     path = Path(path).expanduser().resolve()

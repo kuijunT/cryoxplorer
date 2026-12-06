@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
+from cryoxplorer.cli_utils import cli_errors
 from cryoxplorer.csvio import write_dict_rows
 from cryoxplorer.evaluation.matching import (
     StructureMatchConfig,
@@ -69,43 +69,40 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
+@cli_errors
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    try:
-        config = StructureMatchConfig(ltol=args.ltol, stol=args.stol, angle_tolerance=args.angle_tolerance)
-        output_path = args.output.expanduser().resolve()
-        success_path = args.success_output or output_path.with_name("success.csv")
-        fail_path = args.fail_output or output_path.with_name("fail.csv")
-        summary_path = output_path.with_name("formula_summary.csv")
-        paths = [path.expanduser().resolve() for path in (output_path, success_path, fail_path, summary_path)]
-        if len(set(paths)) != len(paths):
-            raise ValueError("主报告、success、fail 和 formula_summary 的路径必须不同。")
-        results = match_benchmark_csv(
-            csv_path=args.csv,
-            run=args.run,
-            n=args.top_n,
-            config=config,
-            stage=args.stage,
-            **({"task_id": args.task_id} if args.task_id is not None else {}),
-        )
-        task_rows = None
-        task_path = output_path.with_name("task_summary.csv")
-        if any(item.task_id is not None for item in results):
-            from cryoxplorer.evaluation.tasks import task_match_summary
+    config = StructureMatchConfig(ltol=args.ltol, stol=args.stol, angle_tolerance=args.angle_tolerance)
+    output_path = args.output.expanduser().resolve()
+    success_path = args.success_output or output_path.with_name("success.csv")
+    fail_path = args.fail_output or output_path.with_name("fail.csv")
+    summary_path = output_path.with_name("formula_summary.csv")
+    paths = [path.expanduser().resolve() for path in (output_path, success_path, fail_path, summary_path)]
+    if len(set(paths)) != len(paths):
+        raise ValueError("主报告、success、fail 和 formula_summary 的路径必须不同。")
+    results = match_benchmark_csv(
+        csv_path=args.csv,
+        run=args.run,
+        n=args.top_n,
+        config=config,
+        stage=args.stage,
+        **({"task_id": args.task_id} if args.task_id is not None else {}),
+    )
+    task_rows = None
+    task_path = output_path.with_name("task_summary.csv")
+    if any(item.task_id is not None for item in results):
+        from cryoxplorer.evaluation.tasks import task_match_summary
 
-            if task_path in paths:
-                raise ValueError("task_summary.csv must differ from other report paths")
-            task_rows = task_match_summary(results)
-        if args.structures_output_dir is not None:
-            results = save_matched_structures(results, args.structures_output_dir)
-        output_path = write_match_csv(results, output_path)
-        success_path, fail_path = write_match_split_csv(results, success_path, fail_path)
-        summary_path = write_formula_summary_csv(results, summary_path)
-        if task_rows is not None:
-            write_dict_rows(task_path, tuple(task_rows[0]), task_rows)
-    except (OSError, RuntimeError, ValueError) as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 1
+        if task_path in paths:
+            raise ValueError("task_summary.csv must differ from other report paths")
+        task_rows = task_match_summary(results)
+    if args.structures_output_dir is not None:
+        results = save_matched_structures(results, args.structures_output_dir)
+    output_path = write_match_csv(results, output_path)
+    success_path, fail_path = write_match_split_csv(results, success_path, fail_path)
+    summary_path = write_formula_summary_csv(results, summary_path)
+    if task_rows is not None:
+        write_dict_rows(task_path, tuple(task_rows[0]), task_rows)
     matched = sum(item.is_match is True for item in results)
     print(f"已写入 {len(results)} 条匹配结果到 {output_path}；匹配成功 {matched} 条。")
     if args.structures_output_dir is not None:

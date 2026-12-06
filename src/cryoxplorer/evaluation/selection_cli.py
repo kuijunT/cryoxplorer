@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import TextIO
 
+from cryoxplorer.cli_utils import cli_errors
 from cryoxplorer.csvio import write_dict_rows_to
 from cryoxplorer.evaluation.selection import (
     RankedStructure,
@@ -53,31 +54,28 @@ def write_selection_csv(selected: Iterable[RankedStructure], handle: TextIO) -> 
     )
 
 
+@cli_errors
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    try:
-        if args.task_id is not None:
-            selected = select_task_structures(args.task_id, args.top_n, args.run, composition=args.composition)
-        else:
-            if args.composition is not None:
-                raise ValueError("--composition requires --task-id")
-            selected = select_lowest_energy_structures(formula=args.formula, n=args.top_n, run=args.run)
-        copied = copy_selected_structures(selected, args.cp) if args.cp is not None else []
-        if args.output is None:
-            write_selection_csv(selected, sys.stdout)
-        else:
-            output_path = args.output.expanduser().resolve()
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            with output_path.open("w", encoding="utf-8", newline="") as handle:
-                write_selection_csv(selected, handle)
-            print(f"已写入 {len(selected)} 个低焓结构到 {output_path}。")
-        if copied:
-            stream = sys.stderr if args.output is None else sys.stdout
-            print(f"已复制 {len(copied)} 个结构到 {args.cp.expanduser().resolve()}。", file=stream)
-        return 0
-    except (OSError, RuntimeError, ValueError) as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 1
+    if args.task_id is not None:
+        selected = select_task_structures(args.task_id, args.top_n, args.run, composition=args.composition)
+    else:
+        if args.composition is not None:
+            raise ValueError("--composition requires --task-id")
+        selected = select_lowest_energy_structures(formula=args.formula, n=args.top_n, run=args.run)
+    copied = copy_selected_structures(selected, args.cp) if args.cp is not None else []
+    if args.output is None:
+        write_selection_csv(selected, sys.stdout)
+    else:
+        output_path = args.output.expanduser().resolve()
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with output_path.open("w", encoding="utf-8", newline="") as handle:
+            write_selection_csv(selected, handle)
+        print(f"已写入 {len(selected)} 个低焓结构到 {output_path}。")
+    if copied:
+        stream = sys.stderr if args.output is None else sys.stdout
+        print(f"已复制 {len(copied)} 个结构到 {args.cp.expanduser().resolve()}。", file=stream)
+    return 0
 
 
 if __name__ == "__main__":

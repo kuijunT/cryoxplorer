@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import argparse
 import os
-import sys
 from pathlib import Path
 
+from cryoxplorer.cli_utils import cli_errors
 from cryoxplorer.datasets.benchmark import (
     build_balanced_levels,
     build_benchmark,
@@ -61,47 +61,42 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError("--timeout 必须大于 0。")
 
 
+@cli_errors
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    try:
-        validate_args(args)
-        if args.source == "mp":
-            api_key = os.environ.get("MP_API_KEY")
-            if not api_key:
-                raise RuntimeError("未设置 MP_API_KEY 环境变量。")
-            dataframe = fetch_from_mp(
-                api_key=api_key, batch_size=args.batch_size, limit=args.limit, timeout=args.timeout
-            )
-        else:
-            dataframe = read_from_csv(
-                args.input, limit=args.limit, api_key=os.environ.get("MP_API_KEY"), timeout=args.timeout
-            )
-        if args.levels is None:
-            build_balanced_levels(
-                dataframe=dataframe,
-                dataset=args.dataset,
-                output_dir=args.output_dir,
-                symprec=args.symprec,
-                angle_tolerance=args.angle_tolerance,
-                overwrite=args.overwrite,
-                dry_run=args.dry_run,
-            )
-        else:
-            build_benchmark(
-                dataframe=dataframe,
-                dataset=args.dataset,
-                output_dir=args.output_dir,
-                selected_levels=args.levels,
-                n_per_level=args.per_level,
-                random_seed=args.seed,
-                symprec=args.symprec,
-                angle_tolerance=args.angle_tolerance,
-                overwrite=args.overwrite,
-                dry_run=args.dry_run,
-            )
-    except (OSError, RuntimeError, ValueError) as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 1
+    validate_args(args)
+    if args.source == "mp":
+        api_key = os.environ.get("MP_API_KEY")
+        if not api_key:
+            raise RuntimeError("未设置 MP_API_KEY 环境变量。")
+        dataframe = fetch_from_mp(api_key=api_key, batch_size=args.batch_size, limit=args.limit, timeout=args.timeout)
+    else:
+        dataframe = read_from_csv(
+            args.input, limit=args.limit, api_key=os.environ.get("MP_API_KEY"), timeout=args.timeout
+        )
+    if args.levels is None:
+        build_balanced_levels(
+            dataframe=dataframe,
+            dataset=args.dataset,
+            output_dir=args.output_dir,
+            symprec=args.symprec,
+            angle_tolerance=args.angle_tolerance,
+            overwrite=args.overwrite,
+            dry_run=args.dry_run,
+        )
+    else:
+        build_benchmark(
+            dataframe=dataframe,
+            dataset=args.dataset,
+            output_dir=args.output_dir,
+            selected_levels=args.levels,
+            n_per_level=args.per_level,
+            random_seed=args.seed,
+            symprec=args.symprec,
+            angle_tolerance=args.angle_tolerance,
+            overwrite=args.overwrite,
+            dry_run=args.dry_run,
+        )
     return 0
 
 

@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 
+from cryoxplorer.cli_utils import cli_errors
+
 COMMANDS = {
     "run": ("Generate structures, optionally relax, or replay frozen candidates.", None),
     "resume": ("Resume an existing immutable run.", None),
@@ -348,6 +350,7 @@ def _execute_run(root, args, slurm_options):
     return 0 if execute_local(root, args.workers, no_progress=args.no_progress) else 1
 
 
+@cli_errors
 def main(argv=None):
     parser = build_parser()
     args, remaining = parser.parse_known_args(argv)
@@ -371,9 +374,6 @@ def main(argv=None):
             sys.argv[0] = original_prog
     except KeyboardInterrupt:
         return 130
-    except (OSError, ValueError, RuntimeError) as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 1
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
+from cryoxplorer.paths import contains_symlink
 from cryoxplorer.tasks import TASK_SCHEMA, execution_ids, identity_field
 
 SCHEMA = 3
@@ -158,7 +159,7 @@ def formula_paths(directory: Path, *, manifest: dict | None = None) -> tuple[Pat
         raise ValueError("Formula is not in this run")
     root = Path(manifest["spec"]["output_dir"])
     output = root / "tasks" / formula if "tasks" in manifest["spec"] else root / formula
-    if any(path.is_symlink() for path in (output, *output.parents)):
+    if contains_symlink(output):
         raise ValueError("Structure directory cannot contain a symlink")
     backend = component(manifest["spec"]["relaxation"]["backend"])
     return output, output / "relax" / backend / component(manifest["run_id"])
@@ -171,9 +172,8 @@ def artifact_path(directory: Path, relative: str, *, manifest: dict | None = Non
         raise ValueError("Unsafe artifact path")
     target = output / path
     # Check every parent, including ancestors outside the formula directory.
-    for candidate in (target, *target.parents):
-        if candidate.is_symlink():
-            raise ValueError("Artifact path cannot contain a symlink")
+    if contains_symlink(target):
+        raise ValueError("Artifact path cannot contain a symlink")
     return target
 
 
@@ -306,7 +306,7 @@ def commit_candidate(
     if task_run:
         intent.update(task_id=formula_dir.name, run_id=manifest["run_id"], config_hash=manifest["config_hash"])
     lock = output.parent / ".workflow" / ".locks" / f"{output.name}.publish.lock"
-    if any(path.is_symlink() for path in (lock, *lock.parents)):
+    if contains_symlink(lock):
         raise ValueError("Publication lock cannot contain a symlink")
     with file_lock(lock):
         pending = json.loads(intent_path.read_text()) if intent_path.exists() else None

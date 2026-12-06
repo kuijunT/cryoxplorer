@@ -16,6 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from cryoxplorer.paths import contains_symlink
 from cryoxplorer.records import now, write_json
 from cryoxplorer.relaxation.config import RelaxationConfig
 
@@ -38,7 +39,7 @@ def prepare_symmetrix_cache(environment: dict, work: Path) -> None:
             raise PermissionError("Local cache root must be owned by this user with permissions 0700")
         environment["SYMMETRIX_JIT_CACHE"] = str(base / "symmetrix-jit")
     jit = Path(environment["SYMMETRIX_JIT_CACHE"]).expanduser().absolute()
-    if any(path.is_symlink() for path in (jit, *jit.parents)):
+    if contains_symlink(jit):
         raise PermissionError("Symmetrix JIT cache cannot contain a symlink")
     jit.mkdir(mode=0o700, parents=True, exist_ok=True)
     if jit.stat().st_uid != os.getuid() or stat.S_IMODE(jit.stat().st_mode) & 0o077:

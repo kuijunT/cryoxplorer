@@ -8,6 +8,8 @@ from uuid import uuid4
 import numpy as np
 from pymatgen.core import Structure
 
+from cryoxplorer.paths import contains_symlink
+
 
 def export_candidates(candidates: list[dict], output_dir: Path, *, save_metadata: bool = False) -> list[Path]:
     """Write formula-timestamp-order-uuid6.cell to a new directory, preserving candidate order.
@@ -27,7 +29,7 @@ def export_candidates(candidates: list[dict], output_dir: Path, *, save_metadata
     if not candidates:
         raise ValueError("No TCSP candidates to export")
     output_dir = Path(output_dir).expanduser().absolute()
-    if any(path.is_symlink() for path in (output_dir, *output_dir.parents)):
+    if contains_symlink(output_dir):
         raise ValueError("Export directory cannot contain a symlink")
     width = max(4, len(str(len(candidates))))
     timestamp = strftime("%y%m%d-%H%M%S")

@@ -23,6 +23,7 @@ from cryoxplorer.generation.registry import (
 )
 from cryoxplorer.inputs import read_inputs
 from cryoxplorer.locking import file_lock
+from cryoxplorer.paths import contains_symlink
 from cryoxplorer.records import (
     SCHEMA,
     artifact_path,
@@ -79,17 +80,17 @@ class RunOptions:
 def validate_run_paths(destination: Path, output_dir: Path, names, mode: str):
     """Read-only checks shared by CLI preflight and immutable run creation."""
     output_dir = output_dir.expanduser().absolute()
-    if any(path.is_symlink() for path in (output_dir, *output_dir.parents)):
+    if contains_symlink(output_dir):
         raise ValueError("Output directory cannot contain a symlink")
     output_dir = output_dir.resolve()
     for formula in names:
         directory = output_dir / formula
-        if any(path.is_symlink() for path in (directory, *directory.parents, directory / "generation")):
+        if contains_symlink(directory, directory / "generation"):
             raise ValueError("Structure directories cannot be symlinks")
         if mode != "replay" and directory.exists():
             raise FileExistsError(f"Formula output already exists; resume or choose another output root: {directory}")
     destination = destination.expanduser().absolute()
-    if any(path.is_symlink() for path in (destination, *destination.parents)):
+    if contains_symlink(destination):
         raise ValueError("Control directory cannot contain a symlink")
     destination = destination.resolve()
     if any(
@@ -590,7 +591,7 @@ def _run_formula_locked(root, directory, formula, record, cancelled):
             # Two runs may have been prepared before either creates the public formula directory.
             owner = output.parent / ".workflow" / ".owners" / f"{formula}.json"
             lock = output.parent / ".workflow" / ".locks" / f"{formula}.publish.lock"
-            if any(path.is_symlink() for path in (owner, *owner.parents, lock, *lock.parents)):
+            if contains_symlink(owner, lock):
                 raise ValueError("Output ownership paths cannot contain a symlink")
             with file_lock(lock):
                 if owner.exists() and json.loads(owner.read_text())["run_id"] != record["run_id"]:

@@ -44,7 +44,7 @@ def read_run(root: Path) -> dict:
     return record
 
 
-def structure_limit(spec: dict) -> int | None:
+def attempt_limit(spec: dict) -> int | None:
     """New count, or the unchanged count stored by an existing frozen run."""
     return spec["num_structures"] if "num_structures" in spec else spec.get("max_attempts")
 

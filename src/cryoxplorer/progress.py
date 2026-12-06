@@ -14,7 +14,7 @@ from rich.spinner import Spinner
 from rich.text import Text
 
 from cryoxplorer.identity import execution_ids, identity_field
-from cryoxplorer.records import read_run, structure_limit
+from cryoxplorer.records import attempt_limit, read_run
 
 ACTIVITIES = {
     "preparing_candidates": "正在准备候选",
@@ -35,13 +35,13 @@ def progress_totals(spec: dict) -> dict[str, int | None]:
     totals = {}
     for formula in execution_ids(spec):
         if spec["mode"] == "replay":
-            limit = structure_limit(spec)
+            limit = attempt_limit(spec)
             size = len(spec["libraries"][formula])
             total = min(limit, size) if limit is not None else size
         elif _prepares_candidates(spec):
             total = None  # A requested retention cap is not the result of a template search.
         else:
-            total = spec.get("target_successes") or structure_limit(spec)
+            total = spec.get("target_successes") or attempt_limit(spec)
         totals[formula] = total
     return totals
 
@@ -157,7 +157,7 @@ class ProgressDisplay:
             for row in rows:
                 available = row.get("candidate_count")
                 if isinstance(available, int) and not isinstance(available, bool) and available >= 0:
-                    limit = structure_limit(self.spec)
+                    limit = attempt_limit(self.spec)
                     self.totals[row[self.identity]] = available if limit is None else min(limit, available)
         current = self.clock()
         elapsed = max(0, current - self.begin)

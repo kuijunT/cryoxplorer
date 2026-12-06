@@ -5,6 +5,7 @@ from cryoxplorer.store import (
     TERMINAL,
     artifact_path,
     atomic_bytes,
+    attempt_limit,
     cached_progress,
     candidate_records,
     canonical,
@@ -18,7 +19,6 @@ from cryoxplorer.store import (
     parse_res,
     progress,
     read_run,
-    structure_limit,
     validate_commit,
     write_json,
 )
@@ -41,7 +41,7 @@ __all__ = [
     "parse_res",
     "progress",
     "read_run",
-    "structure_limit",
+    "attempt_limit",
     "validate_commit",
     "write_json",
 ]

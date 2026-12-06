@@ -3,7 +3,7 @@
 from cryoxplorer.store.checkpoints import cached_progress, checkpoint, progress
 from cryoxplorer.store.commits import TERMINAL, candidate_records, commit_candidate, parse_res, validate_commit
 from cryoxplorer.store.common import atomic_bytes, canonical, component, digest, now, write_json
-from cryoxplorer.store.manifest import SCHEMA, artifact_path, commit_path, formula_paths, read_run, structure_limit
+from cryoxplorer.store.manifest import SCHEMA, artifact_path, attempt_limit, commit_path, formula_paths, read_run
 
 __all__ = [
     "SCHEMA",
@@ -23,7 +23,7 @@ __all__ = [
     "parse_res",
     "progress",
     "read_run",
-    "structure_limit",
+    "attempt_limit",
     "validate_commit",
     "write_json",
 ]

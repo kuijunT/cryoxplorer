@@ -17,6 +17,7 @@ from cryoxplorer.paths import contains_symlink
 from cryoxplorer.store import (
     artifact_path,
     atomic_bytes,
+    attempt_limit,
     cached_progress,
     checkpoint,
     digest,
@@ -24,7 +25,6 @@ from cryoxplorer.store import (
     now,
     progress,
     read_run,
-    structure_limit,
     write_json,
 )
 from cryoxplorer.workflow.ingest import _ingest, _prepare_batch
@@ -80,7 +80,7 @@ def run_task(root: Path, task_id: str, cancelled: threading.Event | None = None)
 
 def _run_formula_locked(root, directory, formula, record, cancelled):
     spec = record["spec"]
-    limit = structure_limit(spec)
+    limit = attempt_limit(spec)
     time_budget = spec.get("max_running_time", spec.get("time_budget_seconds"))
     legacy_target = spec.get("target_successes")
     if directory.is_symlink() or (directory / ".work").is_symlink():

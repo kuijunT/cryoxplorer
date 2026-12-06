@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from cryoxplorer.identity import identity_field
 from cryoxplorer.locking import file_lock
-from cryoxplorer.records import progress, read_run, structure_limit, write_json
+from cryoxplorer.records import attempt_limit, progress, read_run, write_json
 from cryoxplorer.relaxation.config import RelaxationConfig
 from cryoxplorer.slurm.scheduler import _format_array_indices, submit_job
 from cryoxplorer.slurm.status import status
@@ -78,7 +78,7 @@ def submit(root: Path, workers: int = 1, options: SlurmOptions = SlurmOptions(),
                 target = spec.get("target_successes")  # Only existing frozen runs have success targets.
                 if target is not None and actual["converged"] >= target:
                     continue
-                limit = structure_limit(spec)
+                limit = attempt_limit(spec)
                 if target is None:
                     if spec["mode"] == "replay":
                         available = len(spec["libraries"][row[label]])

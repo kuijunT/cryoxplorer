@@ -8,7 +8,7 @@ from pymatgen.core import Composition
 
 from cryoxplorer.csvio import read_dict_rows
 from cryoxplorer.evaluation.matching import StructureMatch, StructureMatchConfig, _evaluate_candidate, load_structure
-from cryoxplorer.records import artifact_path, candidate_records, read_run
+from cryoxplorer.store import artifact_path, candidate_records, read_run
 
 
 def match_task_run(csv_path, run, *, n=None, config=None, stage="relax", task_id=None, manifest=None):

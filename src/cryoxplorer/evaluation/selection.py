@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from cryoxplorer.records import artifact_path, candidate_records, read_run
+from cryoxplorer.store import artifact_path, candidate_records, read_run
 
 
 @dataclass(frozen=True)

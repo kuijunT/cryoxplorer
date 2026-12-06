@@ -20,7 +20,7 @@ from cryoxplorer.evaluation.selection import (
     RankedStructure,
     select_lowest_energy_structures,
 )
-from cryoxplorer.records import artifact_path, commit_path, read_run, validate_commit
+from cryoxplorer.store import artifact_path, commit_path, read_run, validate_commit
 
 MATCH_FIELDS = (
     "formula",
@@ -506,7 +506,7 @@ def save_matched_structures(results: Iterable[StructureMatch], output_dir: Path)
         formula = re.sub(r"[^A-Za-z0-9._-]+", "_", result.formula).strip("._-") or "unknown"
         target_dir = output_dir / result.stage
         if result.task_id is not None:
-            from cryoxplorer.records import component
+            from cryoxplorer.store import component
 
             target_dir = target_dir / component(result.task_id)
         target_dir = target_dir / formula

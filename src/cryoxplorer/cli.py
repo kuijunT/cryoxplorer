@@ -15,7 +15,7 @@ COMMANDS = {
     "run": ("Generate structures, optionally relax, or replay frozen candidates.", None),
     "resume": ("Resume an existing immutable run.", None),
     "status": ("Inspect candidate progress and scheduler state.", None),
-    "benchmark": ("Build a benchmark dataset.", "cryoxplorer.datasets.cli:main"),
+    "benchmark": ("Build a benchmark dataset.", "cryoxplorer.datasets.benchmark_cli:main"),
     "dataset": ("Build a validated input dataset.", "cryoxplorer.datasets.dataset_cli:main"),
     "getref": ("Prepare reference structures.", "cryoxplorer.datasets.dataset_cli:getref_main"),
     "select": ("Select converged structures from an explicit run.", "cryoxplorer.evaluation.selection_cli:main"),

@@ -1,16 +1,35 @@
 # CryoXplorer 用户教程
 
-[English](README.md)
+[English](README.md) · **简体中文** · [项目首页](../README.zh-CN.md)
 
-[图形工作台教程](workbench.zh-CN.md) · [Windows 桌面版](../desktop/README.md) · [浅色预览](images/workbench-zh.png) · [深色预览](images/workbench-dark-zh.png) · [开发与维护](workbench-maintenance.zh-CN.md) · [试用版验证记录](workbench-validation.zh-CN.md)
+## 先体验工作台
 
-[交互式 Notebook：生成、弛豫与结果分析](../tests/structure_search_walkthrough.ipynb)
+[打开试用包](workbench.zh-CN.md#第一次打开)或[从源码启动](installation.zh-CN.md#从源码启动工作台)。选择**体验演示环境**，跟着教程[试一次搜索](workbench.zh-CN.md#先用一分钟体验操作)。演示使用模拟数据，无需 SSH 账号、模型或计算配额，即可对比结构、查看资源曲线。
 
-首次使用请先[安装并验证环境](installation.zh-CN.md)。只想体验分析时，可直接从第四课读取一份真实结果，无需生成器或模型。
+[图形工作台教程](workbench.zh-CN.md) · [Windows 桌面版](../desktop/README.md) · [浅色预览](images/workbench-zh.png) · [深色预览](images/workbench-dark-zh.png) · [资源监控](images/workbench-resources-zh.png)
+
+| 想完成的操作 | 从这里开始 |
+| --- | --- |
+| 准备真实计算 | [安装 Linux 计算端](workbench.zh-CN.md#准备真实-linux-计算环境)，核对[各方法的依赖](installation.zh-CN.md)，[登记工作区、模型与生成器配置](workbench.zh-CN.md#指定工作区和模型)。 |
+| 选择计算环境 | [连接本机 Linux、SSH 服务器或 Slurm 集群](workbench.zh-CN.md#连接机器)，分别核对登录节点和计算节点。 |
+| 创建和管理实验 | [输入化学式、设置批量参数、提交、停止与续跑](workbench.zh-CN.md#提交观察和恢复)，也可以只读登记已有的命令行计算结果。 |
+| 查看资源用量 | [读懂 CPU、内存、GPU 和显存曲线并导出报告](workbench.zh-CN.md#读懂资源用量)。 |
+| 分析结果 | [筛选低焓结构、对比三维结构、导出候选](workbench.zh-CN.md#低焓筛选与导出)。 |
+| 排查问题或换版本 | [查看日志、备份用户数据、升级与回滚](workbench.zh-CN.md#日志与升级)。 |
+
+## 命令行四课
+
+先[安装 Linux 命令行工具](installation.zh-CN.md#安装-linux-计算端)，再查阅[命令与参数](usage.zh-CN.md)。只想分析已有结果时，可直接从第四课的离线实例开始，无需生成器或模型。
 
 1. [准备输入与独立工作目录](../examples/01-prepare-inputs/README.zh-CN.md)
-2. [用五种 Generator 生成结构](../examples/02-generate/README.zh-CN.md)
+2. [用五种生成器生成结构](../examples/02-generate/README.zh-CN.md)
 3. [直接弛豫或重放已有候选](../examples/03-relax/README.zh-CN.md)
 4. [离线匹配分析与收敛结构排名](../examples/04-analyze/README.zh-CN.md)
 
-查询参数、输出和恢复方式见[使用指南](usage.zh-CN.md)。论文与软件出处见[引用清单](references.md)。开发和测试记录见[报告索引](../reports/README.md)。
+[交互式 Notebook](../tests/structure_search_walkthrough.ipynb) · [科研引用清单](references.md)
+
+## 开发与维护
+
+[架构与测试](workbench-maintenance.zh-CN.md) · [离线打包](workbench-maintenance.zh-CN.md#构建离线包) · [试用版验证记录](workbench-validation.zh-CN.md) · [更新记录](../CHANGELOG.md)
+
+[研发报告](../reports/README.md) · [架构演进](../reports/design/architecture-evolution.md) · [故障排查记录](../reports/fixes/troubleshooting-fixes.md) · [历史首页](../reports/archive/docs/archive/README.md)

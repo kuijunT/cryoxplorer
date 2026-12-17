@@ -1,36 +1,44 @@
 # Installation
 
-[中文](installation.zh-CN.md) · [Tutorial](README.md)
+**English** · [简体中文](installation.zh-CN.md) · [User guide](README.md)
 
-This guide covers a **source checkout**. Commands assume a shell with basic Linux tools.
-External installation examples are not a tested, fully pinned clean-environment recipe.
-No weights, template collection, or full computational environment are bundled with CryoXplorer.
+| Goal | Install on |
+| --- | --- |
+| Explore the demo or manage remote jobs | Your computer. Ask the maintainer for a Workbench 0.1.3 archive and `SHA256SUMS`. [Verify, extract and launch](workbench.md#open-the-offline-client). The archives include the client runtime and web assets. |
+| Run the browser client from a checkout | Your computer. [Build the frontend and install the Python client](#run-the-workbench-from-source). |
+| Run real calculations from the GUI or CLI | A Linux host. Use the [Core wheel and offline instructions](workbench.md#prepare-linux-for-real-calculations) or [install Core from source](#1-python-environment-and-project). Add the tools, data and weights for your method. |
+
+For local Linux calculations, install both components. Remote operation requires the system OpenSSH client. The demo uses synthetic data and needs only the client.
+
+## Run the workbench from source
+
+Use a checkout of [the private repository](https://github.com/kuijunT/cryoxplorer) or a source archive from the maintainer. Run the following in Bash from the project root on Linux with Python 3.12+, Node.js 24+ and npm. Use a separate client environment. The initial dependency installation needs access to package registries or a prepared mirror.
+
+```bash
+python3.12 -m venv "$HOME/.venvs/cryox-client"
+source "$HOME/.venvs/cryox-client/bin/activate"
+npm --prefix frontend ci --ignore-scripts
+npm --prefix frontend run build
+python -m pip install -e ./client
+cryox-client
+```
+
+The build places the web assets in `client/src/cryox_client/static/`. Rebuild after frontend changes. Choose **EN → Explore demo mode**. Keep the terminal open and press Ctrl+C to exit. With `cryox-client --no-browser`, open the URL from the terminal on the same computer. Keep that URL private.
 
 ## 1. Python environment and project
 
-Use Python 3.12 or newer. Linux CPU workflows have been exercised; Windows, macOS, other Python versions,
-and arbitrary GPU/runtime combinations have not been validated for the complete CryoXplorer workflow.
-The local executor needs Linux affinity/process interfaces and `taskset` from util-linux.
-Slurm is optional for local work.
-
-Obtain the actual checkout/archive from the maintainers. If they provide a clone URL, use it explicitly:
-
-```bash
-# Set CRYOXPLORER_REPO_URL to the verified clone URL before running this command.
-git clone "$CRYOXPLORER_REPO_URL" cryoxplorer
-cd cryoxplorer
-```
-
-A future repository name is not a verified download address. From the checkout:
+On the Linux computing host, use a separate terminal in the source root with Python 3.12+ and `taskset` from util-linux. Slurm is optional for direct runs. For the wheel installation, skip this source block.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
 python -m pip install -e .
 cryox --version
-python -m cryoxplorer --help
+cryox run --help
+command -v taskset
 ```
+
+For the GUI, [configure the workspace and resources](workbench.md#register-resources-on-the-computing-host), then run `cryox agent --check` in this environment. For local execution, make `cryox` available to the launcher or set `CRYOX_PROGRAM` to the absolute path of this environment's `cryox` executable before launching the client.
 
 `pip install -e .` installs ASE, `mp-api`, pandas, pymatgen, Rich, and PyYAML.
 The build backend requires setuptools >=68. There is no complete environment lockfile.
@@ -169,7 +177,7 @@ still requires `ap` and the selected calculator. Start with one retained candida
 Use the existing Core Python environment (Python >=3.12). With that environment active:
 
 ```bash
-uv pip install -e '.[pyxtal]'
+python -m pip install -e '.[pyxtal]'
 python -c 'from pyxtal import pyxtal; print("PyXtal import OK")'
 cryox run --generator pyxtal --generator-config examples/generators/pyxtal.yaml \
   --formula NaCl --num-structures 3 --run-dir runs/pyxtal-nacl --output-dir outputs/pyxtal-nacl
@@ -181,8 +189,9 @@ The exercised Linux/Python 3.12.9 environment needed six new packages and no exi
 claim that every clean environment has been tested. Generation and real AP/Symmetrix relaxation were tested separately.
 See [usage and count semantics](usage.md#pyxtal).
 
-MatterGen and CrystalFlow require separate Python/Torch environments; do not add their incompatible Torch stacks to
-Core. Use the verified setup and checkpoint hashes in the [model Generator report](../reports/implementation/p4-deep-generators-20261119/report.md).
+## MatterGen and CrystalFlow
+
+Use a separate Python/Torch environment for each model. Keep their Torch stacks separate from Core. Use the verified setup and checkpoint hashes in the [model Generator report](../reports/implementation/p4-deep-generators-20261119/report.md).
 The first-stage [preparation record](../reports/preparation/p4-20261118/report.md) preserves the complete uv commands,
 including exact CUDA/PyG wheels. Its earlier GPU-blocked status is historical; the newer report records actual generation.
 
@@ -202,12 +211,11 @@ uv pip install --python "$CF_PYTHON" --no-deps ./external/generators
 "$CF_PYTHON" external/generators/record_environment.py /path/to/cf-environment.json
 ```
 
-The small local package installs no third-party dependencies and does not require Core. The inventory is a resource,
-not an environment installer: inference rejects dependency changes. Reinstall this small package if its source changes;
-Core compares installed Adapter source with the declared checkout files. Source checkouts, weights and inventories
-must be readable on compute nodes. Use formally allocated compatible GPUs; no silent CPU inference fallback is enabled.
-Keep Core installed with `uv pip install -e .`: this integration locates the declared external source files in the
-checkout's `external/generators` directory. Standalone non-editable Core wheel deployment is not validated here.
+The adapter installs no third-party dependencies. Each inventory records the dependencies used for inference.
+Core checks the installed adapter against `external/generators` in a checkout or `share/cryoxplorer/generators`
+in a Core wheel installation. For the trial wheels, follow the [adapter and profile instructions](workbench.md#optional-mattergen-and-crystalflow-integration).
+Recheck the installation after changing the adapter or its dependencies. Compute nodes need access to the
+upstream sources, weights and inventories, and a compatible GPU allocation.
 
 ## 4. Relaxation backends and model files
 
@@ -286,7 +294,9 @@ A short optimization may end as `NONCONVERGED`; this differs from `environment_e
 
 ### Validation status of these instructions
 
-On 2026-11-11, documentation checks exercised the current checkout's help/version commands, parsed the documented
+See the [Workbench 0.1.3 validation record (中文)](workbench-validation.zh-CN.md) for platform coverage and remaining limitations.
+
+On 2026-11-11, documentation checks exercised the then-current CLI's help/version commands, parsed the documented
 CLI examples, checked shell syntax and local links, and ran no-worker previews plus matching/selection/offline
 dataset operations on synthetic temporary fixtures. The maintained environment passed `pip check`.
 No fresh environment was created, no external package or large resource was downloaded, and no real generation,
@@ -319,19 +329,18 @@ do not enable them simply to check an installation.
 The current AP integration may suppress an optimizer traceback in some AIRSSpy builds. A locally prepared logging patch
 is not a required installed dependency or a publicly validated release. Consult the upstream maintainers if logs are incomplete.
 
-## Release readiness
-
-The current checkout has no verified public clone/PyPI address, complete clean-machine environment lock, or declared
-root project license. The [TCSP notice](../src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt) is preserved, but it does not
-supply a license declaration for the entire project. Maintainers should resolve these items before presenting this as
-an independently reproducible public release. Existing local CPU tests are not a substitute for that validation.
-
-Return to the [homepage](../README.md) or continue with [Usage](usage.md).
-
-
 ## Optional Generator Python environment
 
 Existing generators continue using the installed Core environment. P3 can use an **already prepared** external
 Python for a finite-candidate Adapter that declares external support; it never installs packages, creates an
 environment or downloads weights. The target need not contain CryoXplorer. See [runtime configuration and
 Adapter requirements](../reports/design/generator-runtime.md). MatterGen and CrystalFlow use this bridge for GPU sampling. AIRSS, TCSP and PyXtal use Core for generation.
+
+## Trial distribution
+
+These instructions cover the private trial and source checkout. They assume no public PyPI release.
+The project has no complete clean-machine environment lock or declared root license.
+The [TCSP notice](../src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt) covers the adapted TCSP code only.
+Check the [validation record (中文)](workbench-validation.zh-CN.md) for tested configurations before deploying to a new host.
+
+Return to the [homepage](../README.md) or continue with the [CLI guide](usage.md).

@@ -1,10 +1,20 @@
-# Usage
+# Command-line guide
 
-[中文](usage.zh-CN.md) · [Four hands-on lessons](README.md)
+**English** · [简体中文](usage.zh-CN.md) · [Four hands-on lessons](README.md#command-line-lessons) · [Graphical workbench](workbench.md)
 
-Install the required generator/runtime first: [Installation](installation.md).
-Run examples from a source checkout and use fresh output/control directories for each new run.
-Examples with `MODEL_PATH`, resource YAMLs, or reference CIFs require those files to be prepared beforehand.
+[Install Core and the required tools](installation.md) on Linux. Run examples from the source root with fresh output and control directories. Prepare any referenced models, resource YAMLs and reference CIFs before running the commands.
+
+## Command reference
+
+Replace `RUN` with the control directory containing `run.json`. You can also [register that directory in the workbench](workbench.md#run-and-recover-an-experiment) for read-only analysis.
+
+| Goal | Command |
+| --- | --- |
+| Inspect launch options | `cryox run --help` |
+| Check progress | `cryox status RUN --json` or `cryox status RUN --watch` |
+| Continue with one worker | `cryox resume RUN --workers 1` |
+| Match references or select candidates | `cryox match --help` or `cryox select --help` |
+| Build a dataset or benchmark | `cryox dataset build --help` or `cryox benchmark --help` |
 
 ## 1. Generate structures for one formula
 
@@ -84,7 +94,7 @@ Use fresh directories for each new run. `DONE` alone does not mean relaxed, conv
 
 ### External model Generators
 
-Prepare the two independent environments as described in [Installation](installation.md#pyxtal-generator-optional).
+Prepare [separate environments for MatterGen and CrystalFlow](installation.md#mattergen-and-crystalflow).
 Do not run model inference on a login node. All paths below are placeholders to replace with your local assets.
 Each model configuration declares its source checkout, dependency inventory and external Python:
 
@@ -482,7 +492,8 @@ A candidate becomes committed only when its result JSON exists; arbitrary files 
 New runs use `input_path`/`input_sha256` and one public `generation/` copy, not `generation-orig/`.
 Diagnostic input copies in `fail/`, TCSP's frozen preparation library, and AIRSS internal `*-orig.cell` are different artifacts.
 Native candidate filenames are preserved; the attempt number is an internal record index.
-Only schema-3 workflow records are accepted by the current path. No old-record migration/resume compatibility is promised.
+Formula workflows use schema 3. Explicit task runs use schema 4 and group outputs under `tasks/TASK_ID/`.
+Check the record version before resuming older runs.
 Keep old records and structures unchanged; moving a project/data root can invalidate stored absolute paths.
 Structure output paths containing symlinks are rejected by current integrity checks.
 

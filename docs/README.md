@@ -1,16 +1,35 @@
-# CryoXplorer user tutorial
+# CryoXplorer user guide
 
-[中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · [Project home](../README.md)
 
-[Workbench guide](workbench.md) · [Windows desktop quick start](../desktop/README.md#windows-quick-start) · [Workbench preview](images/workbench-en.png)
+## Start with the workbench
 
-[Interactive walkthrough in Chinese: generate, relax and analyze](../tests/structure_search_walkthrough.ipynb)
+[Open a trial archive](workbench.md#open-the-offline-client) or [launch from source](installation.md#run-the-workbench-from-source). Choose **EN → Explore demo mode** to [try a search](workbench.md#try-a-search) with simulated data. You can compare structures and inspect resource curves without an SSH account, a model or a compute allocation.
 
-Start with [installation and environment checks](installation.md). To explore results without installing a Generator or model, start with the offline case in lesson 04.
+[Workbench guide](workbench.md) · [Windows desktop quick start](../desktop/README.md#windows-quick-start) · [Workspace preview](images/workbench-en.png) · [Resource monitor](images/workbench-resources-en.png)
+
+| I want to… | Where to start |
+| --- | --- |
+| Prepare for a real calculation | [Install the Linux Agent](workbench.md#prepare-linux-for-real-calculations), check [method requirements](installation.md) and [register a workspace, models and profiles](workbench.md#register-resources-on-the-computing-host). |
+| Choose where jobs run | [Connect to local Linux, a remote SSH host or Slurm](workbench.md#connect). Check the login node and compute nodes separately. |
+| Create or manage an experiment | [Enter formulas, configure a batch, submit, stop or resume](workbench.md#run-and-recover-an-experiment). Use **Register a run** for read-only access to existing CLI results. |
+| Understand resource usage | [Read the CPU, memory, GPU and VRAM plots and export a report](workbench.md#read-the-resource-report). |
+| Inspect results | [Filter by enthalpy, compare 3D structures and export candidates](workbench.md#analyze-and-export). |
+| Troubleshoot or change versions | [Inspect logs, back up user data, upgrade or roll back](workbench.md#logs-upgrades-and-rollback). |
+
+## Command-line lessons
+
+[Install the Linux CLI](installation.md#1-python-environment-and-project) and open the [command reference](usage.md). To analyze recorded results without a generator or model, start with the offline case in lesson 4.
 
 1. [Prepare inputs and a fresh workspace](../examples/01-prepare-inputs/README.md)
-2. [Generate structures with five Generators](../examples/02-generate/README.md)
+2. [Generate structures with five generators](../examples/02-generate/README.md)
 3. [Relax fresh or existing candidates](../examples/03-relax/README.md)
 4. [Analyze matches offline and rank converged structures](../examples/04-analyze/README.md)
 
-See the [usage guide](usage.md) for parameters, output and recovery, [references](references.md) for scientific credits, and the [reports index](../reports/README.md) for development and test records.
+[Interactive notebook in Chinese](../tests/structure_search_walkthrough.ipynb) · [Scientific references and credits](references.md)
+
+## Development and maintenance
+
+[Architecture and tests (中文)](workbench-maintenance.zh-CN.md) · [Offline packaging (中文)](workbench-maintenance.zh-CN.md#构建离线包) · [Trial validation (中文)](workbench-validation.zh-CN.md) · [Changelog](../CHANGELOG.md)
+
+[Development reports](../reports/README.md) · [Architecture history](../reports/design/architecture-evolution.md) · [Troubleshooting records](../reports/fixes/troubleshooting-fixes.md) · [Archived README](../reports/archive/docs/archive/README.md)

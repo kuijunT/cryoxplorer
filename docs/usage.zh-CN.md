@@ -1,6 +1,20 @@
-# 使用指南
+# 命令行指南
 
-[English](usage.md) · [四课教程](README.zh-CN.md)
+[English](usage.md) · **简体中文** · [四课教程](README.zh-CN.md#命令行四课) · [图形工作台](workbench.zh-CN.md)
+
+先在 Linux 上[安装计算端和所需工具](installation.zh-CN.md)，按所选方法准备模型、资源 YAML 或参考 CIF。从源码根目录运行示例，每次新建实验都使用新的输出和控制目录。
+
+## 常用命令
+
+将 `RUN` 替换为包含 `run.json` 的控制目录。按化学式运行的记录使用 schema 3，显式任务使用 schema 4。也可在[工作台只读登记](workbench.zh-CN.md#提交观察和恢复)这两类运行，查看已有结果。
+
+| 目标 | 命令 |
+| --- | --- |
+| 查看提交参数 | `cryox run --help` |
+| 查看进度 | `cryox status RUN --json` 或 `cryox status RUN --watch` |
+| 用一个工作进程续跑 | `cryox resume RUN --workers 1` |
+| 匹配参考结构或筛选候选 | `cryox match --help` 或 `cryox select --help` |
+| 构建数据集或运行基准测试 | `cryox dataset build --help` 或 `cryox benchmark --help` |
 
 ## 从输入选择生成器
 

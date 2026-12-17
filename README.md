@@ -2,6 +2,8 @@
 
 [User tutorial](docs/README.md) · [中文教程](docs/README.zh-CN.md) · [Development records](reports/README.md)
 
+[Browser workbench](docs/workbench.md) · [图形工作台](docs/workbench.zh-CN.md) · [开发与维护](docs/workbench-maintenance.zh-CN.md) · [试用版验证记录](docs/workbench-validation.zh-CN.md)
+
 CryoXplorer runs crystal-structure generation, relaxation, and reference matching through the `cryox` command.
 It supports single compositions, CSV batches, local execution, and Slurm jobs.
 An explicit [task configuration](reports/design/task-contract.md) also supports independent task IDs and Generator-declared

@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import shutil
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -63,8 +63,15 @@ class LocalCpuSlots:
             self._available.put(slot)
 
 
-def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) -> bool:
-    """Launch bounded formula workers, streaming each worker directly to disk."""
+def execute_local(
+    root: Path,
+    workers: int = 1,
+    *,
+    no_progress: bool = False,
+    on_ready: Callable[[], None] | None = None,
+    stop_requested: Callable[[], bool] | None = None,
+) -> bool:
+    """Launch bounded workers. Notify a supervisor only after cancellation handlers are active."""
     import signal
     import subprocess
     import sys
@@ -158,6 +165,8 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
         for signum in (signal.SIGTERM, signal.SIGINT):
             previous[signum] = signal.signal(signum, cancel)
     try:
+        if on_ready is not None:
+            on_ready()
         with ProgressDisplay(record["spec"], enabled=not no_progress) as display:
             with ThreadPoolExecutor(max_workers=pool.worker_count if pool is not None else 1) as executor:
                 futures = {executor.submit(run, task): task[1] for task in tasks}
@@ -179,6 +188,8 @@ def execute_local(root: Path, workers: int = 1, *, no_progress: bool = False) ->
 
                 refresh()
                 while pending:
+                    if stop_requested is not None and not cancelled.is_set() and stop_requested():
+                        cancel()
                     completed, pending = wait(pending, timeout=1, return_when=FIRST_COMPLETED)
                     for future in completed:
                         result = future.result()

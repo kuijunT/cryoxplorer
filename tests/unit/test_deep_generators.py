@@ -12,6 +12,24 @@ from cryoxplorer.records import digest
 from cryoxplorer.workflow import verify_assets
 
 
+def test_reference_adapters_in_checkout_target_and_prefix(tmp_path, monkeypatch):
+    for name in ("cryox_cells.py", "cryox_mattergen.py", "cryox_crystalflow.py"):
+        original = Path(__file__).resolve().parents[2] / "external/generators" / name
+        assert (deep_resources.EXTERNAL / name).read_bytes() == original.read_bytes()
+
+    packages = tmp_path / "lib/python3.12/site-packages"
+    monkeypatch.setattr(deep_resources, "__file__", str(packages / "cryoxplorer/generation/deep_resources.py"))
+    dist = SimpleNamespace(files=[], locate_file=lambda entry: packages / entry)
+    monkeypatch.setattr(deep_resources, "distribution", lambda _: dist)
+    with pytest.raises(FileNotFoundError, match="reference sources"):
+        deep_resources._adapter_sources()
+    dist.files.append(Path("../../../share/cryoxplorer/generators/cryox_cells.py"))
+    assert deep_resources._adapter_sources() == tmp_path / "share/cryoxplorer/generators"
+    local = packages / "share/cryoxplorer/generators"
+    local.mkdir(parents=True)
+    assert deep_resources._adapter_sources() == local
+
+
 @pytest.mark.parametrize("project,package", [("mattergen", "mattergen"), ("crystalflow", "diffcsp")])
 def test_source_changes_recorded_without_model_noise(tmp_path, project, package):
     def git(*args):

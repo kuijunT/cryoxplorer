@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from uuid import uuid4
 
+from cryoxplorer import __version__
 from cryoxplorer.config.generators import load_generator_config
 from cryoxplorer.generation.registry import generator_assets, generator_kind
 from cryoxplorer.identity import TASK_SCHEMA, execution_ids
@@ -65,6 +66,7 @@ class RunRequest:
     auto_threads: bool = False
     output_dir: Path | None = None
     run_id: str | None = None
+    seed_text: str | None = None
 
 
 def validate_run_paths(destination: Path, output_dir: Path, names, mode: str) -> tuple[Path, Path]:
@@ -114,8 +116,8 @@ def prepare_run(
     return create_run(RunRequest(config=config, destination=destination, options=options, **legacy_options))
 
 
-def create_run(request: RunRequest) -> Path:
-    """Validate everything before creating one immutable run; no scheduler-specific plan."""
+def plan_run(request: RunRequest) -> tuple[Path, dict, list[tuple[str, bytes]]]:
+    """Validate inputs and freeze the manifest and snapshots without publishing a run."""
     destination = request.destination
     config = request.config
     options = request.options
@@ -135,6 +137,10 @@ def create_run(request: RunRequest) -> Path:
     run_id = request.run_id
 
     task_input = None
+    if request.seed_text is not None and (
+        seed_cell is not None or generator != "airss" or task_config is not None or input_candidates is not None
+    ):
+        raise ValueError("An inline seed requires AIRSS without a seed file, task config or replay")
     if task_config is not None:
         if (
             formulas
@@ -195,8 +201,8 @@ def create_run(request: RunRequest) -> Path:
     libraries = {}
     if mode != "replay" and kind == "seed":
         seed = Path(seed_cell).expanduser().resolve() if seed_cell is not None else Path(settings["seed_cell"])
-        settings["seed_cell"] = str(seed)
-        template = seed.read_bytes()
+        settings["seed_cell"] = "inputs/seed.cell" if request.seed_text is not None else str(seed)
+        template = seed.read_bytes() if request.seed_text is None else request.seed_text.encode()
         if not template:
             raise ValueError("Empty generation template")
         template.decode()
@@ -268,7 +274,7 @@ def create_run(request: RunRequest) -> Path:
     import importlib.metadata
     import platform
 
-    versions = {"cryoxplorer_source": "0.2.0", "python": platform.python_version()}
+    versions = {"cryoxplorer_source": __version__, "python": platform.python_version()}
     for package in ("airsspy", "symmetrix", "ase", "pymatgen"):
         try:
             versions[package] = importlib.metadata.version(package)
@@ -284,14 +290,22 @@ def create_run(request: RunRequest) -> Path:
         if hashlib.sha256(task_bytes).hexdigest() != task_input["source"]["sha256"]:
             raise ValueError("Task config changed during preparation")
         snapshots.append(("tasks.yaml", task_bytes))
+    if template is not None:
+        snapshots.append(("seed.cell", template))
+    return destination, record, snapshots
+
+
+def create_run(request: RunRequest, *, expected_hash: str | None = None) -> Path:
+    """Publish an immutable run, optionally requiring the exact configuration previewed."""
+    destination, record, snapshots = plan_run(request)
+    if expected_hash is not None and expected_hash != record["config_hash"]:
+        raise ValueError("The inputs or settings changed after preview. Validate again.")
     destination.parent.mkdir(parents=True, exist_ok=True)
     import tempfile
 
     with tempfile.TemporaryDirectory(prefix=".run-", dir=destination.parent) as temporary:
         stage = Path(temporary) / "run"
         (stage / "inputs").mkdir(parents=True)
-        if template is not None:
-            (stage / "inputs/seed.cell").write_bytes(template)
         for filename, data in snapshots:
             (stage / "inputs" / filename).write_bytes(data)
         write_json(stage / "run.json", record)

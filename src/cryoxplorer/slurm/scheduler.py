@@ -8,11 +8,14 @@ import subprocess
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+ACCOUNTING_FIELDS = "JobID,State,JobName,User,ElapsedRaw,TotalCPU,AllocTRES,Submit,Start,End,NodeList,Suspended,MaxRSS"
+
 
 @dataclass(frozen=True)
 class SchedulerQuery:
     states: dict[str, str]
     errors: tuple[str, ...] = ()
+    accounting: str | None = None
 
 
 def _format_array_indices(task_indices: Iterable[int]) -> str:
@@ -40,7 +43,11 @@ def submit_job(command: list[str]) -> str:
 
 
 def query_jobs(
-    job_ids: Iterable[str], squeue_executable: str = "squeue", sacct_executable: str = "sacct"
+    job_ids: Iterable[str],
+    squeue_executable: str = "squeue",
+    sacct_executable: str = "sacct",
+    *,
+    accounting_user: str | None = None,
 ) -> SchedulerQuery:
     """Combine live squeue state with sacct history, preferring live records."""
     unique_ids = sorted(set(job_ids), key=int)
@@ -48,22 +55,36 @@ def query_jobs(
         return SchedulerQuery({})
     states: dict[str, str] = {}
     errors = []
+    accounting = None
     job_argument = ",".join(unique_ids)
     try:
         squeue = _run([squeue_executable, "--noheader", "--array", "--format=%i|%T", f"--jobs={job_argument}"])
         states.update(_parse_state_lines(squeue.stdout))
-    except (OSError, RuntimeError) as error:
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         errors.append(f"squeue: {error}")
     try:
-        sacct = _run(
-            [sacct_executable, "--noheader", "--parsable2", "--format=JobIDRaw,State", f"--jobs={job_argument}"]
-        )
+        # JobID retains parent_index. Without --array, a cancellation before
+        # dispatch can be returned as "123_[0-9%2]" even for a single task.
+        fields = ACCOUNTING_FIELDS if accounting_user else "JobID,State"
+        args = [
+            sacct_executable,
+            "--array",
+            "--noheader",
+            "--parsable2",
+            f"--format={fields}",
+            f"--jobs={job_argument}",
+        ]
+        if accounting_user:
+            args.append(f"--user={accounting_user}")
+        sacct = _run(args)
+        if accounting_user:
+            accounting = sacct.stdout
         accounting_states = _parse_state_lines(sacct.stdout)
         # squeue is fresher for active jobs; sacct fills in tasks that already left the queue.
         states = {**accounting_states, **states}
-    except (OSError, RuntimeError) as error:
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         errors.append(f"sacct: {error}")
-    return SchedulerQuery(states, tuple(errors))
+    return SchedulerQuery(states, tuple(errors), accounting)
 
 
 def _parse_state_lines(output: str) -> dict[str, str]:
@@ -74,7 +95,7 @@ def _parse_state_lines(output: str) -> dict[str, str]:
         if len(fields) < 2:
             continue
         job_id, state = fields[0].strip(), fields[1].strip().upper()
-        if "." in job_id or not re.fullmatch(r"[0-9]+(?:_[0-9]+)?", job_id):
+        if not state or not re.fullmatch(r"[0-9]+(?:_[0-9]+)?", job_id):
             continue
         states[job_id] = state.split(maxsplit=1)[0].rstrip("+")
     return states

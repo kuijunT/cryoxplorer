@@ -2,6 +2,8 @@
 
 [中文](README.zh-CN.md)
 
+[Workbench guide](workbench.md) · [Windows desktop quick start](../desktop/README.md#windows-quick-start) · [Workbench preview](images/workbench-en.png)
+
 [Interactive walkthrough in Chinese: generate, relax and analyze](../tests/structure_search_walkthrough.ipynb)
 
 Start with [installation and environment checks](installation.md). To explore results without installing a Generator or model, start with the offline case in lesson 04.

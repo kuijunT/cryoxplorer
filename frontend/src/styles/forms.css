@@ -1,0 +1,149 @@
+/* Native controls share their type and focus styles with Element Plus. */
+input:where(:not([type=checkbox], [type=file], [type=range], .el-switch__input)), select, textarea {
+  background-color: var(--surface); color: var(--ink); font-size: 13.5px; line-height: 1.5; font-weight: 400;
+  padding: 8px 11px; min-height: 38px; min-width: 0; max-width: 100%;
+  border: 1px solid var(--control); border-radius: 7px; box-shadow: var(--shadow); outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+select {
+  cursor: pointer; appearance: none; padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16' stroke='%2360646c' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.45'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-size: 15px; background-repeat: no-repeat; background-position: right 10px center;
+  white-space: nowrap; text-overflow: ellipsis;
+}
+textarea { resize: vertical; width: 100%; line-height: 1.65 }
+input::placeholder, textarea::placeholder { color: var(--quiet); font-weight: 400 }
+input:where(:not([type=checkbox], [type=file], [type=range], .el-switch__input)):hover,
+textarea:hover, select:hover { border-color: color-mix(in srgb, var(--control), var(--ink) 20%) }
+input:where(:not([type=checkbox], [type=file], [type=range], .el-switch__input)):focus,
+textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent) }
+input:where(:not(.el-switch__input)):disabled, select:disabled { background-color: var(--tint); color: var(--quiet); cursor: default }
+input.invalid { border-color: var(--red) }
+label:has(.invalid) small { color: var(--red) }
+input[type=checkbox] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--accent); margin: 0; vertical-align: middle }
+input[type=range] { accent-color: var(--accent); cursor: pointer }
+label:where(:not(.button)) { display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; font-weight: 500; color: var(--text); min-width: 0 }
+label.inline, .input-icon { flex-direction: row; align-items: center }
+label.inline { font-size: 13px; font-weight: 450; white-space: nowrap }
+label.inline input[type=number] { width: 100px }
+label small { font-size: 12.5px }
+.input-icon { position: relative }
+.input-icon svg { color: var(--quiet); position: absolute; left: 11px; pointer-events: none }
+.input-icon input { padding-left: 35px; width: 232px }
+.filters { padding: 15px var(--pad); gap: 10px }
+.filters.inset { margin-inline: 0; padding-inline: 0 }
+.filters :is(select, input:not([type=checkbox],[type=range],.el-switch__input)), .card-head .input-icon input {
+  min-height: 35px; padding-block: 6px;
+}
+.run-select { flex: 1; gap: 14px; color: var(--muted) }
+.run-select select { font-weight: 500; max-width: min(40vw, 430px) }
+.run-select .icon { margin-right: -6px }
+.run-select > small { font-size: 12px }
+.run-select .divider { height: 22px; margin-inline: 6px }
+.page-analysis .card-head .input-icon { margin-left: auto }
+.preference { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; padding-block: 16px }
+.preference + .preference { border-top: 1px solid var(--rule); padding-bottom: 0 }
+.preference select { min-width: 144px }
+
+/* New experiment */
+.steps {
+  display: flex; gap: 8px; align-items: center; padding: 3px 0 22px; margin-bottom: var(--gap);
+  border-radius: 0; border: 0; overflow-x: auto;
+}
+.steps button { flex: 1; font-size: 13.5px; white-space: nowrap; color: var(--muted); font-weight: 450; opacity: 1; gap: 9px }
+.steps button:not(:last-child)::after { content: ''; height: 1px; flex: 1; margin: 0 8px; background: var(--edge) }
+.steps button:last-child { flex: 0 }
+.steps button span {
+  display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; flex-shrink: 0;
+  font-size: 12px; font-weight: 550; background: var(--surface); border: 1px solid var(--control);
+}
+.steps .current { color: var(--ink); font-weight: 600 }
+.steps .current span { border-color: var(--ink); color: var(--page); background: var(--ink) }
+.steps .complete { color: var(--text) }
+.steps .complete span { color: var(--accent); background: var(--soft); border-color: color-mix(in srgb, var(--accent) 20%, var(--soft)) }
+.steps .complete:hover { color: var(--accent) }
+.wizard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(265px, 29%); gap: var(--gap); align-items: start }
+.stack { display: flex; flex-direction: column; gap: 19px }
+.stack > .button { align-self: flex-start }
+h2 + .stack { margin-top: 24px }
+.stack p { line-height: 1.65 }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 24px }
+.fields label code { background: var(--tint); padding: 2px 5px; border-radius: 4px; font-weight: 400 }
+.fields + .notice { margin-top: 16px }
+.form-actions { padding-top: 20px; margin-top: 26px; border-top: 1px solid var(--edge) }
+.wizard .summary { position: sticky; top: 16px; background: var(--tint); box-shadow: none }
+.summary h3, .wizard > aside > h3:first-child { font-size: 15px }
+.summary .button { width: 100% }
+.summary .muted:not(:empty) { padding-top: 14px; border-top: 1px solid var(--edge); line-height: 1.65 }
+dl { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 1.2fr); gap: 13px 10px; font-size: 13.5px; margin: 20px 0 }
+dt { color: var(--muted) }
+dd { font-weight: 500; text-align: right; color: var(--ink) }
+.readout { display: grid; gap: 5px }
+summary { cursor: pointer; color: var(--text); font-weight: 500; font-size: 13.5px }
+summary:hover { color: var(--accent) }
+summary::marker { color: var(--muted) }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+pre.code { padding: 16px; border-radius: 8px; background: var(--tint); max-height: 400px; overflow: auto; margin: 12px 0 }
+td .notice { padding: 3px 8px; width: fit-content }
+.terminal { color: #e2e4ec; padding: 22px; background: #1b1c20; height: 52vh; overflow: auto; scrollbar-color: #51525a transparent }
+.notice + .terminal { margin-top: var(--gap) }
+
+/* Connections and dialogs */
+.host-row { border-bottom: 1px solid var(--rule); min-height: 68px; padding-block: 14px; justify-content: flex-start; width: 100%; overflow-wrap: anywhere }
+.host-row:last-child { border-bottom: none }
+.host-row small { display: block; margin-top: 3px }
+.host-row > svg { color: var(--muted) }
+.host-row > div { min-width: 0 }
+button.host-row { text-align: left; padding-inline: 8px; border-radius: 6px }
+button.host-row:hover { background: var(--tint) }
+button.host-row > svg:last-child { margin-left: auto; color: var(--accent) }
+.host-row span { color: var(--muted); font-size: 13px }
+.chips { display: flex; gap: 7px; flex-wrap: wrap }
+.chips span { font-size: 12px; padding: 4px 8px; background: var(--success); color: var(--green); border-radius: 5px; overflow-wrap: anywhere }
+.chips span.missing { color: var(--orange); background: var(--warning) }
+.el-dialog { --el-dialog-border-radius: 14px; --el-dialog-padding-primary: 24px; max-width: calc(100vw - 24px); box-shadow: 0 16px 80px #161c3621, 0 1px 8px #191b2514 }
+.el-dialog__title { color: var(--ink); font-size: 17px; font-weight: 600 }
+.el-dialog__body { color: var(--text); line-height: 1.6 }
+.el-dialog__body select { max-width: 100% }
+.el-switch { --el-switch-on-color: var(--ink); --el-switch-off-color: #c1c5cd }
+[data-theme=dark] .el-switch { --el-switch-on-color: var(--series); --el-switch-off-color: #50555f }
+.el-switch .el-switch__input:focus-visible + .el-switch__core { outline: 2px solid var(--accent); outline-offset: 3px }
+.el-dialog .row { flex-wrap: wrap }
+.wizard aside .button { white-space: normal }
+@media (max-width: 1080px) {
+  .wizard { grid-template-columns: minmax(0, 1fr) 245px }
+  .steps button { font-size: 13px; gap: 6px }
+  .steps button:not(:last-child)::after { margin: 0 3px }
+}
+@media (max-width: 930px) {
+  .wizard { grid-template-columns: minmax(0, 1fr) }
+  .wizard .summary { position: static }
+  .steps { padding-bottom: 7px }
+  .steps button:not(.current) { font-size: 0; gap: 0 }
+  .steps button:not(:last-child)::after { margin: 0 4px }
+  .steps button { flex: auto }
+  .steps button span { width: 23px; height: 23px; font-size: 12px }
+  .run-select { gap: 8px }
+  .run-select .divider { display: none }
+  .run-select > small { font-size: 11.5px }
+}
+@media (max-width: 700px) {
+  .fields { grid-template-columns: 1fr }
+  .steps { gap: 4px }
+  .steps button:not(:last-child)::after { margin: 0 2px }
+  .steps .current { white-space: normal }
+  .stack { gap: 15px }
+  .filters { gap: 9px; padding-block: 13px }
+  .filters > .input-icon, .input-icon input { flex: 1 1 100%; width: 100% }
+  .card-head .input-icon { order: 2; flex: 1 1 100% }
+  .run-select { flex-basis: 100%; padding: 0 }
+  .run-select select { flex: 1; min-width: 110px; max-width: none }
+  .run-select .grow { display: none }
+  .run-select small { order: 2; width: 100% }
+  .run-select .icon { margin-left: 0 }
+  .host-row { gap: 8px; flex-wrap: wrap }
+  .el-dialog { --el-dialog-padding-primary: 18px }
+}
+@media (forced-colors: active) {
+  select { appearance: auto; background-image: none }
+}

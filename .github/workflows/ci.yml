@@ -2,9 +2,12 @@ name: CI
 
 on:
   push:
-    branches: ["main", "refactor/**"]
+    branches: ["main", "refactor/**", "feature/**", "fix/**"]
   pull_request:
     branches: ["main"]
+
+permissions:
+  contents: read
 
 jobs:
   lint:
@@ -14,18 +17,125 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install ruff pyright
-      - run: ruff check src tests
-      - run: ruff format --check src tests
-      - run: pyright src
+      - name: Check Python changes
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6"
+          python -m pip install ruff pyright bandit -e ".[pyxtal,tcsp]" -e "./client[bundle]"
+          files=(src tests client/src client/tests desktop scripts/{benchmark_workbench,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py)
+          ruff check "${files[@]}"
+          ruff format --check "${files[@]}"
+          pyright src client/src desktop scripts/{benchmark_workbench,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py
+          bandit -r src/cryoxplorer/agent client/src desktop scripts/{benchmark_workbench,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py -ll
 
-  test:
+  core:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install project and test deps
-        run: pip install -e ".[test]"
-      - run: python -m pytest tests/unit -q
+      - name: Core and agent
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install -e ".[test]" pytest-cov
+          python -m pytest tests/unit tests/integration -q --cov=cryoxplorer
+
+  client:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Isolated client tests
+        shell: bash
+        run: |
+          python -m venv .venv
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            source .venv/Scripts/activate
+          else
+            source .venv/bin/activate
+          fi
+          python -m pip install "./client[test]"
+          python -m pytest client/tests -q --cov=cryox_client
+      - name: Audit both dependency locks
+        if: runner.os == 'Linux'
+        run: |
+          source .venv/bin/activate
+          python -m pip install pip-audit
+          for lock in client/locks/*.txt; do
+            pip-audit --disable-pip --no-deps -r "$lock"
+          done
+          python scripts/benchmark_workbench.py
+
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: UI tests and licenses
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          npm test
+      - name: Linux offline distribution
+        if: runner.os == 'Linux'
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          bash scripts/build_workbench.sh
+          tar -xzf dist/CryoXplorer-*-linux-x86_64.tar.gz -C "$RUNNER_TEMP"
+          export CRYOX_WORKBENCH_EXECUTABLE="$(find "$RUNNER_TEMP"/CryoXplorer-*-linux-x86_64 -name CryoXplorer -type f -print -quit)"
+          "$CRYOX_WORKBENCH_EXECUTABLE" --version
+          python scripts/verify_workbench.py "$(dirname "$CRYOX_WORKBENCH_EXECUTABLE")"
+          cd frontend
+          npx playwright install --with-deps chromium --only-shell
+          npm run e2e
+      - name: Windows native embedded distribution
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          . .\.venv\Scripts\Activate.ps1
+          npm --prefix frontend run build
+          python -m pip wheel --no-deps --wheel-dir dist ./client
+          python -m pip download -r client/locks/windows-cp314-amd64.txt --platform win_amd64 --python-version 314 --implementation cp --abi cp314 --require-hashes --only-binary=:all: --no-deps -d wheels
+          Invoke-WebRequest -Uri https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip -OutFile runtime.zip
+          python scripts/bundle_workbench.py windows --runtime runtime.zip --wheelhouse wheels
+          $zip = Get-Item dist/CryoXplorer-*-windows-x86_64.zip
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath $env:RUNNER_TEMP
+          $env:CRYOX_WORKBENCH_PYTHON = Join-Path $env:RUNNER_TEMP "$($zip.BaseName)\python.exe"
+          & $env:CRYOX_WORKBENCH_PYTHON -m cryox_client.launcher --version
+          python scripts/verify_workbench.py (Split-Path $env:CRYOX_WORKBENCH_PYTHON)
+          python desktop/fetch.py desktop-wheels
+          if ($LASTEXITCODE) { throw "Desktop package verification failed" }
+          python scripts/bundle_workbench.py windows-desktop --runtime runtime.zip --wheelhouse wheels --desktop-packages desktop-wheels
+          if ($LASTEXITCODE) { throw "Desktop build failed" }
+          $desktopZip = Get-Item dist/CryoXplorer-*-windows-desktop-x86_64.zip
+          $destination = Join-Path $env:RUNNER_TEMP "桌面 GUI"
+          Expand-Archive -LiteralPath $desktopZip.FullName -DestinationPath $destination
+          $app = Join-Path $destination $desktopZip.BaseName
+          python scripts/verify_workbench.py $app --previous (Split-Path $env:CRYOX_WORKBENCH_PYTHON)
+          if ($LASTEXITCODE) { throw "Desktop application smoke test failed" }
+          Set-Location frontend
+          npx playwright install chromium --only-shell
+          npm run e2e

@@ -78,9 +78,19 @@ def run_task(root: Path, task_id: str, cancelled: threading.Event | None = None)
         return _run_formula_locked(root, root / task_id, task_id, record, cancelled or threading.Event())
 
 
-def _run_formula_locked(
-    root: Path, directory: Path, formula: str, record: dict, cancelled: threading.Event
-) -> dict:
+def _run_formula_locked(root: Path, directory: Path, formula: str, record: dict, cancelled: threading.Event) -> dict:
+    """Start optional workbench monitoring only after taking the task lock."""
+    if root.parent.name == "runs" and len(root.name) == 32:
+        from cryoxplorer.agent.monitor import monitor
+
+        with monitor(root, formula, record) as outcome:
+            result = _compute(root, directory, formula, record, cancelled)
+            outcome["status"] = result["status"]
+            return result
+    return _compute(root, directory, formula, record, cancelled)
+
+
+def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled: threading.Event) -> dict:
     spec = record["spec"]
     limit = attempt_limit(spec)
     time_budget = spec.get("max_running_time", spec.get("time_budget_seconds"))

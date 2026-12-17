@@ -1,83 +1,50 @@
 ## Code Quality and Review
 
-### 1. Development Environment
+Verify the requested behavior and check affected callers and backends for regressions.
+For implementation tasks, fix failures introduced by your changes and rerun affected checks.
+If a check is blocked, continue with independent checks and report what remains unverified.
 
-- Agents must activate the project environment before running Python, CryoXplorer, tests, or review tools:
+### Project environment
 
-  ```bash
-  source /home/taokuijun/.Structure-search/bin/activate
-  ```
+Activate the project environment in each fresh shell before running Python, CryoXplorer, tests, or review tools.
 
-- Run activation in the same shell as the project command. Repeat it for each fresh shell invocation
-  because activation does not carry over between tool calls.
-- Run code quality and review tools from the active project-specific Python environment.
-- Do not use global Python environments or unrelated project environments.
-- Prefer tools and versions already declared in the project's dependency configuration.
-- Do not install additional tools or modify tool configurations without following the Open-Source Reuse and Dependency Management approval process.
-- If a recommended tool is unavailable, report it rather than silently skipping the requirement or installing it.
+```bash
+source /home/taokuijun/.Structure-search/bin/activate
+```
 
-### 2. Static Analysis and Code Quality
+Run those commands in the same shell. If activation fails, do not fall back to another environment.
+Use the existing configuration and prefer declared versions. Follow the approval process in
+**Open-Source Reuse and Dependency Management** before installing tools or changing their configuration.
 
-Use the following tools when they are installed and configured in the project:
+### Validation by impact
 
-- **Ruff**: Check Python code style, common programming errors, and formatting.
-- **Pyright**: Check type correctness, function interfaces, and potential type-related defects.
-- **Bandit**: Identify potential security issues in Python code.
-- **SonarQube**: Perform broader code quality analysis, including code complexity, duplication, and potential defects.
+Combine applicable rows. Start with affected files and interfaces. Expand scope for failures or unresolved risks.
+Use installed, configured tools and report any required tool that is missing or unconfigured.
 
-Use the project's existing configuration and scope checks to the affected files or modules whenever practical. Do not introduce unnecessary configuration changes or reformat unrelated code.
+| Change or request | Checks |
+| --- | --- |
+| Any Python change | `ruff check`, `ruff format --check`, and focused `pytest` unit tests. |
+| Module-level change | Pyright where applicable. |
+| Security-sensitive Python code | Bandit. |
+| Shared module, public API, workflow, or multiple backends | Integration or regression tests covering affected paths. |
+| Core workflow or architecture | Applicable static checks including SonarQube, integration tests, and cross-backend regression tests. |
+| Dependency declaration or lockfile | `pip-audit` and relevant installation and import tests. |
+| Explicit security or comprehensive review | All applicable configured quality and security checks. |
 
-### 3. Dependency Security
+Add or update tests for features, bug fixes, and behavior changes. When practical, confirm a regression test fails
+on the original code and passes after the fix. Use `pytest-cov` for coverage and `mutmut` only when evaluating
+test effectiveness.
 
-- Use **pip-audit** to check known vulnerabilities in Python dependencies when dependency declarations or lock files change, or when explicitly requested.
-- Review newly introduced dependencies for maintenance status, known vulnerabilities, compatibility, and dependency overhead.
-- Do not automatically upgrade or replace existing dependencies to resolve unrelated security warnings.
+Also run `pip-audit` when explicitly requested. Review new dependencies for maintenance, known vulnerabilities,
+compatibility, and overhead. Do not upgrade or replace dependencies to fix unrelated warnings.
 
-### 4. Automated Testing and Coverage
+### Review and reporting
 
-- Use **pytest** for automated testing and **pytest-cov** for test coverage analysis.
-- Add or update tests for new functionality, bug fixes, and behavior changes.
-- Prioritize tests covering the modified functionality and its directly affected interfaces.
-- Use integration or regression tests when changes affect shared modules, public APIs, workflows, or multiple backends.
-- Use mutation testing tools such as **mutmut** only when evaluating the effectiveness of existing tests is necessary.
-- Do not treat a high coverage percentage as proof of correctness.
-
-### 5. Review Before Completion
-
-Before completing an implementation task:
-
-- Inspect the complete Git diff, including staged and unstaged changes.
-- Check for logical errors, edge cases, incorrect assumptions, and unintended side effects.
-- Check public API compatibility, cross-module dependencies, and backend-specific behavior.
-- Check file handling, path handling, data integrity, resource cleanup, and error handling where relevant.
-- Check whether the tests adequately cover the changed behavior.
-- Do not modify unrelated user changes or hide existing failures.
-
-For changes involving shared interfaces or core workflows, review all affected execution paths and backends rather than testing only the modified file.
-
-### 6. Validation Strategy
-
-Select checks according to the scope and risk of the change:
-
-- **Small changes**: Run Ruff and relevant unit tests.
-- **Module-level changes**: Run Ruff, Pyright where applicable, relevant tests, and Bandit where security is relevant.
-- **Core workflow or architecture changes**: Run applicable static analysis, integration tests, and cross-backend regression tests.
-- **Dependency changes**: Run dependency security checks and relevant installation/import tests.
-- **Explicit security or comprehensive review requests**: Run all applicable configured security and quality checks.
-
-Do not run expensive or unrelated checks without a reason. Broaden validation when failures, cross-module impact, or unresolved uncertainty justify it.
-
-### 7. Review Report
-
-Include the following information in the final implementation report:
-
-1. **Review scope**: Files, modules, and interfaces examined.
-2. **Tools and commands**: Actual tools and commands executed.
-3. **Static analysis results**: Issues found and their severity.
-4. **Test results**: Passed, failed, and skipped tests, including coverage when measured.
-5. **Code review findings**: Identified defects, potential risks, and unresolved concerns.
-6. **Limitations**: Checks not performed and the reasons.
-
-Clearly distinguish between checks that passed, checks that failed, checks that were skipped, and checks that were not available.
-
-Never claim that code is fully verified merely because static analysis or a limited set of tests passed.
+- Inspect the full staged and unstaged diffs and any new files created for the task. Preserve unrelated user edits
+  and formatting.
+- Trace shared interfaces through every affected path and backend. Check assumptions, edge cases, API compatibility,
+  side effects, and test gaps. Where relevant, check paths, file handling, data integrity, cleanup, and error handling.
+- Explain what changed, why, and its impact. List reviewed files and interfaces, actual commands, test counts by
+  outcome, and coverage if measured. Distinguish passed, failed, skipped, and unavailable checks. Explain omissions.
+- Report static analysis and review findings by severity, including existing failures and unresolved risks.
+  Limit conclusions to the behavior verified. High coverage alone cannot establish correctness.

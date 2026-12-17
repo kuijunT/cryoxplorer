@@ -3,10 +3,15 @@
 from pathlib import Path
 
 
-def prepare_seed(formula: str, template: bytes, workdir: Path) -> Path:
+def render_seed(formula: str, template: bytes) -> str:
+    """Inject the normalized formula identically for previews and published seeds."""
     lines = [line for line in template.decode().splitlines() if not line.lstrip().upper().startswith("#FORMULA=")]
+    return f"#FORMULA={formula}\n" + "\n".join(lines) + "\n"
+
+
+def prepare_seed(formula: str, template: bytes, workdir: Path) -> Path:
     path = workdir / f"{formula}.cell"
-    path.write_text(f"#FORMULA={formula}\n" + "\n".join(lines) + "\n")
+    path.write_text(render_seed(formula, template))
     return path
 
 

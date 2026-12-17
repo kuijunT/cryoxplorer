@@ -24,7 +24,10 @@ def status(root: Path, *, squeue="squeue", sacct="sacct", scheduler_cache=None) 
     ):
         jobs = scheduler_cache["jobs"]
     else:
-        jobs = query_jobs(ids, squeue, sacct)
+        if scheduler_cache is not None and scheduler_cache.get("accounting_user"):
+            jobs = query_jobs(ids, squeue, sacct, accounting_user=scheduler_cache["accounting_user"])
+        else:
+            jobs = query_jobs(ids, squeue, sacct)
         if scheduler_cache is not None:
             scheduler_cache.update(ids=ids, queried_at=current, jobs=jobs)
     latest = {}
@@ -45,7 +48,18 @@ def status(root: Path, *, squeue="squeue", sacct="sacct", scheduler_cache=None) 
             if row["status"] != "DONE":
                 if held:
                     row["status"] = "RUNNING"
-                elif observed in {"PENDING", "CONFIGURING", "RUNNING", "COMPLETING"}:
+                elif observed in {
+                    "PENDING",
+                    "CONFIGURING",
+                    "RUNNING",
+                    "COMPLETING",
+                    "SUSPENDED",
+                    "REQUEUED",
+                    "REQUEUE_HOLD",
+                    "RESIZING",
+                }:
+                    # These jobs still belong to the scheduler. A paused or requeued
+                    # worker can temporarily have no visible lock on this node.
                     row["status"] = "PENDING" if observed != "RUNNING" else "RUNNING"
                 elif observed is None:
                     row["status"] = "UNKNOWN"

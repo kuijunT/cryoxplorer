@@ -1,0 +1,311 @@
+"""Same-origin loopback API and the offline workbench assets."""
+
+import csv
+import secrets
+import sqlite3
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Literal
+
+from fastapi import APIRouter, FastAPI, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.background import BackgroundTask
+
+from cryox_client import PROTOCOL, __version__
+from cryox_client.api.models import (
+    Compare,
+    CsvInput,
+    Defaults,
+    Experiment,
+    Export,
+    Formulas,
+    Host,
+    ImportRun,
+    NodeCheck,
+    Operation,
+    PreferencesRequest,
+    Selection,
+    Stage,
+    Submission,
+    Template,
+)
+from cryox_client.connections import aliases
+from cryox_client.export import archive
+from cryox_client.usage import csv_report
+from cryox_client.workbench import Workbench, read_formulas
+
+
+def _error(request, error):
+    request.app.state.workbench.diagnostics.log("api", error=error)
+    if isinstance(error, RequestValidationError):
+        return JSONResponse({"detail": "Invalid request fields"}, status_code=422)
+    if isinstance(error, sqlite3.Error):
+        return JSONResponse({"detail": "Local index unavailable. Check disk space and permissions."}, status_code=503)
+    if isinstance(error, ConnectionError):
+        return JSONResponse({"detail": str(error)}, status_code=502)
+    code = 404 if isinstance(error, KeyError) else 503 if isinstance(error, OSError) else 400
+    return JSONResponse({"detail": str(error)}, status_code=code)
+
+
+def create_app(root: Path, token: str, port: int, static: Path | None = None) -> FastAPI:
+    """Build a single-user API. The launcher delivers a random session secret via a URL fragment."""
+    work = Workbench(root)
+    prefs = work.preferences
+    origin = f"http://127.0.0.1:{port}"
+
+    @asynccontextmanager
+    async def lifetime(_):
+        try:
+            yield
+        finally:
+            work.close()
+
+    app = FastAPI(lifespan=lifetime, docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.workbench = work
+    api = APIRouter(prefix="/api/v1")
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
+        h = request.headers
+        if h.get("host") != f"127.0.0.1:{port}" or h.get("origin", origin) != origin:
+            return JSONResponse({"detail": "Untrusted host or origin"}, status_code=403)
+        if request.url.path.startswith("/api/"):
+            supplied = h.get("x-cryox-session", "")
+            if not token or not secrets.compare_digest(supplied.encode(), token.encode()):
+                return JSONResponse({"detail": "Reopen CryoXplorer from its launcher"}, status_code=401)
+            if request.method != "GET" and (h.get("origin") != origin or h.get("x-cryox-csrf") != "1"):
+                return JSONResponse({"detail": "Missing same-origin request proof"}, status_code=403)
+            length = h.get("content-length", "0")
+            if (
+                len(length) > 10
+                or not length.isascii()
+                or not length.isdigit()
+                or int(length) > 4 * 1024 * 1024
+                or "transfer-encoding" in h
+            ):
+                return JSONResponse({"detail": "Maximum request size is 4 MiB"}, status_code=413)
+        response = await call_next(request)
+        response.headers.update(
+            {
+                "Cache-Control": "no-store",
+                "Referrer-Policy": "no-referrer",
+                "X-Content-Type-Options": "nosniff",
+                "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+                "img-src 'self' data: blob:; worker-src 'self' blob:; font-src 'self' data:; "
+                "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+            }
+        )
+        return response
+
+    for error in (OSError, KeyError, ValueError, RuntimeError, csv.Error, sqlite3.Error, RequestValidationError):
+        app.add_exception_handler(error, _error)
+
+    @api.get("/environments")
+    def environments():
+        return {
+            "environments": [host for host in prefs.environments.values() if not host.get("temporary")],
+            "settings": prefs.settings,
+            "first_launch": prefs.first_launch and not work.index.list(),
+            "offline": work.offline,
+            "templates": prefs.templates,
+            "version": __version__,
+            "protocol": PROTOCOL,
+        }
+
+    @api.post("/environments")
+    def add_environment(data: Host):
+        return prefs.add_host(data.name, data.host, data.port, temporary=data.temporary)
+
+    @api.get("/ssh/aliases")
+    def ssh_aliases():
+        return aliases()
+
+    @api.post("/environments/{eid}/discover")
+    def discover(eid: str):
+        return work.discover(eid)
+
+    @api.get("/environments/{eid}/resources")
+    def node_resources(eid: str):
+        return work.node(eid)
+
+    @api.post("/environments/{eid}/defaults")
+    def defaults(eid: str, data: Defaults):
+        with work.guard:
+            if work.capabilities.get(eid, {}).get("slurm_only") and data.execution != "slurm":
+                raise ValueError("This host requires Slurm")
+            return prefs.configure(eid, defaults=data.model_dump())
+
+    @api.post("/environments/{eid}/check")
+    def check(eid: str, data: Selection | None = None):
+        return work.check(eid, restart=True, **(data.model_dump() if data else {}))
+
+    @api.post("/environments/{eid}/restore")
+    def restore(eid: str):
+        return work.restore(eid, report=True)
+
+    @api.post("/environments/{eid}/probe")
+    def probe(eid: str, data: NodeCheck):
+        if not data.confirmed or eid == "demo":
+            raise ValueError("Confirm a real compute-node allocation")
+        return work.call(eid, "probe", {"slurm": data.slurm})
+
+    @api.delete("/environments/{eid}")
+    def remove_environment(eid: str, temporary: bool = False):
+        if any(row["environment"] == eid for row in work.index.list()):
+            raise ValueError("Remove local experiment registrations before removing this connection")
+        with work.guard:
+            if temporary and not prefs.environments.get(eid, {}).get("temporary"):
+                return
+            if session := work.sessions.pop(eid, None):
+                session.close()
+            work.capabilities.pop(eid, None)
+            work.offline.pop(eid, None)
+            prefs.remove_host(eid)
+
+    @api.get("/capabilities")
+    def capabilities(environment: str):
+        return work.check(environment)
+
+    @api.post("/preferences")
+    def update_preferences(data: PreferencesRequest):
+        prefs.update(data.language, data.environment, theme=data.theme)
+
+    @api.post("/templates")
+    def update_template(data: Template):
+        prefs.template(data.name, data.value)
+        return prefs.templates
+
+    @api.post("/formulas")
+    def parse_csv(data: CsvInput):
+        return read_formulas(data.text)
+
+    @api.post("/formulas/validate")
+    def formulas(data: Formulas):
+        if data.environment == "demo":
+            from cryox_client.demo import formula_report
+
+            return formula_report(data.formulas)
+        return work.call(data.environment, "formulas", {"formulas": data.formulas})
+
+    @api.post("/experiments/validate")
+    def validate(data: Experiment):
+        return work.submit(data.environment, "validate", data.model_dump(exclude={"environment"}))
+
+    @api.post("/experiments")
+    def create(data: Submission):
+        return work.submit(data.environment, "create", data.model_dump(exclude={"environment"}))
+
+    @api.post("/experiments/import")
+    def import_run(data: ImportRun):
+        return work.submit(data.environment, "import", data.model_dump(exclude={"environment"}))
+
+    @api.get("/experiments")
+    def experiments():
+        return work.index.list()
+
+    @api.get("/experiments/{uid}/status")
+    def status(uid: str):
+        return work.refresh(uid)
+
+    @api.get("/experiments/{uid}/resources")
+    def monitoring(
+        uid: str,
+        task: str | None = None,
+        window: str = Query("300", pattern="^(0|300|1800|3600)$"),
+        cache_only: bool = False,
+    ):
+        return work.usage(uid, task, int(window), cache_only=cache_only)
+
+    @api.get("/experiments/{uid}/resources/summary")
+    def resource_summary(uid: str, format: Literal["json", "csv"] = "json", cache_only: bool = False):
+        result = work.usage(uid, cache_only=cache_only)
+        result.pop("series")
+        if format == "csv":
+            return Response(
+                csv_report(result),
+                media_type="text/csv",
+                headers={"Content-Disposition": f'attachment; filename="resources-{uid}.csv"'},
+            )
+        return result
+
+    @api.post("/experiments/{uid}/stop")
+    def stop(uid: str, data: Operation):
+        if not data.confirmed:
+            raise ValueError("Confirmation required")
+        return work.action(uid, "stop", data.request_id)
+
+    @api.post("/experiments/{uid}/resume")
+    def resume(uid: str, data: Operation):
+        if not data.confirmed:
+            raise ValueError("Confirmation required")
+        return work.action(uid, "resume", data.request_id)
+
+    @api.delete("/experiments/{uid}")
+    def forget(uid: str, forget: bool = False):
+        work.reset(uid, forget)
+
+    @api.get("/experiments/{uid}/summary")
+    def summary(uid: str):
+        entry = work.index.entry(uid)
+        return {"groups": work.index.summary(uid), "incomplete": entry["incomplete"], "state": entry["state"]}
+
+    @api.get("/experiments/{uid}/results")
+    def results(
+        uid: str,
+        task: str,
+        composition: str,
+        top_n: int = Query(10, ge=0, le=100000),
+        window: float | None = Query(None, ge=0, allow_inf_nan=False),
+        offset: int = Query(0, ge=0),
+        limit: int = Query(100, ge=1, le=500),
+        view: str = "ranked",
+    ):
+        work.index.entry(uid)
+        return work.index.results(
+            uid, task, composition, top_n=top_n, window=window, offset=offset, limit=limit, view=view
+        )
+
+    @api.get("/experiments/{uid}/logs")
+    def logs(uid: str, task: str, kind: str, offset: int | None = Query(None, ge=0)):
+        return work.logs(uid, task, kind, offset)
+
+    @api.get("/candidates/{cid}")
+    def candidate(cid: str):
+        return work.index.candidate(cid)
+
+    @api.get("/candidates/{cid}/structure")
+    def structure(cid: str, frame: int | None = Query(None, ge=0)):
+        return work.structure(cid, frame)
+
+    @api.get("/candidates/{cid}/trajectory")
+    def trajectory(cid: str):
+        return work.trajectory(cid)
+
+    @api.post("/experiments/{uid}/compare")
+    def compare(uid: str, data: Compare):
+        return work.selection(uid, data.ids, reference=data.reference)
+
+    @api.post("/experiments/{uid}/stage")
+    def stage(uid: str, data: Stage):
+        return work.selection(uid, data.ids, stage=True)
+
+    @api.post("/experiments/{uid}/export")
+    def export(uid: str, data: Export):
+        bundle = archive(work, uid, data)
+        return StreamingResponse(
+            iter(lambda: bundle.read(65536), b""),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="cryox-results.zip"'},
+            background=BackgroundTask(bundle.close),
+        )
+
+    @api.get("/diagnostics")
+    def diagnostics(level: str = "", experiment: str = "", since: str = ""):
+        return work.diagnostics.preview(level, experiment, since)
+
+    app.include_router(api)
+    if static is not None:
+        app.mount("/", StaticFiles(directory=static, html=True))
+    return app

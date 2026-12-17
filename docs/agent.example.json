@@ -1,0 +1,34 @@
+{
+  "workspace": "~/CryoXplorerProjects",
+  "history": ["~/PreviousSearches"],
+  "models": {
+    "MACE": "~/CryoXplorerResources/model/2023-12-03-mace-128-L1_epoch-199.model"
+  },
+  "references": {
+    "Si": "~/CryoXplorerResources/references/Si.cif"
+  },
+  "profiles": {
+    "NaCl225": {
+      "generator": "pyxtal",
+      "kind": "formula",
+      "path": "~/CryoXplorerResources/pyxtal.yaml"
+    },
+    "Perovskites": {
+      "generator": "tcsp",
+      "kind": "formula",
+      "path": "~/CryoXplorerResources/tcsp.yaml"
+    },
+    "CrystalFlow-CSP": {
+      "generator": "crystalflow",
+      "kind": "task",
+      "path": "~/CryoXplorerResources/cf-csp-task.yaml"
+    },
+    "MatterGen-Li-O": {
+      "generator": "mattergen",
+      "kind": "task",
+      "path": "~/CryoXplorerResources/mg-chemical-task.yaml"
+    }
+  },
+  "slurm_only": true,
+  "supervisor": "auto"
+}

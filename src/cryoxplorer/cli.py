@@ -9,9 +9,11 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 
+from cryoxplorer import __version__
 from cryoxplorer.cli_utils import cli_errors
 
 COMMANDS = {
+    "agent": ("Serve the workbench over standard input and output.", "cryoxplorer.agent:main"),
     "run": ("Generate structures, optionally relax, or replay frozen candidates.", None),
     "resume": ("Resume an existing immutable run.", None),
     "status": ("Inspect candidate progress and scheduler state.", None),
@@ -28,7 +30,7 @@ COMMANDS = {
 
 def build_parser():
     parser = argparse.ArgumentParser(prog="cryox", description="CryoXplorer structure search workflows")
-    parser.add_argument("--version", action="version", version="cryoxplorer 0.2.0")
+    parser.add_argument("--version", action="version", version=f"cryoxplorer {__version__}")
     subs = parser.add_subparsers(dest="command")
     for name, (description, _) in COMMANDS.items():
         subs.add_parser(name, add_help=False, help=description)

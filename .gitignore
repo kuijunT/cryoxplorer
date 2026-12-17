@@ -19,3 +19,15 @@ reports/matching/
 .pytest_cache/
 .coverage
 external/generators/build/
+
+# Workbench development, testing and distribution
+.local-build/
+node_modules/
+dist/
+/build/
+client/build/
+client/src/cryox_client/static/
+client/src/cryox_client/remote_node.txt
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo

@@ -3,9 +3,30 @@
 import json
 import os
 import subprocess
+from importlib.metadata import distribution
 from pathlib import Path
 
-EXTERNAL = Path(__file__).resolve().parents[3] / "external/generators"
+_ADAPTER_DATA = Path("share/cryoxplorer/generators")
+
+
+def _adapter_sources() -> Path:
+    """Locate the reference bytes without importing the external scientific environments."""
+    packages = Path(__file__).resolve().parents[2]
+    if packages.name == "src" and (packages.parent / "pyproject.toml").is_file():
+        return packages.parent / "external/generators"
+    # pip --target installs wheel data next to the packages. Normal installs record
+    # the relative path to their prefix's share directory in the wheel's RECORD.
+    local = packages / _ADAPTER_DATA
+    if local.is_dir():
+        return local
+    dist = distribution("cryoxplorer")
+    for entry in dist.files or ():
+        if entry.match(str(_ADAPTER_DATA / "cryox_cells.py")):
+            return Path(str(dist.locate_file(entry))).parent.resolve()
+    raise FileNotFoundError("Missing external generator reference sources. Reinstall the CryoXplorer wheel.")
+
+
+EXTERNAL = _adapter_sources()
 
 
 def normalize(data, path, runtime_options, *, project, commit, defaults):

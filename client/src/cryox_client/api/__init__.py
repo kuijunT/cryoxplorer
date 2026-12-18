@@ -14,25 +14,39 @@ from fastapi.staticfiles import StaticFiles
 from starlette.background import BackgroundTask
 
 from cryox_client import PROTOCOL, __version__
+from cryox_client.api.download import download
 from cryox_client.api.models import (
+    Calibration,
     Compare,
     CsvInput,
     Defaults,
+    Diagnostics,
+    DirectoryPage,
     Experiment,
+    ExperimentFile,
+    ExperimentFiles,
     Export,
     Formulas,
     Host,
+    Identifier,
     ImportRun,
+    InstallPlan,
+    NewFolder,
     NodeCheck,
     Operation,
     PreferencesRequest,
+    Registration,
+    RegistrationPreview,
     Selection,
     Stage,
+    StorageAuthorization,
+    StorageCheck,
     Submission,
     Template,
 )
 from cryox_client.connections import aliases
 from cryox_client.export import archive
+from cryox_client.installation import installation_plan
 from cryox_client.usage import csv_report
 from cryox_client.workbench import Workbench, read_formulas
 
@@ -122,6 +136,37 @@ def create_app(root: Path, token: str, port: int, static: Path | None = None) ->
     def ssh_aliases():
         return aliases()
 
+    @api.post("/installation/plan")
+    def install_plan(data: InstallPlan):
+        return installation_plan(data)
+
+    @api.post("/environments/{eid}/diagnostics")
+    def environment_diagnostics(eid: str, data: Diagnostics):
+        work.require_feature(eid, "diagnostics")
+        return work.call(eid, "diagnostics", data.model_dump(exclude_none=True))
+
+    @api.get("/environments/{eid}/generators")
+    def generators(eid: str):
+        work.require_feature(eid, "generator_forms")
+        return work.call(eid, "generators", {})
+
+    @api.get("/environments/{eid}/registrations")
+    def registrations(eid: str):
+        work.require_feature(eid, "registrations")
+        return work.call(eid, "registrations", {})
+
+    @api.post("/environments/{eid}/registrations/preview")
+    def registration_preview(eid: str, data: RegistrationPreview):
+        work.require_feature(eid, "registrations")
+        return work.call(eid, "registration_preview", data.model_dump())
+
+    @api.post("/environments/{eid}/registrations")
+    def register(eid: str, data: Registration):
+        work.require_feature(eid, "registrations")
+        if not data.confirmed:
+            raise ValueError("Confirm the registration preview")
+        return work.call(eid, "registration_save", data.model_dump())
+
     @api.post("/environments/{eid}/discover")
     def discover(eid: str):
         return work.discover(eid)
@@ -149,7 +194,33 @@ def create_app(root: Path, token: str, port: int, static: Path | None = None) ->
     def probe(eid: str, data: NodeCheck):
         if not data.confirmed or eid == "demo":
             raise ValueError("Confirm a real compute-node allocation")
-        return work.call(eid, "probe", {"slurm": data.slurm})
+        if data.target is not None:
+            work.require_feature(eid, "diagnostics")
+        if data.storage is not None:
+            work.require_feature(eid, "storage")
+        return work.call(eid, "probe", data.model_dump(exclude={"confirmed"}, exclude_none=True))
+
+    @api.get("/environments/{eid}/storage")
+    def storage_roots(eid: str):
+        return work.storage(eid, "storage_roots", {})
+
+    @api.post("/environments/{eid}/storage/check")
+    def storage_check(eid: str, data: StorageCheck):
+        return work.storage(eid, "storage_check", data.model_dump(exclude_none=True))
+
+    @api.post("/environments/{eid}/storage/authorize")
+    def authorize(eid: str, data: StorageAuthorization):
+        if not data.confirmed:
+            raise ValueError("Storage authorization requires confirmation")
+        return work.storage(eid, "storage_authorize", data.model_dump())
+
+    @api.post("/environments/{eid}/storage/browse")
+    def browse(eid: str, data: DirectoryPage):
+        return work.storage(eid, "storage_browse", data.model_dump())
+
+    @api.post("/environments/{eid}/storage/mkdir")
+    def mkdir(eid: str, data: NewFolder):
+        return work.storage(eid, "storage_mkdir", data.model_dump())
 
     @api.delete("/environments/{eid}")
     def remove_environment(eid: str, temporary: bool = False):
@@ -170,11 +241,36 @@ def create_app(root: Path, token: str, port: int, static: Path | None = None) ->
 
     @api.post("/preferences")
     def update_preferences(data: PreferencesRequest):
-        prefs.update(data.language, data.environment, theme=data.theme)
+        prefs.update(data.language, data.environment, theme=data.theme, pinned=data.pinned)
+
+    @api.get("/environments/{eid}/draft")
+    def draft(eid: str):
+        return prefs.experiment_draft(eid)
+
+    @api.post("/environments/{eid}/draft")
+    def save_draft(eid: str, data: dict):
+        if set(data) - {
+            "settings",
+            "step",
+            "flowVersion",
+            "seedDraft",
+            "storage",
+            "formulas",
+            "uid",
+            "target",
+            "params",
+            "seed",
+            "scheduler",
+            "tasks",
+            "taskInput",
+            "cpuBudget",
+        }:
+            raise ValueError("Invalid draft fields")
+        return prefs.experiment_draft(eid, data)
 
     @api.post("/templates")
     def update_template(data: Template):
-        prefs.template(data.name, data.value)
+        prefs.template(data.name, data.model_dump(exclude_none=True).get("value"))
         return prefs.templates
 
     @api.post("/formulas")
@@ -189,13 +285,31 @@ def create_app(root: Path, token: str, port: int, static: Path | None = None) ->
             return formula_report(data.formulas)
         return work.call(data.environment, "formulas", {"formulas": data.formulas})
 
+    @api.post("/calibrations")
+    def start_calibration(data: Calibration):
+        return work.calibration(
+            data.environment, "calibration_start", data.model_dump(exclude={"environment"}, exclude_none=True)
+        )
+
+    @api.get("/calibrations/{uid}/status")
+    def calibration_status(uid: Identifier, environment: str):
+        return work.calibration(environment, "calibration_status", {"id": uid})
+
+    @api.get("/calibrations/{uid}/results")
+    def calibration_results(uid: Identifier, environment: str, offset: int = Query(0, ge=0)):
+        return work.calibration(environment, "calibration_results", {"id": uid, "offset": offset})
+
+    @api.post("/calibrations/{uid}/cancel")
+    def cancel_calibration(uid: Identifier, environment: str):
+        return work.calibration(environment, "calibration_cancel", {"id": uid})
+
     @api.post("/experiments/validate")
     def validate(data: Experiment):
-        return work.submit(data.environment, "validate", data.model_dump(exclude={"environment"}))
+        return work.submit(data.environment, "validate", data.model_dump(exclude={"environment"}, exclude_none=True))
 
     @api.post("/experiments")
     def create(data: Submission):
-        return work.submit(data.environment, "create", data.model_dump(exclude={"environment"}))
+        return work.submit(data.environment, "create", data.model_dump(exclude={"environment"}, exclude_none=True))
 
     @api.post("/experiments/import")
     def import_run(data: ImportRun):
@@ -208,6 +322,26 @@ def create_app(root: Path, token: str, port: int, static: Path | None = None) ->
     @api.get("/experiments/{uid}/status")
     def status(uid: str):
         return work.refresh(uid)
+
+    @api.get("/experiments/{uid}/files")
+    def locations(uid: str):
+        return work.files(uid, "files", {})
+
+    @api.post("/experiments/{uid}/files")
+    def files(uid: str, data: ExperimentFiles):
+        return work.files(uid, "files", data.model_dump())
+
+    @api.post("/experiments/{uid}/files/preview")
+    def preview(uid: str, data: ExperimentFile):
+        return work.files(uid, "file_preview", data.model_dump())
+
+    @api.post("/experiments/{uid}/files/structure")
+    def file_structure(uid: str, data: ExperimentFile):
+        return work.files(uid, "file_structure", data.model_dump())
+
+    @api.post("/experiments/{uid}/files/download")
+    def file_download(uid: str, data: ExperimentFile):
+        return download(work, uid, data.model_dump())
 
     @api.get("/experiments/{uid}/resources")
     def monitoring(

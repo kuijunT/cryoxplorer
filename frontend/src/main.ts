@@ -9,6 +9,9 @@ import './styles/shell.css'
 import './styles/data.css'
 import './styles/forms.css'
 import './styles/resources.css'
+import './styles/files.css'
+import './styles/setup.css'
+import './styles/generation.css'
 import App from './App.vue'
 
 createApp(App).mount('#app')

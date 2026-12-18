@@ -17,6 +17,7 @@ import pandas as pd
 from pymatgen.core import Composition, Element, Structure
 from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 
+from cryoxplorer.generation.parameters import PROTOTYPE, validate_parameters
 from cryoxplorer.generation.tcsp.bertos import BertosPredictor
 from cryoxplorer.records import component, digest
 
@@ -134,7 +135,18 @@ class TCSPGenerator:
             raise ValueError("TCSP resources changed; construct a new generator for different scientific inputs")
         return current
 
-    def generate(self, formula: str, *, topn: int = 5) -> dict:
+    def generate(
+        self,
+        formula: str,
+        *,
+        topn: int = 5,
+        allow_oxidation_fallback: bool = True,
+        target_space_group: int | None = None,
+    ) -> dict:
+        """Rank template formulas and optionally filter unrelaxed replacements by space group."""
+        validate_parameters({"allow_oxidation_fallback": allow_oxidation_fallback}, PROTOTYPE)
+        if target_space_group is not None:
+            validate_parameters({"target_space_group": target_space_group}, PROTOTYPE)
         if isinstance(topn, bool) or not isinstance(topn, int) or topn < 1:
             raise ValueError("topn must be a positive integer (number of template formulas, not structures)")
         comp = Composition(formula)
@@ -181,6 +193,8 @@ class TCSPGenerator:
             if sorted(target_states.values()) == sorted(states.values()):
                 valid.append(str(Composition(value)).replace(" ", ""))
         fallback_used = not valid
+        if fallback_used and not allow_oxidation_fallback:
+            raise ValueError(f"No oxidation-state match for {formula} and fallback is disabled")
         if fallback_used:
             valid = [str(Composition(value)).replace(" ", "") for value in formulas]
         selected = valid[: min(len(valid), topn)]
@@ -256,6 +270,27 @@ class TCSPGenerator:
                         "oxidation_call_count_at_capture": len(predictions),
                     }
                     candidates.append({"structure": structure, "metadata": metadata})
+        if target_space_group is not None:
+            accepted = []
+            for candidate in candidates:
+                meta = candidate["metadata"]
+                actual = meta["spacegroup_before_relaxation"]
+                if actual == target_space_group:
+                    accepted.append(candidate)
+                    continue
+                candidate_errors.append(
+                    {
+                        "reason": "space_group_mismatch",
+                        "template_id": meta["template_id"],
+                        "candidate_order": meta["candidate_order"],
+                        "expected": target_space_group,
+                        "actual": actual,
+                        "error_type": "SpaceGroupMismatch",
+                        "error": f"Expected space group {target_space_group}, got {actual}",
+                    }
+                )
+            selection["excluded_space_groups"] = len(candidates) - len(accepted)
+            candidates = accepted
         templates_changed = any(digest(Path(path)) != value for path, value in template_hashes.items())
         if hashes != self._hash_resources() or templates_changed:
             raise ValueError("TCSP scientific resources changed during generation")
@@ -263,8 +298,10 @@ class TCSPGenerator:
             reasons = "; ".join(
                 f"{entry['template_id']}: {entry['error_type']}: {entry['error']}" for entry in candidate_errors
             )
+            excluded = selection.get("excluded_space_groups", 0)
+            summary = f", {excluded} excluded by space group {target_space_group}" if excluded else ""
             raise ValueError(
-                f"No valid TCSP candidates for {formula} (topn={topn}): "
+                f"No valid TCSP candidates for {formula} (topn={topn}{summary}): "
                 + (reasons or "Selected template formulas produced no candidates; topn was not refilled")
             )
         return {

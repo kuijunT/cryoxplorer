@@ -109,7 +109,10 @@ def gpu_usage(program, processes, parent, started):
         fallback = _nvidia(
             program, "--query-compute-apps=gpu_uuid,pid,used_gpu_memory", "--format=csv,noheader,nounits"
         )
-    current = process_tree(parent, started, os.getpid())
+    # The calibration supervisor samples from a thread. Only a separate
+    # sampler process should exclude its own PID from the worker's tree.
+    observer = os.getpid()
+    current = process_tree(parent, started, observer if observer != parent else -1)
     verified = {pid for pid, row in processes.items() if pid in current and current[pid][0] == row[0]}
     sm, vram, devices = _parse_gpu(output, verified)
     if fallback and vram is None:
@@ -296,8 +299,13 @@ def collect(config, stream):
         else:
             # Avoid charging the next 5-second interval for work across a missing sample.
             previous_cpu = None
-        if final:
-            state["cpu_seconds"] = cpu
+        if final and cpu is not None and cpu < state["cpu_seconds"]:
+            # getrusage omits descendants whose parent exited before reaping them.
+            # Allow one tick per /proc counter for differences in precision.
+            if state["cpu_seconds"] - cpu > 4 / clock:
+                state.update(cpu_incomplete=True, final_cpu_seconds=cpu)
+            else:
+                state["cpu_seconds"] = cpu
         state["through"] = stamp
         if dt or not state["seq"]:
             point = dict(seq=state["seq"] + 1, time=stamp - dt, dt=dt, cpu=rate, rss=rss, sm=sm, vram=vram)

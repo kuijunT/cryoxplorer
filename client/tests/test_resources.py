@@ -92,6 +92,65 @@ def test_parallel_union_peak_and_time_weighted_gpu_do_not_add():
         usage.report(entry, page, window=60)
 
 
+@pytest.mark.parametrize("legacy", [True, False])
+def test_cpu_counter_drop_preserves_lower_bound_after_resume_and_reconnect(tmp_path, legacy):
+    entry = _entry()
+    db = Index(tmp_path / "index.db")
+    _register(db, entry)
+    lost = _item(entry, 0, 100, [(2, 7, None, None), (1, 6, None, None)])
+    lost["points"][0]["weights"] = {"cpu": 4}
+    lost["points"][1]["cpu"] = None
+    lost["summary"].update(cpu_seconds=1)
+    if not legacy:
+        lost["summary"].update(cpu_seconds=9, final_cpu_seconds=1, cpu_incomplete=True)
+    resumed = _item(entry, 0, 120, [(1, 8, None, None)])
+    other = _item(entry, 1, 100, [(1, 6, None, None)])
+    for _ in range(2):
+        resources.insert(db, entry, _page(dict(lost, points=lost["points"][:1])))
+        resources.insert(db, entry, _page(dict(lost, points=lost["points"][1:]), resumed, other))
+    measured = 8 if legacy else 9
+    for scope in (None, -1, 0, 1):
+        page = resources.read(db, entry["id"], scope=scope)
+        report = usage.report(entry, page)
+        assert "cpu_incomplete" in report["warnings"]
+        assert report["total"]["instances"] == 3
+        for row, seconds in [(report["total"], measured + 10), (report["tasks"][0], measured + 5)]:
+            assert row["cpu_hours"] is None and row["efficiency"] is None
+            assert row["cpu_hours_lower_bound"] == pytest.approx(seconds / 3600)
+        assert report["tasks"][1]["cpu_hours"] == pytest.approx(5 / 3600)
+        assert report["tasks"][1]["efficiency"] == 50
+        rows = list(csv.DictReader(io.StringIO(usage.csv_report(report).decode("utf-8-sig"))))
+        assert rows[0]["cpu_core_hours"] == rows[1]["cpu_efficiency_pct"] == ""
+        assert float(rows[1]["cpu_core_hours_lower_bound"]) == pytest.approx((measured + 5) / 3600)
+        assert rows[2]["cpu_core_hours_lower_bound"] == ""
+    assert lost["summary"]["cpu_seconds"] == (1 if legacy else 9)
+
+
+def test_cpu_counter_gap_uses_valid_duration_and_tolerates_rounding(tmp_path):
+    entry = _entry()
+    db = Index(tmp_path / "index.db")
+    _register(db, entry)
+    item = _item(entry, 0, 100, [(2, 7, None, None)])
+    item["points"][0]["weights"] = {"cpu": 4}
+    item["summary"]["cpu_seconds"] = 7.99
+    resources.insert(db, entry, _page(item))
+    report = usage.report(entry, resources.read(db, entry["id"], scope=-1))
+    assert "cpu_incomplete" not in report["warnings"]
+    assert report["total"]["cpu_hours"] == pytest.approx(7.99 / 3600)
+
+
+@pytest.mark.parametrize("weights", [[], {"cpu": -1}, {"cpu": 6}, {"cpu": True}])
+def test_invalid_cpu_duration_cannot_advance_cursor(tmp_path, weights):
+    entry = _entry()
+    db = Index(tmp_path / "index.db")
+    _register(db, entry)
+    item = _item(entry, 0, 100, [(1, 7, None, None)])
+    item["points"][0]["weights"] = weights
+    with pytest.raises(ValueError, match="sample"):
+        resources.insert(db, entry, _page(item))
+    assert not resources.cursor(db, entry["id"])
+
+
 def test_slurm_queue_and_allocated_hours_are_independent_of_load():
     entry = _entry()
     entry["settings"] = {"slurm": {}}
@@ -118,6 +177,11 @@ def test_slurm_queue_and_allocated_hours_are_independent_of_load():
     assert summary["gpu_hours"] == 40 / 3600 and summary["slurm_cpu_hours"] == 14 / 3600
     assert summary["cpu_hours"] == 10 / 3600 and summary["peak_vram"] is None
     assert summary["nodes"] == ["heat", "node1"]
+    page["items"][0]["summary"]["cpu_incomplete"] = True
+    incomplete = usage.report(entry, page)["total"]
+    assert incomplete["cpu_hours"] is incomplete["efficiency"] is None
+    assert incomplete["cpu_hours_lower_bound"] == 10 / 3600
+    assert incomplete["slurm_cpu_hours"] == 14 / 3600 and incomplete["allocated_hours"] == 80 / 3600
     page["items"] = []
     fallback = usage.report(entry, page)["total"]
     assert fallback["source"] == "slurm" and fallback["elapsed"] == 10 and fallback["cpu_hours"] == 14 / 3600
@@ -451,3 +515,97 @@ def test_profile_reopens_without_credentials(tmp_path):
     }
     with pytest.raises(ValueError, match="Slurm"):
         prefs.configure(uid, defaults={"execution": "slurm", "slurm": {"gres": "--wrap=touch"}})
+
+
+def test_report_keeps_request_separate_from_resumed_measurements(tmp_path):
+    entry = _entry()
+    entry["settings"] = {"slurm": {"cpus_per_task": 4, "gres": "gpu:1"}}
+    entry["resources"] = {
+        "workers": 8,
+        "concurrent": 2,
+        "threads": 3,
+        "cpus_per_task": 4,
+        "gpus_per_task": 1,
+        "uses_cuda": True,
+    }
+    db = Index(tmp_path / "budget.sqlite")
+    _register(db, entry)
+    first = _item(entry, 0, 100, [(2, 1024, None, None)], status="STOPPED")
+    second = _item(entry, 0, 120, [(1, 512, None, None)])
+    page = _page(first, second)
+    page["resumes"] = [120]
+    for _ in range(2):
+        resources.insert(db, entry, page)
+    cached = resources.read(db, entry["id"])
+    result = usage.report(db.entry(entry["id"]), cached)
+    assert result["budget"] == entry["resources"]
+    assert result["total"]["instances"] == 2
+    assert result["total"]["cpu_hours"] == pytest.approx(15 / 3600)
+    rows = list(csv.DictReader(io.StringIO(usage.csv_report(result).decode("utf-8-sig"))))
+    assert len(rows) == 3
+    assert rows[0]["requested_cpus_per_task"] == "4" and rows[0]["requested_gpus_per_task"] == "1"
+    assert rows[0]["concurrent_cpu_budget"] == "6"
+    assert rows[0]["peak_requested_cpus"] == "8" and rows[0]["peak_requested_gpus"] == "2"
+    assert rows[0]["max_concurrent_tasks"] == "2" and rows[0]["configured_workers"] == "8"
+    assert rows[0]["allocated_core_hours"] == rows[0]["allocated_gpu_hours"] == rows[0]["busiest_process_sm_pct"] == ""
+    assert rows[2]["cpu_core_hours"] == ""
+    legacy = usage.report(_entry(), _page())
+    assert legacy["budget"] is None
+    assert next(csv.DictReader(io.StringIO(usage.csv_report(legacy).decode("utf-8-sig"))))["threads_per_task"] == ""
+
+
+def test_concurrent_shards_keep_independent_live_samples_and_single_accounting():
+    entry = _entry()
+    entry["systems"] = ["Si"]
+    entry["state"].update(
+        status="RUNNING",
+        tasks=[
+            dict(
+                formula="Si",
+                status="RUNNING",
+                attempted=6,
+                converged=4,
+                performance={"parts": 2, "active": 2, "steady_hour": 312, "initialization": {"model_hit": 3}},
+            )
+        ],
+    )
+    entry["resources"] = {
+        "automatic": True,
+        "cpu_budget": 3,
+        "gpu_budget": 2,
+        "threads": 2,
+        "concurrent": 2,
+        "calibration_cost": {"elapsed": 10, "cpu_hours": 0.025, "gpu_hours": 0.003, "queue_seconds": 20},
+    }
+    a = _item(entry, 0, 194, [(1, 80, 75, 10)], status="RUNNING")
+    b = _item(entry, 0, 195, [(2, 15, 60, 7)], status="RUNNING")
+    b["summary"]["part"] = 1
+    data = usage.report(entry, _page(a, b))
+    assert "interrupted" not in data["warnings"]
+    assert data["total"]["current"]["cpu"] == 3
+    assert data["total"]["current"]["rss"] == 95
+    assert data["total"]["current"]["vram"] == 17
+    assert data["total"]["elapsed"] == 6
+    rows = list(csv.DictReader(io.StringIO(usage.csv_report(data).decode("utf-8-sig"))))
+    assert rows[0]["concurrent_cpu_budget"] == "3"
+    assert rows[0]["calibration_seconds"] == "10"
+    assert rows[1]["active_workers"] == "2" and rows[1]["model_hits"] == "3"
+    entry["state"]["calibration_cost"] = {
+        **entry["resources"]["calibration_cost"],
+        "allocated_cpu_hours": 0.03,
+        "billing_pending": False,
+    }
+    entry["state"]["tasks"][0]["performance"]["initialization"]["jit_wait_seconds"] = 3.5
+    entry["state"]["tasks"][0]["performance"].update(
+        by_atoms={"16": {"attempted": 5, "converged": 4, "worker_seconds": 20.0}}, mixed_attempts=1
+    )
+    entry["state"]["first_available"] = {"verified": "=1+1", "seconds": 5.2}
+    billed = usage.report(entry, _page(a, b))
+    rows = list(csv.DictReader(io.StringIO(usage.csv_report(billed).decode("utf-8-sig"))))
+    assert rows[0]["calibration_core_hours"] == "0.03" and rows[0]["calibration_billing_pending"] == "False"
+    assert rows[1]["jit_wait_s"] == "3.5"
+    assert rows[1]["calibration_core_hours"] == rows[1]["first_verified_s"] == ""
+    assert (rows[0]["first_verified_utc"], rows[0]["first_verified_s"]) == ("'=1+1", "5.2")
+    assert json.loads(rows[1]["warm_samples_by_atoms_json"])["16"]["worker_seconds"] == 20
+    assert rows[1]["mixed_or_unknown_attempts"] == "1"
+    assert "allocated_cpu_hours" not in entry["resources"]["calibration_cost"]

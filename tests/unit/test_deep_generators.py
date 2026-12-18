@@ -197,3 +197,145 @@ def test_partial_and_empty_export_are_audited(external, tmp_path):
     work.mkdir()
     with pytest.raises(ValueError, match="No exportable"):
         external[0].export([None], work, 1, [])
+
+
+@pytest.mark.parametrize("mode", ["chemical_system", "unconditional"])
+def test_diffusion_controls_use_only_fixed_sampler_paths(external, monkeypatch, mode, tmp_path):
+    calls = []
+
+    def sample(**kwargs):
+        calls.append(kwargs)
+        return [None]
+
+    monkeypatch.setitem(sys.modules, "mattergen.scripts.generate", SimpleNamespace(main=sample))
+    adapter = external[1]
+    monkeypatch.setattr(adapter, "export", lambda *args: None)
+    params = {
+        "n_steps_corrector": 2,
+        "position_snr": 0.33,
+        "cell_snr": 0.11,
+        "diffusion_guidance_factor": 1.8,
+        "seed": 1234,
+        "sampling_batch_size": 1,
+        "model_dir": "fixture",
+    }
+    task = {"generation_mode": mode, "conditions": {"elements": ["Li", "O"]}}
+    adapter.prepare_task(task, None, tmp_path, params)
+    assert calls[0]["sampling_config_overrides"] == [
+        "sampler_partial.n_steps_corrector=2",
+        "sampler_partial.corrector_partials.pos.snr=0.33",
+        "sampler_partial.corrector_partials.cell.snr=0.11",
+    ]
+    assert ("diffusion_guidance_factor" in calls[0]) == (mode == "chemical_system")
+    for key, value in [
+        ("n_steps_corrector", -1),
+        ("position_snr", "1,2"),
+        ("cell_snr", float("nan")),
+        ("cell_snr", 10**400),
+    ]:
+        with pytest.raises(ValueError, match=key):
+            adapter.prepare_task(task, None, tmp_path, params | {key: value})
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("predict", [True, False])
+def test_flow_annealing_by_checkpoint(external, predict, monkeypatch, tmp_path):
+    import cryox_crystalflow
+
+    from cryoxplorer.generation import crystalflow
+
+    root = tmp_path / "model"
+    root.mkdir()
+    (root / "hparams.yaml").write_text(f"model: {{decoder: {{pred_type: {predict}}}}}")
+    monkeypatch.setattr(
+        deep_resources, "normalize", lambda data, *args, **kwargs: {"model_dir": str(root), "ode_steps": 50, **data}
+    )
+    original = crystalflow.normalize_config({}, tmp_path / "generator.yaml", {})
+    options = cryox_crystalflow._sample_options(original)
+    assert options["N"] == 50 and options["step_lr"] == 0.02
+    assert options["anneal_coords"] is not predict
+    assert options["anneal_slope"] == (0 if predict else 5)
+    assert ("return_traj" in options) is not predict
+    overrides = {"anneal_lattice": True, "anneal_coords": True, "anneal_slope": 3.2, "anneal_offset": 0.4}
+    updated = crystalflow.normalize_config(overrides, tmp_path / "generator.yaml", {})
+    assert overrides.items() <= cryox_crystalflow._sample_options(updated).items()
+    for key, value in [
+        ("anneal_coords", 1),
+        ("anneal_lattice", "true"),
+        ("anneal_offset", 1.1),
+        ("anneal_slope", -2),
+        ("anneal_slope", 10**400),
+    ]:
+        with pytest.raises(ValueError, match=key):
+            crystalflow.normalize_config({key: value}, tmp_path / "generator.yaml", {})
+
+
+@pytest.mark.parametrize("predict", [False, True])
+def test_flow_native_sampler_receives_conditions_and_typed_controls(external, tmp_path, monkeypatch, predict):
+    from contextlib import nullcontext
+
+    import cryox_crystalflow as adapter
+    import numpy as np
+
+    calls = []
+    model = SimpleNamespace(
+        pred_type=predict,
+        state_dict=lambda: {},
+        lattice_scaler=True,
+        scalers=True,
+        scaler=True,
+        to=lambda device: None,
+    )
+
+    def diffusion(loader, selected, **kwargs):
+        assert selected is model
+        calls.append((loader, kwargs))
+        return (None,) * 6
+
+    fake = SimpleNamespace(
+        diffusion=diffusion,
+        SampleDataset=lambda condition, total, options: (condition, total),
+        get_pymatgen=lambda x: x,
+    )
+    torch = SimpleNamespace(
+        load=lambda *args, **kwargs: {"state_dict": {}},
+        cuda=SimpleNamespace(manual_seed_all=lambda seed: None),
+        no_grad=nullcontext,
+        manual_seed=lambda seed: None,
+    )
+    modules = {
+        "sample": fake,
+        "generation": fake,
+        "torch": torch,
+        "torch_geometric.loader": SimpleNamespace(DataLoader=lambda dataset, batch_size: (dataset, batch_size)),
+        "eval_utils": SimpleNamespace(
+            load_model=lambda *args, **kwargs: (model, None, None), get_crystals_list=lambda *args: [None]
+        ),
+        "chemparse": SimpleNamespace(parse_formula=lambda value: {"Na": 4, "Cl": 4}),
+    }
+    for name, module in modules.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    monkeypatch.setenv("PROJECT_ROOT", str(tmp_path))
+    monkeypatch.setattr(adapter.random, "seed", lambda seed: None)
+    monkeypatch.setattr(np.random, "seed", lambda seed: None)
+    monkeypatch.setattr(adapter, "verify", lambda *args: None)
+    monkeypatch.setattr(adapter, "export", lambda rows, *args: rows)
+    (tmp_path / "model.ckpt").touch()
+    controls = {"anneal_coords": False, "anneal_lattice": True, "anneal_slope": 2.5, "anneal_offset": 0.15}
+    config = {
+        "source_root": str(tmp_path),
+        "model_dir": str(tmp_path),
+        "predict_types": predict,
+        "seed": 123,
+        "ode_steps": 40,
+        "sampling_batch_size": 1,
+        **controls,
+    }
+    request = {"generation_mode": "unconditional" if predict else "formula"}
+    request["conditions"] = {} if predict else {"formula": "Na4Cl4"}
+    adapter.prepare_task(request, None, tmp_path, config)
+    expected = {"N": 40, "step_lr": 0.025, **controls}
+    if not predict:
+        expected["return_traj"] = False
+    assert calls == [((("mp_20" if predict else "Na4Cl4", 1), 1), expected)]

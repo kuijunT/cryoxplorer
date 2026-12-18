@@ -4,10 +4,12 @@ import { ElDialog } from 'element-plus'
 import { api, newId } from '../api'
 import type { Experiment, Group } from '../api/types'
 import { fixed, label, num, t, time } from '../locales'
-import { active, activeTask, connected, create, current, demo, environment, experiments, go, loadList, matchesExperiment, refresh, report, selected, totals } from '../stores/workspace'
+import { active, activeTask, connected, create, current, demo, environment, experiments, go, loadList, matchesExperiment, refresh, report, runTitle, selected, totals } from '../stores/workspace'
 import Icon from '../components/Icon.vue'
 import Badge from '../components/Badge.vue'
 import RunTable from '../components/RunTable.vue'
+import ExperimentFiles from '../components/ExperimentFiles.vue'
+import AutomaticSummary from '../components/AutomaticSummary.vue'
 
 const ResourceMonitor = defineAsyncComponent(() => import('../components/ResourceMonitor.vue'))
 const Logs = defineAsyncComponent(() => import('./Logs.vue'))
@@ -126,13 +128,18 @@ async function act(action: 'stop' | 'resume' | 'forget' | 'reset') {
     <div class="notice warn space" v-if="current.state?.status==='DONE' && current.mode!=='generate' && !totals(current).converged">
       {{t('运行已达到停止条件，但没有收敛结构。请查看候选和日志。','The run finished without converged structures. Inspect candidates and logs.')}}
     </div>
+    <AutomaticSummary v-if="current.resources?.automatic" :budget="current.resources" :run="current"/>
+    <ExperimentFiles :key="current.id" :run="current" @logs="tab='logs'"/>
     <div class="filters inset"><input v-model="searchTask" :placeholder="t('搜索体系','Find system')"></div>
     <div class="table-scroll limited">
       <table>
         <thead><tr><th>{{t('体系','System')}}</th><th>Slurm</th><th>{{t('状态','Status')}}</th><th>{{t('已尝试','Attempted')}}</th><th>{{t('收敛','Converged')}}</th><th>{{t('失败','Failed')}}</th><th>{{t('用时','Time')}} (s)</th><th></th></tr></thead>
         <tbody>
           <tr v-for="row in tasks" :key="row.formula||row.task_id">
-            <td><b>{{row.formula||row.task_id}}</b></td><td>{{row.job_id||'—'}} {{row.scheduler_state}}</td>
+            <td><b>{{row.formula||row.task_id}}</b></td><td>
+              <details v-if="row.job_ids && row.job_ids.length>1"><summary>{{row.job_ids.length}} {{t('个作业','jobs')}}</summary>{{row.job_ids.join(', ')}}</details>
+              <template v-else>{{row.job_id||'—'}} {{row.scheduler_state}}</template>
+            </td>
             <td><Badge :state="row.status"/><small>{{row.reason || row.activity?.name}}</small></td><td>{{num(row.attempted)}}</td>
             <td>{{num(row.converged)}}</td><td>{{num(row.failed)}}</td><td>{{fixed(row.wall_seconds,2)}}</td>
             <td><button class="link" @click="activeTask=row.formula||row.task_id||'';tab='logs'">{{t('日志','Logs')}}</button></td>
@@ -153,7 +160,8 @@ async function act(action: 'stop' | 'resume' | 'forget' | 'reset') {
     <form class="stack" @submit.prevent="register">
       <label>{{t('实验名称','Name')}}<input v-model="name" maxlength="150"></label>
       <label>{{t('计算端的绝对路径（含 run.json 的目录）','Absolute directory containing run.json on the computing host')}}<input v-model="runPath" required></label>
-      <p>{{t('控制和输出目录必须位于允许的工作区或历史目录内。','Both run and output must be inside registered workspace or history roots.')}}</p>
+      <p>{{t('命令行运行的记录和输出目录都须位于默认工作区或已登记的历史目录内。','For command-line runs, both the run and output folders must be in the default workspace or a registered history folder.')}}</p>
+      <p>{{t('要找回工作台创建的实验，请到「计算环境」点击「恢复计算端实验登记」。','To recover an experiment created in the workbench, use Environments → Restore experiment registrations.')}}</p>
       <button class="button primary" :disabled="busy">{{t('登记并同步','Register and sync')}}</button>
     </form>
   </ElDialog>
@@ -161,7 +169,7 @@ async function act(action: 'stop' | 'resume' | 'forget' | 'reset') {
     <p>{{t('按实验单独统计，收敛率分母为已尝试次数。不同模型和组成不合并排名。','Rates use attempts per experiment. Different models and compositions are ranked separately.')}}</p>
     <div class="table-scroll space"><table>
       <thead><tr><th>{{t('实验','Experiment')}}</th><th>{{t('方法','Method')}}</th><th>{{t('已尝试','Attempted')}}</th><th>{{t('收敛率','Convergence')}}</th><th>{{t('各体系累计用时','Summed system time')}} (s)</th></tr></thead>
-      <tbody><tr v-for="e in rows" :key="e.id"><td>{{e.name}}</td><td>{{e.mode==='replay'?label('replay'):e.generator}} / {{e.backend||'—'}}</td>
+      <tbody><tr v-for="e in rows" :key="e.id"><td>{{e.name}}</td><td>{{runTitle(e)}} / {{e.backend||'—'}}</td>
         <td>{{num(totals(e).attempted)}}</td><td>{{e.backend && totals(e).attempted ? (totals(e).converged*100/totals(e).attempted).toFixed(1)+'%' : '—'}}</td>
         <td>{{e.state?.tasks.every(r=>r.wall_seconds!=null)?fixed(e.state.tasks.reduce((s,r)=>s+r.wall_seconds!,0),2):'—'}}</td></tr></tbody>
     </table></div>

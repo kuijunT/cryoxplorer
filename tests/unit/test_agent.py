@@ -255,6 +255,7 @@ def test_external_preflight_rejects_mismatched_adapter_before_allocation(tmp_pat
         {"slurm": {"partition": "normal;id"}},
         {"slurm": {"sbatch": "/bin/sh"}},
         {"options": {"num_structures": False}},
+        {"options": {"num_structures": 2, "chunk_size": 2, "candidate_timeout": 1e308}},
         {"relaxation": {"backend": "ase", "calculator": "custom"}},
         {"relaxation": {"backend": "symmetrix", "model": "/etc/passwd"}},
         {"relaxation": {"backend": "ase", "model": "M", "device": "cuda"}},
@@ -302,6 +303,8 @@ def test_existing_run_is_read_only_and_rankable(site, result_store):
     data["settings"].update(replay=uid, stage=stage["stage"])
     preview = agent.handle("validate", data)
     assert preview["mode"] == "replay" and preview["attempts"] == 1
+    assert preview["resources"]["generation_device"] is None
+    assert preview["resources"]["max_chunk"] == 1
     assert {p: p.read_bytes() for p in root.rglob("*") if p.is_file()} == before
     frozen = next((site.control(uid) / "stages").rglob("*.cell"))
     frozen.write_text("altered")
@@ -474,9 +477,160 @@ def test_detached_stop_resume_and_idempotence(site, fake_ap, monkeypatch):
         assert not agent.handle("usage", {"id": uid, "cursor": cursors})["items"]
         summary = json.loads((site.control(uid) / "resources/summary.json").read_text())
         assert summary["cpu_seconds"] > before["cpu_seconds"]
+        assert summary["budget"] == registered["resources"]
         assert len(agent.handle("records", {"id": uid})["rows"]) == 2
         assert (root / "inputs/seed.cell").read_text() == request["settings"]["seed"]
     finally:
         if manager.alive(site.control(uid)):
             agent.handle("stop", {"id": uid, "request_id": uuid4().hex})
             _wait_for(lambda: not manager.alive(site.control(uid)))
+
+
+def test_checked_resource_budget_is_separate_from_the_run(site, monkeypatch):
+    from cryoxplorer.agent import node
+
+    agent = Agent(site)
+    data = _data()
+    data["settings"].update(formulas=["Si", "Si2", "NaCl", "C", "Ge"], workers=8)
+    data["settings"]["relaxation"].update(omp_num_threads=2, mkl_num_threads=4)
+    hardware = {"visible": 32, "cpu_limit": 16.5}
+    monkeypatch.setattr(node, "worker_hardware", lambda: hardware)
+    original = agent.handle("validate", data)
+    data["cpu_budget"] = 16
+    checked = agent.handle("validate", data)
+    assert checked["config_hash"] == original["config_hash"]
+    assert checked["preview"] != original["preview"]
+    assert checked["resources"]["threads"] == 4
+    assert checked["resources"]["concurrent"] == 4
+    assert checked["resources"]["cpu_limit"] == 16
+    assert checked["resources"]["generation_device"] == "cpu"
+    assert not site.workspace.exists()
+    for limit in (0, False, 10.5, 15):
+        with pytest.raises(ValueError):
+            agent.handle("validate", {**data, "cpu_budget": limit})
+    hardware["cpu_limit"] = 15.9
+    with pytest.raises(ValueError, match="16.*15"):
+        agent.handle("validate", data)
+    hardware["cpu_limit"] = None
+    monkeypatch.setattr(manager, "launch", lambda *args: None)
+    with pytest.raises(ValueError, match="Preview expired"):
+        agent.handle("create", {**data, "cpu_budget": 20, "preview": checked["preview"]})
+    submission = {**data, "preview": checked["preview"]}
+    entry = agent.handle("create", submission)
+    assert entry["resources"]["concurrent"] == 4
+    assert "cpu_budget" not in entry["settings"]
+    assert Agent(site).handle("create", submission) == entry
+
+
+def test_slurm_resource_budget_ignores_login_node(site, monkeypatch):
+    agent = Agent(site)
+    data = _data()
+    data["settings"].update(formulas=["C", "Si", "NaCl", "Ge"], workers=2)
+    data["settings"]["relaxation"].update(device="cuda", omp_num_threads=3)
+    monkeypatch.setattr(os, "sched_getaffinity", lambda pid: {0})
+    which = planning.shutil.which
+    commands = {"sbatch", "squeue", "scancel", "sacct"}
+    monkeypatch.setattr(planning.shutil, "which", lambda name: f"/bin/{name}" if name in commands else which(name))
+    with pytest.raises(ValueError, match="workers=1"):
+        agent.handle("validate", data)
+    for flags in ({"cpus_per_task": 2, "gres": "gpu:1"}, {}, {"gres": "gpu:0"}, {"gres": "gpu:1,gpu:0"}):
+        data["settings"]["slurm"] = flags
+        with pytest.raises(ValueError, match="Slurm"):
+            agent.handle("validate", data)
+    data["settings"]["slurm"] = {"cpus_per_task": 4, "gres": "gpu:a100:1"}
+    plan = agent.handle("validate", data)["resources"]
+    assert plan["concurrent"] == 2
+    assert plan["cpus_per_task"] == 4 and plan["gpus_per_task"] == 1
+    assert plan["threads"] == 3 and plan["uses_cuda"]
+    with pytest.raises(ValueError, match="only to direct execution"):
+        agent.handle("validate", {**data, "cpu_budget": 8})
+    data["settings"]["slurm"] = {"gres": "gpu:1"}
+    assert agent.handle("validate", data)["resources"]["cpus_per_task"] == 3
+    assert not site.workspace.exists()
+
+
+def test_profile_resource_plan_counts_active_stages_by_task_id():
+    spec = {
+        "tasks": {"first": {}, "second": {}},
+        "mode": "generate",
+        "generator_config": {"runtime": {"device": "cuda", "omp_threads": 4, "mkl_threads": 2, "timeout": 75}},
+        "relaxation": {"device": "cpu", "omp_num_threads": 6, "mkl_num_threads": 1},
+    }
+    settings = {"workers": 9, "slurm": {"gres": "gpu:a100:1,license:1,gpu:h100:2"}}
+    generate = planning.resource_plan(spec, settings)
+    assert generate["threads"] == generate["cpus_per_task"] == 4 and generate["uses_cuda"]
+    assert generate["concurrent"] == 2 and generate["generation_timeout"] == 75
+    assert generate["gpus_per_task"] == 3 and generate["generation_device"] == "cuda"
+    search = planning.resource_plan({**spec, "mode": "search"}, settings)
+    assert search["threads"] == 6 and search["generation_threads"] == 4
+    replay = planning.resource_plan({**spec, "mode": "replay"}, settings)
+    assert replay["threads"] == 6 and not replay["uses_cuda"] and replay["generation_timeout"] is None
+
+
+def test_preview_binds_both_cpu_budget_and_checked_dependencies(site, monkeypatch):
+    agent = Agent(site)
+    data = _data()
+    data["settings"]["check_environment"] = True
+    data["cpu_budget"] = 1
+    check = {"key": "ap", "required": True, "state": "ready", "value": "v1"}
+    monkeypatch.setattr(planning, "inspect_environment", lambda *args: {"checks": [check]})
+
+    first = agent.handle("validate", data)
+    other = agent.handle("validate", {**data, "cpu_budget": 2})
+    check["value"] = "v2"
+    changed = agent.handle("validate", data)
+    assert first["config_hash"] == other["config_hash"] == changed["config_hash"]
+    assert len({first["preview"], other["preview"], changed["preview"]}) == 3
+    with pytest.raises(ValueError, match="Preview expired"):
+        agent.handle("create", {**data, "preview": first["preview"]})
+    assert not list(site.workspace.rglob("run.json"))
+
+
+def test_automatic_agent_preflight_and_independent_trials(site, fake_ap, monkeypatch):
+    monkeypatch.setenv("CRYOX_CACHE_DIR", str(site.workspace.parent / "isolated-models"))
+    agent = Agent(site)
+    data = _data()
+    data["settings"]["optimization"] = {"cpu_budget": 2}
+    data["settings"]["options"]["num_structures"] = 6
+    checked = agent.handle("validate", data)
+    assert checked["resources"]["automatic"] and checked["resources"]["concurrent"] == 2
+    assert not site.workspace.exists() and not fake_ap[1].exists()
+    with pytest.raises(ValueError, match="Invalid automatic"):
+        agent.handle("validate", {**data, "settings": {**data["settings"], "optimization": {"recommendations": {}}}})
+    trial_id = uuid4().hex
+    trial = {**data, "id": trial_id, "seconds": 1}
+    agent.handle("calibration_start", trial)
+    assert agent.handle("calibration_start", trial)["id"] == trial_id
+    assert agent.handle("list", {}) == []
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        current = agent.handle("calibration_status", {"id": trial_id})
+        if current["status"] not in {"RUNNING", "PENDING"}:
+            break
+        time.sleep(0.1)
+    assert agent.handle("calibration_results", {"id": trial_id})["status"] in {"BUDGET", "DONE"}
+    data["settings"]["optimization"]["calibration_id"] = trial_id
+    checked = agent.handle("validate", data)
+    assert checked["resources"]["calibration_cost"]["total"] == 1
+    uid = data["id"]
+    created = agent.handle("create", {**data, "preview": checked["preview"]})
+    assert created["resources"]["systems"] == [dict(formula="Si", index=0, count=6, threads=1, parts=2)]
+    deadline = time.monotonic() + 25
+    while time.monotonic() < deadline:
+        state = agent.handle("status", {"id": uid})
+        if state["status"] in {"DONE", "FAILED", "STOPPED"}:
+            break
+        time.sleep(0.15)
+    assert state["status"] == "DONE", state
+    assert len(state["tasks"]) == 1
+    row = state["tasks"][0]
+    assert row["converged"] == 6 and row["performance"]["parts"] == 2
+    page = agent.handle("records", {"id": uid, "cursor": {}})
+    assert len(page["rows"]) == 6 and page["rows"][0]["first"]
+    assert page["rows"][0]["attempt"] == row["performance"]["first"]["attempt"]
+    assert page["rows"][0]["verified"] == row["performance"]["first"]["verified"]
+    assert page["rows"][0]["seconds"] == row["performance"]["first"]["seconds"]
+    assert not agent.handle("records", {"id": uid, "cursor": page["cursor"]})["rows"]
+    assert agent.handle("logs", {"id": uid, "task": "Si", "kind": "performance-1"})["text"]
+    with pytest.raises(ValueError):
+        agent.handle("logs", {"id": uid, "task": "Si", "kind": "performance-2"})

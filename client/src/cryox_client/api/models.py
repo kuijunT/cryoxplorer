@@ -10,12 +10,48 @@ class Request(BaseModel):
 
 
 Identifier = Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+Directory = Annotated[str, Field(max_length=4096)]
+ParameterKey = Annotated[str, Field(pattern=r"^[a-zA-Z][a-zA-Z0-9_.-]{0,63}$")]
+
+
+class StorageCheck(Request):
+    path: Directory
+    new_root: bool = False
+    id: Identifier | None = None
+    name: str | None = Field(default=None, max_length=150)
+
+
+class StorageAuthorization(Request):
+    path: Directory
+    confirmed: bool
+
+
+class DirectoryPage(Request):
+    path: Directory
+    after: str = Field(default="", max_length=255)
+
+
+class NewFolder(Request):
+    path: Directory
+    name: str = Field(min_length=1, max_length=255)
+
+
+class ExperimentFile(Request):
+    section: Literal["run", "outputs", "management"]
+    path: Directory
+
+
+class ExperimentFiles(ExperimentFile):
+    after: str = Field(default="", max_length=255)
 
 
 class PreferencesRequest(Request):
     environment: str
     language: Literal["zh", "en"]
     theme: Literal["light", "dark"] | None = None
+    pinned: dict[ParameterKey, Annotated[list[ParameterKey], Field(max_length=64)]] | None = Field(
+        default=None, max_length=64
+    )
 
 
 class Host(Request):
@@ -65,12 +101,28 @@ class Defaults(Request):
     slurm: Slurm
 
 
+class Generation(Request):
+    name: Literal["pyxtal", "tcsp", "mattergen", "crystalflow"]
+    mode: Literal["formula", "unconditional", "chemical_system"]
+    parameters: dict[str, int | float | bool | None]
+    tasks: list[dict] | None = Field(default=None, min_length=1, max_length=10000)
+
+
+class Optimization(Request):
+    cpu_budget: int = Field(ge=1, le=65536)
+    gpu_budget: int = Field(default=0, ge=0)
+    calibration_id: Identifier | None = None
+
+
 class Settings(TypedDict):
     name: str
     options: RunOptions
     relaxation: Relaxation
     formulas: NotRequired[list[str]]
     profile: NotRequired[str]
+    generation: NotRequired[Generation]
+    optimization: NotRequired[Optimization]
+    check_environment: NotRequired[bool]
     seed: NotRequired[str]
     workers: NotRequired[int]
     replay: NotRequired[Identifier]
@@ -87,6 +139,13 @@ class Experiment(Request):
     environment: str
     id: Identifier
     settings: Settings
+    cpu_budget: int | None = Field(default=None, ge=1)
+    storage: Directory | None = None
+
+
+class Calibration(Experiment):
+    seconds: int = Field(default=600, ge=1, le=86400)
+    reuse: bool = True
 
 
 class Submission(Experiment):
@@ -131,6 +190,73 @@ class Formulas(Request):
     formulas: list[str] = Field(min_length=1, max_length=10000)
 
 
+class Target(Request):
+    generator: str = "airss"
+    operation: Literal["generate", "search", "replay"] = "generate"
+    mode: str = ""
+    backend: str = "symmetrix"
+    device: Literal["cpu", "cuda"] = "cpu"
+    model: str = ""
+    profile: str = ""
+    slurm: bool | None = None
+    gres: str = ""
+
+
+class Diagnostics(Request):
+    target: Target | None = None
+    deep: bool = False
+    task_only: bool = False
+
+
+class ResourceEntry(Request):
+    name: str
+    kind: Literal["model", "tcsp", "mattergen", "crystalflow"]
+    mode: str
+    paths: dict[str, Directory]
+
+
+class RegistrationPreview(Request):
+    entry: ResourceEntry
+
+
+class Registration(RegistrationPreview):
+    preview: str
+    confirmed: bool
+
+
+class InstallPlan(Request):
+    features: list[
+        Literal[
+            "core",
+            "airss",
+            "tcsp",
+            "pyxtal",
+            "symmetrix",
+            "ase",
+            "torch_sim",
+            "mattergen",
+            "crystalflow",
+            "slurm",
+            "gpu",
+        ]
+    ]
+    core: Directory
+    package: Directory
+    offline: bool = False
+    existing: bool = False
+    reuse: list[Literal["mattergen", "crystalflow"]] = Field(default_factory=list)
+    ap_wheel: Directory = ""
+    calculators: dict[Literal["ase", "symmetrix", "torch_sim"], Directory] = Field(default_factory=dict)
+    wheelhouse: Directory = "~/cryox/wheels"
+    sources: Directory = "~/packages"
+    weights: Directory = "~/models"
+    adapter: Directory = "~/cryox/cryoxplorer_generators-0.1.0+workbench.2-py3-none-any.whl"
+    mattergen: Directory = "~/cryox-envs/mattergen"
+    crystalflow: Directory = "~/cryox-envs/crystalflow"
+
+
 class NodeCheck(Request):
+    target: Target | None = None
     confirmed: bool
     slurm: dict[str, str]
+    storage: Directory | None = None

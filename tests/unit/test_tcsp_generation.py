@@ -89,6 +89,25 @@ def test_no_compatible_states_preserves_filter_fallback_but_refuses_broken_mappi
 
     with pytest.raises(ValueError, match="Unsupported TCSP oxidation-state fallback"):
         TCSPGenerator(resources, predictor=incompatible).generate("SrTiO3", topn=1)
+    with pytest.raises(ValueError, match="No oxidation-state match"):
+        TCSPGenerator(resources, predictor=incompatible).generate("SrTiO3", topn=1, allow_oxidation_fallback=False)
+
+
+def test_space_group_filter_preserves_candidate_order_and_records_exclusions(resources, monkeypatch):
+    from cryoxplorer.generation.tcsp import core
+
+    groups = iter([221, 1, 221, 1, 1])
+    monkeypatch.setattr(core.SpacegroupAnalyzer, "get_space_group_number", lambda self: next(groups))
+    generator = TCSPGenerator(resources, predictor=predictor)
+    result = generator.generate("SrTiO3", topn=2, target_space_group=221)
+    assert [c["metadata"]["template_id"] for c in result["candidates"]] == ["b2", "c1"]
+    assert result["selection"]["excluded_space_groups"] == 1
+    (rejected,) = result["candidate_errors"]
+    assert rejected["template_id"] == "b1"
+    assert rejected["reason"] == "space_group_mismatch"
+    assert rejected["actual"] == 1 and rejected["expected"] == 221
+    with pytest.raises(ValueError, match="2 excluded by space group 221.*Expected space group 221"):
+        generator.generate("SrTiO3", topn=1, target_space_group=221)
 
 
 def test_permutations_preserve_pair_direction_and_group_order():
@@ -378,3 +397,34 @@ def test_predictor_refuses_incomplete_loading_report(tmp_path, monkeypatch, fiel
     with pytest.raises(ValueError, match="complete 14-label"):
         predictor("SrTiO3")
     assert predictor._model is None and predictor._tokenizer is None
+
+
+def test_preparation_filters_before_truncation_and_freezes_counts(resources, monkeypatch, tmp_path):
+    from dataclasses import asdict
+
+    from cryoxplorer.generation import tcsp, worker
+    from cryoxplorer.generation.tcsp import core, preparation
+
+    groups = iter([1, 221, 221])
+    monkeypatch.setattr(core.SpacegroupAnalyzer, "get_space_group_number", lambda self: next(groups))
+    monkeypatch.setattr(tcsp, "TCSPGenerator", lambda paths: TCSPGenerator(paths, predictor=predictor))
+    config = {
+        "resource_root": str(tmp_path),
+        **{key: str(path) for key, path in asdict(resources).items()},
+        "target_space_group": 221,
+        "save_metadata": True,
+        "topn": 2,
+    }
+    work = tmp_path / "stage"
+    work.mkdir()
+    result = preparation.prepare("SrTiO3", None, work, config, num_structures=1)
+    (cell,) = result["cells"]
+    metadata = json.loads(cell.with_suffix(".json").read_text())["metadata"]
+    assert metadata["template_id"] == "b1" and metadata["candidate_order"] == 2
+    spec = {"generator": "tcsp", "generator_config": config, "generator_assets": preparation.resource_hashes(config)}
+    worker.write_prepared({"config_hash": "example", "spec": spec}, "SrTiO3", work, result)
+    saved = json.loads((work / "prepared.json").read_text())
+    assert saved["generated_count"] == 3
+    assert saved["excluded_space_groups"] == 1
+    assert saved["candidate_errors"][0]["template_id"] == "b2"
+    assert len(saved["entries"]) == 1

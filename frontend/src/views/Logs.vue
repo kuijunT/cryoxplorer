@@ -7,6 +7,10 @@ import { t, label, hint } from '../locales'
 import Icon from '../components/Icon.vue'
 import { ElSwitch } from 'element-plus'
 const kind = ref('events')
+const part = ref(0)
+const parts = computed(() => current.value?.resources?.systems?.find(row => row.formula === activeTask.value)?.parts)
+const split = computed(() => parts.value && ['worker','ap','slurm','performance'].includes(kind.value))
+watch(activeTask, () => { part.value = 0 })
 const log = ref('')
 const output = ref<HTMLPreElement>()
 const following = ref(true)
@@ -36,7 +40,8 @@ async function read(reset = false) {
   const id = ++serial
   reading = id
   try {
-    const page = await api<{ offset: number; reset: boolean; text: string }>(`/experiments/${run.id}/logs` + query({ task: activeTask.value, kind: kind.value, offset }))
+    const source = split.value ? kind.value + '-' + part.value : kind.value
+    const page = await api<{ offset: number; reset: boolean; text: string }>(`/experiments/${run.id}/logs` + query({ task: activeTask.value, kind: source, offset }))
     if (id !== serial) return
     log.value = ((page.reset ? '' : log.value) + page.text).slice(-250000)
     offset = page.offset
@@ -48,7 +53,7 @@ async function read(reset = false) {
 watch(() => current.value?.id, () => {
   if (!current.value?.systems.includes(activeTask.value)) activeTask.value = current.value?.systems[0] || ''
 }, { immediate: true })
-watch([activeTask, kind, () => current.value?.id, connected], () => { void read(true) }, { immediate: true })
+watch([activeTask, kind, part, () => current.value?.id, connected], () => { void read(true) }, { immediate: true })
 const timer = window.setInterval(() => { if (following.value && !document.hidden) void read() }, 5000)
 onBeforeUnmount(() => { serial++; window.clearInterval(timer) })
 </script>
@@ -60,6 +65,10 @@ onBeforeUnmount(() => { serial++; window.clearInterval(timer) })
       </select>
       <select v-model="kind" :aria-label="t('日志来源','Source')">
         <option v-for="k in ['events','manager','worker','generation','ap','slurm']" :key="k" :value="k">{{label(k)}}</option>
+        <option v-if="parts" value="performance">{{t('批次与缓存','Batches and cache')}}</option>
+      </select>
+      <select v-if="split && parts && parts>1" v-model.number="part" :aria-label="t('搜索进程','Worker')">
+        <option v-for="n in parts" :key="n" :value="n-1">{{t('进程','Worker')}} {{n}}</option>
       </select>
       <template v-if="kind==='events'&&!demo">
         <select v-model="level" :aria-label="t('级别','Level')">

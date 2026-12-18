@@ -1,5 +1,6 @@
 """Private, opt-in OpenSSH transport test. No TCP listener, external hosts or user key files."""
 
+import base64
 import json
 import os
 import pty
@@ -104,6 +105,7 @@ def test_key_authentication_and_detached_recovery(monkeypatch, discover):
                 "env",
                 f"CRYOX_AGENT_CONFIG={root}/resources.json",
                 f"PATH={root}:/usr/bin:/bin",
+                f"PYTHONPATH={Path(__file__).resolve().parents[2] / 'src'}",
                 sys.executable,
                 "-m",
                 "cryoxplorer.cli",
@@ -174,8 +176,23 @@ def test_key_authentication_and_detached_recovery(monkeypatch, discover):
             else:
                 checked = session.call("check", {})
             assert checked["tools"]["ap"] and "usage" in checked["features"]
-            request["preview"] = session.call("validate", request)["preview"]
+            assert "diagnostics" in checked["features"]
+            rows = session.call("diagnostics", {"target": {"generator": "pyxtal"}})["checks"]
+            assert any(row["key"] == "pyxtal" and row["required"] for row in rows)
+            assert not any(row["key"] == "ap" and row["required"] for row in rows)
+            if discover:
+                drive = root / "storage"
+                drive.mkdir(mode=0o700)
+                session.call("storage_authorize", {"path": str(drive), "confirmed": True})
+                project = session.call("storage_mkdir", {"path": str(drive), "name": "项目 A"})
+                request["storage"] = project["path"]
+            request["cpu_budget"] = 1
+            preview = session.call("validate", request)
+            assert preview["resources"]["concurrent"] == preview["resources"]["cpu_limit"] == 1
+            request["preview"] = preview["preview"]
             first = session.call("create", request)
+            if discover:
+                assert Path(first["experiment_dir"]).parent == root / "storage/项目 A"
             assert session.call("status", {"id": uid})["status"] == "RUNNING"
         finally:
             session.close()
@@ -186,6 +203,7 @@ def test_key_authentication_and_detached_recovery(monkeypatch, discover):
         try:
             session.call("check", {})
             assert session.call("create", request) == first
+            assert first["resources"]["cpu_budget"] == 1
             assert len(session.call("list", {})) == 1
             for _ in range(100):
                 status = session.call("status", {"id": uid})
@@ -195,6 +213,12 @@ def test_key_authentication_and_detached_recovery(monkeypatch, discover):
             assert status["status"] == "DONE"
             page = session.call("records", {"id": uid})
             assert [row["status"] for row in page["rows"]] == ["GENERATED"]
+            files = {"id": uid, "section": "outputs", "path": "Si/generation"}
+            item = session.call("files", files)["items"][0]
+            files["path"] += "/" + item["name"]
+            data = session.call("file_read", files)
+            assert base64.b64decode(data["data"]) == (Path(first["output_dir"]) / files["path"]).read_bytes()
+            assert session.call("file_structure", files)["elements"] == ["Si"]
             events = session.call("logs", {"id": uid, "task": "Si", "kind": "events"})["text"]
             assert events.count('"action":"create"') == 1
             usage = session.call("usage", {"id": uid})

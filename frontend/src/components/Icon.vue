@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineProps<{ name: string; size?: number }>()
 const paths: Record<string, string> = {
+  folder: 'M3 6a2 2 0 0 1 2-2h5l2.5 3H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M3 10h18',
   overview: 'M4 3h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1V4q0-1 1-1z M15 3h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1V4q0-1 1-1Z M4 14h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1v-5q0-1 1-1Z M15 14h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1v-5q0-1 1-1Z',
   experiments: 'M8 3h8 M9.5 3v6l-5.9 9.4A1.7 1.7 0 0 0 5.1 21h13.8a1.7 1.7 0 0 0 1.5-2.6L14.5 9V3 M6.5 14.2q2.4-1.3 5.5 0t5.5 0',
   analysis: 'M3 3v16a2 2 0 0 0 2 2h16 M8 16v-4 M13 16V5 M18 16V9',

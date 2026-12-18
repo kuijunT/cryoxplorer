@@ -6,67 +6,157 @@ import secrets
 import socket
 import sys
 import threading
-import time
-import webbrowser
+from functools import partial
 from pathlib import Path
 
-import uvicorn
-from uvicorn.config import LOGGING_CONFIG
-
 from cryox_client import __version__
-from cryox_client.api import create_app
-from cryox_client.settings import data_dir
+
+_STARTUP_TIMEOUT = 15
 
 
-def _serve_desktop(server, listener, url, *, on_ready=None):
-    """Serve the same authenticated app until the native window closes."""
+def _server(args, token, port, notify, ready=None):
+    """Load the API on the calling thread and signal readiness after Uvicorn accepts connections."""
+    notify("backend_start")
+    import uvicorn
+    from uvicorn.config import LOGGING_CONFIG
+
+    from cryox_client.api import create_app
+    from cryox_client.settings import data_dir
+
+    notify("backend_imported")
+    app = create_app(args.data_dir or data_dir(), token, port, args.static)
+    notify("quick_check_ns", app.state.workbench.index.quick_check_ns)
+    notify("app_created")
+    # Windows GUI processes have no console streams for Uvicorn's default formatters.
+    config = uvicorn.Config(
+        app,
+        host="127.0.0.1",
+        port=port,
+        access_log=False,
+        proxy_headers=False,
+        ws="none",
+        log_level="warning",
+        log_config=None if args.desktop else LOGGING_CONFIG,
+    )
+    if ready is None:
+        return uvicorn.Server(config)
+
+    class DesktopServer(uvicorn.Server):
+        """Signal the renderer only after Uvicorn has adopted the bound socket."""
+
+        async def startup(self, sockets=None):
+            await super().startup(sockets=sockets)
+            if self.started:
+                notify("server_ready")
+                ready.set()
+
+    return DesktopServer(config)
+
+
+def _serve_desktop(make_server, listener, url, *, on_ready=None, notify=None):
+    """Overlap API startup with native initialization, gating navigation on both."""
+    ready = threading.Event()
+    stopping = threading.Event()
+    server = None
+    failure = None
+
+    def serve():
+        nonlocal server, failure
+        try:
+            server = make_server(ready)
+            try:
+                if not stopping.is_set():
+                    server.run(sockets=[listener])
+            finally:
+                # An early cancellation or Uvicorn setup error can bypass ASGI shutdown.
+                if not server.started:
+                    work = server.config.app.state.workbench
+                    if not work.closing.is_set():
+                        work.close()
+        except (Exception, SystemExit) as error:
+            failure = error
+        finally:
+            ready.set()  # Also unblock the GUI if initialization failed.
+
+    def wait_for_server():
+        if not ready.wait(_STARTUP_TIMEOUT):
+            raise TimeoutError("The local client did not start in time.")
+        if failure is not None or server is None or not server.started or not thread.is_alive():
+            raise RuntimeError("The local client did not start.") from failure
+
+    thread = threading.Thread(target=serve, name="cryox-api", daemon=True)
+    thread.start()
+    try:
+        _open_window(url, wait_for_server, on_ready, notify)
+    finally:
+        stopping.set()
+        if server is not None:
+            server.should_exit = True
+        thread.join(timeout=10)
+
+
+def _open_window(url, wait_for_server, on_ready, notify):
+    """Load the native renderer on the main thread and veto unsafe navigation."""
+    if notify:
+        notify("webview_import")
     try:
         webview = importlib.import_module("webview")
     except ImportError as error:
         raise SystemExit("Install the client desktop extra and a supported WebView runtime.") from error
+    if notify:
+        notify("webview_imported")
     webview.settings["ALLOW_DOWNLOADS"] = True
     webview.settings["ALLOW_FILE_URLS"] = False
     windows = sys.platform == "win32"
+    blocked = None
+
+    def initialize(renderer):
+        # pywebview catches callback exceptions. Only an explicit False vetoes navigation.
+        nonlocal blocked
+        try:
+            if renderer != "edgechromium":
+                raise RuntimeError("Microsoft Edge WebView2 Runtime is required.")
+            if notify:
+                notify("renderer_initialized")
+            wait_for_server()
+        except Exception as error:
+            blocked = error
+            return False
+        return True
+
     options: dict[str, object] = {"private_mode": True}
     if windows:
         options["gui"] = "edgechromium"
         icon = Path(__file__).with_name("static") / "crystal.ico"
         if icon.is_file():
             options["icon"] = str(icon)
-    thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
-    thread.start()
-    try:
-        deadline = time.monotonic() + 15
-        while not server.started:
-            if not thread.is_alive() or time.monotonic() >= deadline:
-                raise RuntimeError("The local client did not start.")
-            thread.join(timeout=0.02)
-        window = webview.create_window(
-            "CryoXplorer", url, width=1440, height=930, min_size=(960, 670), maximized=windows
-        )
-        if windows:
-            # pywebview may silently select the legacy MSHTML engine when WebView2 is missing.
-            window.events.initialized += _require_webview2
-        if on_ready is not None:
-            options.update(func=on_ready, args=(window,))
-        webview.start(**options)
-        if windows and webview.renderer != "edgechromium":
-            raise RuntimeError("Microsoft Edge WebView2 Runtime is required.")
-    finally:
-        server.should_exit = True
-        thread.join(timeout=10)
+    else:
+        wait_for_server()
+
+    # create_window only declares the window. The Windows backend loads .NET
+    # during start(), then invokes initialized synchronously before creating the form.
+    window = webview.create_window("CryoXplorer", url, width=1440, height=930, min_size=(960, 670), maximized=windows)
+    if windows:
+        window.events.initialized += initialize
+        if notify:
+            window.events.before_show += lambda: notify("before_show")
+            window.events.shown += lambda: notify("shown")
+            window.events.before_load += lambda: notify("navigation_complete")
+            notify("webview_start")
+    if on_ready is not None:
+        options.update(func=on_ready, args=(window,))
+    webview.start(**options)
+    if blocked is not None:
+        raise blocked
+    if windows and webview.renderer != "edgechromium":
+        raise RuntimeError("Microsoft Edge WebView2 Runtime is required.")
 
 
-def _require_webview2(renderer):
-    """Cancel window creation before loading the private session in any legacy renderer."""
-    return renderer == "edgechromium"
-
-
-def main(argv=None, *, desktop_ready=None):
-    """Bind before launching, so an unrelated local server cannot capture a startup session."""
+def main(argv=None, *, desktop_ready=None, desktop_event=None):
+    """Bind before launching. The desktop entry can observe lifecycle events without receiving the URL."""
     parser = argparse.ArgumentParser(prog="cryox-client", description=__doc__)
     parser.add_argument("--version", action="version", version=f"cryox-client {__version__}")
-    parser.add_argument("--data-dir", type=Path, default=data_dir())
+    parser.add_argument("--data-dir", type=Path)
     parser.add_argument("--static", type=Path, default=Path(__file__).parent / "static")
     parser.add_argument("--port", type=int, default=0)
     mode = parser.add_mutually_exclusive_group()
@@ -81,21 +171,13 @@ def main(argv=None, *, desktop_ready=None):
         port = listener.getsockname()[1]
         token = secrets.token_urlsafe(32)
         url = f"http://127.0.0.1:{port}/#session={token}"
-        # Windows GUI processes have no console streams for Uvicorn's default formatters.
-        config = uvicorn.Config(
-            create_app(args.data_dir, token, port, args.static),
-            host="127.0.0.1",
-            port=port,
-            access_log=False,
-            proxy_headers=False,
-            ws="none",
-            log_level="warning",
-            log_config=None if args.desktop else LOGGING_CONFIG,
-        )
-        server = uvicorn.Server(config)
+        make_server = partial(_server, args, token, port, desktop_event or (lambda *args: None))
         if args.desktop:
-            _serve_desktop(server, listener, url, on_ready=desktop_ready)
+            _serve_desktop(make_server, listener, url, on_ready=desktop_ready, notify=desktop_event)
         else:
+            import webbrowser
+
+            server = make_server()
             print("CryoXplorer · Ctrl+C to close the client. Keep this terminal open for SSH.", flush=True)
             if args.no_browser or not webbrowser.open(url):
                 print(f"Private session (do not share): {url}", flush=True)

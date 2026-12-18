@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { ElDialog } from 'element-plus'
-import { experiments, matchesExperiment } from '../stores/workspace'
+import { experiments, matchesExperiment, runTitle } from '../stores/workspace'
 import { label, t, time } from '../locales'
 import Icon from './Icon.vue'
 import Badge from './Badge.vue'
@@ -57,7 +57,7 @@ async function handleKey(event: KeyboardEvent) {
       <button v-for="(run,index) in matches" :key="run.id" :id="'quick-result-'+index"
         role="option" tabindex="-1" :aria-selected="index===cursor" @click="choose(run.id)" @pointermove="cursor=index">
         <Icon name="experiments"/>
-        <span><b>{{run.name}}</b><small>{{ run.mode==='replay' ? label('replay') : run.generator.toUpperCase() }} · {{time(run.created)}}</small></span>
+        <span><b>{{run.name}}</b><small>{{ runTitle(run) }} · {{time(run.created)}}</small></span>
         <Badge :state="run.state?.status"/>
         <Icon name="enter" :size="16"/>
       </button>

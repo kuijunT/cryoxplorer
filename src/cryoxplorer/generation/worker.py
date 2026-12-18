@@ -70,6 +70,8 @@ def write_prepared(record, key, work, result):
             entry.update(candidate_id=component(path.stem), input_info=info, input_error=error)
     if result.get("candidate_errors"):
         state["candidate_errors"] = result["candidate_errors"]
+    if "excluded_space_groups" in result:
+        state["excluded_space_groups"] = result["excluded_space_groups"]
     state["preparation_hash"] = hashlib.sha256(canonical(state).encode()).hexdigest()
     # This last atomic checkpoint freezes CELL identity; optional sidecars are deliberately excluded.
     write_json(work / "prepared.json", state)

@@ -74,7 +74,6 @@ test('create, validate, template, monitor, stop, resume, copy and view logs', as
   })
   await expect(page.locator('[data-test=formulas]')).toHaveValue('Si\nNaCl\nSi')
   await page.locator('[data-test=attempts]').fill('30')
-  await next.click()
   await page.locator('input[accept=".cell"]').setInputFiles({
     name: 'seed.cell', mimeType: 'text/plain', buffer: Buffer.from('#NFORM=1-3\n#CUSTOM=retained\n'),
   })

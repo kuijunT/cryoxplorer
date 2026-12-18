@@ -4,7 +4,7 @@
 
 CryoXplorer 是一款面向材料科研人员的高通量晶体结构搜索、弛豫、筛选与可视化分析软件，支持本机计算、远程服务器和 Slurm 集群。
 
-**工作台 0.1.3 · 试用版**　Windows x64 桌面版和浏览器版 · Linux x86-64 浏览器版 · Linux 计算端
+**工作台 0.1.5 · 试用版**　Windows x64 桌面版和浏览器版 · Linux x86-64 浏览器版 · Linux 计算端
 
 [快速体验](#快速体验) · [安装指南](docs/installation.zh-CN.md) · [用户教程](docs/README.zh-CN.md) · [命令行](#命令行) · [更新记录](CHANGELOG.md)
 
@@ -30,7 +30,7 @@ CryoXplorer 是一款面向材料科研人员的高通量晶体结构搜索、�
 
 | 步骤 | 可以完成的工作 |
 | --- | --- |
-| 生成结构 | 输入或粘贴化学式，导入 CSV，复用 AIRSS 种子模板或已登记的生成器配置 |
+| 生成结构 | 选择方法，填写体系或任务条件，核对生成参数，也可使用参数模板 |
 | 弛豫 | 选择模型、优化器、力收敛阈值和压力，复用候选开展下一阶段弛豫 |
 | 管理批量实验 | 按体系跟踪进度、查日志、停止和续跑，也可只读登记已有的命令行计算结果 |
 | 监控资源 | 分开查看连接节点的整体负载和实验的 CPU、内存、GPU、显存用量，导出包含用时和消耗统计的 CSV |
@@ -40,6 +40,8 @@ CryoXplorer 是一款面向材料科研人员的高通量晶体结构搜索、�
 ![单个演示实验的 CPU、内存、GPU 和显存用量曲线](docs/images/workbench-resources-zh.png)
 
 [资源报告](docs/workbench.zh-CN.md#读懂资源用量)只跟踪能确认归属的任务进程。GPU 利用率取采样期间最忙进程的读数，缺失值显示为 `—`。实验完成（`DONE`）时，请单独核对达到收敛条件（`CONVERGED`）的候选数量。
+
+当前源码版的 AIRSS + Symmetrix 搜索可以[自动分配计算资源](docs/automatic-computing.zh-CN.md)。指定设备与资源上限后，可选择每个体系用一个真实结构试算，也可直接跳过。默认仍为手动配置。
 
 ## 支持的计算方法
 
@@ -52,11 +54,11 @@ CryoXplorer 是一款面向材料科研人员的高通量晶体结构搜索、�
 | CrystalFlow | 指定晶胞组成预测结构或无条件生成 |
 | 弛豫 | Symmetrix、ASE/MACE、torch_sim，需提供兼容的本地模型 |
 
-工作台内置 AIRSS 参数编辑器，其他生成器通过[登记配置](docs/workbench.zh-CN.md#指定工作区和模型)接入。MatterGen 与 CrystalFlow 各自使用[独立 GPU 环境](docs/installation.zh-CN.md#外部模型环境)。科学计算工具、数据集和模型权重需另行准备。
+新建实验第 2 步可从[七种结构生成方法](docs/workbench.zh-CN.md#选择结构生成方法)中选择，固定常用参数或预览模板差异。新增参数需要计算端 `0.2.0+workbench.4`，请按需[登记资源](docs/workbench.zh-CN.md#指定工作区和模型)。MatterGen 与 CrystalFlow 各自使用[独立 GPU 环境](docs/installation.zh-CN.md#外部模型环境)。科学计算工具、数据集和模型权重需另行准备。
 
 ## 运行真实实验
 
-先[准备 Linux 计算端](docs/workbench.zh-CN.md#准备真实-linux-计算环境)，在计算机器上运行 `cryox agent --check`。记录新实验资源用量需要计算端 `0.2.0+workbench.2`。客户端与 Agent 使用协议 1。
+先[准备 Linux 计算端](docs/workbench.zh-CN.md#准备真实-linux-计算环境)，在计算机器上运行 `cryox agent --check`。[自选实验目录、预览与下载文件](docs/workbench.zh-CN.md#在哪里找实验和文件)需要计算端 `0.2.0+workbench.3`。从 `0.2.0+workbench.2` 起可记录新实验资源用量。客户端与 Agent 使用协议 1。
 
 - **远程 Linux 或 Slurm**　选择**连接远程服务器**，选择 SSH 别名或填写地址、用户名和端口。在系统终端核实主机身份，[选择环境](docs/workbench.zh-CN.md#连接机器)和执行方式。提交 GPU 作业前检查计算节点。
 - **本机 Linux**　确认启动工作台的终端能找到 `cryox`，选择**使用本机计算**。

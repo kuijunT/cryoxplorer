@@ -8,6 +8,23 @@ from pathlib import Path
 from cryox_cells import export, verify
 
 
+def _sample_options(config):
+    """Keep the original CSP and DNG schedules when loading records without explicit controls."""
+    csp = not config["predict_types"]
+    steps = config["ode_steps"]
+    options = {
+        "N": steps,
+        "step_lr": 1 / steps,
+        "anneal_coords": config.get("anneal_coords", csp),
+        "anneal_lattice": config.get("anneal_lattice", False),
+        "anneal_slope": config.get("anneal_slope", 5.0 if csp else 0.0),
+        "anneal_offset": config.get("anneal_offset", 0.0),
+    }
+    if csp:
+        options["return_traj"] = False
+    return options
+
+
 def prepare(formula, template, workdir, config, num_structures=None):
     if config["predict_types"]:
         raise ValueError("DNG checkpoint cannot accept formula input")
@@ -52,9 +69,7 @@ def prepare_task(request, template, workdir, config, num_structures=None):
         else native.SampleDataset(request["conditions"]["formula"], total, {})
     )
     loader = DataLoader(dataset, batch_size=config["sampling_batch_size"])
-    kwargs = {"N": config["ode_steps"], "step_lr": 1 / config["ode_steps"]}
-    if not config["predict_types"]:
-        kwargs.update(return_traj=False, anneal_coords=True, anneal_slope=5)
+    kwargs = _sample_options(config)
     model.to("cuda")
     with torch.no_grad():
         frac, species, lattices, lengths, angles, counts, *_ = native.diffusion(loader, model, **kwargs)

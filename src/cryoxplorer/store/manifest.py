@@ -6,7 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from cryoxplorer.identity import TASK_SCHEMA, execution_ids
+from cryoxplorer.identity import AUTOMATIC_SCHEMA, TASK_SCHEMA, execution_ids
 from cryoxplorer.paths import contains_symlink
 from cryoxplorer.store.common import canonical, component
 
@@ -20,13 +20,19 @@ def read_run(root: Path) -> dict:
     if (record.get("schema_version"), record.get("kind")) not in {
         (SCHEMA, "workflow"),
         (TASK_SCHEMA, "generation-tasks"),
+        (AUTOMATIC_SCHEMA, "automatic-search"),
     }:
         raise ValueError(
-            f"Only schema-{SCHEMA} workflows and schema-{TASK_SCHEMA} generation-tasks are supported; create a new run in a new output root."
+            f"Only schema-{SCHEMA} workflows, schema-{TASK_SCHEMA} generation-tasks and schema-{AUTOMATIC_SCHEMA} automatic searches are supported; create a new run in a new output root."
         )
     expected = hashlib.sha256(canonical(record["spec"]).encode()).hexdigest()
     if record.get("config_hash") != expected:
         raise ValueError("Run configuration hash mismatch")
+    automatic = record["spec"].get("optimization")
+    if (record["schema_version"] == AUTOMATIC_SCHEMA) != (automatic is not None):
+        raise ValueError("Automatic execution plan and schema do not match")
+    if automatic is not None and automatic.get("version") != 1:
+        raise ValueError("Unsupported automatic execution plan version")
     if record["schema_version"] == TASK_SCHEMA:
         tasks = record["spec"].get("tasks")
         if not isinstance(tasks, dict) or "formulas" in record["spec"]:

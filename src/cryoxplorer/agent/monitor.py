@@ -55,7 +55,7 @@ def _identity(root, control, record, key):
     index = entry["systems"].index(key)
     if entry["settings"].get("slurm") is not None:
         job = f"{os.environ['SLURM_ARRAY_JOB_ID']}_{os.environ['SLURM_ARRAY_TASK_ID']}"
-        if submissions(root, root.name).get(job) != index:
+        if submissions(root, root.name, per_unit=True).get(job) != record.get("unit_index", index):
             raise ValueError("Worker does not match the registered Slurm array")
         return index, job
     path = control / "process.json"
@@ -82,13 +82,14 @@ def _launch(root, control, record, key):
     gpu = resource_requirements(record["spec"])["uses_cuda"]
     parent = os.getpid()
     _, started, ticks, _ = sampler._stat(parent)
-    cpus = None if gpu else len(os.sched_getaffinity(0))
+    cpus = None if gpu and "unit" not in record else len(os.sched_getaffinity(0))
     if job:
         cpus = int(os.environ["SLURM_CPUS_PER_TASK"]) if os.environ.get("SLURM_CPUS_PER_TASK") else None
     config = {
         "experiment": root.name,
         "instance": folder.name,
         "index": index,
+        "part": record.get("unit", {}).get("part", 0),
         "task": key,
         "job": job,
         "node": os.uname().nodename,

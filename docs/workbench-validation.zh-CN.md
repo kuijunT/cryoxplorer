@@ -2,6 +2,78 @@
 
 [中文教程](workbench.zh-CN.md) · [English](workbench.md) · [开发与维护](workbench-maintenance.zh-CN.md) · [版本记录](../CHANGELOG.md)
 
+## 2026-12-18 · 工作台 0.1.5 与计算端 0.2.0+workbench.4
+
+本版覆盖四步新建实验、七种生成方法、星标偏好、模板差异预览及科学参数扩展。详见[实施与验收记录](../reports/implementation/workbench-algorithms-20261218/report.md)、[操作说明](workbench.zh-CN.md#选择结构生成方法)和[计算端字段表](workbench-maintenance.zh-CN.md#结构生成草稿与模板)。下方早期版本的原生运行记录仅说明当时验证过的构建。
+
+## 2026-12-17 · 工作台 0.1.4 与计算端 0.2.0+workbench.3
+
+[实验文件操作](workbench.zh-CN.md#在哪里找实验和文件) · [English](workbench.md#find-an-experiment-and-its-files) · [存储接口和恢复](workbench-maintenance.zh-CN.md#实验位置与文件访问)
+
+### 实验位置与文件管理
+
+试用包基于 `b41ce00e15` 和本次存储功能的文件构建。保留 API v1、Agent 协议 1 和既有依赖。构建使用独立源目录，排除了工作区同时进行的桌面启动器修改。所有真实计算、SSH 通道和浏览器测试都用单独的测试目录。
+
+| 实测 | 结果 |
+|---|---|
+| 默认和自选路径 | 中文与空格、同名实验、切换环境、复制实验、只读历史登记和清空本机登记后恢复均通过。预检不建实验目录。复现了索引盘写满会留下空目录的问题，修复后原请求可重试。已验证拒绝父目录替换、未授权目录、越界、软硬链接、管道和其他运行的弛豫目录。 |
+| SSH 和浏览器 | 使用专用临时密钥、私有已知主机文件和 `sshd -i`，未使用外部账户。安装包经 OpenSSH 恢复实际 Slurm 实验，预览原文和三维结构，下载的 CELL 与原件 SHA-256 相同。未测试外部站点的密码或动态验证码。 |
+| Slurm 与资源记录 | 自选目录下的 Si 纯生成作业 `648999_0` 按请求停止，原位续跑 `649000_0` 完成，重复提交与重复续跑没有新增作业。可读取资源、日志和结构。共享目录检查 `649003` 在 cn02 通过，临时标记已清除。 |
+| 跨节点 | 同一 NFS 目录在登录节点与 cn02 的设备号不同。修正前会误报换盘。改用导出来源与 inode 后，作业 `649002` 在 cn02 读到登录节点登记的同一文件，摘要一致。反向也能从登录节点恢复 cn02 创建的实验并读取 RES。共享盘应使用一致的导出源名和绝对路径。 |
+| 真实计算 | 通过 Linux 安装包在 cn02 的独立分配 `649001` 和最终复测 `649012` 中直接运行 Si 单次 AIRSS、Symmetrix 和 MACE。两次都收敛，刷新后可查看资源和双结构。原生 AP、PyXtal 和 TCSP 的 8 个可选集成用例在作业 `648996` 全部通过。 |
+| 分页与传输 | 临时目录内生成 10 万个空 CELL 文件，首段、中段和末段共取 4 页，每页 100 项，单次约 0.04–0.16 秒。该测量不含 SSH、浏览器渲染和结构解析。浏览器流式保存测试使用模拟文件选择器和真实 32 MiB 加 123 字节的稀疏文件。另验证了 12 种文本扩展名、CIF 几何、空文件、二进制轨迹及传输期间文件变更。 |
+| 旧版兼容 | 新客户端通过 `workbench.2` 计算端提交旧布局实验，指定自选路径时被拒绝。换到 `workbench.3` 后，原本机缓存和新缓存均能找回实验，预览和读取三维结构。原 CELL 和 JSON 文件逐字节不变。0.1.3 客户端也可从新计算端查询旧实验。 |
+
+### 校验结果与边界
+
+- 工作台使用 Linux x86-64、Python 3.12.9 和 Node 24.22.3。Ruff 代码检查和格式检查通过，发行源目录共检查 166 个 Python 文件。Pyright 默认平台和 Windows 目标均为 0 错误、0 警告。Bandit 扩展到 Slurm 和工作循环后报告高危 0、中危 0、低危 28，涉及既有子进程导入及调用。复核了固定 `srun` 参数与标准输入传参。SonarQube 扫描器在本机不可用。
+- 计算端专项回归 56 项通过，包含 14 项存储专项和两条真实的私有 SSH 通道。登录节点的一次完整回归收到 SIGTERM，改在 cn02 分配 `649004` 中打开所有原生计算和 SSH 开关重跑，693 项通过、0 失败、0 跳过，覆盖率 84%。两条警告分别涉及 CIF 分数坐标舍入与 TCSP 替换元素不匹配用例。
+- 客户端发行源目录 77 项通过、0 失败、0 跳过，覆盖率 94%。含并行开发改动的工作区另跑 95 项通过、0 失败、1 项 Win32 原生测试在 Linux 跳过。两轮都出现上游 Starlette 测试客户端的弃用提示。
+- 前端类型检查、生产构建和 6 个单元测试通过。Linux 安装包的 Chromium 回归 17 项通过，1 项真实计算单独执行并通过。覆盖中英文、浅深色、390 像素窄屏、剪贴板、表单、文件和分析等操作。10 万条模拟记录的体系切换为 231–258 毫秒，翻页 217 毫秒，筛选 49 毫秒。构建保留上游 3Dmol 的直接 eval 提示，未放宽内容安全策略。
+- `npm audit` 和三份客户端锁文件审计均未检出已知漏洞。计算端直接依赖及可选依赖审计在现有 `torch 2.9.1` 检出 5 条公告，编号为 `PYSEC-2026-139`、`PYSEC-2025-194`、`PYSEC-2025-195`、`PYSEC-2026-2286`、`PYSEC-2026-1856`。本次未更换科研依赖。不要在受信任环境里加载来源不明的模型。
+- Linux 0.1.3 → 0.1.4 → 0.1.3 升级与回滚保留一个模板和五个实验。复用构建目录时，打包脚本拦截了含旧前端文件的 wheel。在干净目录中重建后，三个客户端包逐一比对 22 份前端文件，三个 wheel 与三个归档的 SHA-256 均通过。两份 Windows 包核对了 ZIP、x64 启动程序、内置 Python 和源码。Windows 桌面包未签名，仍需 Windows 实机核对 WebView2 窗口、文件保存对话框及桌面启动。
+
+### 复核入口与命令
+
+- 计算端检查了 `src/cryoxplorer/agent/{storage,files,service,resources,probe}.py`、`tests/unit/test_agent_storage.py` 和 `tests/integration/test_agent_ssh.py`，追踪了 `planning`、`manager`、`monitor`、`artifacts`、`workflow/request`、`store/manifest` 和 Slurm 提交调用。
+- 客户端检查了 `client/src/cryox_client/api/{__init__,models,download}.py`、`workbench.py` 和 `client/tests/test_api.py`，追踪了连接、登记、缓存和浏览器鉴权。新增路由只使用计算环境或实验 ID、文件分区及相对路径。保存位置独立于模板和科研参数。
+- 前端检查了 `frontend/src/api/{index,types}.ts`、`components/{StorageLocations,StoragePicker,ExperimentFiles,FileBrowser,Icon}.vue`、`views/{Environments,NewExperiment,Experiments}.vue`、`main.ts`、`locales/index.ts`、`styles/files.css` 和 `frontend/tests/{session,storage.spec}.ts`。同时核对两份 pyproject、前端包版本与锁文件、中英文教程、维护手册、Windows 说明和更新记录。
+
+下列命令在项目环境中运行，构建和测试依赖使用预先准备的独立目录。`core-deps.txt` 为按本机已安装版本锁定的计算端直接依赖及可选依赖清单，`current` 与 `previous` 分别指向两版已解压客户端。浏览器用例按[维护手册](workbench-maintenance.zh-CN.md)配置私有历史样本和测试工作区。带原生计算开关的用例在已分配的计算节点运行。
+
+打包命令节选中，`base` 指工作区，`stage` 是独立源码目录，`pack` 是临时构建环境，`tmp` 指 `dist/cryox-storage-0.1.4/` 的绝对路径。使用已有离线依赖和新装的工作台 wheel 运行打包脚本。常规构建可按维护手册使用 `scripts/build_workbench.sh`，该脚本每次自行创建独立构建目录。
+
+```bash
+source /home/taokuijun/.Structure-search/bin/activate
+scripts=(scripts/{benchmark_workbench,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py)
+files=(src tests/unit tests/integration client/src client/tests desktop "${scripts[@]}")
+ruff check "${files[@]}"
+ruff format --check "${files[@]}"
+pyright src client/src desktop "${scripts[@]}"
+pyright --pythonplatform Windows client/src desktop
+bandit -r src/cryoxplorer/{agent,slurm,workflow/loop.py} client/src desktop "${scripts[@]}" -ll
+CRYOX_PRIVATE_SSH=1 python -m pytest -q tests/unit/test_agent*.py tests/integration/test_agent_ssh.py --tb=short -rs
+python -m pytest -q client/tests --tb=short -rs --cov=cryox_client
+export CRYOX_PRIVATE_SSH=1 CRYOX_RUN_AP_INTEGRATION=1 CRYOX_RUN_PYXTAL_INTEGRATION=1
+export CRYOX_RUN_TCSP_EXPORT_INTEGRATION=1 CRYOX_RUN_TCSP_WORKFLOW_INTEGRATION=1
+python -m pytest -q tests/unit tests/integration --tb=short -rs --cov=cryoxplorer --durations=12
+npm --prefix frontend run check
+npm --prefix frontend run build
+npm --prefix frontend test
+CRYOX_STORAGE_GUI=1 CRYOX_UI_SCALE=1 npm --prefix frontend run e2e
+CRYOX_REAL_GUI=1 npm --prefix frontend run e2e -- tests/real.spec.ts
+npm --prefix frontend audit --audit-level=high
+for lock in client/locks/*.txt; do pip-audit --disable-pip --no-deps -r "$lock"; done
+pip-audit --disable-pip --no-deps -r .local-build/paths/core-deps.txt
+python -m pip wheel --no-index --no-deps --no-build-isolation --wheel-dir "$tmp" "$stage" "$stage/client" "$stage/external/generators"
+"$pack/env/bin/python" scripts/bundle_workbench.py linux --dist "$tmp"
+"$pack/env/bin/python" scripts/bundle_workbench.py windows --dist "$tmp" --runtime "$base/.local-build/win/runtime.zip" --wheelhouse "$base/.local-build/win/wheels"
+"$pack/env/bin/python" scripts/bundle_workbench.py windows-desktop --dist "$tmp" --runtime "$base/.local-build/win/runtime.zip" --wheelhouse "$base/.local-build/win/wheels" --desktop-packages "$base/.local-build/win/desktop"
+python scripts/verify_workbench.py "$current" --previous "$previous"
+(cd dist/cryox-storage-0.1.4 && sha256sum --check SHA256SUMS)
+git diff --check
+```
+
 ## 2026-12-17 · 工作台 0.1.3 与计算端 0.2.0+workbench.2
 
 [资源监控示例](images/workbench-resources-zh.png) · [英文界面](images/workbench-resources-en.png) · [Windows 启动说明](../desktop/README.md)

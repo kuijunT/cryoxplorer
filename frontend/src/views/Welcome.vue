@@ -4,7 +4,9 @@ import { language, t } from '../locales'
 import { config, connect, connecting, failure, setTheme, theme } from '../stores/workspace'
 import Icon from '../components/Icon.vue'
 import SshWizard from '../components/SshWizard.vue'
+import LocalSetup from '../components/LocalSetup.vue'
 defineEmits<{ language: [] }>()
+const local=ref(false)
 const remote = ref(false)
 </script>
 <template>
@@ -33,6 +35,8 @@ const remote = ref(false)
             <small>{{t('使用本机安装的 CryoXplorer 计算端','Use the CryoXplorer core installed on this Linux computer')}}</small></span>
           <Icon name="arrow"/>
         </button>
+        <button v-if="config?.environments.some(e=>e.kind==='local')" class="link" @click="local=true">{{t('本机环境选择与安装助手','Select or install a local environment')}}</button>
+        <LocalSetup v-if="local" @close="local=false"/>
         <p v-if="failure" class="notice error" role="alert">{{failure}}</p>
         <div class="welcome-demo">
           <button class="link" data-test="welcome-demo" :disabled="connecting" @click="connect('demo')">{{t('体验演示环境','Explore demo mode')}}<Icon name="right" :size="16"/></button>

@@ -131,7 +131,7 @@ button.host-row > svg:last-child { margin-left: auto; color: var(--accent) }
   .fields { grid-template-columns: 1fr }
   .steps { gap: 4px }
   .steps button:not(:last-child)::after { margin: 0 2px }
-  .steps .current { white-space: normal }
+  .steps button.current { flex: auto; white-space: normal }
   .stack { gap: 15px }
   .filters { gap: 9px; padding-block: 13px }
   .filters > .input-icon, .input-icon input { flex: 1 1 100%; width: 100% }

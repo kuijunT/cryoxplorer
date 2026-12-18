@@ -5,12 +5,14 @@ import os
 import pwd
 import subprocess
 import time
+from dataclasses import replace
 from pathlib import Path
 
-from cryoxplorer.agent import artifacts, manager, planning, stages
-from cryoxplorer.agent.resources import Resources, check_files, identifier
+from cryoxplorer.agent import artifacts, manager, planning, registrations, stages, storage
+from cryoxplorer.agent.resources import Resources, check_files, confined, identifier
 from cryoxplorer.identity import execution_ids
 from cryoxplorer.locking import file_lock
+from cryoxplorer.optimization import trials
 from cryoxplorer.paths import contains_symlink
 from cryoxplorer.slurm.status import status
 from cryoxplorer.store import attempt_limit, component, now, read_run, write_json
@@ -29,6 +31,18 @@ def _state(rows, active=False):
     return "UNKNOWN"
 
 
+def _generation_method(spec: dict) -> dict[str, str]:
+    """Recover a single generation mode from a frozen run without rewriting historical records."""
+    tasks = spec.get("tasks")
+    if tasks:
+        modes = {task.get("generation_mode") for task in tasks.values()}
+        mode = next(iter(modes)) if len(modes) == 1 else None
+        return {"generation_mode": mode} if isinstance(mode, str) and mode else {}
+    if spec.get("generator") == "crystalflow" and spec.get("generator_config", {}).get("predict_types") is False:
+        return {"generation_mode": "formula"}
+    return {}
+
+
 def _registration(uid: str, root: Path, run: dict, *, settings=None, name=None) -> dict:
     spec = run["spec"]
     limit = attempt_limit(spec)
@@ -36,6 +50,7 @@ def _registration(uid: str, root: Path, run: dict, *, settings=None, name=None) 
         "id": uid,
         "run_id": component(run["run_id"]),
         "run_dir": str(root),
+        "output_dir": spec["output_dir"],
         "name": settings["name"] if settings is not None else name,
         "imported": settings is None,
         "settings": settings,
@@ -44,6 +59,7 @@ def _registration(uid: str, root: Path, run: dict, *, settings=None, name=None) 
         "software": run.get("software", {}),
         "mode": spec["mode"],
         "generator": spec.get("generator", "unknown"),
+        **_generation_method(spec),
         "model_hashes": list(spec.get("model_hashes", {}).values()),
         "backend": None if spec["mode"] == "generate" else spec["relaxation"]["backend"],
         "pressure": spec["relaxation"].get("pressure_gpa"),
@@ -57,6 +73,7 @@ class Agent:
     """One JSON-lines session. Disk records remain authoritative across reconnects."""
 
     def __init__(self, resources: Resources):
+        self.site = resources
         self.resources = resources
         self.scheduler_cache = {}
         self.settling = {}
@@ -66,10 +83,21 @@ class Agent:
         path = control / "entry.json"
         check_files(path)
         entry = json.loads(path.read_text())
-        root = self.resources.check_path(Path(entry["run_dir"]))
+        base = control.parent.parent
+        root = Path(entry["run_dir"])
+        if entry["imported"]:
+            if base != self.resources.workspace:
+                raise ValueError("Invalid imported run location")
+            self.resources.check_path(root)
+        elif root != base / "runs" / uid or entry["run_id"] != uid:
+            raise PermissionError("Not a managed run")
         check_files(root / "run.json")
         run = read_run(root)
-        self.resources.check_path(Path(run["spec"]["output_dir"]))
+        output = Path(run["spec"]["output_dir"])
+        if entry["imported"]:
+            self.resources.check_path(output)
+        elif confined(output, (base,)) != base / "outputs" / uid:
+            raise PermissionError("Invalid managed output directory")
         if (
             entry["id"] != uid
             or entry["config_hash"] != run["config_hash"]
@@ -77,13 +105,16 @@ class Agent:
             or entry["systems"] != execution_ids(run["spec"])
         ):
             raise ValueError("Registration no longer matches this run")
-        if not entry["imported"] and (root != self.resources.workspace / "runs" / uid or run["run_id"] != uid):
-            raise PermissionError("Not a managed run")
+        entry.update(_generation_method(run["spec"]))
+        entry["output_dir"] = str(output)
+        if base != self.resources.workspace:
+            entry["experiment_dir"] = str(base)
         return control, entry, root, run
 
-    def _plan(self, uid, settings):
+    def _plan(self, uid, settings, parent="", *, reserved=None, cpu_budget=None):
         if not isinstance(settings, dict):
             raise ValueError("Expected experiment settings")
+        folder = reserved or storage.destination(self.resources, parent, settings.get("name", ""), uid)
         source = None
         if settings.get("replay"):
             control, _, root, prior = self._run(settings["replay"])
@@ -94,8 +125,15 @@ class Agent:
                 source = stages.check_stage(control, prior, settings["stage"], formulas)
             else:
                 source = stages.check_library(root, prior, formulas)
-        request = planning.request(self.resources, uid, settings, source)
-        checked = planning.preview(self.resources, request, settings)
+        request = planning.request(replace(self.resources, workspace=folder), uid, settings, source)
+        if request.optimization:
+            scheduler = planning.scheduler(settings["slurm"]) if settings.get("slurm") is not None else None
+            request = trials.attach(self.resources.workspace, request, scheduler)
+        checked = planning.preview(self.resources, request, settings, cpu_budget=cpu_budget)
+        checked["experiment_dir"] = str(folder)
+        if folder.parent != self.resources.workspace:
+            checked["parent_identity"] = storage.directory_identity(folder.parent)
+            checked["preview"] = planning.fingerprint([checked["preview"], checked["parent_identity"]])
         return request, checked
 
     def _status(self, uid, control, entry, root):
@@ -109,6 +147,11 @@ class Agent:
         if not entry["imported"] and entry["settings"].get("slurm") is not None:
             cache["accounting_user"] = pwd.getpwuid(os.getuid()).pw_name
         observed = status(root, scheduler_cache=cache)
+        budget = entry.get("resources") or {}
+        if not entry["imported"] and budget.get("calibration_id"):
+            observed["calibration_cost"] = trials.charge(
+                self.site.workspace, budget["calibration_id"], budget["calibration_cost"]
+            )
         # NFS can cache a missing progress file beyond the end of a short array
         # task. Keep refreshing for a bounded interval before allowing a retry.
         for row in observed["tasks"]:
@@ -136,46 +179,90 @@ class Agent:
             and not any(task.get("job_id") and task["status"] == "PENDING" for task in observed["tasks"])
         ):
             state = "FAILED"
+        if "generation_mode" in entry:
+            observed["generation_mode"] = entry["generation_mode"]
         return {**observed, "status": state, "updated": now()}
 
+    def _prepare_managed(self, uid, data, signature, registry, control):
+        """Retry a reserved but unpublished run only for an identical request."""
+        settings = data["settings"]
+        reserved = None
+        if control != registry:
+            location = json.loads((registry / "location.json").read_text())
+            if location["registration"] != signature:
+                raise ValueError("Request ID was already used for different inputs")
+            reserved = control.parent.parent
+            control.mkdir(mode=0o700, parents=True, exist_ok=True)
+            root = reserved / "runs" / uid
+            if root.exists():
+                check_files(root / "run.json")
+                run = read_run(root)
+                if (
+                    run["run_id"] != uid
+                    or run["config_hash"] != location["config_hash"]
+                    or confined(Path(run["spec"]["output_dir"]), (reserved,)) != reserved / "outputs" / uid
+                ):
+                    raise ValueError("Interrupted registration no longer matches the run")
+                if self.resources.slurm_only and settings.get("slurm") is None:
+                    raise PermissionError("Direct execution is disabled")
+                return control, root, location["attempts"]
+
+        request, checked = self._plan(
+            uid, settings, data.get("storage", ""), reserved=reserved, cpu_budget=data.get("cpu_budget")
+        )
+        if data["preview"] != checked["preview"]:
+            raise ValueError("Preview expired or configuration changed. Validate again.")
+        if reserved is None:
+            control = storage.reserve(self.resources, uid, checked, signature)
+        root = create_run(request, expected_hash=checked["config_hash"])
+        return control, root, checked["attempts"]
+
     def _register(self, uid, data, importing):
-        control = self.resources.control(uid)
-        self.resources.workspace.mkdir(mode=0o700, parents=True, exist_ok=True)
-        control.mkdir(mode=0o700, parents=True, exist_ok=True)
-        check_files(control / "operation.lock", control / "entry.json")
-        path = control / "entry.json"
-        with file_lock(control / "operation.lock", blocking=False):
+        """Serialize by ID across all drives, including retries after a disconnected submit."""
+        storage.prepare_index(self.resources)
+        registry = self.resources.registration(uid)
+        registry.mkdir(mode=0o700, exist_ok=True)
+        lock = registry / "registration.lock"
+        check_files(lock)
+        signature = planning.fingerprint(data)
+        with file_lock(lock, blocking=False):
+            control = self.resources.control(uid)
+            path = control / "entry.json"
+            check_files(path)
             if path.exists():
                 _, entry, _, _ = self._run(uid)
-                if entry["registration"] != planning.fingerprint(data):
+                if entry["registration"] != signature:
                     raise ValueError("Request ID was already used for different inputs")
                 return entry
             if importing:
+                if control != registry:
+                    raise ValueError("Request ID already reserved for a managed experiment")
                 root = self.resources.check_path(Path(data["path"]).expanduser())
                 check_files(root / "run.json")
                 run = read_run(root)
                 self.resources.check_path(Path(run["spec"]["output_dir"]))
                 entry = _registration(uid, root, run, name=data.get("name") or root.name)
             else:
-                settings = data["settings"]
-                request, checked = self._plan(uid, settings)
-                if data["preview"] != checked["preview"]:
-                    raise ValueError("Preview expired or configuration changed. Validate again.")
-                root = create_run(request, expected_hash=checked["config_hash"])
-                entry = _registration(uid, root, read_run(root), settings=settings)
-                entry["attempts"] = checked["attempts"]
-            entry["registration"] = planning.fingerprint(data)
-            write_json(path, entry)
-            manager.event(
-                control,
-                "import" if importing else "create",
-                config_hash=entry["config_hash"],
-                run_id=entry["run_id"],
-                request_id=uid,
-                software=entry["software"] if not importing else {},
-            )
-            if not importing:
-                self._action("start", control, root, entry, uid)
+                control, root, attempts = self._prepare_managed(uid, data, signature, registry, control)
+                run = read_run(root)
+                entry = _registration(uid, root, run, settings=data["settings"])
+                entry["resources"] = planning.resource_plan(run["spec"], data["settings"], data.get("cpu_budget"))
+                entry["attempts"] = attempts
+                entry["experiment_dir"] = str(control.parent.parent)
+            entry["registration"] = signature
+            check_files(control / "entry.json", control / "operation.lock")
+            with file_lock(control / "operation.lock", blocking=False):
+                write_json(control / "entry.json", entry)
+                manager.event(
+                    control,
+                    "import" if importing else "create",
+                    config_hash=entry["config_hash"],
+                    run_id=entry["run_id"],
+                    request_id=uid,
+                    software=entry["software"] if not importing else {},
+                )
+                if not importing:
+                    self._action("start", control, root, entry, uid)
             return entry
 
     def _action(self, op, control, root, entry, request_id):
@@ -215,6 +302,18 @@ class Agent:
 
     def handle(self, op: str, data: dict):
         """Dispatch a fixed set of operations. No caller-supplied executable or shell."""
+        if op in {"registrations", "registration_preview", "registration_save"}:
+            return registrations.handle(self.site, op, data)
+        if op in {"check", "generators", "diagnostics", "probe", "validate", "create", "calibration_start"}:
+            self.resources = registrations.merged(self.site)
+        if op == "generators":
+            from cryoxplorer.agent.generators import catalog
+
+            return catalog(self.resources)
+        if op == "diagnostics":
+            from cryoxplorer.agent.diagnostics import inspect_environment
+
+            return inspect_environment(self.resources, data)
         if op == "check":
             return self.resources.capabilities()
         if op == "node":
@@ -223,30 +322,65 @@ class Agent:
             return snapshot(self.resources.workspace)
         if op == "formulas":
             return planning.formula_report(data["formulas"])
+        if op.startswith("storage_"):
+            return storage.handle(self.resources, op, data)
         if op == "probe":
             from cryoxplorer.agent.probe import probe
 
-            return probe(self.resources, data["slurm"])
+            return probe(self.resources, data["slurm"], data.get("storage"), data.get("target"))
         if op == "list":
             index = self.resources.workspace / ".cryoxplorer"
             if contains_symlink(index):
                 raise ValueError("Unsafe registration index")
             entries = []
             skipped = []
-            for path in sorted(index.glob("*/entry.json")):
+            entries_by_id = {
+                path.parent.name for name in ("entry.json", "location.json") for path in index.glob(f"*/{name}")
+            }
+            for registered in sorted(entries_by_id):
                 try:
-                    entries.append(self._run(path.parent.name)[1])
+                    entries.append(self._run(registered)[1])
                 except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
                     if not data.get("report"):
                         raise
-                    skipped.append({"id": path.parent.name, "reason": type(error).__name__})
+                    skipped.append({"id": registered, "reason": type(error).__name__})
             return {"entries": entries, "skipped": skipped} if data.get("report") else entries
         uid = identifier(data["id"])
+        if op == "calibration_start":
+            settings = data["settings"]
+            request, _ = self._plan(uid, settings, data.get("storage", ""), cpu_budget=data.get("cpu_budget"))
+            scheduler = planning.scheduler(settings["slurm"]) if settings.get("slurm") is not None else None
+            storage.prepare_index(self.resources)
+            return trials.start(
+                self.resources.workspace,
+                uid,
+                request,
+                data.get("seconds", 600),
+                scheduler=scheduler,
+                reuse=data.get("reuse", True),
+            )
+        if op == "calibration_status":
+            return trials.status(self.resources.workspace, uid)
+        if op == "calibration_cancel":
+            return trials.cancel(self.resources.workspace, uid)
+        if op == "calibration_results":
+            offset = data.get("offset", 0)
+            if type(offset) is not int or offset < 0:
+                raise ValueError("Expected a nonnegative trial result offset")
+            result = trials.status(self.resources.workspace, uid, results=True)
+            entries = list(result.pop("results").items())
+            return {**result, "results": dict(entries[offset : offset + 100]), "more": offset + 100 < len(entries)}
         if op == "validate":
-            return self._plan(uid, data["settings"])[1]
+            checked = self._plan(uid, data["settings"], data.get("storage", ""), cpu_budget=data.get("cpu_budget"))[1]
+            checked.pop("parent_identity", None)
+            return checked
         if op in {"create", "import"}:
             return self._register(uid, data, op == "import")
         control, entry, root, run = self._run(uid)
+        if op in {"files", "file_preview", "file_read", "file_structure"}:
+            from cryoxplorer.agent.files import access
+
+            return access(control, entry, root, run, op, data)
         if op == "status":
             return self._status(uid, control, entry, root)
         if op == "usage":

@@ -1,5 +1,38 @@
 # CryoXplorer 更新记录
 
+## 未发布 · 自动计算资源分配
+
+- AIRSS + Symmetrix 搜索与候选重放可在工作台或 CLI 选择[自动优化](docs/automatic-computing.zh-CN.md)。手动配置保持默认。试算由用户单独启动，使用真实初始结构，与正式结果隔离。
+- 支持私有模型转换缓存、节点内编译协调、单体系 CPU 多进程、分片续跑和动态批量。修复短时 Slurm 分配下候选重放可能空跑的问题。Slurm 多卡默认关闭。
+- 自动实验使用新的运行记录格式。请配套更新计算端和客户端，保留旧环境供在途作业继续运行。已分发的试用包不因本次源码修改而更新。
+
+The source build adds [optional resource planning](docs/automatic-computing.md), isolated per-system calibration, verified cache reuse, CPU workers, adaptive batches and recovery for AIRSS + Symmetrix. Manual settings remain the default. Use matching client and compute builds for automatic runs. Slurm multi-GPU execution remains experimental.
+
+## 2026-12-18 · 工作台 0.1.5 · Linux 计算端 0.2.0+workbench.4
+
+- 新建实验分为计算环境、结构生成、弛豫与资源、确认提交四步。结构生成页按算法组织七种方法。星标偏好保存在本机，模板可单独复制生成参数或创建完整副本。
+- 随机搜索支持空间群编号、晶系和元素对间距。按对称位点生成可修改构造系数和空间群识别容差。原型替换可控制氧化态筛选和目标空间群。扩散和流模型分别开放校正和退火参数。
+- 计算端按生成模式声明字段。新模型环境配套使用外部适配器 `0.1.0+workbench.2`。请分别部署到新目录，保留正在运行实验使用的版本、配置与资源。API v1 和 Agent 协议 1 保持兼容。
+
+Workbench 0.1.5 groups seven methods by algorithm in a four-step flow. Star frequent settings, compare generation templates or open complete copies. Core `0.2.0+workbench.4` exposes mode-specific controls for construction, symmetry checks, prototype filtering, diffusion correction and flow annealing. Install matching external adapters `0.1.0+workbench.2` in separate model environments. Preserve previous installations for pending and active jobs.
+
+### 计算环境与生成器表单
+
+- 计算环境新增分类总览和按任务检查。可登记已有环境、数据与模型，独立执行深入检查。单样本试算和计算节点检查均需另行确认。
+- 首次连接、SSH 向导和计算环境提供安装助手。可生成联网或离线安装步骤，执行后复检。
+- 新建实验支持按方法填写参数和任务列表，可保存草稿并在补齐资源后返回。参见[工作台指南](docs/workbench.zh-CN.md)。
+
+The workbench now checks dependencies by category or task, registers scientific resources and prepares installation commands before connecting to Core. Each method has its own form. Drafts can be resumed after setup. Compute-node checks and sample trials require separate confirmation. See the [workbench guide](docs/workbench.md).
+
+## 2026-12-17 · 工作台 0.1.4 · Linux 计算端 0.2.0+workbench.3
+
+- Windows 桌面版双击后先显示启动提示。窗口和本机服务并行初始化，便携包预编译 Python 模块。主窗口出现后提示自动关闭。
+- 新建实验可选择或新建项目目录。留空使用默认工作区，新实验统一放入“实验名-短编号”文件夹。通过计算环境授权个人存储目录，Slurm 可单独检查共享目录。
+- 实验概览新增数据与文件，支持复制完整路径、分页浏览、文本和三维预览以及分块下载。旧实验保留原位置。保留默认工作区的位置索引和实验目录，续跑时使用原路径。
+- 客户端与计算端分别解压或安装到新目录，保留已有运行使用的环境。API v1 和 Agent 协议 1 保持兼容，旧计算端可继续执行原有操作。Windows 试用包未签名。
+
+The Windows desktop client shows a splash screen, starts its window and local service in parallel and supports precompiled Python modules. Workbench 0.1.4 and Linux core `0.2.0+workbench.3` add named experiment folders, authorized storage locations, Slurm shared-directory checks and read-only file browsing, previews and downloads. Keep both the default workspace index and the experiment folders. Existing runs stay in place. Install side by side and keep the newer agent for new folders if rolling back.
+
 ## 2026-12-17 · 工作台 0.1.3 · Linux 计算端 0.2.0+workbench.2
 
 - 首次使用可直接选择 SSH 或本机 Linux，演示工作区单独提供模拟实验和资源曲线。保留旧用户的环境、模板和缓存。

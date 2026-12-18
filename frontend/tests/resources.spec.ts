@@ -119,7 +119,6 @@ test('SSH discovery shows the login node before activation and saves cluster def
   await page.locator('[data-test=next]').click()
   await page.locator('[data-test=formulas]').fill('Si')
   await page.locator('[data-test=next]').click()
-  await page.locator('[data-test=next]').click()
   await expect(page.getByLabel('Partition')).toHaveValue('queues')
   await expect(page.getByLabel('CPUs per task')).toHaveValue('8')
   await expect(page.getByLabel('GPU resources')).toHaveValue('gpu:2')

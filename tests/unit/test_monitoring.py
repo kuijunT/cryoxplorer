@@ -235,6 +235,9 @@ def test_reject_symlinks_and_mismatched_identity(tmp_path):
     write_json(path, {**state, "task": "Ge"})
     with pytest.raises(ValueError, match="identity"):
         usage.read_usage(tmp_path, tmp_path, entry, {}, {})
+    write_json(path, {**state, "cpu_incomplete": "false"})
+    with pytest.raises(ValueError, match="identity"):
+        usage.read_usage(tmp_path, tmp_path, entry, {}, {})
     path.unlink()
     path.symlink_to(tmp_path / "forbidden")
     with pytest.raises(ValueError, match="symbolic"):
@@ -260,6 +263,41 @@ def test_monitor_failure_never_replaces_scientific_exception(tmp_path, monkeypat
     monkeypatch.setattr(monitor, "_reap", fail)
     with monitor.monitor(root, "Si", {}):
         pass
+
+
+@pytest.mark.parametrize("final_cpu", [1.0, 4 - 1 / os.sysconf("SC_CLK_TCK"), 5.0])
+def test_final_cpu_counter_cannot_erase_sampled_descendants(tmp_path, monkeypatch, final_cpu):
+    """A timed-out subprocess may exit before reaping its own children."""
+    entry, folder, config = _series(tmp_path, length=0)
+    config.update(
+        start=100,
+        uses_gpu=False,
+        parent=os.getppid(),
+        started=1,
+        ticks=0,
+        monotonic=0,
+        folder=str(folder),
+    )
+    stream = io.BytesIO(json.dumps(dict(status="DONE", elapsed=7, cpu_seconds=final_cpu)).encode())
+    ready = iter([[], [stream]])
+    monkeypatch.setattr(sampler, "select", SimpleNamespace(select=lambda *args: (next(ready), [], [])))
+    monkeypatch.setattr(sampler, "time", SimpleNamespace(monotonic=lambda: 5))
+    monkeypatch.setattr(sampler, "process_tree", lambda *args: {1: (1, 4 * os.sysconf("SC_CLK_TCK"), 1)})
+    sampler.collect(config, stream)
+    page = usage.read_usage(tmp_path, tmp_path, entry, {}, {})
+    item = page["items"][0]
+    state = item["summary"]
+    rollup = json.loads((tmp_path / "resources/summary.json").read_text())
+    assert item["points"][0]["cpu"] == 0.8
+    if final_cpu == 1:
+        assert state["cpu_seconds"] == 4 and state["cpu_incomplete"]
+        assert state["final_cpu_seconds"] == final_cpu
+        assert item["points"][-1]["cpu"] is None
+        assert rollup["cpu_seconds"] is None and rollup["cpu_seconds_lower_bound"] == 4
+    else:
+        assert not state.get("cpu_incomplete")
+        assert state["cpu_seconds"] == rollup["cpu_seconds"] == final_cpu
+        assert rollup.get("cpu_seconds_lower_bound") is None
 
 
 def test_real_sidecar_short_task_and_exit(tmp_path):
@@ -314,6 +352,10 @@ def test_slurm_owner_array_offsets_and_no_double_accounting(tmp_path):
     row = result[0]
     assert row["index"] == 1002 and row["cpu_seconds"] == 86550.5 and row["max_rss"] == 3 * 2**20
     assert row["cpus"] == 6 and row["gpus"] == 2 and row["start"] - row["submit"] == 120
+    missing = sample.replace("gres/gpu=2,", "")
+    assert accounting.parse(missing, jobs, "cryox-aaaaaaaa", "research")[0]["gpus"] is None
+    zero = sample.replace("gres/gpu=2", "gres/gpu=0")
+    assert accounting.parse(zero, jobs, "cryox-aaaaaaaa", "research")[0]["gpus"] == 0
     assert accounting.accounting(tmp_path, uid, {})[2] == "accounting_unavailable"
     write_json(path, {**save, "offset": 0})
     with pytest.raises(ValueError, match="identity"):

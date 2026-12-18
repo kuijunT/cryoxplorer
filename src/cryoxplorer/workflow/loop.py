@@ -61,12 +61,44 @@ def run_formula(root: Path, formula: str, cancelled: threading.Event | None = No
         raise ValueError("Imported historical runs are read-only; replay their candidates into a new run")
     if "tasks" in record["spec"]:
         raise ValueError("Use run_task for a task-identity run")
+    if "optimization" in record["spec"]:
+        raise ValueError("Start automatic runs with their frozen execution plan")
     if formula not in record["spec"]["formulas"]:
         raise ValueError("Formula is not in this run")
     cancelled = cancelled or threading.Event()
     directory = root / formula
     with file_lock(root / ".locks" / f"{formula}.lock", blocking=False):
         return _run_formula_locked(root, directory, formula, record, cancelled)
+
+
+def run_unit(root: Path, index: int, cancelled: threading.Event) -> dict:
+    """Execute one indexed slice using the frozen allocation and separate lifetime lock."""
+    from cryoxplorer.optimization.planning import unit_lock
+    from cryoxplorer.optimization.runtime import verify_allocation
+
+    root = root.expanduser().resolve()
+    record = read_run(root)
+    spec = record["spec"]
+    if record.get("imported") or not 0 <= index < len(spec["optimization"]["units"]):
+        raise ValueError("Invalid automatic worker")
+    unit = spec["optimization"]["units"][index]
+    formula = spec["formulas"][unit["system"]]
+    record = {**record, "optimize": True, "unit_index": index}
+    lock = unit_lock(root, formula, unit)
+    if contains_symlink(lock, root / formula):
+        raise ValueError("Unsafe automatic worker paths")
+    with file_lock(lock, blocking=False):
+        verify_allocation(root, spec["optimization"], unit)
+        reference = spec["optimization"]["recommendations"].get(formula, {}).get("hardware")
+        if reference:
+            from cryoxplorer.optimization.calibration import machine
+
+            if machine(bool(spec["optimization"]["gpu_budget"])) != reference:
+                unit = {**unit, "threads": 1}
+                record["hardware_changed"] = True
+        relax = {**spec["relaxation"], "omp_num_threads": unit["threads"], "mkl_num_threads": 1}
+        record.update(spec={**spec, "relaxation": relax}, unit=unit)
+        return _run_formula_locked(root, root / formula, formula, record, cancelled)
 
 
 def run_task(root: Path, task_id: str, cancelled: threading.Event | None = None) -> dict:
@@ -98,7 +130,15 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
     if directory.is_symlink() or (directory / ".work").is_symlink():
         raise ValueError("Formula workspace cannot be a symlink")
     directory.mkdir(exist_ok=True)
-    counters = progress(directory)
+    shard = None
+    if "unit" in record:
+        from cryoxplorer.optimization.runtime import Shard
+
+        shard = Shard(directory, record, record["unit"])
+        limit = shard.unit["end"] - shard.unit["start"] + 1
+        counters = shard.reconcile(record)
+    else:
+        counters = progress(directory)
     previous = cached_progress(directory)
     try:
         elapsed_before = float(previous.get("wall_seconds", counters["ap_seconds"]))
@@ -106,8 +146,10 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
             raise ValueError("Invalid elapsed time cache")
     except (ValueError, TypeError):
         elapsed_before = counters["ap_seconds"]
+    if shard and time_budget is not None:
+        elapsed_before = shard.elapsed_before()
     begin = time.monotonic()
-    work = directory / ".work"
+    work = shard.work if shard else directory / ".work"
     recovering = work.exists()
     model_stats = {}
     asset_hashes = {**spec["model_hashes"], **spec.get("generator_assets", {})}
@@ -128,6 +170,8 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
             activity = {"name": activity_name, "started_at": now()}
             if batch_size is not None:
                 activity["batch_size"] = batch_size
+        if shard:
+            return shard.save(counters, status, reason, activity)
         return checkpoint(
             directory,
             {**counters, "wall_seconds": elapsed_before + time.monotonic() - begin},
@@ -152,6 +196,14 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
                     raise ValueError("Model/generator resource changed during execution")
                 model_stats[name] = current
 
+    def ingest(batch, outcome, *, recovered=False):
+        """Record each AP exit once, including a partial batch stopped by an allocation limit."""
+        previous_failed = counters["failed"]
+        pending = _ingest(work, batch, outcome, record, counters)
+        if shard and outcome is not None and not recovered:
+            shard.observe(outcome, batch, counters["failed"] - previous_failed)
+        return pending
+
     try:
         verify_assets(root, record)
         output, _ = formula_paths(directory)
@@ -167,7 +219,7 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
                 write_json(owner, {"run_id": record["run_id"], "control_run": str(root)})
             if spec.get("generation_kind", "seed") == "seed":
                 # Publish the formula-specific seed once, using the same generator as AP batches.
-                seed_work = directory / ".seed"
+                seed_work = (shard.part if shard else directory) / ".seed"
                 if seed_work.is_symlink():
                     raise ValueError("Seed workspace cannot be a symlink")
                 seed_work.mkdir(exist_ok=True)
@@ -207,7 +259,7 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
             )
             if outcome is not None:
                 reason = outcome["reason"]
-                if reason in {"interrupted", "time_budget"}:
+                if reason in {"interrupted", "time_budget", "slurm_time"}:
                     return save("STOPPED", reason)
                 return save(
                     "FAILED",
@@ -230,13 +282,25 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
             if work.exists():
                 if ap.active_process(work):
                     raise RuntimeError("An AP process still owns the recovery workspace")
+                if contains_symlink(work / "batch.json", work / "exit.json", work / "inputs"):
+                    raise ValueError("Unsafe in-flight workspace")
                 batch = json.loads((work / "batch.json").read_text())
+                if shard and (
+                    not shard.unit["start"] <= batch["start"] <= shard.unit["end"]
+                    or not 1 <= batch["size"] <= shard.unit["end"] - batch["start"] + 1
+                    or any(
+                        not batch["start"] <= e["attempt"] < batch["start"] + batch["size"]
+                        for e in batch.get("entries", [])
+                    )
+                ):
+                    raise ValueError("In-flight batch exceeds shard limits")
                 outcome = json.loads((work / "exit.json").read_text()) if (work / "exit.json").exists() else None
-                pending = _ingest(work, batch, outcome, record, counters)
+                pending = ingest(batch, outcome, recovered=recovering)
                 fatal = outcome is not None and (
                     outcome["reason"] == "environment_error"
                     or outcome["returncode"]
-                    and outcome["reason"] not in {"divergence", "candidate_timeout", "interrupted", "time_budget"}
+                    and not outcome["interrupted"]
+                    and outcome["reason"] not in {"divergence", "candidate_timeout"}
                 )
                 if fatal and not recovering and outcome is not None:
                     return save("FAILED", outcome["reason"] or f"ap_exit_{outcome['returncode']}")
@@ -253,6 +317,8 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
                     for entry in pending:
                         shutil.copyfile(work / entry["raw"], inputs / f"{entry['native']}.cell")
                     batch.update(operation="relax", size=len(batch["entries"]))
+                    if shard:
+                        batch["retry"] = True
                     write_json(work / "batch.json", batch)
                     (work / "exit.json").unlink(missing_ok=True)
                     remaining = (
@@ -262,16 +328,15 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
                         return save("STOPPED", "time_budget")
                     save("RUNNING", activity_name="relaxing", batch_size=len(pending), cache_only=True)
                     outcome = ap.execute(record, work, "relax", len(pending), cancelled, time_limit=remaining)
-                    _ingest(work, batch, outcome, record, counters)
                     if outcome["interrupted"]:
+                        ingest(batch, outcome)
                         return save("STOPPED", outcome["reason"])
-                    if outcome["returncode"] and outcome["reason"] not in {"divergence", "candidate_timeout"}:
-                        return save("FAILED", outcome["reason"] or f"ap_exit_{outcome['returncode']}")
                     continue
                 if outcome is not None and (
                     outcome["reason"] == "environment_error"
                     or outcome["returncode"]
-                    and outcome["reason"] not in {"divergence", "candidate_timeout", "interrupted"}
+                    and not outcome["interrupted"]
+                    and outcome["reason"] not in {"divergence", "candidate_timeout"}
                 ):
                     return save("FAILED", outcome["reason"] or f"ap_exit_{outcome['returncode']}")
                 shutil.rmtree(work)
@@ -281,22 +346,42 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
             # Existing frozen success-target runs keep their original stopping rule.
             if legacy_target is not None and counters["converged"] >= legacy_target:
                 return save("DONE", "target_reached")
-            if "num_structures" in spec and library is not None and counters["next_attempt"] > len(library):
+            if (
+                not shard
+                and "num_structures" in spec
+                and library is not None
+                and counters["next_attempt"] > len(library)
+            ):
                 return save("DONE" if legacy_target is None else "STOPPED", "inputs_exhausted")
             if limit is not None and counters["attempted"] >= limit:
                 reason = "count_reached" if "num_structures" in spec else "attempt_budget"
                 return save("DONE" if legacy_target is None else "STOPPED", reason)
             if time_budget is not None and elapsed_before + time.monotonic() - begin >= time_budget:
                 return save("STOPPED", "time_budget")
+            remaining_slurm = ap.allocation_remaining()
+            if remaining_slurm is not None and remaining_slurm <= 0:
+                return save("STOPPED", "slurm_time")
             start = counters["next_attempt"]
             size = spec["chunk_size"] if limit is None else min(spec["chunk_size"], limit - counters["attempted"])
+            if shard:
+                usable = remaining_slurm
+                if time_budget is not None:
+                    left = time_budget - elapsed_before - time.monotonic() + begin
+                    usable = min(usable, left) if usable is not None else left
+                start, size = shard.batch(usable)
+                if not size:
+                    return save(
+                        "STOPPED",
+                        "slurm_time" if remaining_slurm is not None and usable == remaining_slurm else "time_budget",
+                    )
+                spec["relaxation"]["omp_num_threads"] = shard.threads
             if legacy_target is not None:
                 size = min(size, legacy_target - counters["converged"])
             if library is not None:
                 size = min(size, len(library) - start + 1)
                 if size <= 0:
                     return save("DONE" if legacy_target is None else "STOPPED", "inputs_exhausted")
-            work, batch = _prepare_batch(root, record, formula, start, size, library)
+            work, batch = _prepare_batch(root, record, formula, start, size, library, workspace=work)
             if preparation_hash is not None:
                 batch["preparation_hash"] = preparation_hash
                 write_json(work / "batch.json", batch)
@@ -326,9 +411,9 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
                 cancelled,
                 time_limit=remaining,
             )
-            if outcome["reason"] == "time_budget":
-                _ingest(work, batch, outcome, record, counters)
-                return save("STOPPED", "time_budget")
+            if outcome["interrupted"]:
+                ingest(batch, outcome)
+                return save("STOPPED", outcome["reason"])
             # The next iteration commits/reconciles once, including interrupted results.
     except (OSError, ValueError, RuntimeError, KeyError) as error:
         return save("FAILED", str(error))

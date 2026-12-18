@@ -4,9 +4,11 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import platform
 import shutil
 import stat
+import subprocess
 import sys
 import sysconfig
 import tarfile
@@ -91,6 +93,7 @@ def _gui_launcher(wheel: Path, folder: Path):
         (folder / "_runtime/distlib-LICENSE.txt").write_bytes(archive.read(license_name))
     entry = (ROOT / "desktop/windows_entry.py").read_bytes()
     compile(entry, "__main__.py", "exec")
+    shutil.copyfile(ROOT / "desktop/_cryox_splash.py", folder / "_runtime/_cryox_splash.py")
     script = io.BytesIO()
     with ZipFile(script, "w") as archive:
         archive.writestr("__main__.py", entry)
@@ -101,6 +104,44 @@ def _gui_launcher(wheel: Path, folder: Path):
     with ZipFile(exe) as archive:
         if archive.read("__main__.py") != entry:
             raise ValueError("Desktop entry point was not embedded correctly")
+
+
+def _precompile(runtime: Path):
+    """Build relocatable bytecode for the embedded runtime, never for the build host's Python."""
+    if sys.platform == "win32":
+        compiler = str(runtime / "python.exe")
+    else:
+        compiler = os.environ.get("CRYOX_PYTHON314") or shutil.which("python3.14")
+        if not compiler:
+            print("Source-only desktop build. Set CRYOX_PYTHON314 to precompile the Windows package.", file=sys.stderr)
+            return
+
+    # ZIP extraction changes source timestamps. The verified, immutable distribution
+    # owns both files, so CPython need not open every source again to check its hash.
+    subprocess.run(
+        [
+            compiler,
+            "-I",
+            "-B",
+            "-m",
+            "compileall",
+            "-q",
+            "-f",
+            "--invalidation-mode",
+            "unchecked-hash",
+            "-s",
+            str(runtime),
+            str(runtime),
+        ],
+        check=True,
+        timeout=180,
+    )
+    with ZipFile(runtime / "python314.zip") as stdlib:
+        magic = stdlib.read("os.pyc")[:4]
+    for source in runtime.rglob("*.py"):
+        cache = source.parent / "__pycache__" / f"{source.stem}.cpython-314.pyc"
+        if not cache.is_file() or cache.read_bytes()[:8] != magic + (1).to_bytes(4, "little"):
+            raise ValueError(f"Expected matching CPython 3.14 bytecode for {source.name}")
 
 
 def _proxy_tools(source: Path, packages: Path):
@@ -162,6 +203,7 @@ def _desktop(folder: Path, source: Path):
         )
         (folder / f"CryoXplorer-{mode}.cmd").write_bytes(script.encode("ascii"))
     shutil.copyfile(ROOT / "desktop/NOTICE.txt", folder / "_runtime/NOTICE.txt")
+    shutil.copyfile(ROOT / "scripts/verify_workbench.py", folder / "_runtime/verify_workbench.py")
 
 
 def _linux(folder: Path, work: Path):
@@ -229,7 +271,7 @@ def _check_assets(static):
 
 
 def _documentation(folder: Path):
-    for name in ("workbench.md", "agent.example.json"):
+    for name in ("workbench.md", "automatic-computing.md", "automatic-computing.zh-CN.md", "agent.example.json"):
         shutil.copyfile(ROOT / "docs" / name, folder / name)
     zh = (ROOT / "docs/workbench.zh-CN.md").read_text(encoding="utf-8")
     (folder / "workbench.zh-CN.md").write_text(zh.replace("../CHANGELOG.md", "CHANGELOG.md"), encoding="utf-8")
@@ -240,6 +282,10 @@ def _documentation(folder: Path):
         "workbench-en.png",
         "workbench-resources-zh.png",
         "workbench-resources-en.png",
+        "workbench-generation-zh.png",
+        "workbench-symmetry-en.png",
+        "workbench-templates-zh.png",
+        "workbench-narrow-dark.png",
     ):
         shutil.copyfile(ROOT / "docs/images" / image, folder / "images" / image)
     shutil.copyfile(ROOT / "CHANGELOG.md", folder / "CHANGELOG.md")
@@ -283,6 +329,7 @@ def main():
             static = _windows(runtime, dist, args.runtime, args.wheelhouse, desktop=desktop)
             if desktop:
                 _desktop(folder, args.desktop_packages)
+                _precompile(runtime)
         else:
             static = _linux(folder, work)
         _check_assets(static)

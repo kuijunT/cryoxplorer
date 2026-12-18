@@ -3,7 +3,9 @@
 import json
 import sqlite3
 import tempfile
+import time
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -54,9 +56,15 @@ class Index:
 
     def __init__(self, path: Path):
         self.path = path
+        self.quick_check_ns = 0
         try:
             with self.connection() as db:
-                if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                start = time.perf_counter_ns()
+                try:
+                    result = db.execute("PRAGMA quick_check").fetchone()[0]
+                finally:
+                    self.quick_check_ns = time.perf_counter_ns() - start
+                if result != "ok":
                     raise sqlite3.DatabaseError("Index is corrupt")
                 db.executescript(SCHEMA)
         except sqlite3.DatabaseError as error:
@@ -121,11 +129,48 @@ class Index:
             else:
                 db.execute("DELETE FROM candidate WHERE experiment=?", (uid,))
                 db.execute("DELETE FROM resource_sync WHERE experiment=?", (uid,))
+                row = db.execute("SELECT state FROM experiment WHERE id=?", (uid,)).fetchone()
+                if row and row[0]:
+                    state = json.loads(row[0])
+                    state.pop("first_available", None)
+                    db.execute("UPDATE experiment SET state=? WHERE id=?", (json.dumps(state), uid))
                 db.execute("UPDATE experiment SET cursor='{}',incomplete=1 WHERE id=?", (uid,))
+
+    @staticmethod
+    def _first_available(db, uid, state, notified=None):
+        """Join the first verified commit to its local row, whichever arrived first."""
+        first = next(
+            (p["first"] for task in state["tasks"] if (p := task.get("performance")) and p.get("first")),
+            notified,
+        )
+        if not first:
+            return None
+        candidate = db.execute(
+            """SELECT id FROM candidate WHERE experiment=? AND task=? AND attempt=?
+            AND committed=? AND status='CONVERGED' AND result=1""",
+            (uid, first["task"], first["attempt"], first["committed"]),
+        ).fetchone()
+        if candidate:
+            return dict(
+                id=candidate["id"],
+                task=first["task"],
+                attempt=first["attempt"],
+                seconds=first.get("seconds"),
+                verified=first.get("verified"),
+                indexed=datetime.now(UTC).isoformat(),
+                committed=first["committed"],
+            )
+        return None
 
     def status(self, uid, state):
         attempted = sum(task.get("attempted", 0) for task in state["tasks"])
         with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            previous = db.execute("SELECT state FROM experiment WHERE id=?", (uid,)).fetchone()
+            first = json.loads(previous[0]).get("first_available") if previous and previous[0] else None
+            available = first or self._first_available(db, uid, state)
+            if available:
+                state = {**state, "first_available": available}
             db.execute(
                 """UPDATE experiment SET state=?, incomplete = incomplete OR
                 (SELECT COUNT(*) FROM candidate WHERE experiment=?) <> ? WHERE id=?""",
@@ -161,10 +206,17 @@ class Index:
                 ((r["reason"], uid, r["task"], r["attempt"]) for r in page["rows"] if r.get("reason")),
             )
             incomplete = page["more"] or page.get("retry", False)
-            if not incomplete:
-                state = db.execute("SELECT state FROM experiment WHERE id=?", (uid,)).fetchone()
-                if state and state[0]:
-                    attempted = sum(task.get("attempted", 0) for task in json.loads(state[0])["tasks"])
+            first = next((row for row in page["rows"] if row.get("first") and row["status"] == "CONVERGED"), None)
+            saved = db.execute("SELECT state FROM experiment WHERE id=?", (uid,)).fetchone()
+            if saved and saved[0]:
+                state = json.loads(saved[0])
+                if "first_available" not in state:
+                    available = self._first_available(db, uid, state, first)
+                    if available:
+                        state["first_available"] = available
+                        db.execute("UPDATE experiment SET state=? WHERE id=?", (json.dumps(state), uid))
+                if not incomplete:
+                    attempted = sum(task.get("attempted", 0) for task in state["tasks"])
                     count = db.execute("SELECT COUNT(*) FROM candidate WHERE experiment=?", (uid,)).fetchone()[0]
                     incomplete = count < attempted
             db.execute(

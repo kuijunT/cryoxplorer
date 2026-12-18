@@ -4,7 +4,7 @@
 
 | Goal | Install on |
 | --- | --- |
-| Explore the demo or manage remote jobs | Your computer. Ask the maintainer for a Workbench 0.1.3 archive and `SHA256SUMS`. [Verify, extract and launch](workbench.md#open-the-offline-client). The archives include the client runtime and web assets. |
+| Explore the demo or manage remote jobs | Your computer. Ask the maintainer for a Workbench 0.1.5 archive and `SHA256SUMS`. [Verify, extract and launch](workbench.md#open-the-offline-client). The archives include the client runtime and web assets. |
 | Run the browser client from a checkout | Your computer. [Build the frontend and install the Python client](#run-the-workbench-from-source). |
 | Run real calculations from the GUI or CLI | A Linux host. Use the [Core wheel and offline instructions](workbench.md#prepare-linux-for-real-calculations) or [install Core from source](#1-python-environment-and-project). Add the tools, data and weights for your method. |
 
@@ -294,7 +294,7 @@ A short optimization may end as `NONCONVERGED`; this differs from `environment_e
 
 ### Validation status of these instructions
 
-See the [Workbench 0.1.3 validation record (中文)](workbench-validation.zh-CN.md) for platform coverage and remaining limitations.
+See the [Workbench 0.1.5 validation record (中文)](workbench-validation.zh-CN.md) for platform coverage and remaining limitations.
 
 On 2026-11-11, documentation checks exercised the then-current CLI's help/version commands, parsed the documented
 CLI examples, checked shell syntax and local links, and ran no-worker previews plus matching/selection/offline

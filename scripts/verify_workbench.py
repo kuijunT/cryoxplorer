@@ -4,10 +4,13 @@ import argparse
 import json
 import os
 import re
+import shutil
 import signal
+import sqlite3
 import subprocess
 import tempfile
-from contextlib import contextmanager
+import time
+from contextlib import closing, contextmanager
 from http.client import HTTPConnection
 from pathlib import Path
 from threading import Timer
@@ -83,10 +86,113 @@ def _start(folder: Path, root: Path):
                     raise
 
 
-def verify(folder: Path, previous: Path | None = None):
+def _large_demo(path: Path):
+    """Grow only the verifier's tutorial database, outside the timed launch."""
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("PRAGMA foreign_keys = ON")
+        uid, entry, state = db.execute(
+            "SELECT id,entry,state FROM experiment WHERE environment='demo' ORDER BY rowid LIMIT 1"
+        ).fetchone()
+        data = json.loads(entry)
+        for i in range(256):
+            clone = f"{i:032x}"
+            data.update(id=clone, run_id=clone, run_dir=f"demo://{clone}", name=f"Startup sample {i}")
+            db.execute(
+                "INSERT INTO experiment(id,environment,entry,state,incomplete) VALUES (?,'demo',?,?,0)",
+                (clone, json.dumps(data), state),
+            )
+            db.execute(
+                """INSERT INTO candidate
+                SELECT lower(hex(randomblob(16))),?,task,composition,attempt,candidate,status,enthalpy,atoms,
+                       committed,checksum,trajectory,initial,result FROM candidate WHERE experiment=?""",
+                (clone, uid),
+            )
+        if db.execute("SELECT count(*) FROM candidate").fetchone()[0] < 100_000:
+            raise RuntimeError("Startup fixture needs at least 100,000 candidates")
+
+
+def _startup_metrics(start, marks):
+    """Convert shared Windows performance counter readings to milliseconds."""
+
+    def elapsed(end, begin=None):
+        delta = marks[end] - (marks[begin] if begin else start)
+        if delta < 0:
+            raise RuntimeError(f"Unexpected startup event order at {end}")
+        return round(delta / 1e6, 2)
+
+    if "splash_failed" in marks or "splash_shown" not in marks:
+        raise RuntimeError("The native startup window did not paint")
+    if not start <= marks["splash_shown"] <= marks["shown"] <= marks["interactive"]:
+        raise RuntimeError("The splash did not precede the visible, usable window")
+    if max(marks["renderer_initialized"], marks["server_ready"]) > marks["before_show"]:
+        raise RuntimeError("Window created before the renderer and API were ready")
+    return {
+        "entry": elapsed("entry"),
+        "splash": elapsed("splash_shown"),
+        "launcher": elapsed("launcher_imported", "entry"),
+        "api_import": elapsed("backend_imported", "backend_start"),
+        "app": elapsed("app_created", "backend_imported"),
+        "quick_check": round(marks["quick_check_ns"] / 1e6, 2),
+        "server_ready": elapsed("server_ready"),
+        "webview_python": elapsed("webview_imported", "webview_import"),
+        "dotnet_renderer": elapsed("renderer_initialized", "webview_start"),
+        "window": elapsed("shown"),
+        "splash_dismissal": elapsed("splash_closed", "shown"),
+        "webview_first_request": elapsed("webview_request", "before_show"),
+        "webview_navigation": elapsed("navigation_complete", "before_show"),
+        "page_loaded": elapsed("page_loaded"),
+        "interactive": elapsed("interactive"),
+    }
+
+
+def _time_desktop(folder: Path, variant: str):
+    """Use one isolated profile for the welcome screen, repeat launch and large cache."""
+    with tempfile.TemporaryDirectory(prefix="cryox-desktop-") as tmp:
+        report = Path(tmp) / "startup.json"
+        command = [str(folder / "CryoXplorer.exe"), "--self-test", "--timings"]
+        for scenario in ("first", "repeat", "large"):
+            if scenario == "large":
+                _large_demo(Path(tmp) / "demo/cache.sqlite3")
+            start = time.perf_counter_ns()
+            with subprocess.Popen(command, cwd=tmp) as child:
+                spawned = time.perf_counter_ns()
+                try:
+                    if child.wait(timeout=100):
+                        raise RuntimeError(f"Desktop self-test failed for {variant}/{scenario}: {child.returncode}")
+                finally:
+                    if child.poll() is None:
+                        child.kill()
+            metrics = _startup_metrics(start, json.loads(report.read_text(encoding="ascii")))
+            metrics["exe_spawn"] = round((spawned - start) / 1e6, 2)
+            report.unlink()
+            # Publish misses for comparison. Loaded CI runners are noisy performance hosts.
+            targets = {"splash": 500, "splash_dismissal": 100, "interactive": 4000 if scenario == "first" else 2000}
+            missed = [key for key, limit in targets.items() if metrics[key] > limit]
+            print(
+                json.dumps({"build": variant, "scenario": scenario, "ms": metrics, "above_target": missed}), flush=True
+            )
+
+
+def _compare_startup(folder: Path):
+    """Compare identical sources with and without the prebuilt bytecode, keeping the ZIP read-only."""
+    if not (folder / "_runtime/__pycache__/_cryox_splash.cpython-314.pyc").is_file():
+        raise RuntimeError("Expected a precompiled desktop package")
+    _time_desktop(folder, "precompiled")
+    with tempfile.TemporaryDirectory(prefix="cryox-compare-") as tmp:
+        source = Path(tmp)
+        shutil.copyfile(folder / "CryoXplorer.exe", source / "CryoXplorer.exe")
+        shutil.copytree(folder / "_runtime", source / "_runtime", ignore=shutil.ignore_patterns("__pycache__"))
+        _time_desktop(source, "source")
+
+
+def verify(folder: Path, previous: Path | None = None, *, startup=False):
     """Boot clean, save a template and preference, and check both directions of client replacement."""
     executable = folder.resolve() / "CryoXplorer.exe"
-    if os.name == "nt" and executable.is_file():
+    if startup:
+        if os.name != "nt" or not executable.is_file():
+            raise ValueError("--startup requires the extracted Windows desktop package on Windows")
+        _compare_startup(executable.parent)
+    elif os.name == "nt" and executable.is_file():
         # Launch from a different working directory to test the relocatable GUI entry.
         with tempfile.TemporaryDirectory(prefix="cryox-desktop-") as cwd:
             subprocess.run([str(executable), "--self-test"], cwd=cwd, check=True, timeout=100)
@@ -126,5 +232,8 @@ if __name__ == "__main__":
         "folder", type=Path, help="Directory containing CryoXplorer or the Windows embedded interpreter"
     )
     parser.add_argument("--previous", type=Path, help="Optional previously unpacked client directory")
+    parser.add_argument(
+        "--startup", action="store_true", help="Compare native Windows startup with and without bytecode"
+    )
     args = parser.parse_args()
-    verify(args.folder, args.previous)
+    verify(args.folder, args.previous, startup=args.startup)

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import type { Page } from '@playwright/test'
+import type { Catalog } from '../src/api/types'
 import { test, expect } from './session'
 
 test.skip(!process.env.CRYOX_AGENT_CONFIG, 'Requires a private agent workspace')
@@ -32,7 +33,6 @@ test('Symmetrix CUDA warning follows the selected compute node, not the login ho
   await next.click()
   await page.locator('[data-test=formulas]').fill('Si')
   await next.click()
-  await next.click()
   if (!await page.locator('form .el-switch input').first().isChecked()) await page.locator('form .el-switch').first().click()
   await page.getByRole('combobox', { name: 'Device', exact: true }).selectOption('cuda')
   const warning = page.getByText(/Cannot load libcudart\.so/)
@@ -51,6 +51,10 @@ test('Symmetrix CUDA warning follows the selected compute node, not the login ho
 test('GPU task profile uses registered conditions and validates before any allocation', async ({ page, launch }) => {
   test.skip(!process.env.CRYOX_GPU_PROFILE, 'Requires a registered CUDA generation task profile')
   const submissions: string[] = []
+  let catalog: Promise<Catalog> | undefined
+  page.on('response', response => {
+    if (response.ok() && response.url().endsWith('/generators')) catalog = response.json()
+  })
   page.on('request', request => {
     if (request.method() === 'POST' && /\/(experiments|probe)$/.test(request.url())) submissions.push(request.url())
   })
@@ -60,10 +64,17 @@ test('GPU task profile uses registered conditions and validates before any alloc
   await page.locator('[data-test=name]').fill('GPU validation')
   await page.getByLabel('Execution').selectOption({ label: 'Slurm' })
   await next.click()
-  await page.getByLabel('Input source').selectOption(process.env.CRYOX_GPU_PROFILE!)
+  const selection = process.env.CRYOX_GPU_PROFILE!
+  const methods = page.locator('.method-group .method-link')
+  await methods.or(page.getByLabel('Input source')).first().waitFor()
+  if (await methods.count()) {
+    const profile = (await catalog)?.profiles.find(item => item.name === selection)
+    if (!profile?.available) throw Error('Missing CUDA registration for the selected profile')
+    await page.locator('[data-test="method-' + profile.generator + '.' + profile.mode + '"]').click()
+    await page.locator('[data-test=profile]').selectOption(selection)
+  } else await page.getByLabel('Input source').selectOption(selection)
   await expect(page.locator('[data-test=formulas]')).toHaveCount(0)
   await page.locator('[data-test=attempts]').fill('1')
-  await next.click()
   await next.click()
   const relax = page.locator('form .el-switch input').first()
   if (await relax.isChecked()) await page.locator('form .el-switch').first().click()

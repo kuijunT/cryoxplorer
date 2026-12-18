@@ -18,8 +18,7 @@ def load_task_config(filename):
     import yaml
 
     from cryoxplorer.config.generators import load_generator_config
-    from cryoxplorer.generation.registry import normalize_conditions
-    from cryoxplorer.records import canonical, component, digest
+    from cryoxplorer.records import digest
 
     path = Path(filename).expanduser().resolve()
     try:
@@ -45,7 +44,19 @@ def load_task_config(filename):
     config = load_generator_config(
         generator, path.parent / config_file if config_file is not None else None, runtime_options=options
     )
-    rows = data.get("tasks")
+    return {
+        "generator": generator,
+        "generator_config": config,
+        "tasks": normalize_tasks(generator, config, data.get("tasks")),
+        "source": {"path": str(path), "sha256": digest(path)},
+    }
+
+
+def normalize_tasks(generator, config, rows):
+    """Validate task identity and mode against the effective generator configuration."""
+    from cryoxplorer.generation.registry import normalize_conditions
+    from cryoxplorer.records import canonical, component
+
     if not isinstance(rows, list) or not rows:
         raise ValueError("Task config tasks must be a nonempty list")
     tasks = {}
@@ -60,9 +71,4 @@ def load_task_config(filename):
         conditions = normalize_conditions(generator, mode, row["conditions"], config)
         tasks[key] = {"task_id": key, "generator": generator, "generation_mode": mode, "conditions": conditions}
     canonical(tasks)  # Reject non-JSON conditions and NaN before any directory is created.
-    return {
-        "generator": generator,
-        "generator_config": config,
-        "tasks": tasks,
-        "source": {"path": str(path), "sha256": digest(path)},
-    }
+    return tasks

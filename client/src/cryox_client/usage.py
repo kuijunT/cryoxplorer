@@ -2,6 +2,7 @@
 
 import csv
 import io
+import json
 import math
 from collections import defaultdict
 from datetime import UTC, datetime
@@ -152,7 +153,7 @@ def _pause(states, resumes, queue):
     periods = []
     for stamp in resumes:
         latest = {
-            state["index"]: state
+            (state["index"], state.get("part", 0)): state
             for state in sorted(states, key=lambda s: s["through"])
             if state["through"] < stamp and state["end"] is not None
         }
@@ -171,7 +172,7 @@ def _latest(items):
     latest = {}
     for item in items:
         state = item["summary"]
-        index = state["index"]
+        index = (state["index"], state.get("part", 0))
         if index not in latest or state["start"] > latest[index]["summary"]["start"]:
             latest[index] = item
     return latest
@@ -218,7 +219,9 @@ def _summary(items, jobs, tasks, intervals_sampled, page, slurm, scope):
             until = now if job["state"] == "PENDING" else job["start"] or job["end"]
             if until is not None and until >= job["submit"]:
                 queue.append((job["submit"], until))
-    used = _sum(state["cpu_seconds"] for state in states)
+    observed = _sum(state["cpu_seconds"] for state in states)
+    incomplete = any(state.get("cpu_incomplete") for state in states)
+    used = None if incomplete else observed
     accounting = _sum(job["cpu_seconds"] for job in jobs if job["start"] is not None)
     actual = _union(intervals) if intervals else None
     cumulative = sum(stop - start for start, stop in intervals) if intervals else None
@@ -257,6 +260,7 @@ def _summary(items, jobs, tasks, intervals_sampled, page, slurm, scope):
         "paused": None if missing else _pause(states, page["resumes"], queue),
         "suspended": None if missing else _sum(j["suspended"] for j in jobs),
         "cpu_hours": used / 3600 if used is not None else None,
+        "cpu_hours_lower_bound": observed / 3600 if incomplete and observed is not None else None,
         "slurm_cpu_hours": accounting / 3600 if accounting is not None else None,
         "allocated_hours": allocated / 3600 if allocated is not None else None,
         "efficiency": 100 * used / allocated if used is not None and allocated and source != "ap" else None,
@@ -283,8 +287,13 @@ def report(entry, page, task=None, window=300):
         raise ValueError("Unknown experiment task")
     if window not in {0, 300, 1800, 3600}:
         raise ValueError("Choose 300, 1800, 3600 seconds or 0 for the full timeline")
-    slurm = entry["environment"] == "demo" or (entry.get("settings") or {}).get("slurm") is not None
+    budget = entry.get("resources") or {}
+    if "concurrent" not in budget:
+        budget = {}
+    slurm = (entry["environment"] == "demo" and not budget) or (entry.get("settings") or {}).get("slurm") is not None
     state = entry.get("state") or {}
+    if budget.get("automatic") and state.get("calibration_cost"):
+        budget = {**budget, "calibration_cost": state["calibration_cost"]}
     tasks = state.get("tasks", [])
     grouped = defaultdict(list)
     jobs = defaultdict(list)
@@ -308,7 +317,16 @@ def report(entry, page, task=None, window=300):
             for item in grouped[index]
             if item["summary"].get("hardware")
         ]
-        details.append({**row, "task": name, "status": status, "jobs": jobs[index], "hardware": hardware})
+        details.append(
+            {
+                **row,
+                "task": name,
+                "status": status,
+                "jobs": jobs[index],
+                "hardware": hardware,
+                "performance": tasks[index].get("performance") if index < len(tasks) else None,
+            }
+        )
         if task == name:
             selected = intervals
     all_segments = page["combined"] if "combined" in page else list(segments(page["items"]))
@@ -317,6 +335,8 @@ def report(entry, page, task=None, window=300):
     scope = total if task is None else details[entry["systems"].index(task)]
     end = scope["through"] or page["timestamp"]
     warnings = set(page["warnings"])
+    if total["cpu_hours_lower_bound"] is not None:
+        warnings.add("cpu_incomplete")
     if slurm and _missing_allocations((item["summary"] for item in page["items"]), page["jobs"]):
         warnings.add("accounting_unavailable")
     missing = [row for row in details if not row["instances"] and row["status"] not in ("PENDING", "UNKNOWN")]
@@ -330,7 +350,11 @@ def report(entry, page, task=None, window=300):
     for item in page["items"]:
         state = item["summary"]
         index = state["index"]
-        closed = item is not latest[index] or details[index]["status"] in {"DONE", "STOPPED", "FAILED"}
+        closed = item is not latest[index, state.get("part", 0)] or details[index]["status"] in {
+            "DONE",
+            "STOPPED",
+            "FAILED",
+        }
         if state["status"] == "INTERRUPTED" or (state["end"] is None and closed):
             interrupted.add(index)
     if interrupted:
@@ -351,6 +375,8 @@ def report(entry, page, task=None, window=300):
     return {
         "id": entry["id"],
         "task": task,
+        "budget": budget or None,
+        "first_available": (entry.get("state") or {}).get("first_available"),
         "total": total,
         "tasks": details,
         "series": _chart(series, window, end),
@@ -392,6 +418,51 @@ def csv_report(result):
         "nodes",
         "instances",
     ]
+    # Budget columns describe a request once, independent of reconnects and worker instances.
+    budget = result.get("budget") or {}
+    columns = {
+        "workers": "configured_workers",
+        "concurrent": "max_concurrent_tasks",
+        "threads": "threads_per_task",
+        "cpu_budget": "user_cpu_limit",
+        "cpus_per_task": "requested_cpus_per_task",
+        "gpus_per_task": "requested_gpus_per_task",
+        "uses_cuda": "requires_cuda",
+    }
+    requested = [budget.get(key) if type(budget.get(key)) in (int, bool) else None for key in columns]
+    for key in ("threads", "cpus_per_task", "gpus_per_task"):
+        per_task, tasks = budget.get(key), budget.get("concurrent")
+        peak = per_task * tasks if type(per_task) is int and type(tasks) is int else None
+        if budget.get("automatic") and peak is not None:
+            peak = min(peak, budget["gpu_budget" if key == "gpus_per_task" else "cpu_budget"])
+        requested.append(peak)
+    automatic = (
+        [
+            "automatic",
+            "calibration_seconds",
+            "calibration_queue_s",
+            "calibration_core_hours",
+            "calibration_gpu_hours",
+            "first_committed_utc",
+            "first_indexed_utc",
+            "worker_parts",
+            "active_workers",
+            "steady_converged_per_hour",
+            "estimated_remaining_s",
+            "jit_builds",
+            "jit_hits",
+            "model_builds",
+            "model_hits",
+            "jit_wait_s",
+            "calibration_billing_pending",
+            "first_verified_utc",
+            "first_verified_s",
+            "warm_samples_by_atoms_json",
+            "mixed_or_unknown_attempts",
+        ]
+        if budget.get("automatic")
+        else []
+    )
     stream = io.StringIO(newline="")
     writer = csv.writer(stream)
     writer.writerow(
@@ -425,10 +496,26 @@ def csv_report(result):
             "warnings",
             "synced_utc",
             "offline",
+            *columns.values(),
+            "concurrent_cpu_budget",
+            "peak_requested_cpus",
+            "peak_requested_gpus",
+            "cpu_core_hours_lower_bound",
+            *automatic,
         ]
     )
     synced = datetime.fromtimestamp(result["synced"], UTC).isoformat() if result.get("synced") is not None else ""
-    for row in [{"task": "ALL", **result["total"]}, *result["tasks"]]:
+
+    def spreadsheet_safe(value):
+        if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+            return "'" + value
+        return value
+
+    for index, row in enumerate([{"task": "ALL", **result["total"]}, *result["tasks"]]):
+        # Calibration and the first result belong to the experiment, not to
+        # every formula. Repeating either produces misleading spreadsheet sums.
+        cost = (budget.get("calibration_cost") or {}) if index == 0 else {}
+        first = (result.get("first_available") or {}) if index == 0 else {}
         values = []
         for key in fields:
             value = row[key]
@@ -436,10 +523,49 @@ def csv_report(result):
                 value = datetime.fromtimestamp(value, UTC).isoformat()
             if isinstance(value, list):
                 value = ", ".join(value)
-            if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
-                value = "'" + value
-            values.append(value)
+            values.append(spreadsheet_safe(value))
+        performance = row.get("performance") or {}
+        init = performance.get("initialization", {})
+        measurements = (
+            [
+                True,
+                cost.get("elapsed"),
+                cost.get("queue_seconds"),
+                cost.get("allocated_cpu_hours", cost.get("cpu_hours")),
+                cost.get("allocated_gpu_hours", cost.get("gpu_hours")),
+                first.get("committed"),
+                first.get("indexed"),
+                performance.get("parts"),
+                performance.get("active"),
+                performance.get("steady_hour"),
+                performance.get("remaining_s"),
+                *[
+                    init.get(key, 0) if init else None
+                    for key in ("jit_built", "jit_cached", "model_built", "model_hit")
+                ],
+                init.get("jit_wait_seconds"),
+                cost.get("billing_pending"),
+                first.get("verified"),
+                first.get("seconds"),
+                json.dumps(performance["by_atoms"], allow_nan=False, separators=(",", ":"))
+                if performance.get("by_atoms")
+                else None,
+                performance.get("mixed_attempts"),
+            ]
+            if automatic
+            else []
+        )
         writer.writerow(
-            [result["id"], result["demo"], *values, ",".join(result["warnings"]), synced, result["offline"]]
+            [
+                result["id"],
+                result["demo"],
+                *values,
+                ",".join(result["warnings"]),
+                synced,
+                result["offline"],
+                *requested,
+                row.get("cpu_hours_lower_bound"),
+                *map(spreadsheet_safe, measurements),
+            ]
         )
     return stream.getvalue().encode("utf-8-sig")

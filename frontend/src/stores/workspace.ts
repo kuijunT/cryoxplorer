@@ -2,7 +2,8 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { api, ApiError } from '../api'
 import type { Bootstrap, Capabilities, Experiment, Panel, Settings, Theme } from '../api/types'
-import { hint, label, language, t } from '../locales'
+import { categories, methodByKey, methodTitle, runMethod } from '../components/methods'
+import { hint, language, t } from '../locales'
 
 export const config = ref<Bootstrap>()
 export const welcome = ref(false)
@@ -15,6 +16,7 @@ export const capabilities = shallowRef<Capabilities>()
 export const panel = ref<Panel>('overview')
 export const selected = ref('')
 export const draft = shallowRef<Settings>()
+export const initialMethod = ref('')
 export const statusText = ref('')
 export const connecting = ref(false)
 export const connected = ref(false)
@@ -31,11 +33,15 @@ watch(selected, () => {
   activeTask.value = ''
 }, { flush: 'sync' })
 export const active = (row: Experiment) => ['PENDING', 'RUNNING', 'UNKNOWN'].includes(row.state?.status ?? 'UNKNOWN')
+export const runTitle = (row: Experiment) => t(...methodTitle(runMethod(row)))
 export function matchesExperiment(row: Experiment, search: string) {
   const term = search.trim().toLowerCase()
   if (!term) return true
-  const generator = row.mode === 'replay' ? label('replay') : row.generator
-  return [row.name, row.id, row.run_id, generator, row.backend, ...row.systems].join(' ').toLowerCase().includes(term)
+  const key = runMethod(row)
+  const method = methodByKey(key)
+  const group = method ? categories[method.group] : []
+  return [row.name, row.id, row.run_id, row.generator, ...methodTitle(key), ...group, row.backend, ...row.systems]
+    .join(' ').toLowerCase().includes(term)
 }
 export function totals(e: Experiment) {
   const tasks = e.state?.tasks || []
@@ -57,7 +63,8 @@ export function go(page: Panel, id?: string) {
   panel.value = page
   window.scrollTo(0, 0)
 }
-export function create(settings?: Settings) {
+export function create(settings?: Settings, method = '') {
+  initialMethod.value = method
   draft.value = settings ? JSON.parse(JSON.stringify(settings)) : undefined
   go('new')
 }
@@ -69,6 +76,19 @@ export async function loadList() {
 export async function savePreferences() {
   if (welcome.value) return
   await api('/preferences', { language: language.value, environment: environment.value, theme: theme.value })
+}
+
+export async function savePins(key: string, pins?: string[]) {
+  if (!config.value) return
+  const settings = config.value.settings
+  const updated = { ...settings.pinned }
+  if (pins) updated[key] = pins
+  else delete updated[key]
+  await api('/preferences', {
+    language: language.value, environment: host.value?.temporary ? settings.environment : environment.value,
+    theme: theme.value, pinned: updated,
+  })
+  settings.pinned = updated
 }
 
 export function setTheme(value: Theme) {

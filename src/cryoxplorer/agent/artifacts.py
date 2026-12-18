@@ -101,11 +101,83 @@ def _attempts(directory: Path, last: int, later: set[int]) -> range | list[int]:
     return sorted(number for number in numbers if number > last)
 
 
+def _intervals(numbers):
+    """Encode long out-of-order runs compactly, including across SSH reconnects."""
+    spans = []
+    for n in numbers:
+        if spans and spans[-1][1] + 1 == n:
+            spans[-1][1] = n
+        else:
+            spans.append([n, n])
+    return spans
+
+
+def _expand(spans, count):
+    previous = 0
+    for start, end in spans:
+        if type(start) is not int or type(end) is not int or not previous < start <= end <= count:
+            raise ValueError("Invalid automatic result cursor")
+        yield from range(start, end + 1)
+        previous = end
+
+
+def _acknowledged(last, later, *, compress=True):
+    if not compress or len(later) < 128:
+        return {"attempt": last, "later": sorted(later)}
+    return {"attempt": last, "ranges": _intervals(sorted(later))}
+
+
 def records(root: Path, run: dict, cursor: dict) -> dict:
     """Return a page of new immutable commits, never walking an unchanged task twice."""
     rows = []
     cursor = dict(cursor)
-    for key in execution_ids(run["spec"]):
+    ids = execution_ids(run["spec"])
+    totals = {s["formula"]: s["count"] for s in run["spec"].get("optimization", {}).get("systems", [])}
+    if "optimization" in run["spec"]:
+        first = root / ".first.json"
+        check_files(first)
+        if first.is_file():
+            info = json.loads(first.read_text())
+            key, attempt = info["task"], info["attempt"]
+            if key not in totals or type(attempt) is not int or not 1 <= attempt <= totals[key]:
+                raise ValueError("Unrecognized first result")
+            old = cursor.get(key, {})
+            last = old.get("attempt", 0)
+            later = set(old.get("later", ()))
+            later.update(_expand(old.get("ranges", ()), totals.get(key, 0)))
+            if attempt > last and attempt not in later:
+                directory = _task_directory(root, key)
+                path = commit_path(directory, attempt)
+                try:
+                    if not path.is_symlink() and not path.exists():
+                        raise FileNotFoundError("First commit not visible yet")
+                    row, checksum = verified(directory, run, attempt)
+                except FileNotFoundError:
+                    if time.time() - first.stat().st_mtime > 60:
+                        raise
+                    return {"rows": [], "cursor": cursor, "more": False, "retry": True}
+                if row["status"] != "CONVERGED" or row["committed_at"] != info["committed"]:
+                    raise ValueError("Invalid first result identity")
+                # The commit can precede the next progress checkpoint. Carry
+                # its verification time on the priority page as well.
+                rows.append(
+                    {
+                        **_summary(key, row, checksum),
+                        "first": True,
+                        "verified": info.get("verified"),
+                        "seconds": info.get("seconds"),
+                    }
+                )
+                later.add(attempt)
+                while last + 1 in later:
+                    last += 1
+                    later.remove(last)
+                cursor[key] = _acknowledged(last, later)
+                if sum(totals.values()) > PAGE_SIZE:
+                    # A large NFS directory or unrelated structures must not
+                    # block indexing of the first scientifically valid result.
+                    return {"rows": rows, "cursor": cursor, "more": True}
+    for key in ids:
         directory = _task_directory(root, key)
         folder = directory / "records"
         if not folder.exists():
@@ -120,19 +192,25 @@ def records(root: Path, run: dict, cursor: dict) -> dict:
         # A later candidate can commit first when an interrupted batch has missing outputs.
         # Keep a contiguous watermark and only the sparse suffix until those holes are filled.
         later = set(prior.get("later", ()))
+        later.update(_expand(prior.get("ranges", ()), totals.get(key, 0)))
         # A large complete directory can span hundreds of pages. Reuse its checked
         # contiguous interval until its timestamp changes, still verifying each row.
-        if prior.get("reading") == stamp:
+        if prior.get("reading") == stamp and "pending" in prior:
+            attempts = list(_expand(prior["pending"], totals.get(key, 0)))
+        elif prior.get("reading") == stamp:
             attempts = range(last + 1, prior["end"] + 1)
         else:
             attempts = _attempts(directory, last, later)
-        for attempt in attempts:
-            if attempt in later:
+        for offset, attempt in enumerate(attempts):
+            # Filling a gap can acknowledge an entire suffix already in the index.
+            if attempt <= last or attempt in later:
                 continue
             if len(rows) >= PAGE_SIZE:
-                cursor[key] = {"attempt": last, "later": sorted(later)}
+                cursor[key] = _acknowledged(last, later, compress=bool(totals))
                 if isinstance(attempts, range):
                     cursor[key].update(reading=stamp, end=attempts.stop - 1)
+                elif totals:
+                    cursor[key].update(reading=stamp, pending=_intervals(attempts[offset:]))
                 return {"rows": rows, "cursor": cursor, "more": True}
             try:
                 row, digest = verified(directory, run, attempt)
@@ -141,14 +219,15 @@ def records(root: Path, run: dict, cursor: dict) -> dict:
                 # Do not acknowledge it or spin in the background sync worker.
                 if time.time() - commit_path(directory, attempt).stat().st_mtime > 60:
                     raise
-                cursor[key] = {"attempt": last, "later": sorted(later)}
+                cursor[key] = _acknowledged(last, later, compress=bool(totals))
                 return {"rows": rows, "cursor": cursor, "more": False, "retry": True}
             rows.append(_summary(key, row, digest))
             later.add(attempt)
             while last + 1 in later:
                 last += 1
                 later.remove(last)
-        cursor[key] = {"attempt": last, "later": sorted(later), "stamp": stamp}
+        cursor[key] = _acknowledged(last, later, compress=bool(totals))
+        cursor[key]["stamp"] = stamp
     return {"rows": rows, "cursor": cursor, "more": False}
 
 
@@ -279,15 +358,24 @@ def compare(root: Path, run: dict, items: list[dict], reference: Path | None):
 def logs(root: Path, run: dict, control: Path, task: str, kind: str, offset: int | None = None) -> dict:
     """Tail an allowlisted log by byte position, handling truncation and UTF-8 boundaries."""
     directory = _directory(root, run, task)
+    index = execution_ids(run["spec"]).index(task)
+    part = 0
+    automatic = run["spec"].get("optimization")
+    if automatic and (match := re.fullmatch(r"(ap|worker|performance|slurm)-(\d+)", kind)):
+        kind, part = match[1], int(match[2])
+        if part >= automatic["systems"][index]["parts"]:
+            raise ValueError("Unknown worker")
+        index = next(i for i, u in enumerate(automatic["units"]) if u["system"] == index and u["part"] == part)
     files = {
-        "ap": formula_paths(directory, manifest=run)[1] / "ap.log",
+        "ap": formula_paths(directory, manifest=run)[1] / (f"ap-{part}.log" if part else "ap.log"),
         "generation": directory / "generation.log",
-        "worker": directory / "worker.log",
+        "worker": directory / (f"worker-{part}.log" if part else "worker.log"),
         "events": control / "events.jsonl",
         "manager": control / "manager.log",
     }
+    if automatic:
+        files["performance"] = directory / "parts" / str(part) / "performance.jsonl"
     if kind == "slurm":
-        index = execution_ids(run["spec"]).index(task)
         sequence = -1
         for file in sorted((root / "submissions").glob("*.json")):
             check_files(file)

@@ -107,10 +107,12 @@ def commit_candidate(
     if task_run and any(key in reserved or key.endswith(("_path", "_sha256")) for key in metadata or {}):
         raise ValueError("Candidate metadata cannot declare reserved identity/composition fields")
     target = commit_path(formula_dir, attempt)
+    if target.is_symlink():
+        raise ValueError("Candidate commit cannot be a symlink")
     if target.exists():
         stored = json.loads(target.read_text())
-        validate_commit(formula_dir, stored)
-        if task_run and (
+        validate_commit(formula_dir, stored, manifest=manifest)
+        if (task_run or "optimization" in manifest["spec"]) and (
             stored["status"] != status
             or (raw is not None and digest(raw) != stored.get("input_sha256"))
             or ((metadata or {}).get("native_id") not in (None, stored["candidate_id"]))
@@ -118,7 +120,7 @@ def commit_candidate(
             raise ValueError("Duplicate candidate submission disagrees with committed identity")
         return stored
     candidate_id = component((metadata or {}).get("native_id") or (raw.stem if raw else f"attempt-{attempt}"))
-    output, relaxation = formula_paths(formula_dir)
+    output, relaxation = formula_paths(formula_dir, manifest=manifest)
     record = {
         **(metadata or {}),
         "schema_version": manifest["schema_version"],
@@ -141,7 +143,7 @@ def commit_candidate(
 
     def add(key, destination, data):
         relative = destination.relative_to(output).as_posix()
-        artifact_path(formula_dir, relative)
+        artifact_path(formula_dir, relative, manifest=manifest)
         record[key + "_path"] = relative
         record[key + "_sha256"] = hashlib.sha256(data).hexdigest()
         artifacts[relative] = data
@@ -198,14 +200,18 @@ def commit_candidate(
     if contains_symlink(lock):
         raise ValueError("Publication lock cannot contain a symlink")
     with file_lock(lock):
+        if target.exists():
+            raise FileExistsError("Another process already committed this attempt")
         pending = json.loads(intent_path.read_text()) if intent_path.exists() else None
         if pending is not None and pending != intent:
             raise ValueError("Interrupted candidate publication disagrees with its durable intent")
-        manifest = read_run(formula_dir.parent)
+        current = read_run(formula_dir.parent)
+        if current["config_hash"] != manifest["config_hash"] or current["run_id"] != manifest["run_id"]:
+            raise ValueError("Run changed during candidate publication")
         library = manifest["spec"].get("libraries", {}).get(formula_dir.name, [])
         source = library[attempt - 1] if attempt <= len(library) else None
         for relative, data in artifacts.items():
-            path = artifact_path(formula_dir, relative)
+            path = artifact_path(formula_dir, relative, manifest=manifest)
             # Explicit replay may reuse the same frozen library, without rewriting its input.
             reuse = (
                 source is not None
@@ -217,7 +223,7 @@ def commit_candidate(
                     raise FileExistsError(f"Refusing to overwrite existing structure: {path}")
         write_json(intent_path, intent)
         for relative, data in artifacts.items():
-            path = artifact_path(formula_dir, relative)
+            path = artifact_path(formula_dir, relative, manifest=manifest)
             if not path.exists():
                 atomic_bytes(path, data)
         write_json(target, record)
@@ -290,7 +296,9 @@ def validate_commit(formula_dir: Path, record: dict, *, manifest: dict | None = 
 
 
 def candidate_records(formula_dir: Path, *, verify: bool = True) -> list[dict]:
+    """Read immutable candidates and verify their artifacts against one run snapshot."""
     records = []
+    manifest = None
     for path in sorted((formula_dir / "records").glob("a*.json")):
         if path.is_symlink():
             raise ValueError("Candidate commit cannot be a symlink")
@@ -298,7 +306,9 @@ def candidate_records(formula_dir: Path, *, verify: bool = True) -> list[dict]:
         if path != commit_path(formula_dir, record["attempt"]):
             raise ValueError("Candidate commit filename mismatch")
         if verify:
-            validate_commit(formula_dir, record)
+            if manifest is None:
+                manifest = read_run(formula_dir.parent)
+            validate_commit(formula_dir, record, manifest=manifest)
         records.append(record)
     if records and records[0]["schema_version"] == TASK_SCHEMA:
         if len({row["candidate_id"] for row in records}) != len(records):

@@ -1,0 +1,113 @@
+/* Shared algorithm directory for generation and saved templates. */
+.wizard.wide-wizard { grid-template-columns: minmax(0, 1fr) }
+.generation-form.card { padding: 0 }
+.method-layout { display: grid; grid-template-columns: clamp(208px, 21%, 265px) minmax(0, 1fr); min-width: 0 }
+.method-menu { background: var(--tint); border-right: 1px solid var(--edge); min-width: 0 }
+.method-picker.button { display: none }
+.method-tree { padding: 18px 12px }
+.method-tree h3 { font-size: 12px; color: var(--muted); margin: 4px 12px 16px; font-weight: 500 }
+.method-group { margin-block: 9px }
+.method-link, .method-group-title {
+  width: 100%; text-align: left; justify-content: flex-start; min-height: 36px; padding: 7px 10px;
+  font-size: 13.5px; gap: 6px; border-radius: 7px; line-height: 1.42; overflow-wrap: anywhere;
+}
+.method-group-title { font-weight: 600; color: var(--ink) }
+.method-group-title svg { color: var(--muted) }
+.method-link { padding-left: 31px; position: relative }
+.method-link small, .method-group-title small, .method-warning { margin-left: auto }
+.method-link.standalone { padding-left: 12px }
+.method-link:hover, .method-group-title:hover { background: var(--hover) }
+.method-link[aria-pressed=true] { font-weight: 600; background: color-mix(in srgb, var(--accent) 11%, var(--surface)); color: var(--accent) }
+.method-link[aria-pressed=true]::before {
+  content: ''; border-radius: 4px; background: var(--accent); position: absolute; width: 3px; top: 10px; bottom: 10px; left: 1px;
+}
+.method-warning, .method-status { color: var(--orange) }
+.method-extras { margin-top: 12px; border-top: 1px solid var(--edge); padding-top: 12px }
+.generation-body.stack { min-width: 0; gap: 16px }
+.method-layout > .generation-body, .template-list { padding: var(--pad) clamp(20px, 2.1vw, 38px) }
+.generation-body h2 { font-size: 18px }
+.generation-body .method-description { font-size: 13px; color: var(--muted); margin: -11px 0 2px }
+.generation-body .input-heading { margin-bottom: -8px; gap: 8px }
+.generation-body .input-hint { margin-top: -10px }
+.generation-body .quantity { align-items: end }
+.quantity small { padding-bottom: 8px }
+.method-status { font-size: 13px; border-top: 1px solid var(--rule); padding-top: 14px; gap: 8px }
+.method-ready { color: var(--green); display: inline-flex; gap: 5px; align-items: center }
+.generation-actions { flex-wrap: wrap; gap: 9px }
+.generation-form .generation-actions { padding: 16px var(--pad); margin-top: 0 }
+.method-totals { color: var(--text); font-size: 13px }
+.parameter-groups { border-top: 1px solid var(--edge); padding-top: 17px }
+.parameter-heading { margin-bottom: 13px }
+.parameter-heading .link { font-size: 12.5px }
+.parameter-grid.fields { row-gap: 14px }
+@media (min-width: 1200px) {
+  .fields.parameter-grid.three-fields { grid-template-columns: repeat(3,minmax(0,1fr)) }
+}
+.parameter-field { min-width: 0; display: flex; flex-direction: column; gap: 6px }
+.parameter-field label { color: var(--ink); min-height: 24px; justify-content: center }
+.field-title { gap: 6px }
+.pin { width: 25px; height: 25px; border-radius: 5px; flex-shrink: 0; color: var(--quiet) }
+.pin:hover { color: var(--accent); background-color: var(--soft) }
+.pin[aria-pressed=true] { color: var(--orange) }
+.parameter-field small { line-height: 1.5; font-size: 12px }
+.parameter-field input[type=checkbox] { width: 18px; height: 18px; margin: 8px 0 }
+.parameter-field .invalid ~ small, .parameter-field .error-text { color: var(--red) }
+.wide-field { grid-column: 1 / -1 }
+.parameter-more { margin-top: 15px; background: var(--tint); border-radius: 8px; padding: 0 14px }
+.parameter-more[open] { padding-bottom: 16px }
+.parameter-more > summary, .template-entry > details > summary {
+  list-style: none; display: flex; align-items: center; gap: 7px; min-height: 42px;
+}
+.parameter-more > summary::-webkit-details-marker, .template-entry > details > summary::-webkit-details-marker { display: none }
+.parameter-more[open] > summary svg, .template-entry > details[open] > summary svg { transform: rotate(90deg) }
+.parameter-more[open] > summary { margin-bottom: 10px }
+.cell-preview { display: flex; flex-wrap: wrap; gap: 5px 16px; color: var(--muted); font-size: 13px; margin-top: 13px; overflow-wrap: anywhere }
+.symmetry-control, .pair-edit { display: flex; gap: 8px; align-items: center; min-width: 0 }
+.symmetry-control input, .pair-edit input { flex: 1; min-width: 0; width: 100% }
+.symmetry-control select { max-width: 68%; flex: 1.45 }
+.pair-edit { max-width: 415px }
+.pair-edit > button { flex-shrink: 0 }
+.template-library > .card-head { border-bottom: 1px solid var(--edge) }
+.template-list { min-width: 0 }
+.template-list > .row { margin-bottom: 9px }
+.template-entry { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; border-bottom: 1px solid var(--rule); padding: 14px 0 }
+.template-entry > details { min-width: 0 }
+.template-entry > .actions { gap: 6px; align-self: start; margin-top: 6px }
+.template-entry > details > summary { overflow-wrap: anywhere; gap: 12px }
+.template-entry > details > summary small { display: block; margin-top: 4px; line-height: 1.6 }
+.template-data { background: var(--tint); margin: 14px 0 0 28px; padding: 16px; border-radius: 8px; overflow-wrap: anywhere }
+.template-data h3:not(:first-child) { border-top: 1px solid var(--edge); margin-top: 13px; padding-top: 13px }
+.template-data dl { font-size: 13px; gap: 7px; margin: 9px 0 }
+.template-changes { table-layout: fixed; width: 100% }
+.template-changes :is(th,td) { white-space: normal; overflow-wrap: anywhere; padding-inline: 6px }
+
+@media (max-width: 1060px) {
+  .method-layout { grid-template-columns: 196px minmax(0,1fr) }
+  .method-tree { padding-inline: 9px }
+  .method-link { padding-left: 24px }
+  .generation-actions .method-totals { flex-basis: 100% }
+}
+@media (max-width: 900px) {
+  .method-layout { display: block }
+  .method-menu { border: none; border-bottom: 1px solid var(--edge); padding: 10px var(--pad); background: var(--tint) }
+  .method-picker.button { width: 100%; display: flex; background: var(--surface) }
+  .method-tree { display: none; padding: 8px 0 0 }
+  .method-tree.open { display: block }
+  .method-tree h3 { display: none }
+  .method-link, .method-group-title { min-height: 39px }
+  .method-layout > .generation-body, .template-list { padding: var(--pad) }
+}
+@media (max-width: 700px) {
+  .generation-actions .grow { display: none }
+  .generation-actions .button { flex: 1 0 42%; min-height: 41px }
+  .template-entry { grid-template-columns: minmax(0,1fr); gap: 6px }
+  .template-data { margin-left: 0 }
+  .template-entry > .actions { justify-content: flex-end }
+  .template-library .card-head .input-icon { order: 3; flex-basis: 100% }
+  .template-library .card-head input { width: 100% }
+  .pin { width: 34px; height: 34px }
+  .field-title { justify-content: space-between }
+  .parameter-heading { gap: 8px }
+  .quantity.fields { row-gap: 5px }
+  .quantity small { padding: 0 }
+}

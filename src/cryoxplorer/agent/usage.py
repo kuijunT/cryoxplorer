@@ -46,10 +46,13 @@ def _state(folder, entry, index, jobs):
         state["experiment"] != entry["id"]
         or state["instance"] != folder.name
         or state["index"] != index
+        or type(state.get("part", 0)) is not int
+        or state.get("part", 0) < 0
         or state["task"] != entry["systems"][index]
         or (jobs is not None and jobs.get(state["job"]) != index)
         or (jobs is None and state["job"] is not None)
         or not all(_number(state[field]) for field in ("start", "through", "cpu_seconds", "sampled"))
+        or type(state.get("cpu_incomplete", False)) is not bool
         or not all(type(state[field]) is int and state[field] >= 0 for field in ("seq", "sealed", "archive_bytes"))
         or state["through"] < state["start"]
         or state["through"] >= 253402300800
@@ -143,12 +146,16 @@ def _rollup(base, entry, states, meta):
     for row in sorted(states, key=lambda item: item["start"]):
         span += max(0, row["through"] - max(end, row["start"]))
         end = max(end, row["through"])
+    observed = sum(row["cpu_seconds"] for row in states) if states else None
+    incomplete = any(row.get("cpu_incomplete") for row in states)
     summary = {
         "experiment": entry["id"],
+        **({"budget": entry["resources"]} if "resources" in entry else {}),
         "config_hash": entry["config_hash"],
         "elapsed": span if states else None,
         "task_seconds": sum(row["through"] - row["start"] for row in states) if states else None,
-        "cpu_seconds": sum(row["cpu_seconds"] for row in states) if states else None,
+        "cpu_seconds": None if incomplete else observed,
+        **({"cpu_seconds_lower_bound": observed} if incomplete else {}),
         "instances": states,
         **meta,
     }

@@ -3,6 +3,8 @@
 import hashlib
 import json
 import shutil
+import sys
+from types import SimpleNamespace
 from zipfile import ZipFile
 
 import pytest
@@ -23,9 +25,21 @@ def test_relocatable_windowed_launcher(tmp_path):
     exe = root / "CryoXplorer.exe"
     assert exe.read_bytes().startswith(b"gui-stub#!<launcher_dir>\\_runtime\\pythonw.exe -I -B\r\nPK")
     assert (root / "_runtime/distlib-LICENSE.txt").read_bytes() == b"license"
+    assert (root / "_runtime/_cryox_splash.py").read_bytes() == (bundle.ROOT / "desktop/_cryox_splash.py").read_bytes()
     with ZipFile(exe) as contents:
         assert contents.namelist() == ["__main__.py"]
         assert contents.read("__main__.py") == (bundle.ROOT / "desktop/windows_entry.py").read_bytes()
+
+
+def test_precompile_rejects_another_interpreter(tmp_path, monkeypatch):
+    """Never distribute a cache produced by the Linux build environment's incompatible Python."""
+    monkeypatch.setattr(bundle, "sys", SimpleNamespace(platform="linux"))
+    monkeypatch.setenv("CRYOX_PYTHON314", sys.executable)
+    (tmp_path / "sample.py").write_text("value = 5\n")
+    with ZipFile(tmp_path / "python314.zip", "w") as stdlib:
+        stdlib.writestr("os.pyc", b"wrong magic")
+    with pytest.raises(ValueError, match="matching CPython 3.14"):
+        bundle._precompile(tmp_path)
 
 
 def test_wheel_only_omits_named_console_script(tmp_path):
@@ -69,6 +83,12 @@ def test_offline_tutorials_include_local_previews(tmp_path):
     bundle._documentation(tmp_path)
     zh = (tmp_path / "workbench.zh-CN.md").read_text(encoding="utf-8")
     en = (tmp_path / "workbench.md").read_text(encoding="utf-8")
+    for suffix, guide in ((".zh-CN", zh), ("", en)):
+        name = f"automatic-computing{suffix}.md"
+        assert f"({name})" in guide
+        automatic = (tmp_path / name).read_text(encoding="utf-8")
+        assert f"(workbench{suffix}.md)" in automatic
+        assert "--auto-optimize" in automatic and "--calibration-time 600" in automatic
     for preview, guide in (
         ("zh", zh),
         ("dark-zh", zh),

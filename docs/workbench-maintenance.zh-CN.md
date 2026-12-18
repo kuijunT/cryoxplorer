@@ -24,6 +24,7 @@
 | 新按钮、表格、图表、晶体 | `frontend/src/components/` | 单位、空值、切换实验时释放资源 |
 | 文案与状态 | `frontend/src/locales/`、`stores/workspace.ts` | 避免把完成翻译成收敛 |
 | 实验模板与连接 | `client/src/cryox_client/settings.py`、`connections/` | 只保存连接信息、环境目录和计算参数，写入失败保留旧文件 |
+| 存储位置和文件 | `agent/storage.py`、`agent/files.py`、`cryox_client/api/download.py`、`StoragePicker.vue`、`ExperimentFiles.vue`、`FileBrowser.vue` | 限定授权根和实验身份，旧目录兼容，重连、分页、分块传输和文件变更 |
 | 首屏与连接 | `views/Welcome.vue`、`components/SshWizard.vue`、`NodePanel.vue`、`ExecutionDefaults.vue` | 新用户选择环境，旧用户沿用设置，认证仅在终端完成 |
 | 资源记录和报告 | `agent/monitor.py`、`sampler.py`、`usage.py`、`accounting.py`、`cryox_client/usage.py`、`ResourceMonitor.vue` | 进程身份、并行时间与峰值、缺失区间、离线缓存、Slurm 记账 |
 | 排名、同步、ZIP | `client/src/cryox_client/cache/`、`export.py` | 同组成、同条件、快照、校验和、来源 |
@@ -79,9 +80,11 @@ python -m cryox_client.launcher --data-dir "$PWD/.local-build/tutorial"
 | 管理环境 | `POST /environments`、`DELETE /environments/{eid}`、`POST /environments/{eid}/check`、`/probe`、`/restore` |
 | SSH 探测和运行偏好 | `GET /ssh/aliases`、`POST /environments/{eid}/discover`、`/defaults`，通过 `/check` 选择 `directory` 或直接连接已有 Agent。新向导连接使用 `temporary=true`，保存默认参数后才写入磁盘 |
 | 当前连接节点 | `GET /environments/{eid}/resources`，在选择计算端前也可使用 |
+| 存储位置 | `GET /environments/{eid}/storage`，以及该路径下的 `POST /check`、`/authorize`、`/browse`、`/mkdir` |
+| 实验文件 | `GET /experiments/{id}/files` 读取路径，`POST` 到同一路径列出目录，追加 `/preview`、`/structure`、`/download` 读取文件 |
 | 实验资源 | `GET /experiments/{id}/resources`，`task` 选择体系，`window` 可取 300、1800、3600 或 0 秒，`cache_only=1` 仅读缓存 |
 | 用量报告 | `GET /experiments/{id}/resources/summary?format=csv` 或 `format=json` |
-| 保存偏好、模板 | `POST /preferences` 的可选字段 `theme` 接受 `light` 和 `dark`，未传时保留已有值。首次无偏好时界面默认浅色。`POST /templates` 的模板值为 null 表示删除 |
+| 保存偏好、模板 | `POST /preferences` 支持 `theme`（`light` 或 `dark`）和按方法保存的 `pinned`。省略字段时保留原值。`POST /templates` 的模板值为 null 表示删除 |
 | 读取和验证输入 | `POST /formulas`、`POST /formulas/validate` |
 | 预览、创建、只读登记 | `POST /experiments/validate`、`POST /experiments`、`POST /experiments/import` |
 | 查询、停止、续跑 | `GET /experiments`、`GET /experiments/{id}/status`、`POST /experiments/{id}/stop`、`/resume` |
@@ -105,6 +108,31 @@ printf '%s\n' '{"version":1,"request_id":"example","op":"check","data":{}}' | cr
 `check`、`formulas`、`probe`、`list`、`validate`、`create`、`import`、`status`、`stop`、`resume`、`records`、`logs`、`structure`、`trajectory`、`compare`、`stage` 和 `export` 是固定操作。外层请求号关联一问一答。内层实验 ID 独立用于创建幂等，提交还要带预检返回的 `preview`。停止和续跑需新的操作 ID。连接中断后不自动重发写入操作。先恢复原实验，核对运行和调度记录。版本不匹配时保留离线缓存，升级后再恢复连接。
 
 `.cryoxplorer/<实验 ID>/` 保存登记、请求标记、进程身份、事件和再弛豫来源。直接执行使用独立会话和运行锁，检测到 systemd 用户驻留时可使用用户作用域。停止时核对 Linux 用户、启动实例、进程启动时刻、机器启动标识和命令行，由该实例处理停止请求。Slurm 只取消提交记录、实时用户、作业名和工作脚本都匹配的数组。计划内断开连接后应检查远端是否回收用户会话。站点不支持长期驻留时使用 Slurm。
+
+### 结构生成、草稿与模板
+
+`frontend/src/components/methods.ts` 维护七种方法的显示名称、输入语义和初始星标。`generator + mode` 唯一确定方法。安装与诊断仍使用软件名称。只读历史记录从冻结任务中取得唯一的 `generation_mode`，混合模式不猜测。模板先读取明确的生成设置，再按登记项、种子、重放或固定阶段信息判断。信息冲突时需重新选择。
+
+`generators` 响应保留原有 `parameters` 示例，新增可选的 `generators[name].fields[mode]`。每个字段声明类型、默认值、范围或选项，校验逻辑见 `generation/parameters.py` 和 `agent/generators.py`。较早的计算端只返回可编辑示例。新客户端隐藏未声明的扩展控件，遇到无法执行的已保存参数时提示更换配置或升级。普通任务仍用表单提交，通用随机搜索沿用 `.cell` 种子接口。
+
+| 方法 | 传递给计算端的字段 | 校验要点 |
+|---|---|---|
+| 通用随机搜索 | `NFORM`、`SYMMOPS` 或 `SYMMNO`、`SYSTEM`、`MINSEP`、`VARVOL`、`SLACK`、`COMPACT` | 原文保留复杂指令，元素对写入同一行 `MINSEP`。预览和提交都用 `render_seed` 注入当前化学式 |
+| 按对称位点生成 | `space_group`、`formula_units`、`seed`、`max_count`、`factor`、`t_factor`、`symprec`、`angle_tolerance` | 常规晶胞，距离用 Å，角度用度。旧配置未写单元数时按 1，新建表单示例为 4 |
+| 原型替换 | `topn`、`save_metadata`、`allow_oxidation_fallback`、`target_space_group` | 原型排名后才替换，筛选后再截取。`target_space_group` 省略时沿用登记值，表单明确传 null 可清除筛选。排除数与原因进入 `prepared.json`，全部被排除时在错误中说明 |
+| 限定元素集合、扩散生成 | `seed`、`sampling_batch_size`、`n_steps_corrector`、`position_snr`、`cell_snr` | 仅元素集合模式接受 `diffusion_guidance_factor`。适配器把校验后的数值写入固定采样器路径 |
+| 固定晶胞组成、流模型生成 | `seed`、`sampling_batch_size`、`ode_steps`、`anneal_coords`、`anneal_lattice`、`anneal_slope`、`anneal_offset` | 模型权重必须与模式一致。固定组成按原始晶胞计数，两个模式均按原有默认退火安排执行 |
+
+`settings.json` 内的 `pinned` 使用方法键，例如 `pyxtal.formula`。空列表表示取消全部可选星标，删除对应键则恢复默认布局。星标、临时输入和预检凭据均不进入模板。模板库的完整副本在目标环境复核，表单内使用模板仅应用已确认的同方法生成参数及数量。草稿 `flowVersion: 2` 的步骤从 0 计数。旧步骤 1、2 合并为 1，旧步骤 3、4 均回到 2 并重新预检。未完成的种子字段只存入 `seedDraft`。
+
+本版用独立计算端和外部环境安装配套 wheel。预检验证模型摘要、外部解释器和适配器源码。挂起或运行中的作业仍使用原有环境和安装目录。参阅[本次验收记录](../reports/implementation/workbench-algorithms-20261218/report.md)。
+
+### 实验位置与文件访问
+
+1. 按 `check.features` 中的 `storage` 和 `experiment_files` 分别启用功能。旧计算端省略新字段。选择自定义路径后若能力不匹配，须中止并提示升级。表单把 `storage` 放在 `settings` 外，预检和提交传入相同的父目录。Slurm 的 `probe` 只有显式传入该字段才检查临时标记，空字符串表示默认工作区。
+2. 默认工作区内的 `.cryoxplorer/storage.json` 登记个人存储根及设备、目录身份。NFS 的设备号可能随登录节点改变，计算端结合 `/proc/self/mountinfo` 中的导出源和目录 inode 核对身份。不同节点请使用一致的导出源名称和绝对路径。`.cryoxplorer/<实验 ID>/location.json` 定位新实验，实际的 `entry.json` 和资源记录放在独立实验目录的 `.cryoxplorer/<实验 ID>/` 下。旧登记和只读导入沿用原来的 `entry.json`。备份时保留默认工作区索引和各盘数据。若设备或目录身份变化，先核实原挂载，避免在空挂载点新建同名目录或改写登记。
+3. Agent 将文件请求中的 `section` 映射到登记的运行、结构或管理目录。只传相对路径和上一页末尾的文件名。读取时逐级禁止跟随符号链接，排除硬链接和特殊文件。下载按 1 MiB 分块，后续块须匹配首块的文件身份、时间和大小。传输中修改文件会中止下载，请等写入完成再试。结构预览只解析已读取的副本，筛选和导出仍采用候选校验流程。
+4. 清空客户端缓存后，重新连接原环境并恢复登记。若提示跳过部分实验，根据实验 ID 核对索引、挂载、读写权限和运行记录。避免将旧版计算端指向新目录进行写操作。
 
 ### 资源监控的记录与排查
 
@@ -209,6 +237,7 @@ npm --prefix frontend test
 
 - `CRYOX_PRIVATE_SSH=1 python -m pytest tests/integration/test_agent_ssh.py -q` 需要本机 ssh、sshd、ssh-keygen 和客户端包。使用临时密钥和管道，不访问已有计算账户。
 - `CRYOX_REAL_GUI=1` 和 `CRYOX_AGENT_CONFIG` 同时设置时，`frontend/tests/real.spec.ts` 才会启动一个 Si 计算。请在独占测试工作区、已准备 AP、buildcell、MACE 的计算节点运行，避免在登录节点运行。测试可以额外指定 `CRYOX_WORKBENCH_EXECUTABLE` 来核验 Linux 解压包。已分配兼容 GPU 并准备好 CUDA 运行库时，加设 `CRYOX_REAL_CUDA=1` 验证 Symmetrix GPU 计算。
+- 已安装本地计算端的 Linux 上，运行 `CRYOX_STORAGE_GUI=1 npm --prefix frontend run e2e -- storage.spec.ts`。该用例使用临时目录和测试计算程序，验证授权、提交、复制路径、文件预览、下载、三维查看和恢复登记。
 - `history.spec.ts` 的节点提示用例模拟 Slurm 探测响应。设置 `CRYOX_GPU_PROFILE` 为已登记的 CUDA 生成任务别名，可验证真实配置和适配器预检。两个用例都不申请计算资源。
 - `CRYOX_TRAJECTORY_RUN` 和 `CRYOX_AGENT_CONFIG` 同时设置时，`history.spec.ts` 读取已授权历史根内带未收敛轨迹的 Si 运行，检查只读登记和图表。可设置 `CRYOX_INVALID_RUN`，传入由于 RES 缺少收敛标记而失败的运行目录，验证排名排除和失败原因。设置 `CRYOX_MIXED_RUN` 可检查含一个已收敛和一个未收敛 Si 候选的历史运行。该用例导出结构并冻结下一阶段输入，不提交新作业。`CRYOX_UI_SCALE=1` 启用 100 个体系共 10 万条模拟记录的浏览器测试。不要向测试传入私钥或认证信息。
 - `.github/workflows/ci.yml` 分别运行静态检查、核心回归、客户端测试和打包后浏览器测试。Windows 任务直接使用解压包中的解释器启动 API 和浏览器测试，还在含中文与空格的路径解压桌面包，调用 EXE 的 `--self-test` 验证真实窗口。真实 GPU、集群排队及交互认证仍需对应站点验证。
@@ -238,8 +267,8 @@ Linux 验证可以把前后两次构建分别解压。以下命令的 `previous`
 ```bash
 source /home/taokuijun/.Structure-search/bin/activate
 mkdir -p .local-build/installed
-tar -xzf dist/CryoXplorer-0.1.3-linux-x86_64.tar.gz -C .local-build/installed
-current="$PWD/.local-build/installed/CryoXplorer-0.1.3-linux-x86_64"
+tar -xzf dist/CryoXplorer-0.1.5-linux-x86_64.tar.gz -C .local-build/installed
+current="$PWD/.local-build/installed/CryoXplorer-0.1.5-linux-x86_64"
 python scripts/verify_workbench.py "$current" --previous "$previous"
 CRYOX_WORKBENCH_EXECUTABLE="$current/CryoXplorer" npm --prefix frontend run e2e
 ```

@@ -5,17 +5,22 @@ from pathlib import Path
 import yaml
 
 from cryoxplorer.generation import deep_resources
+from cryoxplorer.generation.parameters import flow_controls, validate_parameters
 from cryoxplorer.generation.pyxtal import _counts
 
 
 def normalize_config(data, path, runtime_options):
+    # The checkpoint decides the defaults. Validate overrides before inspecting model assets.
+    controls = flow_controls(False)
+    overrides = {key: data[key] for key in controls if key in data}
+    validate_parameters(overrides, controls)
     config = deep_resources.normalize(
         data,
         path,
         runtime_options,
         project="crystalflow",
         commit="9c25ff0245d787efd87c9d1d797a8968443608cc",
-        defaults={"ode_steps": 100},
+        defaults={"ode_steps": 100, **overrides},
     )
     hp = yaml.safe_load((Path(config["model_dir"]) / "hparams.yaml").read_text())
     model = hp.get("model") if isinstance(hp, dict) else None
@@ -23,6 +28,8 @@ def normalize_config(data, path, runtime_options):
     if not isinstance(decoder, dict):
         raise ValueError("Invalid crystalflow model configuration: expected model.decoder mapping")
     config["predict_types"] = bool(decoder.get("pred_type", False))
+    for key, field in flow_controls(config["predict_types"]).items():
+        config.setdefault(key, field["default"])
     return config
 
 

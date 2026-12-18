@@ -69,13 +69,18 @@ class Workbench:
             self.diagnostics.log(op, environment, data.get("id"), error)
             raise
         self.offline.pop(environment, None)
-        if op not in {"status", "records", "logs", "structure", "node", "usage"}:
+        if op not in {"status", "records", "logs", "structure", "node", "usage", "file_read", "storage_check"}:
             self.diagnostics.log(op, environment, data.get("id"))
         return reply
 
     def check(self, environment, *, restart=False, directory=None, direct_agent=False):
         """Reuse the probe connection when selecting an existing remote environment."""
-        if (directory is not None or direct_agent) and self.preferences.environments[environment]["kind"] != "ssh":
+        if (
+            direct_agent
+            and self.preferences.environments[environment]["kind"] != "ssh"
+            or directory is not None
+            and environment == "demo"
+        ):
             raise ValueError("Select an SSH environment")
         if environment == "demo":
             with self.guard:
@@ -96,6 +101,14 @@ class Workbench:
 
     def discover(self, environment):
         """Only an explicit user action may establish a new SSH connection."""
+        config = self.preferences.environments[environment]
+        if config["kind"] == "local":
+            # Cancelling local discovery must leave the live Agent connected.
+            probe = Session(config)
+            try:
+                return probe.call("discover", {})
+            finally:
+                probe.close()
         self.capabilities.pop(environment, None)
         return self.call(environment, "discover", {})
 
@@ -107,6 +120,23 @@ class Workbench:
         if capabilities is not None and "node_resources" not in capabilities.get("features", []):
             raise ValueError("Upgrade the Linux core to 0.2.0+workbench.2 for node resources")
         return self.call(environment, "node", {})
+
+    def require_feature(self, environment, feature):
+        """Do not silently submit to an older agent that would ignore a storage selection."""
+        if environment == "demo":
+            raise ValueError("Simulated experiments have no computing filesystem")
+        if feature not in self.capabilities.get(environment, {}).get("features", []):
+            raise ValueError("Reconnect or upgrade the Linux core to use this feature")
+
+    def storage(self, environment, op, data):
+        self.require_feature(environment, "storage")
+        return self.call(environment, op, data)
+
+    def files(self, uid, op, data):
+        """Look up the computing environment locally instead of taking it from a browser path."""
+        entry = self.index.entry(uid)
+        self.require_feature(entry["environment"], "experiment_files")
+        return self.call(entry["environment"], op, {**data, "id": uid})
 
     def _sync_usage(self, entry, *, background=False):
         """Bound work on reconnect. A later request can continue from the committed offsets."""
@@ -203,8 +233,23 @@ class Workbench:
                 skipped.append({"id": entry["id"], "reason": str(error)})
         return {"count": count, "skipped": skipped} if report else count
 
+    def calibration(self, environment, op, data):
+        """Trial calls never write experiments or candidate rows into the client index."""
+        self.require_feature(environment, "auto_optimize")
+        return self.call(environment, op, data)
+
     def submit(self, environment, op, data):
         uid = data["id"]
+        if "optimization" in data.get("settings", {}):
+            self.require_feature(environment, "auto_optimize")
+        if data.get("settings", {}).get("check_environment"):
+            self.require_feature(environment, "diagnostics")
+        if "generation" in data.get("settings", {}):
+            self.require_feature(environment, "generator_forms")
+        if "cpu_budget" in data and environment != "demo":
+            self.require_feature(environment, "cpu_budget")
+        if "storage" in data:
+            self.require_feature(environment, "storage")
         with self.guard:
             old = next((row for row in self.index.list() if row["id"] == uid), None)
             if old and old["environment"] != environment:
@@ -255,7 +300,10 @@ class Workbench:
             self.pool.submit(self._finish_usage, entry)
         with self.guard:
             if not self._busy(uid):
-                if sum(row.get("attempted", 0) for row in state["tasks"]) > 512:
+                priority = not (entry.get("state") or {}).get("first_available") and any(
+                    row.get("performance", {}).get("first") for row in state["tasks"]
+                )
+                if not priority and sum(row.get("attempted", 0) for row in state["tasks"]) > 512:
                     self.tasks[uid] = self.pool.submit(self._drain, environment, uid)
                 elif self._sync(environment, uid):
                     self.tasks[uid] = self.pool.submit(self._drain, environment, uid)

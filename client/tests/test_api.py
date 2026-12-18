@@ -1,5 +1,6 @@
 """Exercise the private HTTP boundary without importing the Linux scientific package."""
 
+import base64
 import csv
 import io
 import json
@@ -44,6 +45,94 @@ def _submit(web, data):
     result = web.post(V1 + "/experiments", json=data)
     assert result.status_code == 200, result.text
     return V1 + "/experiments/" + data["id"]
+
+
+def test_local_parameter_pins_survive_a_legacy_preferences_save(web, tmp_path):
+    from cryox_client.settings import Preferences
+
+    pins = {"airss.formula": ["NFORM", "SYMMETRY", "raw-seed"], "crystalflow.formula": []}
+    original = {"language": "zh", "environment": "demo"}
+    assert web.post(V1 + "/preferences", json={**original, "pinned": pins}).is_success
+    assert web.post(V1 + "/preferences", json={**original, "theme": "dark"}).is_success
+    assert Preferences(tmp_path).settings["pinned"] == pins
+    assert web.get(V1 + "/environments").json()["settings"]["pinned"] == pins
+    assert web.post(V1 + "/preferences", json={**original, "pinned": {"pyxtal": ["../path"]}}).status_code == 422
+    _submit(web, _demo())
+    assert "pinned" not in web.get(V1 + "/experiments").json()[0]["settings"]
+
+
+def test_storage_requires_real_capability_and_confirmation(web, monkeypatch):
+    work = web.app.state.workbench
+    calls = []
+
+    def call(environment, op, data):
+        calls.append((environment, op, data))
+        return []
+
+    monkeypatch.setattr(work, "call", call)
+    path = V1 + "/environments/site/storage"
+    assert web.get(path).status_code == 400
+    data = dict(_demo(), storage="/data")
+    assert web.post(V1 + "/experiments/validate", json=data).status_code == 400
+    data["environment"] = "site"
+    assert web.post(V1 + "/experiments/validate", json=data).status_code == 400
+    work.capabilities["site"] = {"features": ["storage"]}
+    args = {"path": "/data", "confirmed": False}
+    assert web.post(path + "/authorize", json=args).status_code == 400
+    assert not calls
+    args["confirmed"] = True
+    assert web.post(path + "/authorize", json=args).status_code == 200
+    assert calls[-1] == ("site", "storage_authorize", args)
+    for method, args in [
+        ("check", {"path": ""}),
+        ("browse", {"path": "/data"}),
+        ("mkdir", {"path": "/data", "name": "A"}),
+    ]:
+        assert web.post(path + "/" + method, json=args).status_code == 200
+        assert calls[-1][1] == "storage_" + method
+    assert web.post(V1 + "/experiments/validate", json=data).status_code == 200
+    assert calls[-1][2]["storage"] == "/data"
+    assert "storage" not in calls[-1][2]["settings"]
+    assert (
+        web.post(V1 + "/environments/site/probe", json={"confirmed": True, "slurm": {}, "storage": "/data"}).status_code
+        == 200
+    )
+    assert calls[-1] == ("site", "probe", {"storage": "/data", "slurm": {}})
+
+
+def test_file_download_pins_identity_and_streams_chunks(web, monkeypatch):
+    work = web.app.state.workbench
+    uid = uuid4().hex
+    work.index.register("site", {"id": uid})
+    url = V1 + "/experiments/" + uid + "/files"
+    args = {"section": "outputs", "path": "Si/generation/硅.cell"}
+    assert web.post(url, json=args).status_code == 400
+    work.capabilities["site"] = {"features": ["experiment_files"]}
+    offsets = []
+    content = b"a" * (1024 * 1024) + b"xyz"
+
+    def call(environment, op, data):
+        assert environment == "site" and data["id"] == uid
+        if op == "file_read":
+            start = data.get("offset", 0)
+            if start:
+                assert data["version"] == "immutable"
+            offsets.append(start)
+            chunk = content[start : start + 1024 * 1024]
+            return {"size": len(content), "version": "immutable", "data": base64.b64encode(chunk).decode()}
+        return {"op": op}
+
+    monkeypatch.setattr(work, "call", call)
+    assert web.get(url).json()["op"] == "files"
+    assert web.post(url, json=args).json()["op"] == "files"
+    assert web.post(url, json={**args, "section": "private"}).status_code == 422
+    assert web.post(url, json={**args, "id": uuid4().hex}).status_code == 422
+    for action in ("preview", "structure"):
+        assert web.post(url + "/" + action, json=args).json()["op"] == "file_" + action
+    reply = web.post(url + "/download", json=args)
+    assert offsets == [0, 1024 * 1024]
+    assert reply.content == content and reply.headers["content-length"] == str(len(content))
+    assert reply.headers["content-disposition"].endswith("%E7%A1%85.cell")
 
 
 @pytest.mark.parametrize(
@@ -269,3 +358,215 @@ def test_environment_wizard_rejects_secret_fields_and_keeps_verified_entry(web, 
     assert web.post(url + "/defaults", json={**data, "slurm": {"command": "echo"}}).status_code == 422
     assert web.post(url + "/defaults", json={**data, "slurm": {"account": ";env"}}).status_code == 400
     assert json.loads((tmp_path / "environments.json").read_text())[uid]["port"] == 2211
+
+
+def test_installation_instructions_are_local_quoted_and_offline(web, monkeypatch, tmp_path):
+    import shlex
+    import shutil
+    import subprocess
+
+    def no_connection(*args):
+        pytest.fail("Installation plan tried to contact an agent")
+
+    monkeypatch.setattr(web.app.state.workbench, "call", no_connection)
+    url = V1 + "/installation/plan"
+    directory = str(tmp_path / "my env' $(false)")
+    data = {
+        "features": [
+            "core",
+            "pyxtal",
+            "tcsp",
+            "mattergen",
+            "crystalflow",
+            "torch_sim",
+            "ase",
+            "symmetrix",
+            "airss",
+            "gpu",
+            "slurm",
+        ],
+        "core": directory,
+        "package": "~/cryox/Core.whl",
+        "wheelhouse": "~/my wheels",
+        "ap_wheel": "/path/site wheel.whl",
+        "calculators": {"ase": "/path/MACE.whl"},
+        "reuse": ["mattergen"],
+    }
+    for offline in (True, False):
+        response = web.post(url, json={**data, "offline": offline})
+        assert response.status_code == 200, response.text
+        commands = {item["key"]: item["command"] for item in response.json()["steps"]}
+        assert shlex.quote(directory) in commands["core"] and "[pyxtal,tcsp]" in commands["core"]
+        assert "uv venv" not in commands["mattergen"] and "uv venv" in commands["crystalflow"]
+        assert "sha256sum" in commands["mattergen_weights"]
+        assert "sha256sum" in commands["crystalflow_weights"]
+        assert "site wheel.whl" in commands["airss"] and "MACE.whl" in commands["ase"]
+        text = "\n".join(commands.values())
+        if offline:
+            assert "--no-index" in text and "--offline" in text
+            assert "https:" not in text and "git clone" not in text and "curl " not in text
+        else:
+            assert "git clone" in text and "curl " in text
+        if bash := shutil.which("bash"):
+            subprocess.run([bash, "-n"], input=text, text=True, check=True)
+    for key, value in [
+        ("core", "../outside"),
+        ("weights", "/path\nrm"),
+        ("mattergen", directory),
+        ("sources", "~user/test"),
+    ]:
+        assert web.post(url, json={**data, key: value}).status_code == 400
+    assert not (tmp_path / "my env' $(false)").exists()
+
+
+def test_new_environment_features_and_confirmation_are_guarded(web, monkeypatch):
+    work = web.app.state.workbench
+    calls = []
+    monkeypatch.setattr(work, "call", lambda eid, op, data: calls.append((eid, op, data)) or {})
+    base = V1 + "/environments/site"
+    entry = {"name": "p", "kind": "model", "mode": "ase", "paths": {"model": "/test.model"}}
+    work.capabilities["site"] = {"features": []}
+    assert web.get(base + "/generators").status_code == 400
+    assert web.get(base + "/registrations").status_code == 400
+    assert web.post(base + "/diagnostics", json={}).status_code == 400
+    data = dict(_demo(), environment="site")
+    data["settings"]["generation"] = {"name": "pyxtal", "mode": "formula", "parameters": {"max_count": 9}}
+    assert web.post(V1 + "/experiments/validate", json=data).status_code == 400
+    work.capabilities["site"] = {"features": ["diagnostics", "generator_forms", "registrations"]}
+    payload = {"entry": entry, "confirmed": False, "preview": "a"}
+    assert web.post(base + "/registrations", json=payload).status_code == 400
+    assert not calls
+    assert web.post(base + "/registrations/preview", json={"entry": entry}).status_code == 200
+    assert web.post(base + "/registrations", json={**payload, "confirmed": True}).status_code == 200
+    assert web.post(base + "/diagnostics", json={"deep": True}).status_code == 200
+    assert web.get(base + "/generators").status_code == 200
+    assert web.get(base + "/registrations").status_code == 200
+    assert [op for _, op, _ in calls] == [
+        "registration_preview",
+        "registration_save",
+        "diagnostics",
+        "generators",
+        "registrations",
+    ]
+    assert web.post(V1 + "/experiments/validate", json=data).status_code == 200
+    assert calls[-1][2]["settings"]["generation"] == data["settings"]["generation"]
+
+
+def test_unfinished_draft_bound_to_selected_interpreter(web):
+    prefs = web.app.state.workbench.preferences
+    uid = prefs.add_host("cluster", "example")["id"]
+    url = f"{V1}/environments/{uid}/draft"
+    draft = {
+        "uid": uuid4().hex,
+        "settings": {"name": "A"},
+        "step": 2,
+        "target": {"generator": "mattergen"},
+        "tasks": [{"text": "Li O"}],
+    }
+    assert web.post(url, json=draft).status_code == 200
+    assert web.get(url).json() == draft
+    prefs.configure(uid, directory="~/other")
+    assert web.get(url).json() is None
+    prefs.configure(uid, directory="")
+    assert web.get(url).json() == draft
+    assert web.post(url, json={}).status_code == 200
+    assert web.get(url).json() is None
+    assert web.post(url, json={"command": "bad"}).status_code == 400
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [("candidate_timeout", 0), ("max_running_time", 0), ("chunk_size", -2), ("chunk_size", 1.5)],
+)
+def test_demo_rejects_invalid_resource_settings(web, field, value):
+    data = _demo()
+    data["settings"]["options"][field] = value
+    assert web.post(V1 + "/experiments/validate", json=data).status_code in (400, 422)
+
+
+def test_demo_checks_the_requested_budget_and_preserves_it_in_reports(web):
+    data = _demo()
+    data["settings"].update(workers=2)
+    data["settings"]["relaxation"].update(omp_num_threads=2, mkl_num_threads=4)
+    url = V1 + "/experiments/validate"
+    resources = web.post(url, json=data).json()["resources"]
+    assert resources["threads"] == 4 and resources["concurrent"] == 2
+    assert web.post(url, json={**data, "cpu_budget": 7}).status_code == 400
+    data["settings"]["relaxation"]["device"] = "cuda"
+    assert web.post(url, json=data).status_code == 400
+    data["settings"]["workers"] = 1
+    data["cpu_budget"] = 8
+    checked = web.post(url, json=data).json()
+    assert checked["resources"]["uses_cuda"]
+    assert (
+        web.post(V1 + "/experiments", json={**data, "cpu_budget": 9, "preview": checked["preview"]}).status_code == 400
+    )
+    path = _submit(web, data)
+    report = web.get(path + "/resources").json()
+    assert report["budget"]["threads"] == 4 and report["budget"]["concurrent"] == 1
+    assert report["total"]["uses_gpu"]
+    assert report["total"]["current"]["cpus"] in (4, None)
+
+
+def test_personal_budget_requires_agent_support_and_stays_out_of_legacy_payloads(web, monkeypatch):
+    work = web.app.state.workbench
+    calls = []
+    monkeypatch.setattr(work, "call", lambda eid, op, data: calls.append(data) or {"id": data["id"]})
+    work.capabilities["site"] = {"features": []}
+    data = dict(_demo(), environment="site")
+    url = V1 + "/experiments/validate"
+    assert web.post(url, json=data).status_code == 200
+    assert "cpu_budget" not in calls[0]
+    for invalid in (False, 0, -1, 2.5):
+        assert web.post(url, json={**data, "cpu_budget": invalid}).status_code == 422
+    assert web.post(url, json={**data, "cpu_budget": 8}).status_code == 400
+    assert len(calls) == 1
+    work.capabilities["site"]["features"].append("cpu_budget")
+    assert web.post(url, json={**data, "cpu_budget": 8}).status_code == 200
+    assert calls[-1]["cpu_budget"] == 8 and calls[-1]["settings"] == data["settings"]
+
+
+def test_demo_rejects_unbounded_chunk_time_and_unsupported_requests(web):
+    url = V1 + "/experiments/validate"
+    data = _demo()
+    data["settings"]["options"].update(candidate_timeout=1e308, chunk_size=2)
+    assert web.post(url, json=data).status_code == 400
+    data = _demo()
+    data["settings"]["slurm"] = {"cpus_per_task": 2}
+    assert web.post(url, json=data).status_code == 400
+
+
+def test_trial_api_requires_feature_and_strict_budgets(web, monkeypatch):
+    work = web.app.state.workbench
+    calls = []
+
+    def respond(environment, op, data):
+        calls.append((environment, op, data))
+        return {"status": "RUNNING"}
+
+    monkeypatch.setattr(work, "call", respond)
+    data = {**_demo(), "environment": "site", "seconds": 20}
+    data["settings"]["optimization"] = {"cpu_budget": 4}
+    path = V1 + "/calibrations"
+    assert web.post(path, json=data).status_code == 400
+    assert (
+        web.post(V1 + "/experiments/validate", json={k: v for k, v in data.items() if k != "seconds"}).status_code
+        == 400
+    )
+    work.capabilities["site"] = {"features": ["auto_optimize"]}
+    for bad in (True, -1, 0, "20", 86401):
+        assert web.post(path, json={**data, "seconds": bad}).status_code == 422
+    assert not calls
+    assert web.post(path, json=data).is_success
+    base = path + "/" + data["id"]
+    assert web.get(base + "/status?environment=site").is_success
+    assert web.get(base + "/results?environment=site&offset=100").is_success
+    assert web.post(base + "/cancel?environment=site").is_success
+    assert [c[1] for c in calls] == [
+        "calibration_start",
+        "calibration_status",
+        "calibration_results",
+        "calibration_cancel",
+    ]
+    assert calls[0][2]["settings"]["optimization"] == {"cpu_budget": 4, "gpu_budget": 0}
+    assert len(work.index.list()) == 0

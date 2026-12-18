@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { api, exportUsage, query } from '../api'
-import type { Experiment, UsagePoint, UsageReport } from '../api/types'
+import type { Experiment, UsagePoint, UsageReport, UsageSummary } from '../api/types'
 import { num, t } from '../locales'
 import { active, connected, report } from '../stores/workspace'
 import Badge from './Badge.vue'
 import Icon from './Icon.vue'
 import { bytes, duration, stamp, value } from './measurements'
 import ResourceChart from './ResourceChart.vue'
+import AutomaticSummary from './AutomaticSummary.vue'
 
 const props = defineProps<{ run: Experiment }>()
 const scope = ref('')
@@ -33,6 +34,7 @@ const hints = computed<Record<string,string>>(() => ({
   upgrade:t('请升级 Linux 计算端至 0.2.0+workbench.2 并重新连接，以监控新任务。','Upgrade the Linux core to 0.2.0+workbench.2 and reconnect to monitor new jobs.'),
   partial:t('部分体系缺少采样记录，合计可能不完整。','Some systems have no samples. Totals may be incomplete.'),
   interrupted:t('采样进程意外结束，报告保留已确认的区间。','Sampling was interrupted. Only recorded intervals are counted.'),
+  cpu_incomplete:t('部分进程结束时的 CPU 计数低于已有采样。受影响的核时以 ≥ 标出观测下限，效率留空。','Some final CPU counters fell below earlier samples. Affected core-hours show a lower bound (≥) and efficiency is unavailable.'),
   accounting_unavailable:t('暂时无法读取 Slurm 记账，分配量可能延迟。','Slurm accounting is unavailable. Allocation records may be delayed.'),
   summary_unavailable:t('计算端未能保存汇总文件。','The core could not persist the experiment summary.'),
   syncing:t('正在同步更早的样本…','Syncing history…'),
@@ -40,14 +42,34 @@ const hints = computed<Record<string,string>>(() => ({
   sync_error:t('资源同步失败，请检查计算端记录或重连。','Resource sync failed. Check the remote records or reconnect.'),
   gaps:t('部分时段缺少采样，图中保留空缺。','Some intervals were not sampled and appear as gaps.'),
 }))
+function coreHours(row: UsageSummary) {
+  const lower = row.cpu_hours_lower_bound
+  if (lower == null) return value(row.cpu_hours,'',6)
+  // Rounding up would overstate a lower bound.
+  return '≥ ' + value(Math.floor(lower * 1e6) / 1e6,'',6)
+}
 const stats = computed(() => {
   const r = summary.value
+  const budget = data.value?.budget
   if (!r) return []
   return [
+    ...(budget?.concurrent && !budget.automatic ? [
+      [t('填写并发 / 最多并发','Workers set / peak tasks'), num(budget.workers)+' / '+num(budget.concurrent)],
+      [t('每任务线程预算','Thread budget per task'), num(budget.threads)],
+      [t('CUDA 需求','CUDA required'), budget.uses_cuda ? t('是','Yes') : t('否','No')],
+      ...(budget.cpus_per_task ? [
+        [t('每任务申请 CPU / GPU','Requested CPUs / GPUs per task'), num(budget.cpus_per_task)+' / '+num(budget.gpus_per_task)],
+        [t('同时申请上限 CPU / GPU','Peak request CPUs / GPUs'), num(budget.cpus_per_task*budget.concurrent)+' / '+
+          num(budget.gpus_per_task == null ? null : budget.gpus_per_task*budget.concurrent)],
+      ] : [
+        [t('实验 CPU 并发预算','Experiment CPU budget'), num(budget.threads*budget.concurrent)],
+        [t('用户 CPU 上限','User CPU limit'), num(budget.cpu_budget)],
+      ]),
+    ] : []),
     [t('开始时间','Started'), stamp(r.start)], [t('结束时间','Ended'), stamp(r.end)],
     [t('实际运行用时','Active time'), duration(r.elapsed)], [t('各体系累计用时','Summed task time'), duration(r.cumulative)],
     [t('排队时间','Queue time'), duration(r.queue)], [t('续跑前暂停','Paused before resume'), duration(r.paused)],
-    [t('CPU 实耗 · 核时','CPU core-hours'), value(r.cpu_hours,'',6)],
+    [t('CPU 实耗 · 核时','CPU core-hours'), coreHours(r)],
     [t('CPU 分配 · 核时','Allocated core-hours'), value(r.allocated_hours,'',6)],
     [t('CPU 使用效率','CPU efficiency'), value(r.efficiency,'%',1)],
     [t('GPU 分配 · 卡时','Allocated GPU-hours'), value(r.gpu_hours,'',6)],
@@ -135,6 +157,7 @@ async function save() {
     </div>
     <p v-if="problem" class="notice warn">{{problem}}</p>
     <template v-if="summary && data">
+      <AutomaticSummary v-if="run.resources?.automatic" :budget="run.resources" :run="run"/>
       <div class="resource-timestamp">
         <span v-if="!connected||(data.offline&&!paused)">{{t('离线缓存','Offline cache')}} · </span>
         <span v-else-if="paused">{{running?t('已暂停显示，采集仍在继续','Display paused. Sampling continues.'):t('已暂停显示，请恢复刷新查看最终报告','Display paused. Resume to see the final report.')}} · </span>
@@ -144,7 +167,7 @@ async function save() {
       <div class="notice warn" v-if="data.warnings.length">{{data.warnings.map(w=>hints[w]).join(' ')}}</div>
       <div class="reading-grid" v-if="summary.instances">
         <div><small>{{live?t('CPU 使用量','CPU usage'):t('CPU 核时','CPU core-hours')}}</small>
-          <strong>{{live?value(summary.current.cpu, perCore):value(summary.cpu_hours,'',6)}}</strong>
+          <strong>{{live?value(summary.current.cpu, perCore):coreHours(summary)}}</strong>
           <span v-if="live&&summary.current.cpus">{{t('分配','Allocated')}} {{summary.current.cpus}}{{perCore}} · {{value(summary.current.cpu==null?null:100*summary.current.cpu/summary.current.cpus,'%',1)}}</span>
           <span v-else>{{t('效率','Efficiency')}} {{value(summary.efficiency,'%',1)}}</span></div>
         <div><small>{{live?t('内存占用','Memory'):t('内存峰值','Peak memory')}}</small>
@@ -172,6 +195,8 @@ async function save() {
       <h3>{{t('资源消耗报告','Resource report')}} · {{scope||t('全部体系','All systems')}}</h3>
       <div v-if="summary.source==='ap'" class="notice">{{t('现有 CPU 秒数来自 AP 记录，未覆盖整个进程树。','Recorded AP CPU time covers only the calculation stage.')}}</div>
       <div v-if="summary.source==='slurm'" class="notice">{{t('缺少体系采样，以下用时和 CPU 消耗来自 Slurm 记账。','Worker samples are unavailable. Times and CPU usage come from Slurm accounting.')}}</div>
+      <p class="muted">{{data.budget?.concurrent ? t('并发与申请上限来自实验配置。分配量和实耗按所选范围统计。','Concurrency and requests come from the experiment plan. Allocation and usage follow the selected scope.') :
+        t('此记录没有已核验的资源预算。','No verified resource budget was recorded.')}}</p>
       <dl class="report-stats">
         <div v-for="[name,text] in stats" :key="name"><dt>{{name}}</dt><dd>{{text}}</dd></div>
       </dl>
@@ -190,7 +215,7 @@ async function save() {
           <tbody><tr v-for="row in data.tasks" :key="row.task" :class="{selected:row.task===scope}" @click="scope=row.task">
             <td><button class="link">{{row.task}}</button></td><td>{{row.nodes.join(', ')||'—'}}</td>
             <td><Badge :state="row.status"/></td><td>{{duration(row.elapsed)}}</td>
-            <td>{{running?value(row.current.cpu,perCore):value(row.cpu_hours,'',6)}}</td>
+            <td>{{running?value(row.current.cpu,perCore):coreHours(row)}}</td>
             <td>{{bytes(running?row.current.rss:row.peak_rss)}}</td>
             <td>{{value(running?row.current.sm:row.gpu_average,'%',1)}}</td>
             <td>{{bytes(running?row.current.vram:row.peak_vram)}}</td></tr></tbody>

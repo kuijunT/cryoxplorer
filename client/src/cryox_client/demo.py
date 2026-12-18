@@ -11,6 +11,7 @@ from cryox_client.cache import Index
 from cryox_client.settings import utc
 
 SEED = "#SYMMOPS=1-4\n#NFORM=1-4\n#SLACK=0.25\n#COMPACT\n"
+DEMO_CPUS = 32
 EXAMPLES = (
     ("Si · 01", ["Si"], 500, 430, "STOPPED"),
     ("SrTiO3 · 02", ["SrTiO3", "BaTiO3", "CaTiO3"], 600, 600, "DONE"),
@@ -91,6 +92,47 @@ def formula_report(formulas):
     ]
 
 
+def _resources(settings, systems, budget):
+    """Check the same direct-execution limits against a synthetic CPU inventory."""
+    options, relax = settings["options"], settings["relaxation"]
+    workers = settings.get("workers", 1)
+    omp, mkl = relax.get("omp_num_threads", 1), relax.get("mkl_num_threads", 1)
+    for count in (workers, omp, mkl, options.get("chunk_size", 1), relax.get("batch_size", 1)):
+        if type(count) is not int or count < 1:
+            raise ValueError("Resource counts must be positive integers")
+    for key in ("candidate_timeout", "max_running_time"):
+        if key in options:
+            value = options[key]
+            if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f"{key} must be positive and finite")
+    size = min(options.get("chunk_size", 1), options["num_structures"])
+    if not math.isfinite(options.get("candidate_timeout", 600) * size):
+        raise ValueError("The timeout for one chunk must be finite")
+    if settings.get("slurm") is not None:
+        raise ValueError("Demo supports direct execution only")
+    if budget is not None and (type(budget) is not int or budget < 1):
+        raise ValueError("cpu_budget must be a positive integer")
+    limit = min(DEMO_CPUS, budget or DEMO_CPUS)
+    threads = max(omp, mkl)
+    concurrent = min(systems, workers)
+    uses_cuda = bool(relax.get("backend")) and relax.get("device", "cpu").startswith("cuda")
+    if uses_cuda and workers != 1:
+        raise ValueError("A local single GPU run requires workers=1")
+    demand = concurrent * threads
+    if demand > limit:
+        raise ValueError(f"CPU budget exceeded: {demand} required, {limit} allowed, {threads} per task")
+    return {
+        "threads": threads,
+        "uses_cuda": uses_cuda,
+        "workers": workers,
+        "concurrent": concurrent,
+        "generation_device": "cpu",
+        "generation_threads": threads,
+        "cpu_limit": limit,
+        "cpu_budget": budget,
+    }
+
+
 def validate(data):
     """Demonstrate field validation without claiming that a scientific installation is available."""
     settings = data["settings"]
@@ -110,6 +152,8 @@ def validate(data):
         raise ValueError("Invalid demo name, seed or backend")
     if type(n) is not int or n < 1 or n * len(formulas) > 100000:
         raise ValueError("Choose 1–100,000 sample candidates")
+    budget = data.get("cpu_budget")
+    resources = _resources(settings, len(formulas), budget)
     lines = [s for s in settings.get("seed", SEED).splitlines() if not s.lstrip().upper().startswith("#FORMULA=")]
     return {
         "id": data["id"],
@@ -120,10 +164,10 @@ def validate(data):
         "mode": "search" if settings["relaxation"].get("backend") else "generate",
         "seed": "\n".join([f"#FORMULA={formulas[0]}", *lines, ""]),
         "config_hash": _digest(settings),
-        "preview": _digest([settings, data["id"]]),
+        "preview": _digest([settings, data["id"]] if budget is None else [settings, data["id"], budget]),
         "run_dir": "demo://" + data["id"],
         "output_dir": "demo://",
-        "resources": {"threads": 1, "uses_cuda": False},
+        "resources": resources,
     }
 
 
@@ -174,6 +218,9 @@ def create(index, data, initial=0, state="RUNNING", age=0):
         "model_hashes": [],
         "task_run": False,
     }
+    if initial:
+        # The five bundled histories illustrate scheduler allocations, not a user preflight.
+        entry.pop("resources")
     index.register("demo", entry)
     _advance(index, entry, initial, state)
     return index.entry(uid)
@@ -224,12 +271,12 @@ def capabilities():
     return {
         "workspace": "demo://",
         "core": "DEMO",
-        "features": ["node_resources", "usage"],
+        "features": ["node_resources", "usage", "cpu_budget"],
         "python": "—",
         "tools": {},
         "packages": {},
         "models": {"MACE": True},
-        "cpus": 32,
+        "cpus": DEMO_CPUS,
         "supervisor": "demo",
         "references": [],
         "slurm_only": False,
@@ -263,7 +310,7 @@ def node():
         "os": "Linux · DEMO",
         "python": "—",
         "cpu": "Demo CPU",
-        "cores": 32,
+        "cores": DEMO_CPUS,
         "busy": round(35 + 10 * phase, 1),
         "memory": 128 * 2**30,
         "available": int((78 - 3 * phase) * 2**30),
@@ -294,13 +341,21 @@ def usage(entry):
     end = int(now // 5) * 5 if active else datetime.fromisoformat(state["updated"]).timestamp()
     items = []
     jobs = []
+    resources = entry.get("resources", {})
+    if "concurrent" not in resources:
+        resources = {}  # Earlier tutorial records had fixed placeholder values.
+    threads = resources.get("threads", 2)
+    concurrent = resources.get("concurrent", len(entry["systems"]))
+    gpu = resources.get("uses_cuda", entry["mode"] != "generate")
     for index, name in enumerate(entry["systems"]):
         row = state["tasks"][index]
         elapsed = max(5, round(row["wall_seconds"] / 5) * 5)
-        start = end - elapsed
+        # Simulate waves of at most the checked concurrency, including on reconnect.
+        finish = end - (index // concurrent) * elapsed
+        start = finish - elapsed
+        running = active and index < concurrent
         points = []
         cpu = 0
-        gpu = entry["mode"] != "generate"
         # Large tutorial batches remain bounded even with very high requested counts.
         step = max(5, math.ceil(elapsed / 5000) * 5)
         for j, left in enumerate(range(0, elapsed, step)):
@@ -308,7 +363,7 @@ def usage(entry):
             phase = (t / 13 if active else j / 3) + index * 4
             wave = math.sin(phase) + math.sin(3 * phase) / 4
             span = min(step, elapsed - left)
-            usage = 1.46 + 0.32 * wave + 0.11 * math.sin(phase / 2)
+            usage = threads * (0.73 + 0.16 * wave + 0.055 * math.sin(phase / 2))
             cpu += usage * span
             points.append(
                 dict(
@@ -326,23 +381,25 @@ def usage(entry):
             "index": index,
             "task": name,
             "start": start,
-            "through": end,
-            "end": None if active else end,
+            "through": finish,
+            "end": None if running else finish,
             "cpu_seconds": cpu,
-            "cpus": 2,
+            "cpus": threads,
             "uses_gpu": gpu,
             "node": "demo-01",
             "gpu_names": ["Demo GPU"] if gpu else [],
             "status": row["status"],
         }
         items.append({"summary": summary, "points": points})
+        if resources:
+            continue
         jobs.append(
             {
                 "job": f"DEMO_{index}",
                 "index": index,
                 "state": row["status"],
                 "node": "demo-01",
-                "cpus": 2,
+                "cpus": threads,
                 "gpus": int(gpu),
                 "submit": start - 24,
                 "start": start,

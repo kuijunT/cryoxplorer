@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { label, num, t, time } from '../locales'
 import type { Experiment } from '../api/types'
-import { current, go, selected, totals } from '../stores/workspace'
+import { current, go, runTitle, selected, totals } from '../stores/workspace'
 import Icon from './Icon.vue'
 import Badge from './Badge.vue'
 
@@ -33,7 +33,7 @@ onMounted(() => {
             <small v-if="!mini">{{ row.id.slice(0,8) }} · {{ time(row.created) }} {{ row.imported ? ' · ' + t('只读','Read-only') : '' }}</small>
           </td>
           <td class="method">
-            {{ row.mode==='replay' ? label('replay') : row.generator.toUpperCase() }}
+            {{ runTitle(row) }}
             <small>{{ row.backend === 'symmetrix' ? 'Symmetrix' : row.backend || t('只生成','Generation only') }}</small>
           </td>
           <td>

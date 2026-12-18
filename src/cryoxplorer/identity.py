@@ -1,6 +1,7 @@
 """Versioned run identity: formula runs versus generation-task runs."""
 
 TASK_SCHEMA = 4
+AUTOMATIC_SCHEMA = 5
 
 
 def execution_ids(spec):

@@ -100,6 +100,30 @@ def test_required_unknown_and_cli_fields(sampler):
         adapter.normalize_config({}, Path("p.yaml"), {"topn": 10})
 
 
+def test_workbench_generation_factors_and_tolerances(sampler, tmp_path, monkeypatch):
+    from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
+
+    _, _, calls, _ = sampler
+    options = {"factor": 1.35, "t_factor": 0.9, "symprec": 0.015, "angle_tolerance": 2.4}
+    base = {"space_group": 225, "formula_units": 4, "seed": 22}
+    config = adapter.normalize_config(base | options, Path("p.yaml"), {})
+    seen = []
+    original = SpacegroupAnalyzer.__init__
+
+    def inspect(self, structure, **kwargs):
+        seen.append(kwargs)
+        original(self, structure, **kwargs)
+
+    monkeypatch.setattr(SpacegroupAnalyzer, "__init__", inspect)
+    adapter.prepare("NaCl", None, tmp_path, config)
+    assert calls[0]["factor"] == 1.35 and calls[0]["t_factor"] == 0.9
+    assert seen[0] == {"symprec": 0.015, "angle_tolerance": 2.4}
+    for field in options:
+        for invalid in (True, 0, -1, float("nan"), float("inf"), "3"):
+            with pytest.raises(ValueError, match=field):
+                adapter.normalize_config(base | {field: invalid}, Path("p.yaml"), {})
+
+
 @pytest.mark.parametrize("formula", ["", "XxCl", "Na0Cl", "Na0.5Cl", "Na-1Cl"])
 def test_invalid_formula_never_samples(sampler, tmp_path, formula):
     config, _, calls, _ = sampler

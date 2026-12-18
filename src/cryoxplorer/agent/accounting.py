@@ -8,14 +8,18 @@ from pathlib import Path
 from cryoxplorer.agent.resources import check_files
 from cryoxplorer.paths import contains_symlink
 from cryoxplorer.slurm.scheduler import ACCOUNTING_FIELDS
+from cryoxplorer.store import read_run
 
 
-def submissions(root: Path, uid: str):
+def submissions(root: Path, uid: str, *, per_unit=False):
     """Map the array identity reported by Slurm back to the frozen system index."""
     folder = root / "submissions"
     if contains_symlink(folder):
         raise ValueError("Unsafe scheduler directory")
     jobs = {}
+    plan = None
+    if not per_unit and (root / "run.json").exists():
+        plan = read_run(root)["spec"].get("optimization")
     for path in folder.glob("*.json"):
         check_files(path)
         item = json.loads(path.read_text())
@@ -31,7 +35,9 @@ def submissions(root: Path, uid: str):
         for index in item["indices"]:
             if type(index) is not int or index < offset:
                 raise ValueError("Invalid array index")
-            jobs[f"{job}_{index - offset}"] = index
+            if plan and index >= len(plan["units"]):
+                raise ValueError("Unknown worker index in submission")
+            jobs[f"{job}_{index - offset}"] = plan["units"][index]["system"] if plan else index
     return jobs
 
 
@@ -86,7 +92,7 @@ def parse(output, jobs, title, user):
             "seconds": int(elapsed) if elapsed.isdigit() else None,
             "cpu_seconds": _seconds(used) if _stamp(end) is not None else None,
             "cpus": int(counts["cpu"]) if "cpu" in counts else None,
-            "gpus": int(counts.get("gres/gpu", 0)) if resources else None,
+            "gpus": int(counts["gres/gpu"]) if "gres/gpu" in counts else None,
             "memory": _size(memory[1]) if memory else None,
             "node": host if host and not host.startswith(("None", "(null)")) else None,
             "suspended": _seconds(suspended),

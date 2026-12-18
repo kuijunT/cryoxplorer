@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
+import uvicorn
 from cryox_client import PROTOCOL, connections, launcher, settings
 from cryox_client.connections import Session, command
 from cryox_client.settings import Diagnostics, Preferences
@@ -137,7 +138,7 @@ def test_launcher_only_binds_loopback_and_requires_built_assets(tmp_path, monkey
         ports.append(port)
         server.config.app.state.workbench.close()
 
-    monkeypatch.setattr(launcher.uvicorn.Server, "run", inspect_server)
+    monkeypatch.setattr(uvicorn.Server, "run", inspect_server)
     launcher.main(args)
     assert len(ports) == 1
 
@@ -148,30 +149,32 @@ def test_desktop_wraps_same_private_session_and_shuts_down(monkeypatch):
 
     monkeypatch.setattr(launcher, "sys", SimpleNamespace(platform="linux"))
     server = SimpleNamespace(should_exit=False, started=False)
-    started = threading.Event()
     stopped = threading.Event()
     listener = object()
     calls = []
 
-    def run(sockets):
-        assert sockets == [listener]
-        server.started = True
-        started.set()
-        while not server.should_exit:
-            stopped.wait(0.01)
-        stopped.set()
+    def make_server(ready):
+        def run(sockets):
+            assert sockets == [listener]
+            server.started = True
+            ready.set()
+            while not server.should_exit:
+                stopped.wait(0.01)
+            stopped.set()
+
+        server.run = run
+        return server
 
     def create_window(title, url, **options):
-        assert started.wait(timeout=5)
+        assert server.started
         calls.append((title, url, options["width"]))
 
     def start(private_mode):
         assert private_mode
 
     module = SimpleNamespace(create_window=create_window, start=start, settings={})
-    server.run = run
     monkeypatch.setattr(launcher, "importlib", SimpleNamespace(import_module=lambda _: module))
     url = "http://127.0.0.1:1234/#session=test"
-    launcher._serve_desktop(server, listener, url)
+    launcher._serve_desktop(make_server, listener, url)
     assert stopped.is_set() and calls == [("CryoXplorer", url, 1440)]
     assert module.settings == {"ALLOW_DOWNLOADS": True, "ALLOW_FILE_URLS": False}

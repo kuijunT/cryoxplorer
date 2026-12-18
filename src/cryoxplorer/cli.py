@@ -15,6 +15,7 @@ from cryoxplorer.cli_utils import cli_errors
 COMMANDS = {
     "agent": ("Serve the workbench over standard input and output.", "cryoxplorer.agent:main"),
     "run": ("Generate structures, optionally relax, or replay frozen candidates.", None),
+    "calibration": ("Inspect or cancel an existing calibration by ID.", "cryoxplorer.optimization.trials:main"),
     "resume": ("Resume an existing immutable run.", None),
     "status": ("Inspect candidate progress and scheduler state.", None),
     "benchmark": ("Build a benchmark dataset.", "cryoxplorer.datasets.benchmark_cli:main"),
@@ -98,6 +99,23 @@ def _workflow_args(command, argv):
         parser.add_argument("--batch-size", type=int)
         parser.add_argument("--keep-trajectories", action="store_true", default=None)
         parser.add_argument("--ap-executable", default="ap")
+        parser.add_argument(
+            "--auto-optimize", action="store_true", help="Plan AIRSS + Symmetrix workers and adaptive batches"
+        )
+        parser.add_argument("--cpu-budget", type=int, help="Total logical CPUs across all active workers")
+        parser.add_argument(
+            "--gpu-budget",
+            type=int,
+            help="Total GPUs, one per worker. Multiple GPUs require experimental Slurm support",
+        )
+        trial = parser.add_mutually_exclusive_group()
+        trial.add_argument(
+            "--calibrate", action="store_true", help="Compare one actual input per system before searching"
+        )
+        trial.add_argument("--calibration-id", help="Use a matching completed trial from this workspace")
+        parser.add_argument(
+            "--calibration-time", type=int, help="Total calibration seconds excluding queue (default 600)"
+        )
     else:
         parser.add_argument("run_dir", type=Path)
     if command in {"run", "resume"}:
@@ -119,6 +137,34 @@ def _workflow_args(command, argv):
         )
     parser.add_argument("--no-progress", action="store_true", help="Disable progress rendering")
     args = parser.parse_args(argv)
+    if command == "run":
+        if not args.auto_optimize and (
+            args.calibrate
+            or args.calibration_id is not None
+            or args.calibration_time is not None
+            or args.cpu_budget is not None
+            or args.gpu_budget is not None
+        ):
+            parser.error("Resource budgets and calibration require --auto-optimize")
+        if args.auto_optimize:
+            manual = {
+                "--workers",
+                "--omp-threads",
+                "--mkl-threads",
+                "--chunk-size",
+                "--auto-threads",
+                "--cpus-per-task",
+            }
+            if any(token.split("=", 1)[0] in manual for token in argv):
+                parser.error("--auto-optimize cannot be combined with manual worker, thread or chunk settings")
+            if not args.cpu_budget or args.cpu_budget < 1:
+                parser.error("--auto-optimize requires a positive --cpu-budget")
+            if args.task_config or args.generator != "airss" or args.backend != "symmetrix":
+                parser.error("Automatic execution requires AIRSS + Symmetrix")
+            if len(args.csv or []) > 1:
+                parser.error("Use one CSV per automatic experiment to share a single resource budget")
+            if args.calibration_time is not None and (not args.calibrate or not 1 <= args.calibration_time <= 86400):
+                parser.error("--calibration-time requires --calibrate and a budget of 1–86400 seconds")
     if command == "status" and args.json and args.watch:
         parser.error("--json and --watch cannot be combined")
     return args
@@ -263,6 +309,53 @@ def _plan_runs(args, seed, generate_only, cwd):
     return csvs, requests
 
 
+def _automatic(request, args, scheduler):
+    """Share the same calibration and planning implementation as the workbench."""
+    import time
+    from dataclasses import replace
+
+    from cryoxplorer.optimization import trials
+    from cryoxplorer.optimization.planning import automatic_options
+    from cryoxplorer.workflow.request import plan_run
+
+    settings = dict(
+        cpu_budget=args.cpu_budget, gpu_budget=args.gpu_budget or 0, calibration_id=args.calibration_id or ""
+    )
+    opt = automatic_options(settings, scheduler)
+    request = replace(request, optimization=opt)
+    base = request.destination.parent
+    workspace = base.parent if base.name == "runs" else base
+    if args.calibrate and not args.dry_run:
+        uid = uuid4().hex
+        print(f"Calibration {uid} in {trials.location(workspace, uid)}", flush=True)
+        state = trials.start(workspace, uid, request, args.calibration_time or 600, scheduler=scheduler)
+        try:
+            previous = None
+            while state["status"] not in trials.TERMINAL:
+                marker = (state["status"], state["examined"])
+                if marker != previous:
+                    print(f"Calibration {state['status']} {state['completed']}/{state['total']}", flush=True)
+                    previous = marker
+                time.sleep(1)
+                state = trials.status(workspace, uid)
+        except KeyboardInterrupt:
+            trials.cancel(workspace, uid)
+            raise
+        print(json.dumps(state, ensure_ascii=False), flush=True)
+        request = replace(request, optimization=replace(opt, calibration_id=uid))
+    request = trials.attach(workspace, request, scheduler)
+    _, manifest, _ = plan_run(request)
+    plan = manifest["spec"]["optimization"]
+    print(
+        f"Automatic: {plan['concurrent']} concurrent workers, CPU ≤ {plan['cpu_budget']}, GPU ≤ {plan['gpu_budget']}",
+        flush=True,
+    )
+    if args.dry_run:
+        print(json.dumps(plan, ensure_ascii=False, indent=2))
+        print("Preview only. Calibration and search have not started.")
+    return request
+
+
 def _workflow_main(command, argv):
     from cryoxplorer.records import read_run
     from cryoxplorer.slurm.status import status
@@ -327,26 +420,29 @@ def _workflow_main(command, argv):
         for csv, run_id, control, output, _ in requests:
             if csv is not None:
                 print(f"CSV: {csv}", flush=True)
-            root = prepare_run(
-                RunRequest(
-                    config=config,
-                    destination=control,
-                    options=options,
-                    formulas=args.formula,
-                    csv_paths=[csv] if csv else None,
-                    seed_cell=seed,
-                    input_candidates=args.input_candidates,
-                    ap_executable=args.ap_executable,
-                    generator=args.generator,
-                    generator_config=args.generator_config,
-                    topn=args.topn,
-                    generate_only=generate_only,
-                    workers=args.workers,
-                    auto_threads=automatic,
-                    output_dir=output,
-                    run_id=run_id,
-                )
+            request = RunRequest(
+                config=config,
+                destination=control,
+                options=options,
+                formulas=args.formula,
+                csv_paths=[csv] if csv else None,
+                seed_cell=seed,
+                input_candidates=args.input_candidates,
+                ap_executable=args.ap_executable,
+                generator=args.generator,
+                generator_config=args.generator_config,
+                topn=args.topn,
+                generate_only=generate_only,
+                workers=args.workers,
+                auto_threads=automatic,
+                output_dir=output,
+                run_id=run_id,
             )
+            if args.auto_optimize:
+                request = _automatic(request, args, slurm_options)
+                if args.dry_run:
+                    continue
+            root = prepare_run(request)
             print(f"Prepared run: {root}", flush=True)
             print(f"Structures: {read_run(root)['spec']['output_dir']}", flush=True)
             result = max(result, _execute_run(root, args, slurm_options))
@@ -354,6 +450,8 @@ def _workflow_main(command, argv):
     else:
         root = args.run_dir.expanduser().resolve()
         record = read_run(root)
+        if record["spec"].get("optimization") and any(token.split("=", 1)[0] == "--workers" for token in argv):
+            raise ValueError("Cannot override the frozen automatic worker plan")
         if record.get("imported"):
             raise ValueError("Imported runs are read-only; create a replay run instead")
     return _execute_run(root, args, slurm_options)

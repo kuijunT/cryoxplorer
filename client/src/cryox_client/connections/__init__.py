@@ -39,7 +39,7 @@ def aliases() -> list[str]:
     return sorted(names, key=str.casefold)[:512]
 
 
-def _probe_command():
+def _probe_source():
     """Build one fixed SSH command. All choices go over the JSON channel."""
     package = Path(__file__).resolve().parents[1]
     probe = package / "remote_node.txt"
@@ -47,7 +47,11 @@ def _probe_command():
         source = package.parents[2] / "src/cryoxplorer/agent/node.py"
         if source.is_file():
             probe = source
-    return "python3 -I -S -B -u -c " + shlex.quote(probe.read_text(encoding="utf-8"))
+    return probe.read_text(encoding="utf-8")
+
+
+def _probe_command():
+    return "python3 -I -S -B -u -c " + shlex.quote(_probe_source())
 
 
 def command(environment: dict) -> list[str]:
@@ -55,6 +59,11 @@ def command(environment: dict) -> list[str]:
     if environment["kind"] == "local":
         if sys.platform != "linux":
             raise ValueError("Direct computation requires Linux. Select an SSH host.")
+        if environment.get("probe"):
+            executable = shutil.which("python3") if getattr(sys, "frozen", False) else sys.executable
+            if not executable or not os.path.isabs(executable):
+                raise FileNotFoundError("Install Python 3.8+ for environment discovery")
+            return [executable, "-I", "-S", "-B", "-u", "-c", _probe_source()]
         executable = os.environ.get("CRYOX_PROGRAM") or shutil.which("cryox")
         if not executable or not os.path.isabs(executable):
             raise FileNotFoundError("Install the Linux core and expose cryox in PATH or set CRYOX_PROGRAM")
@@ -156,20 +165,18 @@ class Session:
         ssh = self.environment["kind"] == "ssh"
         select = op == "check" and "directory" in data
         discovery = op == "discover"
-        if (select or discovery) and not ssh:
+        if (select or discovery) and self.environment["kind"] not in {"local", "ssh"}:
             raise ValueError("Environment discovery requires an SSH connection")
         with self.lock:
-            if (op == "check" and data.get("restart")) or (discovery and not self.probing):
+            if (op == "check" and data.get("restart")) or ((discovery or select and not ssh) and not self.probing):
                 self._disconnect()
             opening = self.child is None or self.child.poll() is not None
             if opening:
                 self._disconnect()
                 if ssh and op not in {"check", "discover"}:
                     raise ConnectionError("Reconnect in Environments. Use the local terminal for SSH authentication.")
-                self.probing = (
-                    ssh
-                    and not data.get("direct_agent")
-                    and (discovery or select or bool(self.environment.get("directory")))
+                self.probing = not data.get("direct_agent") and (
+                    discovery or select or bool(self.environment.get("directory"))
                 )
                 self.child = subprocess.Popen(
                     command(

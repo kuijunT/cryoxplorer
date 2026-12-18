@@ -8,7 +8,10 @@ import NodePanel from './NodePanel.vue'
 import ExecutionDefaults from './ExecutionDefaults.vue'
 import Icon from './Icon.vue'
 
-const props = defineProps<{ profile?: Environment }>()
+import InstallAssistant from './InstallAssistant.vue'
+const installing=ref(false)
+const interpreters=ref<string[]>([])
+const props = defineProps<{ profile?: Environment; directory?:string }>()
 const emit = defineEmits<{ close: [] }>()
 const existing = props.profile?.host?.split('@') || []
 const address = ref(existing.at(-1) || '')
@@ -23,7 +26,7 @@ const profile = ref(props.profile)
 const node = shallowRef<NodeSnapshot>()
 const paths = ref<string[]>([])
 const choice = ref('')
-const manual = ref('')
+const manual = ref(props.directory || '')
 const caps = shallowRef<Capabilities>()
 const busy = ref(false)
 const problem = ref('')
@@ -71,10 +74,12 @@ async function begin(direct = false) {
       caps.value = await api<Capabilities>(`/environments/${id}/check`, {direct_agent:true})
       step.value = 3
     } else {
-      const found = await api<{ node: NodeSnapshot; environments: string[] }>(`/environments/${id}/discover`, {})
+      const found = await api<{ node: NodeSnapshot; environments: string[]; interpreters?: string[] }>(`/environments/${id}/discover`, {})
       node.value = found.node
       paths.value = found.environments
+      interpreters.value=found.interpreters||[]
       choice.value = paths.value.includes(profile.value.directory ?? '') ? profile.value.directory ?? '' : paths.value[0] ?? '?'
+      if(manual.value)choice.value=paths.value.includes(manual.value)?manual.value:'?'
       step.value = 2
     }
   } catch (error) {
@@ -114,6 +119,7 @@ function back() {
 }
 </script>
 <template>
+  <InstallAssistant v-if="installing" :machine="destination||'SSH'" :directory="path" :paths="interpreters" @close="installing=false" @recheck="dir=>{installing=false;manual=dir;if(step===2||address)begin()}"/>
   <div class="ssh-setup" :class="{expanded:step>1}" data-test="ssh-wizard">
     <div class="card padded">
       <div class="row wrap">
@@ -140,6 +146,7 @@ function back() {
         <p>{{t('系统 OpenSSH 自动选择认证方式。首次连接请在系统终端核对主机指纹，并且只在终端输入密码或验证码。','OpenSSH chooses authentication. Verify the first host fingerprint and enter passwords or codes only in the system terminal.')}}</p>
         <p class="muted">{{t('Windows 桌面版若未出现终端，请使用 CryoXplorer-SSH.cmd 启动。','If the desktop prompt is missing, start with CryoXplorer-SSH.cmd.')}}</p>
         <button class="button primary" :disabled="busy" data-test="discover"><Icon :name="busy?'refresh':'right'" :class="{spin:busy}"/>{{busy?t('请查看 SSH 终端…','Check your terminal…'):t('测试连接','Test connection')}}</button>
+        <button type="button" class="link" @click="installing=true">{{t('安装助手','Installation assistant')}}</button>
         <template v-if="tested">
           <p>{{t('请检查地址、主机指纹和系统 Python 3.8+。若服务器只有可用的 cryox 命令，可直接连接。','Check the host, fingerprint and system Python 3.8+. If cryox is on PATH, connect to it directly.')}}</p>
           <button type="button" class="button" :disabled="busy" @click="begin(true)">{{t('直接连接已有 Agent','Connect to existing agent')}}</button>
@@ -151,6 +158,7 @@ function back() {
           {{t('常见目录中没有可用的 cryox。可指定已有环境，或在 Linux 上准备计算端后重新检测。','No cryox found. Specify an existing environment or prepare the Linux core and scan again.')}}
           <p>{{t('请按安装包内 workbench.zh-CN.md 的“准备真实 Linux 计算环境”操作，在计算端运行 cryox agent --check 核对。','See “Prepare Linux for real calculations” in workbench.md in the client archive. Verify with cryox agent --check on the host.')}}</p>
         </div>
+        <button type="button" class="button" @click="installing=true">{{t('安装助手','Installation assistant')}}</button>
         <label>{{t('已发现的环境','Discovered environments')}}
           <select v-model="choice">
             <option v-for="item in paths" :key="item" :value="item">{{item||t('系统默认环境（PATH）','System default (PATH)')}}</option>

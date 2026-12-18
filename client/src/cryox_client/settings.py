@@ -103,7 +103,8 @@ class Preferences:
             {
                 uid: value
                 for uid, value in hosts.items()
-                if not value.get("temporary") and (value["kind"] == "ssh" or "defaults" in value)
+                if not value.get("temporary")
+                and (value["kind"] == "ssh" or "defaults" in value or "directory" in value)
             },
         )
         self.environments = hosts
@@ -115,8 +116,6 @@ class Preferences:
             if entry["kind"] == "demo":
                 raise ValueError("Select a real environment")
             if directory is not None:
-                if entry["kind"] != "ssh":
-                    raise ValueError("Remote directories require SSH")
                 entry["directory"] = directory
             if defaults is not None:
                 for key, value in defaults["slurm"].items():
@@ -138,13 +137,18 @@ class Preferences:
                 self.update(self.settings["language"], "demo")
             self._save_hosts({key: value for key, value in self.environments.items() if key != uid})
 
-    def update(self, language, environment, *, theme: str | None = None):
+    def update(self, language, environment, *, theme: str | None = None, pinned: dict | None = None):
         """Persist appearance with local preferences, preserving older clients' two-field requests."""
         with self.lock:
             host = self.environments.get(environment)
             if language not in {"en", "zh"} or host is None or host.get("temporary"):
                 raise ValueError("Invalid language or computing environment")
             settings = {"language": language, "environment": environment}
+            previous = self.settings.get("pinned")
+            if pinned is None and isinstance(previous, dict):
+                pinned = previous
+            if pinned is not None:
+                settings["pinned"] = pinned
             if theme is None:
                 theme = self.settings.get("theme")
             if theme is not None:
@@ -154,6 +158,25 @@ class Preferences:
             _write(self.root / "settings.json", settings)
             self.settings = settings
             self.first_launch = False
+
+    def experiment_draft(self, uid, data=None):
+        """Keep incomplete forms local, separate from validated templates and run IDs."""
+        with self.lock:
+            host = self.environments[uid]
+            if host.get("temporary") or host["kind"] == "demo":
+                raise ValueError("Choose a saved computing environment")
+            path = self.root / "drafts.json"
+            if path.is_symlink():
+                raise ValueError("Unsafe draft storage")
+            drafts = _read(path, {})
+            key = json.dumps([uid, host.get("directory", "")])
+            if data is not None:
+                if data:
+                    drafts[key] = data
+                else:
+                    drafts.pop(key, None)
+                _write(path, drafts)
+            return drafts.get(key)
 
     def template(self, name, value):
         with self.lock:

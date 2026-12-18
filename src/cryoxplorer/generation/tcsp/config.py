@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from cryoxplorer.generation.parameters import PROTOTYPE, validate_parameters
+
 TCSP_PATHS = {
     "database": "data/data.csv",
     "template_dir": "data/mixed_data4",
@@ -32,12 +34,14 @@ def normalize_config(data, path, runtime_options):
     topn = runtime_options.get("topn", 10)
     if isinstance(topn, bool) or not isinstance(topn, int) or topn < 1:
         raise ValueError("topn must be a positive integer")
-    allowed = {"resource_root", "save_metadata", *TCSP_PATHS}
+    allowed = {"resource_root", "save_metadata", "allow_oxidation_fallback", "target_space_group", *TCSP_PATHS}
     if set(data) - allowed:
         raise ValueError(f"Unsupported tcsp settings (runtime options belong on CLI): {sorted(set(data) - allowed)}")
     metadata = data.get("save_metadata", False)
     if not isinstance(metadata, bool):
         raise ValueError("TCSP save_metadata must be a boolean")
+    controls = {key: data[key] for key in ("allow_oxidation_fallback", "target_space_group") if key in data}
+    validate_parameters(controls, PROTOTYPE)
     value = data.get("resource_root")
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"TCSP requires resource_root in {path}; use --generator-config to select another YAML")
@@ -51,5 +55,6 @@ def normalize_config(data, path, runtime_options):
         "resource_root": str(root),
         "save_metadata": metadata,
         "topn": topn,
+        **controls,
         **{key: str(value) for key, value in tcsp_resource_paths(settings, validate=True).items()},
     }

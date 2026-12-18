@@ -23,11 +23,12 @@ jobs:
           source .venv/bin/activate
           python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6"
           python -m pip install ruff pyright bandit -e ".[pyxtal,tcsp]" -e "./client[bundle]"
-          files=(src tests client/src client/tests desktop scripts/{benchmark_workbench,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py)
+          tools=(scripts/{benchmark_workbench,benchmark_automatic,benchmark_automatic_index,benchmark_airsspy_variants,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py)
+          files=(src tests client/src client/tests desktop "${tools[@]}")
           ruff check "${files[@]}"
           ruff format --check "${files[@]}"
-          pyright src client/src desktop scripts/{benchmark_workbench,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py
-          bandit -r src/cryoxplorer/agent client/src desktop scripts/{benchmark_workbench,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py -ll
+          pyright src client/src desktop "${tools[@]}"
+          bandit -r src/cryoxplorer/{agent,optimization} client/src desktop "${tools[@]}" -ll
 
   core:
     runs-on: ubuntu-latest
@@ -110,6 +111,13 @@ jobs:
           cd frontend
           npx playwright install --with-deps chromium --only-shell
           npm run e2e
+      - name: Automatic computing with a local Linux agent
+        if: runner.os == 'Linux'
+        run: |
+          source .venv/bin/activate
+          python -m pip install -e . -e ./client
+          cd frontend
+          CRYOX_STORAGE_GUI=1 npm run e2e -- tests/automatic.spec.ts
       - name: Windows native embedded distribution
         if: runner.os == 'Windows'
         shell: pwsh
@@ -134,7 +142,7 @@ jobs:
           $destination = Join-Path $env:RUNNER_TEMP "桌面 GUI"
           Expand-Archive -LiteralPath $desktopZip.FullName -DestinationPath $destination
           $app = Join-Path $destination $desktopZip.BaseName
-          python scripts/verify_workbench.py $app --previous (Split-Path $env:CRYOX_WORKBENCH_PYTHON)
+          python scripts/verify_workbench.py $app --startup --previous (Split-Path $env:CRYOX_WORKBENCH_PYTHON)
           if ($LASTEXITCODE) { throw "Desktop application smoke test failed" }
           Set-Location frontend
           npx playwright install chromium --only-shell

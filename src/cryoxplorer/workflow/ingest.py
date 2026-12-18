@@ -29,6 +29,22 @@ def _map_outputs(work: Path, batch: dict) -> list[dict]:
             for i, p in enumerate(raw_files)
         ]
         write_json(work / "batch.json", batch)
+    seen = set()
+    for entry in batch["entries"]:
+        attempt = entry["attempt"]
+        raw, native = entry["raw"], entry["native"]
+        if (
+            not isinstance(raw, str)
+            or not isinstance(native, str)
+            or raw not in (f"{native}.cell", f"{native}-orig.cell")
+            or not native
+            or Path(raw).name != raw
+            or type(attempt) is not int
+            or attempt in seen
+            or not batch["start"] <= attempt < batch["start"] + batch["size"]
+        ):
+            raise ValueError("Invalid in-flight candidate identity")
+        seen.add(attempt)
     return batch["entries"]
 
 
@@ -44,6 +60,16 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
         and (outcome["returncode"] == 0 or outcome["reason"] in {"divergence", "candidate_timeout"})
     )
     pending = []
+    # The relax command processes a list serially. The input files exist before
+    # AP starts, so they are not evidence that all candidates were attempted.
+    aborted = final and outcome is not None and outcome["reason"] in {"divergence", "candidate_timeout"}
+    failed_attempt = None
+    if aborted and batch["operation"] == "relax":
+        for entry in sorted(entries, key=lambda e: e["native"] + ".cell"):
+            name = entry["native"]
+            if (work / "inputs" / f"{name}.cell").is_file() and not (work / f"{name}.res").is_file():
+                failed_attempt = entry["attempt"]
+                break
     for entry in entries:
         attempt = entry["attempt"]
         committed = commit_path(work.parent, attempt)
@@ -53,6 +79,8 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
         if raw.is_symlink() or digest(raw) != entry["input_sha256"]:
             raise ValueError("In-flight candidate input changed")
         result = work / f"{entry['native']}.res"
+        if result.is_symlink():
+            raise ValueError("Unsafe in-flight result")
         parsed = None
         error = ""
         info, input_error = inspect_input(raw, record["spec"], work.parent.name)
@@ -70,13 +98,17 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
                     != Composition(constraint).reduced_composition
                 ):
                     raise ValueError("Result composition disagrees with formula")
-                if "tasks" in record["spec"] and parsed["composition"] != info["composition"]:
+                if ("tasks" in record["spec"] or record.get("optimize")) and parsed["composition"] != info[
+                    "composition"
+                ]:
                     raise ValueError("Result composition disagrees with actual input")
                 status = "CONVERGED" if parsed["converged"] else "NONCONVERGED"
             except (OSError, ValueError, IndexError) as exception:
                 parsed = None
                 error = str(exception)
-                if not final:
+                if not final or (
+                    aborted and failed_attempt is not None and attempt != failed_attempt and not result.exists()
+                ):
                     pending.append(entry)
                     continue
                 status = "INVALID"
@@ -101,7 +133,7 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
         _add_counter(counters, new)
     if outcome is None or not final:
         return pending
-    if outcome["returncode"] == 0:
+    if outcome["returncode"] == 0 and not aborted:
         known = {entry["attempt"] for entry in entries}
         for attempt in range(batch["start"], batch["start"] + batch["size"]):
             if attempt not in known:
@@ -137,6 +169,8 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
 
 
 def _add_counter(counters: dict, new: dict) -> None:
+    if "_shard" in counters:
+        counters["_shard"].committed_row(new)
     counters["attempted"] += 1
     counters["converged"] += new["status"] == "CONVERGED"
     counters["generated"] += new["status"] == "GENERATED"
@@ -147,9 +181,11 @@ def _add_counter(counters: dict, new: dict) -> None:
     counters["ap_seconds"] += new.get("elapsed_seconds", 0)
 
 
-def _prepare_batch(root: Path, record: dict, formula: str, start: int, size: int, library=None) -> tuple[Path, dict]:
+def _prepare_batch(
+    root: Path, record: dict, formula: str, start: int, size: int, library=None, *, workspace=None
+) -> tuple[Path, dict]:
     spec = record["spec"]
-    work = root / formula / ".work"
+    work = workspace or root / formula / ".work"
     work.mkdir()
     try:
         search_formula = generation_formula(spec, formula) if library is None else formula

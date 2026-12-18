@@ -28,10 +28,35 @@ export function label(key?: string) {
 }
 export const num = (n?: number | null) => n == null ? '—' : n.toLocaleString('en-US')
 export const fixed = (n?: number | null, places = 4) => n == null ? '—' : n.toFixed(places)
+export function bytes(size?: number | null) {
+  if (size == null) return '—'
+  const unit = Math.min(4, Math.floor(Math.log2(Math.max(1, size)) / 10))
+  return fixed(size / 1024 ** unit, unit ? 1 : 0) + ' ' + ['B', 'KiB', 'MiB', 'GiB', 'TiB'][unit]
+}
 export const time = (s?: string) => s ? new Date(s).toLocaleString(language.value === 'zh' ? 'zh-CN' : 'en-GB', {
   month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
 }) : '—'
 export function hint(message: string) {
+  const cpu = message.match(/CPU budget exceeded: (\d+) required, (\d+) allowed, (\d+) per task/)
+  if (cpu) {
+    const fit = Math.floor(Number(cpu[2]) / Number(cpu[3]))
+    return t(`需要 ${cpu[1]} 个 CPU，当前上限 ${cpu[2]}，每任务 ${cpu[3]} 个。`,
+      `Need ${cpu[1]} CPUs, limit ${cpu[2]}, ${cpu[3]} per task. `) +
+      (fit ? t(`请将并发降至 ${fit}。`, `Reduce workers to ${fit}.`) :
+        t('请降低生成和弛豫线程或调整额度。', 'Reduce generation and relaxation threads or adjust the limit.'))
+  }
+  if (/workers=1/i.test(message)) return t('直接使用 CUDA 时请将并发数改为 1。', 'Set workers to 1 for direct CUDA.')
+  if (/Slurm CPU allocation/i.test(message)) return t('请增加每任务 CPU 申请，或留空匹配生成和弛豫的线程需求。', 'Raise CPUs per task or leave it blank to match generation and relaxation threads.')
+  if (/Slurm GPU allocation|Invalid Slurm gres/i.test(message)) return t('请填写有效的 GPU 申请，例如 gpu:1。', 'Request GPUs with a valid value such as gpu:1.')
+  if (/preview expired|configuration changed/i.test(message)) return t('配置已变化，请重新检查参数。', 'The configuration changed. Validate again.')
+  if (/positive and finite/i.test(message)) return t('请输入有限正数，累计时限可留空。', 'Enter a finite positive number. The cumulative limit may be blank.')
+  if (/outside the configured workspace and history roots/i.test(message)) return t('工作台实验请到「计算环境」恢复计算端实验登记。命令行运行请核对只读历史目录。', 'For workbench experiments, use Environments → Restore experiment registrations. For command-line runs, check the registered history roots.')
+  if (/authorize this data/i.test(message)) return t('请在「计算环境」中添加存储位置，或改选已授权的目录。', 'Add a storage location in Environments or choose an authorized folder.')
+  if (/No free space|No space left on device/i.test(message)) return t('请检查实验目录和默认工作区的剩余空间。', 'Check available space in both the experiment folder and the default workspace.')
+  if (/already exists|FileExistsError/i.test(message)) return t('目录已存在，请选择其他位置或名称。', 'This folder already exists. Choose a different name or location.')
+  if (/Storage directory changed|mount|directory has changed/i.test(message)) return t('请检查原数据盘是否已挂载，确认后重新连接。', 'Check the original mount and reconnect.')
+  if (/File changed/i.test(message)) return t('文件正在变化，请刷新后重试。', 'The file changed. Refresh and retry.')
+  if (/directory|storage|folder|No such file/i.test(message)) return t('请检查计算端的目录、所有者和读写权限。', 'Check the folder, ownership and permissions on the computing host.')
   if (/external adapter|cryoxplorer-generators/i.test(message)) return t('请在生成器的独立 Python 环境中核对适配器版本，使用本次发行的匹配 wheel。', 'Check the adapter in the separate generator environment. Use the matching wheel from this release.')
   if (/convergence flag/i.test(message)) return t('RES 缺少可核验的收敛标记。请检查 AP 后端，先用单个候选验证输出格式。', 'The RES lacks a verifiable convergence flag. Check the AP backend on one candidate first.')
   if (/timeout|timed out/i.test(message)) return t('检查候选时限和首次加载耗时，确认资源充足后再试。', 'Check the candidate time limit, startup time and available resources.')

@@ -23,7 +23,6 @@ test('create 100 systems, switch groups, filter enthalpy and page 100,000 demo r
   await page.locator('[data-test=attempts]').fill('1000')
   await next.click()
   await next.click()
-  await next.click()
   await expect(page.locator('.summary')).toContainText('100,000')
   const start = Date.now()
   await next.click()

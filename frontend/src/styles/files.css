@@ -1,0 +1,62 @@
+/* Storage and read-only experiment files */
+.storage-field, .storage-browser, .storage-locations, .location-add {
+  display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); min-width: 0;
+}
+.storage-field { gap: 7px }
+.storage-field input { flex: 1 }
+.storage-field small .link { margin-inline-start: 10px }
+.location-preview, .location-add {
+  padding: 12px 14px; border-radius: 8px; background: var(--tint);
+  color: var(--muted); font-size: 12.5px;
+}
+.location-preview small { display: inline-flex; gap: 4px; align-items: center }
+.location-preview svg { color: var(--green) }
+.location-preview code { display: block; margin-top: 4px }
+.storage-location {
+  display: grid; grid-template-columns: 20px minmax(0,1fr) auto; text-align: start;
+  width: 100%; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule);
+}
+.storage-location > svg, .folder-list svg, .file-trail svg { color: var(--muted) }
+.storage-location small, .storage-location code { display: block; margin-top: 3px }
+.storage-locations { gap: 8px }
+.storage-locations .storage-location:last-child { padding-bottom: 0 }
+button.storage-location { padding-inline: 10px }
+.storage-field, .storage-browser, .storage-locations, .file-absolute, .file-dialog, .experiment-files, .readout {
+  overflow-wrap: anywhere;
+}
+.readout { grid-template-columns: minmax(0,1fr) }
+.folder-list { overflow: auto; max-height: 38vh; min-height: 100px; padding: 6px 0; border-block: 1px solid var(--rule) }
+.folder-list button { width: 100%; padding: 9px; text-align: start; gap: 10px; border-radius: 6px }
+.folder-list button:hover, button.storage-location:hover { background: var(--hover) }
+.folder-list p { padding-block: 15px }
+.experiment-files { border-block: 1px solid var(--edge); padding: 14px 0; margin-top: 14px }
+.file-locations { margin-top: 8px }
+.file-location {
+  display: grid; grid-template-columns: minmax(115px, 14%) minmax(0,1fr) 32px 42px; gap: 10px;
+  align-items: center; padding-block: 3px; min-height: 35px;
+}
+.file-location > span { color: var(--muted); font-size: 13px }
+.file-location .link { grid-column: 4; min-width: 42px }
+.file-location > code, .file-absolute { user-select: all }
+.file-trail { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-block: 10px 5px }
+.file-trail .link, .file-table td:first-child .link { white-space: normal; min-width: 0; text-align: start }
+.file-absolute { display: block; background: var(--tint); padding: 10px 12px; border-radius: 7px; margin-bottom: 14px }
+.file-dialog .notice { margin-block: 10px }
+.file-dialog .table-scroll { max-height: 52vh }
+.file-dialog .file-table td:first-child { white-space: normal; min-width: 155px; overflow-wrap: anywhere }
+.file-dialog .file-table td:last-child .row { flex-wrap: nowrap }
+.file-dialog .file-table td { padding: 10px 12px; font-size: 13px }
+.file-dialog pre.code { max-height: 48vh; user-select: text }
+.file-dialog .crystal { min-height: clamp(230px, 44vh, 520px) }
+@media (max-width: 700px) {
+  .file-location { grid-template-columns: minmax(0,1fr) 32px 42px; gap: 2px 6px; padding-block: 7px }
+  .file-location > span { grid-column: 1 / -1 }
+  .file-location .link { grid-column: 3 }
+  .file-location .icon { grid-column: 2 }
+  .experiment-files > .row small { flex-basis: 100%; order: 3 }
+  .storage-field .row { gap: 7px }
+  .file-dialog .file-table :is(td,th):nth-child(3) { display: none }
+  .file-dialog .file-table td:first-child { min-width: 110px }
+  .file-dialog .file-table td { padding-inline: 6px }
+  .file-dialog .file-table td:last-child .row { flex-direction: column; gap: 5px; align-items: start }
+}

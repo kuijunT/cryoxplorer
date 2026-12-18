@@ -26,6 +26,16 @@ _ENVIRONMENT_FAILURE = re.compile(
 )
 
 
+def allocation_remaining() -> float | None:
+    """Seconds usable before the Slurm worker's TERM warning and child cleanup."""
+    if not os.environ.get("SLURM_JOB_ID"):
+        return None
+    end = os.environ.get("SLURM_JOB_END_TIME", "")
+    if not end.isdecimal() or int(end) <= 0:
+        return None
+    return int(end) - time.time() - 65
+
+
 def prepare_symmetrix_cache(environment: dict, work: Path) -> None:
     """Keep executable JIT artifacts on a private local filesystem and fail before model loading."""
     environment.setdefault("AIRSSPY_SYMMETRIX_CACHE", str(work.parent.parent / ".cache/models"))
@@ -100,6 +110,10 @@ def command(record: dict, work: Path, operation: str, size: int) -> list[str]:
             return [*argv, "--build-only", "--keep", "--workdir", str(work)]
     else:
         argv.extend(["--cell", "inputs/*.cell"])
+        if os.environ.get("SLURM_JOB_ID"):
+            # AIRSSpy's 300 s replay default can return success without processing any input.
+            # The outer worker owns both the deadline and its TERM handler.
+            argv.extend(["--walltime-buffer", "0"])
     argv.extend(["--code", "ml", "--keep", "--workdir", str(work), *config.command_options()])
     if operation == "relax" and config.backend == "torch_sim":
         argv.extend(["--batch-size", str(min(size, config.batch_size))])
@@ -127,9 +141,9 @@ def _subreaper(enabled):
     return old.value
 
 
-def _reap_generation_group(pgid, killed_at):
-    """Clean only this owned group, keeping the existing inner five-second termination grace."""
-    deadline = (killed_at if killed_at is not None else time.monotonic()) + 5
+def _reap_generation_group(pgid, killed_at, grace=5.0):
+    """Clean only this owned group, within its own termination grace period."""
+    deadline = (killed_at if killed_at is not None else time.monotonic()) + grace
     try:
         os.killpg(pgid, signal.SIGTERM)
     except ProcessLookupError:
@@ -178,12 +192,17 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
         and record["spec"]["mode"] != "generate"
     ):
         prepare_symmetrix_cache(environment, work)
+        if record.get("optimize") and Path(argv[0]) == Path(sys.prefix) / "bin/ap":
+            environment["CRYOX_CHECKPOINT_SHA256"] = next(iter(record["spec"]["model_hashes"].values()))
+            environment["CRYOX_TRIAL"] = "1" if record.get("calibration") else "0"
+            argv = [sys.executable, "-P", "-m", "cryoxplorer.optimization.bridge", *argv]
     from cryoxplorer.records import artifact_path, formula_paths
 
+    part = record.get("unit", {}).get("part", 0)
     log_path = (
         work.parent / "generation.log"
         if operation in {"prepare", "finalize"} or record["spec"]["mode"] == "generate"
-        else formula_paths(work.parent)[1] / "ap.log"
+        else formula_paths(work.parent)[1] / (f"ap-{part}.log" if part else "ap.log")
     )
     if record["spec"]["mode"] != "generate" and operation not in {"prepare", "finalize"}:
         output, _ = formula_paths(work.parent)
@@ -197,6 +216,15 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
         timeout = generation_timeout
     limited_by_budget = time_limit is not None and time_limit < timeout
     timeout = min(timeout, time_limit) if time_limit is not None else timeout
+    available = allocation_remaining()
+    limited_by_slurm = available is not None and available <= timeout
+    if available is not None:
+        timeout = min(timeout, available)
+    if timeout <= 0 or cancelled.is_set():
+        reason = "interrupted" if cancelled.is_set() else ("slurm_time" if limited_by_slurm else "time_budget")
+        outcome = dict(returncode=130, reason=reason, interrupted=True, elapsed_seconds=0.0, cpu_seconds=0.0)
+        write_json(work / "exit.json", outcome)
+        return outcome
     external = operation == "prepare" and bool(
         record["spec"].get("generator_config", {}).get("runtime", {}).get("python")
     )
@@ -234,7 +262,11 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
         )
         log.flush()
         offset = log_path.stat().st_size
-        subreaper = _subreaper(external)
+        # Trial output is disposable. Keep the full grace for production
+        # workers, but do not spend five extra seconds on a cancelled trial.
+        trial = bool(record.get("calibration"))
+        grace = 0.1 if trial else 5.0
+        subreaper = _subreaper(external or trial)
         try:
             process = subprocess.Popen(
                 argv, cwd=work, env=environment, stdout=log, stderr=subprocess.STDOUT, start_new_session=True
@@ -280,7 +312,10 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
                                 pass
                     pending = pending.rsplit("\n", 1)[-1]
                     if cancelled.is_set():
-                        reason, interrupted = "interrupted", True
+                        left = allocation_remaining()
+                        reason, interrupted = "slurm_time" if left is not None and left <= 0 else "interrupted", True
+                    elif not reason and limited_by_slurm and time.monotonic() - begin > timeout:
+                        reason, interrupted = "slurm_time", True
                     elif not reason and time.monotonic() - begin > timeout:
                         reason = (
                             "time_budget"
@@ -298,7 +333,7 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
                         except ProcessLookupError:
                             pass
                         killed_at = time.monotonic()
-                    if killed_at is not None and time.monotonic() - killed_at > 5:
+                    if killed_at is not None and time.monotonic() - killed_at >= grace:
                         try:
                             os.killpg(process.pid, signal.SIGKILL)
                         except ProcessLookupError:
@@ -315,7 +350,7 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
             with log_path.open(encoding="utf-8", errors="replace") as reader:
                 reader.seek(max(offset, log_path.stat().st_size - 131072))
                 tail = reader.read()
-            if _ENVIRONMENT_FAILURE.search(tail):
+            if not interrupted and _ENVIRONMENT_FAILURE.search(tail):
                 reason = "environment_error"
             optimization_seen |= bool(re.search(r"^(?:FIRE|BFGS):", tail, re.MULTILINE))
             # Some AP versions suppress calculator exceptions while still returning zero.
@@ -353,7 +388,7 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
         finally:
             if subreaper is not None:
                 try:
-                    _reap_generation_group(process.pid, killed_at)
+                    _reap_generation_group(process.pid, killed_at, grace)
                 finally:
                     ctypes.CDLL(None).prctl(36, subreaper, 0, 0, 0)
         usage_end = resource.getrusage(resource.RUSAGE_CHILDREN)
@@ -368,6 +403,15 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
             "finished_at": now(),
             "log_offset": offset,
         }
+        initialized = work / "initialization.json"
+        if record.get("optimize") and initialized.is_file() and not initialized.is_symlink():
+            outcome["initialization"] = json.loads(initialized.read_text())
+            initialized.unlink()
+        if record.get("calibration"):
+            write_json(work.parent / "measurement.json", outcome)
+            endpoints = work / "endpoints.json"
+            if endpoints.is_file() and not endpoints.is_symlink():
+                write_json(work.parent / "endpoints.json", json.loads(endpoints.read_text()))
         log.write(json.dumps({"event": "ap_end", **outcome}) + "\n")
     write_json(work / "exit.json", outcome)
     return outcome

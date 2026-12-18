@@ -79,7 +79,7 @@ def main(argv=None) -> int:
 
     resources = Resources.load(args.config)
     if args.check:
-        print(json.dumps(resources.capabilities(), ensure_ascii=False, indent=2))
+        print(json.dumps(Agent(resources).handle("check", {}), ensure_ascii=False, indent=2))
         return 0
     mask = os.umask(0o077)
     try:

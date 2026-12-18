@@ -182,7 +182,7 @@ def snapshot(workspace=None):
     }
 
 
-def _entry(directory):
+def _entry(directory, program_name="cryox"):
     """Validate a directory and return only its fixed, trusted bin/cryox entry."""
     if directory == "":
         program = shutil.which("cryox")
@@ -197,9 +197,13 @@ def _entry(directory):
             or ".." in Path(directory).parts
         ):
             raise ValueError("Use an absolute directory or ~/path to the environment")
-        path = Path(directory).expanduser() / "bin/cryox"
+        path = Path(directory).expanduser() / "bin" / program_name
     if not path.is_file() or not os.access(path, os.X_OK):
-        raise FileNotFoundError("No executable bin/cryox in this environment")
+        raise FileNotFoundError(f"No executable bin/{program_name} in this environment")
+    # A site-managed uv may live below directories owned by the cluster
+    # administrator. Only the host can designate this trusted installation root.
+    managed = os.environ.get("UV_PYTHON_INSTALL_DIR", "")
+    root = Path(managed).resolve() if managed.startswith("/") and program_name.startswith("python") else None
     for candidate in (path, path.resolve(strict=True)):
         for part in [candidate, *candidate.parents]:
             info = part.lstat()
@@ -209,14 +213,17 @@ def _entry(directory):
                 and not (stat.S_ISDIR(info.st_mode) and info.st_mode & stat.S_ISVTX)
             ):
                 raise PermissionError("Use a trusted environment owned by you or root without shared write access")
+            if part == root and info.st_uid == 0 and candidate != path:
+                break
     return str(path)
 
 
-def discover():
+def _candidates():
     """Inspect a bounded list of conventional locations without running discovered code."""
     home = Path.home()
     candidates = ["", "~/.Structure-search", "~/.venv", "~/venv", "~/miniconda3", "~/anaconda3"]
     for parent in (
+        "packages",
         ".venvs",
         ".virtualenvs",
         "cryox-envs",
@@ -235,6 +242,26 @@ def discover():
                         candidates.append(f"~/{parent}/{entry.name}")
         except OSError:
             continue
+    return candidates
+
+
+def python_environments():
+    """Find Python environments without starting their interpreters."""
+    found = []
+    for directory in _candidates():
+        if not directory:
+            continue
+        try:
+            _entry(directory, "python")
+        except (OSError, ValueError, RuntimeError):
+            continue
+        found.append(directory)
+    return list(dict.fromkeys(found))
+
+
+def discover():
+    """Find core installations independently of the optional generator interpreters."""
+    candidates = _candidates()
     found = []
     seen = set()
     for candidate in candidates:
@@ -248,7 +275,7 @@ def discover():
             # selectable even when it also supplies today's default command.
             if candidate:
                 seen.add(program)
-    return {"node": snapshot(), "environments": found}
+    return {"node": snapshot(), "environments": found, "interpreters": python_environments()}
 
 
 def _serve():

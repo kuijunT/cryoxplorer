@@ -5,24 +5,22 @@ import re
 from importlib.metadata import distribution
 from pathlib import Path
 
+from cryoxplorer.generation.parameters import CRYSTAL, validate_parameters
+
 
 def normalize_config(data, path, runtime_options):
     if runtime_options:
         raise ValueError(f"Unsupported PyXtal runtime options: {sorted(runtime_options)}")
-    unknown = set(data) - {"space_group", "formula_units", "seed", "max_count"}
+    unknown = set(data) - CRYSTAL.keys()
     if unknown:
         raise ValueError(f"Unsupported PyXtal settings: {sorted(unknown)}")
-    result = {"formula_units": 1, "max_count": 10, **data}
-    for name, lower, upper in (
-        ("space_group", 1, 230),
-        ("formula_units", 1, None),
-        ("seed", 0, 2**32 - 1),
-        ("max_count", 1, None),
-    ):
-        value = result.get(name)
-        if type(value) is not int or value < lower or (upper is not None and value > upper):
-            raise ValueError(f"PyXtal {name} must be an integer in [{lower}, {upper or 'unbounded'}]")
-    return {**result, "symprec": 0.01, "angle_tolerance": 5.0, "pyxtal_version": distribution("pyxtal").version}
+    for name in ("space_group", "seed"):
+        if name not in data:
+            raise ValueError(f"PyXtal requires {name}")
+    validate_parameters(data, CRYSTAL)
+    # A new form shows NaCl x 4 as an example. Existing YAML defaults to one formula unit.
+    defaults = {key: rule["default"] for key, rule in CRYSTAL.items()}
+    return {**defaults, "formula_units": 1, **data, "pyxtal_version": distribution("pyxtal").version}
 
 
 def resource_files(config):
@@ -103,6 +101,8 @@ def prepare(formula, template, workdir, config, num_structures=None):
                 group=config["space_group"],
                 species=list(counts),
                 numIons=list(counts.values()),
+                factor=config.get("factor", 1.1),
+                t_factor=config.get("t_factor", 1.0),
                 conventional=True,
                 force_pass=False,
                 random_state=rng,

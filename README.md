@@ -4,7 +4,7 @@
 
 CryoXplorer is a scientific workbench for high-throughput crystal structure search, relaxation, screening, and visualization, supporting local computing, remote servers, and Slurm clusters.
 
-**Workbench 0.1.3 · Trial**　Windows x64 desktop and browser · Linux x86-64 browser · Linux computation
+**Workbench 0.1.5 · Trial**　Windows x64 desktop and browser · Linux x86-64 browser · Linux computation
 
 [Try the demo](#try-the-demo) · [Installation](docs/installation.md) · [User guide](docs/README.md) · [Command line](#command-line) · [Release notes](CHANGELOG.md)
 
@@ -30,7 +30,7 @@ The [Windows desktop trial](desktop/README.md#windows-quick-start) requires WebV
 
 | Step | What you can do |
 | --- | --- |
-| Generate | Enter formulas, paste a list or import a CSV. Reuse an AIRSS seed or a registered generation profile. |
+| Generate | Choose a method, enter systems or task conditions, and review generation settings or apply a parameter template. |
 | Relax | Choose a model, optimizer, force tolerance and pressure. Reuse saved candidates for a second stage. |
 | Manage | Follow each system in a batch, inspect logs, stop or resume a run, or register an existing CLI run for read-only analysis. |
 | Monitor | Inspect the connected node separately from the experiment's CPU, memory, GPU and VRAM usage. Export a CSV report with timings and resource totals. |
@@ -40,6 +40,8 @@ The [Windows desktop trial](desktop/README.md#windows-quick-start) requires WebV
 ![Simulated CPU, memory, GPU and VRAM history for one experiment](docs/images/workbench-resources-en.png)
 
 The [resource report](docs/workbench.md#read-the-resource-report) tracks verified task processes. GPU utilization shows the busiest observed process. Missing driver data appears as `—`. A completed run (`DONE`) can have zero converged candidates (`CONVERGED`).
+
+In the current source build, AIRSS + Symmetrix searches can [allocate resources automatically](docs/automatic-computing.md). Set a CPU or GPU budget, then skip calibration or compare one real input per system. Manual settings remain the default.
 
 ## Methods
 
@@ -52,11 +54,11 @@ The [resource report](docs/workbench.md#read-the-resource-report) tracks verifie
 | CrystalFlow | Fixed-cell composition prediction or unconditional generation |
 | Relaxation | Symmetrix, ASE/MACE or torch_sim with a compatible local model |
 
-AIRSS has a built-in editor. [Register profiles](docs/workbench.md#register-resources-on-the-computing-host) for other generators. MatterGen and CrystalFlow use [separate GPU environments](docs/installation.md#mattergen-and-crystalflow). Scientific tools, datasets and model weights are supplied separately.
+Choose from [seven generation methods](docs/workbench.md#choose-a-structure-generation-method) in step 2. Pin common controls or compare a template before applying it. Use Core `0.2.0+workbench.4` for the new controls and [register resources](docs/workbench.md#register-resources-on-the-computing-host) for the methods you need. MatterGen and CrystalFlow use [separate GPU environments](docs/installation.md#mattergen-and-crystalflow). Scientific tools, datasets and model weights are supplied separately.
 
 ## Run a real experiment
 
-[Prepare the Linux host](docs/workbench.md#prepare-linux-for-real-calculations) and verify `cryox agent --check` there. New resource recordings require Core `0.2.0+workbench.2`. The client and Agent use protocol 1.
+[Prepare the Linux host](docs/workbench.md#prepare-linux-for-real-calculations) and verify `cryox agent --check` there. Use Core `0.2.0+workbench.3` for [experiment folders, file previews and downloads](docs/workbench.md#find-an-experiment-and-its-files). Resource recording is available from `0.2.0+workbench.2`. The client and Agent use protocol 1.
 
 - **Remote Linux or Slurm** — Choose **Connect to a server**, select an SSH alias or enter the host, user and port. Verify the host in the system terminal. [Select the computing environment](docs/workbench.md#connect) and direct or Slurm execution. Check compute-node resources before a GPU run.
 - **Local Linux** — Choose **Compute locally** with `cryox` available in the launcher's environment.

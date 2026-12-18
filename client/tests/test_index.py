@@ -262,3 +262,45 @@ def test_restore_reports_skipped_entries_and_collisions(tmp_path, monkeypatch):
         assert work.index.entry(with_entries[1]["id"])["environment"] == "local"
     finally:
         work.close()
+
+
+@pytest.mark.parametrize("records_first", [True, False])
+def test_first_structure_is_available_across_out_of_order_notifications(tmp_path, records_first):
+    db = Index(tmp_path / "cache.sqlite3")
+    entry = _entry()
+    uid = entry["id"]
+    db.register("local", entry)
+    row = _item(7)
+    first = {key: row[key] for key in ("task", "attempt", "committed")}
+    state = dict(tasks=[dict(attempted=1, performance=dict(first=first))])
+    db.status(uid, dict(tasks=[]))
+    if records_first:
+        db.insert(uid, _page(row))
+    db.status(uid, state)
+    if not records_first:
+        db.insert(uid, _page(row))
+    ready = db.entry(uid)["state"]["first_available"]
+    assert db.candidate(ready["id"])["attempt"] == 7
+    db.insert(uid, _page({**row, "first": True}))
+    db.status(uid, state)
+    assert db.entry(uid)["state"]["first_available"] == ready
+    db.reset(uid)
+    db.status(uid, state)
+    assert "first_available" not in db.entry(uid)["state"]
+    db.insert(uid, _page({**row, "committed": "wrong"}))
+    assert "first_available" not in db.entry(uid)["state"]
+
+
+def test_priority_page_can_arrive_before_the_worker_checkpoint(tmp_path):
+    db = Index(tmp_path / "cache.sqlite3")
+    entry = _entry()
+    uid = entry["id"]
+    db.register("local", entry)
+    state = dict(tasks=[dict(attempted=0, performance=dict(first=None))])
+    db.status(uid, state)
+    row = {**_item(8), "first": True, "verified": "2026-12-16T10:00:01+00:00", "seconds": 5.7}
+    db.insert(uid, _page(row))
+    db.status(uid, state)
+    available = db.entry(uid)["state"]["first_available"]
+    assert available["attempt"] == 8 and available["seconds"] == 5.7
+    assert available["verified"] == row["verified"]

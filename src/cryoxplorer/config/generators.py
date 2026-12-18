@@ -10,7 +10,6 @@ DEFAULT_CONFIG_DIR = Path(__file__).resolve().parent
 
 
 def load_generator_config(name: str, filename: Path | None = None, *, runtime_options=None) -> dict:
-    adapter = generator_adapter(name)
     path = Path(filename).expanduser().resolve() if filename is not None else DEFAULT_CONFIG_DIR / f"{name}.yaml"
     if not path.is_file():
         if filename is not None:
@@ -23,8 +22,15 @@ def load_generator_config(name: str, filename: Path | None = None, *, runtime_op
                 data = {}
         except (yaml.YAMLError, UnicodeError) as error:
             raise ValueError(f"Invalid generator YAML {path}: {error}") from error
+    return normalize_generator_config(name, data, path, runtime_options=runtime_options)
+
+
+def normalize_generator_config(name, data, path, *, runtime_options=None):
+    """Apply identical adapter and relative-path rules to file and in-memory settings."""
+    adapter = generator_adapter(name)
     if not isinstance(data, dict) or any(not isinstance(key, str) for key in data):
         raise ValueError("Generator configuration must be a YAML mapping with string keys")
+    data = data.copy()
     has_runtime = "runtime" in data
     runtime = data.pop("runtime", None)
     config = adapter.normalize_config(data, path, dict(runtime_options or {}))

@@ -6,6 +6,7 @@ import threading
 from pathlib import Path
 
 from cryoxplorer.identity import execution_ids
+from cryoxplorer.optimization.planning import units_for
 from cryoxplorer.records import read_run
 from cryoxplorer.workflow import run_formula, run_task
 
@@ -21,10 +22,16 @@ def main(argv=None):
     try:
         record = read_run(args.run)
         formulas = execution_ids(record["spec"])
-        if not 0 <= args.index < len(formulas):
+        units = units_for(record["spec"])
+        if not 0 <= args.index < len(units):
             raise ValueError("Worker index out of range")
-        formula = formulas[args.index]
-        result = (run_task if "tasks" in record["spec"] else run_formula)(args.run, formula, cancelled)
+        formula = formulas[units[args.index]["system"]]
+        if "optimization" in record["spec"]:
+            from cryoxplorer.workflow.loop import run_unit
+
+            result = run_unit(args.run, args.index, cancelled)
+        else:
+            result = (run_task if "tasks" in record["spec"] else run_formula)(args.run, formula, cancelled)
         print(
             f"{formula}: {result['status']} converged={result['converged']} attempted={result['attempted']} "
             f"reason={result['reason']}",

@@ -1,24 +1,26 @@
 """MatterGen configuration and condition checks; inference lives in external Python."""
 
-import math
+import sys
 from pathlib import Path
 
 import yaml
 
 from cryoxplorer.generation import deep_resources
+from cryoxplorer.generation.parameters import DIFFUSION, validate_parameters
 
 
 def normalize_config(data, path, runtime_options):
+    validate_parameters({k: data[k] for k in DIFFUSION if k in data}, DIFFUSION)
     config = deep_resources.normalize(
         data,
         path,
         runtime_options,
         project="mattergen",
         commit="92423660a8bd70e83679086e88f88596d484dc16",
-        defaults={"diffusion_guidance_factor": 2.0},
+        defaults={"diffusion_guidance_factor": 2.0, **{key: rule["default"] for key, rule in DIFFUSION.items()}},
     )
     factor = config["diffusion_guidance_factor"]
-    if isinstance(factor, bool) or not isinstance(factor, (int, float)) or not math.isfinite(factor) or factor <= 0:
+    if type(factor) not in (int, float) or not 0 < factor <= sys.float_info.max:
         raise ValueError("diffusion_guidance_factor must be positive and finite")
     if Path(config["model_dir"]).name not in {"mattergen_base", "chemical_system"}:
         raise ValueError("MatterGen supports verified mattergen_base or chemical_system assets only")

@@ -90,6 +90,7 @@ class Resources:
     references: dict[str, Path] = field(default_factory=dict)
     slurm_only: bool = False
     systemd: bool = False
+    model_backends: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def load(cls, filename: Path | None = None):
@@ -147,16 +148,23 @@ class Resources:
             supervisor == "systemd" or (supervisor == "auto" and _lingering()),
         )
 
-    def control(self, experiment: str) -> Path:
-        """Keep all management metadata outside the immutable scientific run."""
+    def registration(self, experiment: str) -> Path:
+        """Locate a managed pointer or a legacy registration in the default workspace."""
         return confined(self.workspace / ".cryoxplorer" / identifier(experiment), (self.workspace,))
+
+    def control(self, experiment: str) -> Path:
+        """Resolve the actual management directory, including experiments on other drives."""
+        from cryoxplorer.agent.storage import resolve_control
+
+        return resolve_control(self, identifier(experiment))
 
     def check_path(self, path: Path) -> Path:
         return confined(path, (self.workspace, *self.history))
 
-    def capabilities(self):
+    def capabilities(self, *, runtime_probe=True):
         """Advertise selectable profiles, scientific defaults and login-host checks."""
         from cryoxplorer.config.generators import DEFAULT_CONFIG_DIR
+        from cryoxplorer.optimization.planning import multi_gpu_enabled
         from cryoxplorer.relaxation.config import get_relaxation_config
         from cryoxplorer.workflow import RunOptions
 
@@ -164,7 +172,19 @@ class Resources:
         del defaults["calculator"]
         return {
             "core": __version__,
-            "features": ["node_resources", "usage"],
+            "directory": str(Path(sys.executable).parent.parent),
+            "features": [
+                "node_resources",
+                "usage",
+                "storage",
+                "experiment_files",
+                "diagnostics",
+                "registrations",
+                "generator_forms",
+                "cpu_budget",
+                "auto_optimize",
+                *(["slurm_multi_gpu"] if multi_gpu_enabled() else []),
+            ],
             "python": sys.version.split()[0],
             "workspace": str(self.workspace),
             "history": list(map(str, self.history)),
@@ -186,12 +206,13 @@ class Resources:
                     "nvidia-smi",
                 )
             }
-            | {"libcudart.so": _cuda_runtime_visible()},
+            | {"libcudart.so": _cuda_runtime_visible() if runtime_probe else None},
             "packages": {
                 name: _package(name)
                 for name in ("airsspy", "symmetrix", "symmetrix-xl", "mace-torch", "pyxtal", "torch-sim-atomistic")
             },
             "models": {name: path.is_file() for name, path in self.models.items()},
+            "model_backends": self.model_backends,
             "references": list(self.references),
             "profiles": [
                 {
@@ -201,6 +222,7 @@ class Resources:
                     "available": p["path"].is_file(),
                 }
                 for name, p in self.profiles.items()
+                if "path" in p
             ],
             "generators": {
                 name: {

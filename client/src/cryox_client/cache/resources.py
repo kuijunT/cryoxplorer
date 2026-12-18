@@ -62,6 +62,7 @@ def _validate(item, entry):
         or state["task"] != entry["systems"][task]
         or not re.fullmatch(r"[a-f0-9]{32}", state["instance"])
         or not all(_number(state[key]) for key in ("start", "through", "cpu_seconds", "sampled"))
+        or type(state.get("cpu_incomplete", False)) is not bool
         or state["through"] < state["start"]
         or state["through"] >= 253402300800
         or state["end"] not in (None, state["through"])
@@ -84,8 +85,39 @@ def _validate(item, entry):
             or (point["sm"] is not None and point["sm"] > 100 + 1e-8)
         ):
             raise ValueError("Invalid resource sample")
+        _cpu_duration(point)
         _validate_slots(point)
         previous = point["seq"]
+
+
+def _cpu_duration(point):
+    """Return the sampled wall time in seconds for a CPU rate, excluding gaps."""
+    weights = point.get("weights", {})
+    if not isinstance(weights, dict):
+        raise ValueError("Invalid resource sample weights")
+    duration = weights.get("cpu", point["dt"])
+    if not _number(duration) or duration > point["dt"] + 1e-5:
+        raise ValueError("Invalid CPU sample duration")
+    return duration if point["cpu"] is not None else 0
+
+
+def _check_final_cpu(db, key, state, points, limit):
+    """Recover an observed lower bound for older samplers with a missing final rate."""
+    if state["end"] is None or state.get("cpu_incomplete") or not points or points[-1]["seq"] != state["seq"]:
+        return
+    last = points[-1]
+    if _cpu_duration(last) >= last["dt"]:
+        return
+    # Read the complete, deduplicated series only for a suspect final interval.
+    # The normal all-systems view keeps just the last point per instance.
+    samples = points
+    if limit == 1 and state["seq"] > 1:
+        rows = db.execute("SELECT point FROM resource_sample WHERE experiment=? AND task=? AND instance=?", key)
+        samples = (json.loads(row[0]) for row in rows)
+    observed = math.fsum(p["cpu"] * _cpu_duration(p) for p in samples if p["cpu"] is not None)
+    # Legacy records omit the clock frequency. Ignore sub-tenth-second rounding.
+    if observed > state["cpu_seconds"] + 0.1:
+        state.update(cpu_incomplete=True, final_cpu_seconds=state["cpu_seconds"], cpu_seconds=observed)
 
 
 def _bounds(point):
@@ -211,14 +243,18 @@ def read(index, uid, *, scope=None, window=0, syncing=False):
             # Only the selected system needs its full timeline. Live readings
             # and the details table use the last observation of each worker.
             limit = -1 if not syncing and (scope is None or scope == row["task"]) else 1
+            key = (uid, row["task"], row["instance"])
             values = db.execute(
                 """SELECT point FROM resource_sample WHERE experiment=? AND task=? AND instance=?
                 ORDER BY seq DESC LIMIT ?""",
-                (uid, row["task"], row["instance"], limit),
+                (*key, limit),
             )
             points = [json.loads(r[0]) for r in values]
             points.reverse()
-            items.append({"summary": json.loads(row["summary"]), "points": points})
+            state = json.loads(row["summary"])
+            if not syncing:
+                _check_final_cpu(db, key, state, points, limit)
+            items.append({"summary": state, "points": points})
         if syncing:
             # Wait for all systems before merging the same historical minutes
             # repeatedly. A disconnected reader can still rebuild a partial view.

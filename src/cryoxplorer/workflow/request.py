@@ -10,15 +10,18 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from uuid import uuid4
 
+import yaml
+
 from cryoxplorer import __version__
-from cryoxplorer.config.generators import load_generator_config
+from cryoxplorer.config.generators import DEFAULT_CONFIG_DIR, load_generator_config, normalize_generator_config
 from cryoxplorer.generation.registry import generator_assets, generator_kind
-from cryoxplorer.identity import TASK_SCHEMA, execution_ids
+from cryoxplorer.identity import AUTOMATIC_SCHEMA, TASK_SCHEMA, execution_ids
 from cryoxplorer.inputs import read_inputs
+from cryoxplorer.optimization.planning import Automatic, build_plan
 from cryoxplorer.paths import contains_symlink
 from cryoxplorer.relaxation.config import RelaxationConfig
 from cryoxplorer.store import SCHEMA, canonical, digest, now, read_run, write_json
-from cryoxplorer.tasks import load_task_config
+from cryoxplorer.tasks import load_task_config, normalize_tasks
 
 
 @dataclass(frozen=True)
@@ -67,6 +70,9 @@ class RunRequest:
     output_dir: Path | None = None
     run_id: str | None = None
     seed_text: str | None = None
+    generator_data: dict | None = None
+    task_rows: list[dict] | None = None
+    optimization: Automatic | None = None
 
 
 def validate_run_paths(destination: Path, output_dir: Path, names, mode: str) -> tuple[Path, Path]:
@@ -141,6 +147,33 @@ def plan_run(request: RunRequest) -> tuple[Path, dict, list[tuple[str, bytes]]]:
         seed_cell is not None or generator != "airss" or task_config is not None or input_candidates is not None
     ):
         raise ValueError("An inline seed requires AIRSS without a seed file, task config or replay")
+    inline_files = []
+    inline_config = None
+    if request.generator_data is not None:
+        if task_config is not None or input_candidates is not None or seed_cell is not None or generator == "airss":
+            raise ValueError("Inline generator parameters conflict with seed, task files or replay")
+        if generator_config is not None:
+            raise ValueError("Select either an inline generator or a YAML file")
+        source = DEFAULT_CONFIG_DIR / f"{generator}.yaml"
+        inline_files.append(("generator.yaml", yaml.safe_dump(request.generator_data).encode()))
+        inline_config = normalize_generator_config(
+            generator, request.generator_data, source, runtime_options={"topn": topn} if topn is not None else {}
+        )
+    if request.task_rows is not None:
+        if inline_config is None or formulas or csv_paths:
+            raise ValueError("Inline tasks need generator parameters and cannot use formula inputs")
+        tasks = normalize_tasks(generator, inline_config, request.task_rows)
+        data = {"version": 1, "generator": generator, "generator_config": "generator.yaml", "tasks": request.task_rows}
+        if topn is not None:
+            data["generator_options"] = {"topn": topn}
+        task_bytes = yaml.safe_dump(data).encode()
+        inline_files.append(("tasks.yaml", task_bytes))
+        task_input = {
+            "generator": generator,
+            "generator_config": inline_config,
+            "tasks": tasks,
+            "source": {"path": "inputs/tasks.yaml", "sha256": hashlib.sha256(task_bytes).hexdigest()},
+        }
     if task_config is not None:
         if (
             formulas
@@ -177,13 +210,14 @@ def plan_run(request: RunRequest) -> tuple[Path, dict, list[tuple[str, bytes]]]:
         raise ValueError("Generator configuration does not apply to frozen input_candidates (including topn)")
     # Keep the public topn argument as a forwarding alias; only the Adapter assigns its meaning.
     runtime_options = {"topn": topn} if topn is not None else {}
-    settings = (
-        task_input["generator_config"]
-        if task_input is not None
-        else load_generator_config(generator, generator_config, runtime_options=runtime_options)
-        if mode != "replay"
-        else {}
-    )
+    if task_input is not None:
+        settings = task_input["generator_config"]
+    elif inline_config is not None:
+        settings = inline_config
+    elif mode != "replay":
+        settings = load_generator_config(generator, generator_config, runtime_options=runtime_options)
+    else:
+        settings = {}
     if mode != "replay" and kind == "seed" and options.num_structures is None:
         options = replace(options, num_structures=1)
     generation_formulas = dict.fromkeys(names)
@@ -263,6 +297,16 @@ def plan_run(request: RunRequest) -> tuple[Path, dict, list[tuple[str, bytes]]]:
     from cryoxplorer.generation.runtime import validate_configuration
 
     validate_configuration(spec)
+    if request.optimization is not None:
+        if (
+            auto_threads
+            or workers != 1
+            or options.chunk_size != 1
+            or config.omp_num_threads != 1
+            or config.mkl_num_threads != 1
+        ):
+            raise ValueError("Automatic planning conflicts with manual thread, worker and chunk settings")
+        spec["optimization"] = build_plan(spec, request.optimization)
     record = {
         "schema_version": TASK_SCHEMA if task_input else SCHEMA,
         "kind": "generation-tasks" if task_input else "workflow",
@@ -271,6 +315,8 @@ def plan_run(request: RunRequest) -> tuple[Path, dict, list[tuple[str, bytes]]]:
         "spec": spec,
         "config_hash": hashlib.sha256(canonical(spec).encode()).hexdigest(),
     }
+    if request.optimization is not None:
+        record.update(schema_version=AUTOMATIC_SCHEMA, kind="automatic-search")
     import importlib.metadata
     import platform
 
@@ -285,7 +331,8 @@ def plan_run(request: RunRequest) -> tuple[Path, dict, list[tuple[str, bytes]]]:
     snapshots = [(f"source-{i:03d}.csv", Path(source["path"]).read_bytes()) for i, source in enumerate(sources)]
     if any(hashlib.sha256(data).hexdigest() != source["sha256"] for (_, data), source in zip(snapshots, sources)):
         raise ValueError("CSV changed during preparation")
-    if task_input is not None:
+    snapshots.extend(inline_files)
+    if task_input is not None and not inline_files:
         task_bytes = Path(task_input["source"]["path"]).read_bytes()
         if hashlib.sha256(task_bytes).hexdigest() != task_input["source"]["sha256"]:
             raise ValueError("Task config changed during preparation")

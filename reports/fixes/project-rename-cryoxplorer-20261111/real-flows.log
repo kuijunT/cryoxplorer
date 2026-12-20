@@ -1,6 +1,0 @@
-START airss /tmp/cryoxplorer-rename-real-flow-20261111/airss-run
-Si: exit=0; progress=/tmp/cryoxplorer-rename-real-flow-20261111/airss-run/Si/progress.json
-PASS {'generator': 'airss', 'formula': 'Si', 'status': 'NONCONVERGED', 'attempted': 1, 'seconds': 19.18459815811366, 'run': '/tmp/cryoxplorer-rename-real-flow-20261111/airss-run'}
-START tcsp /tmp/cryoxplorer-rename-real-flow-20261111/tcsp-run
-SrTiO3: exit=0; progress=/tmp/cryoxplorer-rename-real-flow-20261111/tcsp-run/SrTiO3/progress.json
-PASS {'generator': 'tcsp', 'formula': 'SrTiO3', 'status': 'NONCONVERGED', 'attempted': 1, 'seconds': 38.58711612178013, 'run': '/tmp/cryoxplorer-rename-real-flow-20261111/tcsp-run'}

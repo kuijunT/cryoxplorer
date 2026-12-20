@@ -191,9 +191,7 @@ See [usage and count semantics](usage.md#pyxtal).
 
 ## MatterGen and CrystalFlow
 
-Use a separate Python/Torch environment for each model. Keep their Torch stacks separate from Core. Use the verified setup and checkpoint hashes in the [model Generator report](../reports/implementation/p4-deep-generators-20261119/report.md).
-The first-stage [preparation record](../reports/preparation/p4-20261118/report.md) preserves the complete uv commands,
-including exact CUDA/PyG wheels. Its earlier GPU-blocked status is historical; the newer report records actual generation.
+Use a separate Python/Torch environment for each model. Keep their Torch stacks separate from Core. See the [reference environments](model-environments.md) for checkpoint hashes, uv commands, CUDA and PyG wheels, and GPU validation results.
 
 Pinned upstream sources are MatterGen `92423660a8bd70e83679086e88f88596d484dc16` (Python 3.10,
 Torch 2.2.1/cu121) and CrystalFlow `9c25ff0245d787efd87c9d1d797a8968443608cc` (Python 3.11,
@@ -334,7 +332,7 @@ is not a required installed dependency or a publicly validated release. Consult 
 Existing generators continue using the installed Core environment. P3 can use an **already prepared** external
 Python for a finite-candidate Adapter that declares external support; it never installs packages, creates an
 environment or downloads weights. The target need not contain CryoXplorer. See [runtime configuration and
-Adapter requirements](../reports/design/generator-runtime.md). MatterGen and CrystalFlow use this bridge for GPU sampling. AIRSS, TCSP and PyXtal use Core for generation.
+Adapter requirements](design/generator-runtime.md). MatterGen and CrystalFlow use this bridge for GPU sampling. AIRSS, TCSP and PyXtal use Core for generation.
 
 ## Trial distribution
 

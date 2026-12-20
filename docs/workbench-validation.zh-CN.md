@@ -4,7 +4,7 @@
 
 ## 2026-12-18 · 工作台 0.1.5 与计算端 0.2.0+workbench.4
 
-本版覆盖四步新建实验、七种生成方法、星标偏好、模板差异预览及科学参数扩展。详见[实施与验收记录](../reports/implementation/workbench-algorithms-20261218/report.md)、[操作说明](workbench.zh-CN.md#选择结构生成方法)和[计算端字段表](workbench-maintenance.zh-CN.md#结构生成草稿与模板)。下方早期版本的原生运行记录仅说明当时验证过的构建。
+本版覆盖四步新建实验、七种生成方法、星标偏好、模板差异预览及科学参数扩展。详见[操作说明](workbench.zh-CN.md#选择结构生成方法)和[计算端字段表](workbench-maintenance.zh-CN.md#结构生成草稿与模板)。下方早期版本的原生运行记录仅说明当时验证过的构建。
 
 ## 2026-12-17 · 工作台 0.1.4 与计算端 0.2.0+workbench.3
 

@@ -1,7 +1,0 @@
-generator: mattergen
-generator_config: mg-base.yaml
-tasks:
-- conditions: {}
-  generation_mode: unconditional
-  task_id: mg-base
-version: 1

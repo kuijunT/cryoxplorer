@@ -81,4 +81,4 @@ To stop this trial, use `cryox calibration cancel ID --workspace ROOT`, then che
 
 The per-user model cache uses `$XDG_CACHE_HOME/cryoxplorer` or `~/.cache/cryoxplorer`. Set `CRYOX_CACHE_DIR` to a private directory you own with mode 0700 and no symlink components. Failed cache validation falls back to an isolated conversion. Executable JIT artifacts stay private to the node. Manual runs keep their existing cache handling. A custom AP or different dependency versions may lack cache diagnostics or complete comparison data.
 
-The isolated AIRSSpy tests of calculator reuse, trajectory handling and explicit Kokkos shutdown remain separate from production. The repository report at `reports/implementation/compute-optimization-20261218/report.zh-CN.md` distinguishes the two sets of measurements.
+The isolated AIRSSpy tests of calculator reuse, trajectory handling and explicit Kokkos shutdown remain separate from production.

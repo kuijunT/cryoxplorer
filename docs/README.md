@@ -32,4 +32,4 @@
 
 [Architecture and tests (中文)](workbench-maintenance.zh-CN.md) · [Offline packaging (中文)](workbench-maintenance.zh-CN.md#构建离线包) · [Trial validation (中文)](workbench-validation.zh-CN.md) · [Changelog](../CHANGELOG.md)
 
-[Development reports](../reports/README.md) · [Architecture history](../reports/design/architecture-evolution.md) · [Troubleshooting records](../reports/fixes/troubleshooting-fixes.md) · [Archived README](../reports/archive/docs/archive/README.md)
+[Design and interfaces](design/README.md) · [Architecture history](design/architecture-evolution.md) · [Troubleshooting records](troubleshooting-fixes.md)

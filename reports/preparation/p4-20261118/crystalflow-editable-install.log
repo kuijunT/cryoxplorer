@@ -1,7 +1,0 @@
-Using Python 3.11.13 environment at: /home/taokuijun/packages/.crystalflow
-Resolved 1 package in 1.63s
-   Building diffcsp @ file:///home/taokuijun/packages/crystalflow
-      Built diffcsp @ file:///home/taokuijun/packages/crystalflow
-Prepared 1 package in 610ms
-Installed 1 package in 13ms
- + diffcsp==0.0.1 (from file:///home/taokuijun/packages/crystalflow)

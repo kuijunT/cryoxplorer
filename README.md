@@ -82,7 +82,7 @@ cryox run --generator airss --formula Si \
 cryox status "$work/runs/si-generation" --json
 ```
 
-Check the status before looking for a CELL file under `$work/outputs/si-generation/Si/generation/`. Attempts can fail. See [commands and counting rules](docs/usage.md), [worked examples](docs/README.md#command-line-lessons) and the [task configuration](reports/design/task-contract.md).
+Check the status before looking for a CELL file under `$work/outputs/si-generation/Si/generation/`. Attempts can fail. See [commands and counting rules](docs/usage.md), [worked examples](docs/README.md#command-line-lessons) and the [task configuration](docs/design/task-contract.md).
 
 ## How it fits together
 
@@ -98,6 +98,6 @@ Linux Agent → CryoXplorer Core → direct execution or Slurm
 
 The computing host keeps the original results. The client indexes numerical data and retrieves structures on demand.
 
-[All guides](docs/README.md) · [Upgrades and rollback](docs/workbench.md#logs-upgrades-and-rollback) · [Validation history (中文)](docs/workbench-validation.zh-CN.md) · [Maintenance (中文)](docs/workbench-maintenance.zh-CN.md) · [Development records](reports/README.md)
+[All guides](docs/README.md) · [Upgrades and rollback](docs/workbench.md#logs-upgrades-and-rollback) · [Validation history (中文)](docs/workbench-validation.zh-CN.md) · [Maintenance (中文)](docs/workbench-maintenance.zh-CN.md) · [Design and interfaces](docs/design/README.md)
 
 For publications, cite the [methods, software and data](docs/references.md) used in your run. See the [TCSP third-party notice](src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt).

@@ -82,7 +82,7 @@ cryox run --generator airss --formula Si \
 cryox status "$work/runs/si-generation" --json
 ```
 
-一次尝试也可能失败。先核对状态，成功后可在 `$work/outputs/si-generation/Si/generation/` 找到 CELL 文件。详见[命令与计数规则](docs/usage.zh-CN.md)、[四课实例](docs/README.zh-CN.md#命令行四课)和[任务配置](reports/design/task-contract.md)。
+一次尝试也可能失败。先核对状态，成功后可在 `$work/outputs/si-generation/Si/generation/` 找到 CELL 文件。详见[命令与计数规则](docs/usage.zh-CN.md)、[四课实例](docs/README.zh-CN.md#命令行四课)和[任务配置](docs/design/task-contract.md)。
 
 ## 软件架构
 
@@ -98,6 +98,6 @@ Linux Agent → CryoXplorer 计算核心 → 直接执行或 Slurm
 
 原始结果保存在计算机器上。客户端索引候选数值，按需读取结构文件。
 
-[全部教程](docs/README.zh-CN.md) · [升级与回滚](docs/workbench.zh-CN.md#日志与升级) · [试用验证记录](docs/workbench-validation.zh-CN.md) · [开发与维护](docs/workbench-maintenance.zh-CN.md) · [研发报告](reports/README.md)
+[全部教程](docs/README.zh-CN.md) · [升级与回滚](docs/workbench.zh-CN.md#日志与升级) · [试用验证记录](docs/workbench-validation.zh-CN.md) · [开发与维护](docs/workbench-maintenance.zh-CN.md) · [设计与接口](docs/design/README.md)
 
 发表论文时请按实际使用情况引用[方法、软件和数据](docs/references.md)，并参阅 [TCSP 第三方声明](src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt)。

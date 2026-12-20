@@ -1,5 +1,6 @@
-#calc data
+# Local calculation data and research reports
 data/
+/reports/
 
 # Python cache
 __pycache__/
@@ -10,13 +11,9 @@ __pycache__/
 .locks/
 heartbeat
 
-# Generated reports
-reports/slurm/
-reports/archive/slurm/
-reports/matching/
-
 # Test and temporary output
 .pytest_cache/
+.ruff_cache/
 .coverage
 external/generators/build/
 

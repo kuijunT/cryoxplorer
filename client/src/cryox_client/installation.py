@@ -25,7 +25,7 @@ def _path(path: str) -> str:
 
 
 # Digests from the source pins and release metadata recorded in
-# reports/preparation/p4-20261118. A blank host cannot import Core.
+# docs/model-environments.md. A blank host cannot import Core.
 MATTERGEN = {
     "mattergen_base": "81668ee12afc1ee1b037f362420730de3460bfd2d36e547585fdcb911a3dfdef",
     "chemical_system": "4ad21d977c2b776a31c92498c4d1c88d3e1e286deeb941e997af8e082310b80e",

@@ -80,4 +80,4 @@ cryox calibration results ID --workspace ROOT
 
 用户级模型缓存在 `$XDG_CACHE_HOME/cryoxplorer` 或 `~/.cache/cryoxplorer`，可用 `CRYOX_CACHE_DIR` 指定独立目录，需本人所有、权限 0700、路径不含符号链接。模型校验失败会转用私有缓存。JIT 可执行文件保留在本节点私有目录。常规手动实验仍保留原有缓存行为。使用自定义 AP 或与已验证版本不同的依赖组合时，可能没有自动缓存诊断或完整的对照证据。
 
-独立 AIRSSpy 实验中的计算器复用、轨迹改写和显式 Kokkos 退出处理没有接入正式计算。代码仓库中的 `reports/implementation/compute-optimization-20261218/report.zh-CN.md` 分别列出正式流程和独立实验结果。
+独立 AIRSSpy 实验中的计算器复用、轨迹改写和显式 Kokkos 退出处理没有接入正式计算。

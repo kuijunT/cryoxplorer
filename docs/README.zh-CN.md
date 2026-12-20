@@ -32,4 +32,4 @@
 
 [架构与测试](workbench-maintenance.zh-CN.md) · [离线打包](workbench-maintenance.zh-CN.md#构建离线包) · [试用版验证记录](workbench-validation.zh-CN.md) · [更新记录](../CHANGELOG.md)
 
-[研发报告](../reports/README.md) · [架构演进](../reports/design/architecture-evolution.md) · [故障排查记录](../reports/fixes/troubleshooting-fixes.md) · [历史首页](../reports/archive/docs/archive/README.md)
+[设计与接口](design/README.md) · [架构演进](design/architecture-evolution.md) · [故障排查记录](troubleshooting-fixes.md)

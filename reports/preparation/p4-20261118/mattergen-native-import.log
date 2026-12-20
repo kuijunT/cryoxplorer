@@ -1,5 +1,0 @@
-Matplotlib created a temporary cache directory at /tmp/matplotlib-eb589cj_ because the default path (/home/taokuijun/.config/matplotlib) is not a writable directory; it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
-/home/taokuijun/packages/.mattergen/lib/python3.10/site-packages/lightning_fabric/__init__.py:36: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
-  __import__("pkg_resources").declare_namespace(__name__)
-MODELS_PROJECT_ROOT: /home/taokuijun/packages/mattergen/mattergen
-MatterGen native generation import OK

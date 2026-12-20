@@ -37,7 +37,7 @@ PACKAGES = {
     "torch_sim": {"torch-sim-atomistic": "", "mace-torch": "", "torch": ""},
 }
 SLURM_TOOLS = ("sbatch", "squeue", "sacct", "scancel")
-# Validated release artifacts recorded in reports/preparation/p4-20261118.
+# Validated release artifacts recorded in docs/model-environments.md.
 CHECKPOINTS = {
     ("mattergen", "chemical_system"): "4ad21d977c2b776a31c92498c4d1c88d3e1e286deeb941e997af8e082310b80e",
     ("mattergen", "unconditional"): "81668ee12afc1ee1b037f362420730de3460bfd2d36e547585fdcb911a3dfdef",

@@ -21,9 +21,7 @@ def test_baseline_cells_roundtrip_and_optional_metadata(tmp_path):
     from ase.io import read
     from pymatgen.io.ase import AseAtomsAdaptor
 
-    baseline = Path(__file__).resolve().parents[2] / "reports/modulu_spilit/baselines/SrTiO3-topn1-20261105"
-    if not (baseline / "manifest.json").is_file():
-        pytest.skip("Requires the local 3.1 TCSP candidate baseline")
+    baseline = Path(__file__).resolve().parents[2] / "tests/fixtures/tcsp/SrTiO3-topn1-20261105"
     rows = json.loads((baseline / "manifest.json").read_text())["candidates"]
     assert len(rows) == 8
     candidates = []
@@ -65,7 +63,7 @@ def test_named_tcsp_cell_native_relaxation_preserves_identity(tmp_path):
     executable = os.environ.get("CRYOX_AP", "ap")
     if shutil.which(executable) is None or not DEFAULT_MODEL_PATH.is_file():
         pytest.skip("Requires AP and a local model checkpoint")
-    baseline = Path(__file__).resolve().parents[2] / "reports/modulu_spilit/baselines/SrTiO3-topn1-20261105"
+    baseline = Path(__file__).resolve().parents[2] / "tests/fixtures/tcsp/SrTiO3-topn1-20261105"
     entry = json.loads((baseline / "manifest.json").read_text())["candidates"][0]
     structure = Structure.from_file(baseline / entry["cif_path"])
     (cell,) = export_candidates([{"structure": structure}], tmp_path / "input/SrTiO3/generation")

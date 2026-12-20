@@ -39,4 +39,4 @@ run.json、prepared.json、结果 JSON 的作用不变，旧运行不改写。
 纯生成 TCSP 无需 AP 或弛豫模型；AIRSS 仍需要 AP/buildcell，但不初始化弛豫模型或 Symmetrix 缓存。
 外部 input_candidates/replay 不读取 Generator YAML。
 
-完整实现与验证见 [集成报告第 16 节](../../../reports/modulu_spilit/tcsp-integration-analysis.md)。
+参见 [TCSP 测试基准](../../../tests/fixtures/tcsp/README.md)和[工作流集成测试](../../../tests/integration/test_tcsp_workflow.py)。

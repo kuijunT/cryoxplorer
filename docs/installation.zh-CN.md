@@ -52,7 +52,7 @@ command -v taskset
 
 ### 外部模型环境
 
-按[已验证的源码提交和权重](../reports/implementation/p4-deep-generators-20261119/report.md)准备资源。[环境准备记录](../reports/preparation/p4-20261118/report.md)列有 uv、PyTorch、CUDA 和 PyG 的对应版本。在**每个**独立环境完成上游安装后，从 CryoXplorer 根目录执行下面这组命令。先把 `EXT_PYTHON` 设为该环境解释器的绝对路径，将 `INVENTORY` 设为新 JSON 文件的绝对路径（父目录已存在）。
+按[模型环境说明](model-environments.md)中的源码提交和权重摘要准备资源。文中列有 uv、PyTorch、CUDA 和 PyG 的对应版本。在**每个**独立环境完成上游安装后，从 CryoXplorer 根目录执行下面这组命令。先把 `EXT_PYTHON` 设为该环境解释器的绝对路径，将 `INVENTORY` 设为新 JSON 文件的绝对路径（父目录已存在）。
 
 ```bash
 uv pip install --python "$EXT_PYTHON" --no-deps ./external/generators

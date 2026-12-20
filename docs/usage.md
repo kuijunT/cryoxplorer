@@ -159,7 +159,7 @@ No chemical-system/property guidance is offered for CrystalFlow in this integrat
 Both Generators hand ordinary CELL files to the existing freeze/Records/AP path. Add the usual `--backend` and
 local `--model` to relax, or replay frozen candidates without resampling. GPU requirements apply to generation
 independently of relaxation's device. Local CUDA requires one worker. Slurm resource configuration remains the
-existing executor configuration. Check [the latest report](../reports/implementation/p4-deep-generators-20261119/report.md)
+existing executor configuration. Check [validation limits](model-environments.md#validation-limits)
 for actual native/CLI/AP results and any unverified cases.
 
 ## 2. Generate and relax
@@ -244,12 +244,12 @@ See [Installation](installation.md) for path resolution. Unknown keys are reject
 
 Generation count, `--topn`, relaxation settings, and execution settings belong on the CLI, not in Generator YAML.
 Effective configuration and input/resource hashes are frozen when the run is prepared.
-Adapter authors can use the [Generator contract](../reports/design/generator-contract.md); existing AIRSS/TCSP commands are unchanged.
+Adapter authors can use the [Generator contract](design/generator-contract.md); existing AIRSS/TCSP commands are unchanged.
 For independent task IDs and Generator conditions, choose a paired model/task YAML in [lesson 01](../examples/01-prepare-inputs/README.md).
 Each version-1 task row specifies a unique `task_id`, a supported `generation_mode` and its `conditions`.
 The task reads `generator_config` relative to its own directory. The model YAML resolves local assets and
 `runtime.python` against its own directory. Use `runtime.device` for sampling and CLI `--device` for relaxation.
-Generation resources and opt-in external Python use the resource YAML [runtime block](../reports/design/generator-runtime.md).
+Generation resources and opt-in external Python use the resource YAML [runtime block](design/generator-runtime.md).
 Changing the external YAML afterward does not change `resume`.
 
 To relax an existing frozen library in a **new** run:

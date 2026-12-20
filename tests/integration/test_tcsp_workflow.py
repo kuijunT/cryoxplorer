@@ -24,7 +24,7 @@ def test_real_tcsp_cli_baseline_mock_workflow(tmp_path, monkeypatch):
     from pymatgen.io.ase import AseAtomsAdaptor
 
     project = Path(__file__).resolve().parents[2]
-    baseline = project / "reports/modulu_spilit/baselines/SrTiO3-topn1-20261105"
+    baseline = project / "tests/fixtures/tcsp/SrTiO3-topn1-20261105"
     manifest = json.loads((baseline / "manifest.json").read_text())
     for line in (baseline / "checksums.sha256").read_text().splitlines():
         expected, name = line.split("  ", 1)

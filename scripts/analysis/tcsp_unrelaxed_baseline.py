@@ -3,7 +3,7 @@
 
 Run with TCSP's existing Python environment. Outputs are exclusive: an existing destination is an error.
 The original source is executed with line tracing, not copied or reimplemented. This is an analysis tool,
-not a Generator implementation. See reports/modulu_spilit/tcsp-integration-analysis.md, section 10.
+not a Generator implementation. See tests/fixtures/tcsp/README.md for the reference structures.
 """
 
 import argparse

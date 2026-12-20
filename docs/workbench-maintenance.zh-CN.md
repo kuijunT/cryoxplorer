@@ -125,7 +125,7 @@ printf '%s\n' '{"version":1,"request_id":"example","op":"check","data":{}}' | cr
 
 `settings.json` 内的 `pinned` 使用方法键，例如 `pyxtal.formula`。空列表表示取消全部可选星标，删除对应键则恢复默认布局。星标、临时输入和预检凭据均不进入模板。模板库的完整副本在目标环境复核，表单内使用模板仅应用已确认的同方法生成参数及数量。草稿 `flowVersion: 2` 的步骤从 0 计数。旧步骤 1、2 合并为 1，旧步骤 3、4 均回到 2 并重新预检。未完成的种子字段只存入 `seedDraft`。
 
-本版用独立计算端和外部环境安装配套 wheel。预检验证模型摘要、外部解释器和适配器源码。挂起或运行中的作业仍使用原有环境和安装目录。参阅[本次验收记录](../reports/implementation/workbench-algorithms-20261218/report.md)。
+本版用独立计算端和外部环境安装配套 wheel。预检验证模型摘要、外部解释器和适配器源码。挂起或运行中的作业仍使用原有环境和安装目录。参阅[工作台验证记录](workbench-validation.zh-CN.md)。
 
 ### 实验位置与文件访问
 

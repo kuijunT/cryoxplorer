@@ -1,4 +1,5 @@
 """Summarize one MATCSG formula_summary.csv by stage."""
+
 import csv
 import sys
 from collections import Counter, defaultdict

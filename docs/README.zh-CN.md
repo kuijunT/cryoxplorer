@@ -2,6 +2,10 @@
 
 [English](README.md) · **简体中文** · [项目首页](../README.zh-CN.md)
 
+**MATCSG 1.0.0** · [安装计算端](installation.zh-CN.md#安装-linux-计算端) · [命令行生成并匹配 NaCl](cli-parameters.zh-CN.md#example) · [离线双语参数手册](cli-parameters.html)
+
+首次体验可直接使用演示环境。需要在本机完成一次真实计算时，先试用 PyXtal 的 CPU 示例。两条路径都无需 GPU 或弛豫权重。
+
 ## 先体验工作台
 
 [打开发行包](workbench.zh-CN.md#第一次打开)或[从源码启动](installation.zh-CN.md#从源码启动工作台)。选择**体验演示环境**，跟着教程[试一次搜索](workbench.zh-CN.md#先用一分钟体验操作)。演示使用模拟数据，无需 SSH 账号、模型或计算配额，即可对比结构、查看资源曲线。

@@ -38,6 +38,17 @@ matcsg run --help
 command -v taskset
 ```
 
+**Using an existing environment.** Skip the two environment setup lines above, activate your Python 3.12+ environment and run `python -m pip install -e .` from the repository root. An editable installation loads Python code from this checkout. Reinstall after switching checkouts or changing dependencies or command entry points. Keep environments used by running jobs intact.
+
+```bash
+python -c "import sys, matcsg; print(sys.executable); print(matcsg.__file__)"
+command -v matcsg
+matcsg --version
+python -m pip check
+```
+
+Check that the interpreter and CLI come from the intended environment, the module points to this checkout’s `src/matcsg/__init__.py`, and the CLI prints `matcsg 1.0.0`. For a local workbench, run `export MATCSG_PROGRAM="$(command -v matcsg)"` while the compute environment is active. Then activate the client environment in the same terminal and run `matcsg-client`.
+
 For the GUI, [configure the workspace and resources](workbench.md#register-resources-on-the-computing-host), then run `matcsg agent --check` in this environment. For local execution, make `matcsg` available to the launcher or set `MATCSG_PROGRAM` to the absolute path of this environment's `matcsg` executable before launching the client.
 
 `pip install -e .` installs ASE, `mp-api`, pandas, pymatgen, Rich, and PyYAML.

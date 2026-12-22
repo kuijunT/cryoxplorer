@@ -1,5 +1,5 @@
 environment_file: ~/matcsg-envs/mattergen/inventory.json
-model_dir: ~/packages/mattergen/model/chemical_system
+model_dir: ~/packages/mattergen/checkpoints/chemical_system
 runtime:
   device: cuda
   mkl_threads: 1

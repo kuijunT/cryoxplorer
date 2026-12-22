@@ -1,5 +1,5 @@
 source_root: ~/packages/mattergen
-model_dir: ~/packages/mattergen/model/ml_bulk_modulus
+model_dir: ~/packages/mattergen/checkpoints/ml_bulk_modulus
 environment_file: ~/matcsg-envs/mattergen/inventory.json
 seed: 2718
 sampling_batch_size: 2

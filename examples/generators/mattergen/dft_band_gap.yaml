@@ -1,5 +1,5 @@
 source_root: ~/packages/mattergen
-model_dir: ~/packages/mattergen/model/dft_band_gap
+model_dir: ~/packages/mattergen/checkpoints/dft_band_gap
 environment_file: ~/matcsg-envs/mattergen/inventory.json
 seed: 2718
 sampling_batch_size: 2

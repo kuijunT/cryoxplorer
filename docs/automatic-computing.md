@@ -49,6 +49,10 @@ Experiment details and the resource report show calibration costs, worker counts
 
 ## Command line
 
+Use `--auto-optimize` with a positive `--cpu-budget`. Repeat `--formula` or pass one `--csv` per run. Omit `--workers`, `--chunk-size`, `--omp-threads`, `--mkl-threads`, `--auto-threads` and `--cpus-per-task` so the planner can allocate resources. Omit `--workers` when resuming an automatic run, too.
+
+**Preview first.** Append `--dry-run` to either automatic command below to inspect concurrency and resource budgets. No run is created and no trial starts, even with `--calibrate`. Remove `--dry-run` and repeat `run` to start. A manual `run --dry-run` creates a control directory that you start with `resume`.
+
 Use a prepared Linux environment with AIRSS, AP, Symmetrix and a compatible model. Replace the example paths.
 
 ```bash
@@ -57,7 +61,7 @@ matcsg run --formula Si --num-structures 1000 \
   --auto-optimize --cpu-budget 4 --calibrate --calibration-time 600
 ```
 
-Omit `--calibrate --calibration-time 600` to start directly. Append `--dry-run` in automatic mode to preview without creating a run or launching a trial. Repeat `--formula` for more systems. A single automatic experiment accepts one CSV. Leave out manual thread, worker, batch and `--cpus-per-task` settings. Manual `--dry-run` retains its existing directory preparation.
+Omit `--calibrate --calibration-time 600` to start directly. Use `--calibration-time` only for a new trial. Its range is 1–86400 seconds, with a default of 600 seconds excluding time in the queue.
 
 ```bash
 matcsg run --formula Si --num-structures 1000 \

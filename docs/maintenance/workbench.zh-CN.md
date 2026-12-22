@@ -289,6 +289,24 @@ npm --prefix frontend test
 - `MATCSG_TRAJECTORY_RUN` 和 `MATCSG_AGENT_CONFIG` 同时设置时，`history.spec.ts` 读取已授权历史根内带未收敛轨迹的 Si 运行，检查只读登记和图表。可设置 `MATCSG_INVALID_RUN`，传入由于 RES 缺少收敛标记而失败的运行目录，验证排名排除和失败原因。设置 `MATCSG_MIXED_RUN` 可检查含一个已收敛和一个未收敛 Si 候选的历史运行。该用例导出结构并冻结下一阶段输入，不提交新作业。`MATCSG_UI_SCALE=1` 启用 100 个体系共 10 万条模拟记录的浏览器测试。不要向测试传入私钥或认证信息。
 - `.github/workflows/ci.yml` 分别运行静态检查、核心回归、客户端测试和打包后浏览器测试。Windows 任务直接使用解压包中的解释器启动 API 和浏览器测试，还在含中文与空格的路径解压桌面包，调用 EXE 的 `--self-test` 验证真实窗口。真实 GPU、集群排队及交互认证仍需对应站点验证。
 
+### 同步教程、参数和界面截图
+
+1. 在仓库根目录执行 `python scripts/sync_version.py --check`。版本检查只核对发行标识。还需对照各子命令的 `--help`、计算端的配置校验和工作台新建表单，分别核对默认值、单位和互斥项。
+2. 同步两份 [CLI 参数表](../cli-parameters.zh-CN.md)与[离线手册](../cli-parameters.html)。离线页的正文、`CATALOG.index` 搜索文本、`CATALOG.assets` 示例内容和 `modelFiles` 配对关系需一起检查。断网打开 HTML，切换语言并搜索修改的参数，点进结果后核对对应行。
+3. 执行 `npm --prefix frontend run build`。在运行 Playwright 的同一环境中用 `fc-list :lang=zh-cn family` 检查中文字体。先用演示环境截一张首页，确认汉字、上下标、图表和三维结构正常后再批量截图。
+4. 在已配置客户端、Chromium 和本机计算端的 Linux 环境中，使用临时数据目录和模拟资源。下面的用例会输出首页、实验详情、参数抽屉、安装助手和 Slurm 等页面的截图。
+
+```bash
+out=$(mktemp -d)
+MATCSG_STORAGE_GUI=1 npm --prefix frontend run e2e -- \
+  modules.spec.ts editor.spec.ts generation.spec.ts setup.spec.ts \
+  projectDiscovery.spec.ts slurm.spec.ts --output="$out"
+```
+
+带隙和压力表单分别导入 [band-gaps.csv](../../examples/generators/mattergen/band-gaps.csv) 和 [pressures.csv](../../examples/generators/crystalflow/pressures.csv)，晶格与位点按 [NaCl 配置](../../examples/generators/pyxtal-rocksalt.yaml) 填写。共享模型与集群资源使用匿名示例，避免暴露真实账号、路径和会话链接。核对整张图的首尾、语言和说明后再替换 `docs/images/` 中的对应文件。
+
+如果改动了截图文件名，同步检查根 README、双语教程和 `scripts/bundle_workbench.py` 中的离线图片清单。用 `python -m pytest -q client/tests/test_desktop_bundle.py client/tests/test_complete_bundle.py` 验证打包后的相对路径。
+
 ### 构建离线包
 
 在 Linux x86-64、Python 3.12 环境运行。一次构建需要联网取得已锁定的包，也可在本地提供完全匹配的 npm 和 pip 缓存。构建脚本在临时目录中准备打包依赖，打包结束后清理临时环境。

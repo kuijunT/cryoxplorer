@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from matcsg.agent.model_discovery import OFFICIAL_FOLDERS
 from matcsg.generation import crystalflow, deep_resources, frozen, mattergen, registry
 from matcsg.generation.models import CHECKPOINTS, MODEL_FILES, MODELS, profile_model, verify_model_files
 from matcsg.generation.parameters import TARGETS, method_fields, model_catalog, validate_parameters
@@ -31,6 +32,7 @@ def model_files(tmp_path, monkeypatch):
         directory = tmp_path / model
         directory.mkdir(exist_ok=True)
         mode, keys = MODELS[project][model]
+        payload: dict[str, dict[str, object]]
         if project == "mattergen":
             names = {"chemical_system" if key == "elements" else key: {} for key in keys}
             network = {"model": {"property_embeddings_adapt": names}}
@@ -76,7 +78,7 @@ def test_public_yaml_and_model_exclusivity(model_files, project, model):
     path = example.parent / data["generator_config"]
     params = yaml.safe_load(path.read_text())
     assert params.pop("runtime")["device"] == "cuda"
-    assert params["model_dir"] == f"~/packages/{project}/model/{model}"
+    assert params["model_dir"] == f"~/packages/{project}/{OFFICIAL_FOLDERS[project]}/{model}"
     inputs = model_files(project, model)
     controls = {k: v for k, v in params.items() if k not in inputs}
     mode, keys = MODELS[project][model]

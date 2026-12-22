@@ -18,7 +18,9 @@
 
 实机页面首次进入 CPU 任务时选中 `normal`，没有 GPU 申请。切到 GPU 时推荐 `gpu` 和不限型号的 1 张卡。切换分区后型号列表随之改变。选中 A5000NVLink 并刷新后，选项值仍为 `a5000nvlink`。测试只允许读取集群信息，未点击节点申请、保存真实配置、试算或提交实验。
 
-[实机读取截图](../images/workbench-slurm-live-zh.png)使用上述 1 个账户。以下测试截图使用匿名数据，另设 2 个账户来检验联动。
+原实机截图保存在 Git 标签 `cryoxplorer-final` 的 `docs/images/workbench-slurm-live-zh.png`。下列图片均为 MATCSG 1.0.0 界面示例。[单账户示例](../images/workbench-slurm-live-zh.png)使用匿名账户 `project`，其余 Slurm 截图使用两个示例账户来展示联动。截图没有查询真实集群或提交作业。
+
+MatterGen 和 CrystalFlow 的文件清单图展示新版客户端连接旧版 Agent 时的兼容表单。当前配套计算端使用[项目目录自动识别](../generator-installation.zh-CN.md)。
 
 | 页面 | 查看截图 |
 |---|---|

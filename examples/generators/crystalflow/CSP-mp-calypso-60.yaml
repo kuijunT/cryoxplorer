@@ -1,5 +1,5 @@
 source_root: ~/packages/crystalflow
-model_dir: ~/packages/crystalflow/model/CSP-mp-calypso-60
+model_dir: ~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-calypso-60
 environment_file: ~/matcsg-envs/crystalflow/inventory.json
 seed: 2718
 sampling_batch_size: 2

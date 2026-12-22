@@ -1,6 +1,8 @@
 # 工作台试用版验证记录
 
 > 历史科研与验证记录。下列版本、路径和实测结果来自 CryoXplorer，不代表 MATCSG 的验收结果。
+>
+> 文中链接的工作台图片已更新为 MATCSG 1.0.0 演示界面。复查当时的界面请查看 Git 标签 `cryoxplorer-final` 下的同名图片。
 
 [中文教程](../workbench.zh-CN.md) · [English](../workbench.md) · [开发与维护](../maintenance/workbench.zh-CN.md) · [版本记录](../../CHANGELOG.md)
 

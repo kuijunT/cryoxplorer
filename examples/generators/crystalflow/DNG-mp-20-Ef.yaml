@@ -1,5 +1,5 @@
 source_root: ~/packages/crystalflow
-model_dir: ~/packages/crystalflow/model/DNG-mp-20-Ef
+model_dir: ~/packages/crystalflow/ckpt-v1.0.0/DNG-mp-20-Ef
 environment_file: ~/matcsg-envs/crystalflow/inventory.json
 seed: 2718
 sampling_batch_size: 2

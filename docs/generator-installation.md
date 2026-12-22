@@ -4,6 +4,8 @@
 
 Install the workbench, Linux core and adapters from the same release. Existing model weights can stay in place.
 
+**Which directory do I enter?** For a MatterGen band gap experiment, select the separate Python environment directory and project directory `~/packages/mattergen` in the workbench. Check that discovery reports `dft_band_gap` as available. For the [CLI example](generation-controls.md), set the interpreter `runtime.python` (including `bin/python`), source folder `source_root`, inventory file `environment_file` and specific `model_dir` such as `~/packages/mattergen/checkpoints/dft_band_gap` in the model YAML.
+
 Connect to the host where you will run experiments. Under **Environments → Structure search**, open the generator in the overview.
 
 | What you have | Where to start |

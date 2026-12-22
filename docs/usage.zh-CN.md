@@ -33,12 +33,24 @@
 ## 执行与输出
 
 - 只生成时省略后端。生成后弛豫时显式提供 `--backend symmetrix|ase|torch_sim` 和适用的模型；`--generate-only` 与后端互斥。`--device` 选择弛豫设备，生成器设备在 YAML 的 `runtime.device`。线程和配额应与分配资源相符。
+- 新运行默认使用 `FIRE`，最大力收敛阈值为 `0.1 eV/Å`，最多优化 200 步。ASE 预设仅支持 CPU，Symmetrix 支持 `cpu` 或 `cuda`，`torch_sim` 还可用 `cuda:0` 等编号设备。
 - **外部压力**以 GPa 为单位。在[核对过的 AIRSSpy 0.1.4 构建](installation.zh-CN.md#airsspy-与零压弛豫)中，Symmetrix 和 ASE/MACE 使用 `--pressure 0` 会固定晶胞，仅优化原子位置。默认 `--pressure 0.001` 允许晶格常数和夹角变化，对应 1 MPa。严格零压变胞需要单独控制晶胞自由度。torch_sim 走另一条路径。
 - 固定组成候选已经存在时，可以新建重放任务，传入包含 `FORMULA/generation/*.cell` 的库根目录。需要显式后端。参见[直接弛豫和重放示例](../examples/03-relax/README.zh-CN.md)。
 - `--output-dir` 存结构，`--run-dir` 保存控制文件。formula 结构位于 `FORMULA/generation/` 和 `FORMULA/relax/BACKEND/RUN_ID/`；条件任务按 `tasks/TASK_ID/` 分开。控制目录下的候选终态 JSON 是提交依据。
 - 默认两个目录共享 RUN_ID，位于任务根目录的 `outputs/` 与 `runs/`。纯命令行 formula 采用启动目录，有显式 AIRSS seed 且无 CSV 时采用 seed 父目录。每个 CSV 都在自己的父目录启动独立 run；重复 `--formula` 可在一个 run 中处理多个公式。
-- 本地用 `--workers` 控制同一 run 内的并发。在 Slurm 上按站点提供 `--executor slurm`、CPU/内存和必要的 GPU 配额。模型采样不要在登录节点直接执行。`--dry-run` 仍会创建任务控制目录；请为预览使用新目录。
+- 生成器的 `sampling_batch_size` 控制模型采样批量。用 `torch_sim` 重放候选时，同时设置 `--chunk-size 2 --batch-size 2` 可让每批最多弛豫 2 个结构。直接 AIRSS 搜索不会向 AP 传入弛豫批量。
+- 手动模式下，本地用 `--workers` 控制同一 run 内的并发。在 Slurm 上按站点提供 `--executor slurm`、CPU/内存和必要的 GPU 配额。模型采样不要在登录节点直接执行。手动预演请使用新控制目录。
 - `matcsg status RUN --json` 查看计数，`--watch` 持续观察。中断后执行 `matcsg resume RUN` 复用原配置与已冻结候选。已有 commit 不重复提交。固定 seed 的独立 GPU 运行可能有差异。
+
+### 预演之后如何启动
+
+| 预演命令 | 预演结果 | 开始计算 |
+| --- | --- | --- |
+| 手动 `run --dry-run` | 创建控制目录，保存运行配置 | 对输出的控制目录执行 `matcsg resume RUN`。重复使用同一目录执行 `run` 会报错。 |
+| [自动计算](automatic-computing.zh-CN.md#命令行) `run --auto-optimize --dry-run` | 只打印计划，不创建运行，不启动试算 | 去掉 `--dry-run`，重新执行 `run`。 |
+| `resume RUN --dry-run` | 读取已有记录，检查执行请求 | 去掉 `--dry-run`，继续执行 `resume`。自动运行已保存并发计划，省略 `--workers`。 |
+
+Slurm 续跑时重新传入 `--executor slurm` 和调度参数。完整的本机 CPU 操作见[生成并匹配 NaCl](cli-parameters.zh-CN.md#example)。
 
 ## 判断结果
 

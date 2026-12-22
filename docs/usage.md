@@ -62,7 +62,6 @@ Install the optional extra described in [Installation](installation.md#pyxtal-ge
 matcsg run --generator pyxtal --generator-config examples/generators/pyxtal.yaml \
   --formula NaCl --num-structures 3 --run-dir runs/pyxtal-nacl --output-dir outputs/pyxtal-nacl
 matcsg status runs/pyxtal-nacl --json
-matcsg resume runs/pyxtal-nacl
 ```
 
 This configuration requests space group 225, seed 2718 and four formula units: each accepted candidate contains
@@ -131,7 +130,6 @@ tasks:
 matcsg run --task-config mattergen-task.yaml --num-structures 3 --workers 1 --omp-threads 2 \
   --run-dir runs/mg-base --output-dir outputs/mg-base
 matcsg status runs/mg-base --json
-matcsg resume runs/mg-base
 ```
 
 MatterGen base supports empty unconditional conditions. For chemical-system generation, use a CLI YAML
@@ -209,8 +207,10 @@ matcsg run --formula Si --seed-cell examples/01-prepare-inputs/si.cell --num-str
 ```
 
 Symmetrix supports `--device cpu` and `--device cuda`; it does not accept `cuda:0`.
-Torch-sim also accepts `cuda:N`. Only torch-sim supports `--batch-size` values above 1, and its vectorized batch
-option applies to relaxation/replay. These are separate from `--chunk-size`.
+The ASE preset uses CPU only. The `torch_sim` preset also accepts `cuda:N`.
+For vectorized relaxation of prepared candidates with `torch_sim`, set both `--chunk-size 2` and
+`--batch-size 2` to process up to two candidates together. The direct AIRSS search above does not
+pass a batch size to AP. Generate first and replay the candidates for batched relaxation.
 For local CUDA execution, use `--workers 1`. Slurm CUDA jobs require explicit `--gres` resources.
 Neither selecting a CUDA backend nor displaying its name validates CUDA runtime/model compatibility.
 
@@ -405,9 +405,15 @@ matcsg run --generator airss --formula Si --seed-cell examples/01-prepare-inputs
   --output-dir outputs/si-preview --run-dir runs/si-preview
 ```
 
-`run --dry-run` still validates inputs and **creates the control directory** with frozen configuration.
-It is not a no-write operation. Continue a prepared preview with `matcsg resume runs/si-preview`;
-do not repeat `run` against that control directory.
+The next command depends on what you previewed.
+
+| Preview | What is saved | How to start |
+| --- | --- | --- |
+| Manual `run --dry-run` | A control directory with the original settings | Use `matcsg resume runs/si-preview` for the example above. Repeating `run` with the same directory fails. |
+| [Automatic](automatic-computing.md#command-line) `run --auto-optimize --dry-run` | A plan is printed. No run or calibration starts. | Repeat `run` without `--dry-run`. |
+| `resume RUN --dry-run` | Reads the saved run and checks the execution request | Remove `--dry-run` from `resume`. Omit `--workers` for an automatic run. |
+
+For a complete CPU example that uses a manual preview, see [Generate and match NaCl](cli-parameters.md#example).
 
 ### Slurm
 
@@ -488,8 +494,8 @@ matcsg run --csv datasets/a.csv --csv datasets/b.csv --output-dir outputs --run-
 ```
 
 Normal existing parent directories are allowed; conflicting run or formula directories and unsafe paths are
-rejected. Nothing is overwritten, merged or implicitly resumed. `--dry-run` still creates the validated control
-run and freezes its inputs; it skips local execution or previews Slurm submission. Use the printed control path
+rejected. Nothing is overwritten, merged or implicitly resumed. A manual `run --dry-run` creates the control
+directory and freezes its inputs; it skips local execution or previews Slurm submission. Use the printed control path
 with `status`, `resume`, `select` and `match`. Recovery and workers use saved absolute paths and frozen mode/config;
 they do not infer new directories from their current working directory.
 For non-generation runs, `ap.log` belongs to the public relaxation run directory.
@@ -516,15 +522,15 @@ independent runs rather than one merged formula list. Existing run configuration
 
 | Option/concept | Actual meaning |
 |---|---|
-| `--num-structures` | Per-formula attempts for AIRSS; retained candidate cap for TCSP; not a convergence target |
+| `--num-structures` | Attempts per formula for AIRSS, retained candidate cap for TCSP, requested samples per input for PyXtal, MatterGen and CrystalFlow |
 | `--topn` | TCSP template-formula count, default 10; only direct TCSP generation |
 | `--top-n` | Separate selection/matching option; numeric matching limit applies only to relax |
-| `--workers` | Formula-level concurrency; local CUDA requires 1 |
+| `--workers` | Manual worker limit per run across formulas or tasks. Use 1 for local CUDA. Omit for automatic planning and recovery |
 | `--omp-threads`, `--mkl-threads` | Per-task CPU thread settings, default 1 each |
 | `--chunk-size` | Maximum candidates handled in an AP invocation/batch, default 1; not independent formula concurrency |
 | `--candidate-timeout` | Default 600 seconds per candidate multiplied by AP batch size; also the single TCSP preparation timeout |
-| `--max_running_time` | Per-formula total wall-time budget in seconds; the spelling uses underscores |
-| `--fmax`, `--max-iterations` | Force threshold and optimizer-step limit; defaults 0.1 and 200 |
+| `--max_running_time` | Total time budget per formula or task in seconds. Keep the underscores |
+| `--fmax`, `--max-iterations` | Force threshold (0.1 eV/Å) and optimizer step limit (200) |
 | `--pressure` | External pressure in GPa, default 0.001. [Zero fixes the cell with the tested ASE runner](installation.md#airsspy-and-zero-pressure-relaxation). |
 | `--keep-trajectories` | Publish optional trajectory artifacts; not enabled by default |
 | `DONE` | Stopping condition satisfied; no promise of convergence, reference matching, or a ground state |

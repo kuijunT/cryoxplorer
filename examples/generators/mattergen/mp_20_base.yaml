@@ -1,5 +1,5 @@
 source_root: ~/packages/mattergen
-model_dir: ~/packages/mattergen/model/mp_20_base
+model_dir: ~/packages/mattergen/checkpoints/mp_20_base
 environment_file: ~/matcsg-envs/mattergen/inventory.json
 seed: 2718
 sampling_batch_size: 2

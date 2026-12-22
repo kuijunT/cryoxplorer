@@ -14,6 +14,8 @@
 
 [带隙批量任务界面](images/workbench-band-gaps-zh.png) · [压力与晶胞组成界面](images/workbench-pressure-zh.png) · [岩盐晶格与位点界面](images/workbench-rocksalt-zh.png)
 
+**核对预览。** 带隙截图使用示例 CSV 的 `gap-01` 到 `gap-03`，对应 1、2、3 eV。压力截图使用 `ambient` 和 `compressed` 两行，分别对同一个完整晶胞 `Si3O6` 指定 0 和 10 GPa。每行请求 10 个样本时，两组实验分别请求 30 和 20 个。CrystalFlow 的 `conditions.pressure` 是生成条件。后续弛豫如需相同压力，须单独设置弛豫压力，按不同压力拆分运行。
+
 ### 对应的 CLI 操作
 
 工作台、Linux 计算端和两个模型环境的适配器应来自同一发行版。安装助手提供在线和离线命令。模型权重需另行准备。
@@ -25,8 +27,9 @@ matcsg run --task-config examples/generators/mattergen/band-gaps.yaml \
   --num-structures 10 --workers 1 --omp-threads 2 --candidate-timeout 1200 \
   --run-dir runs/gaps --output-dir outputs/gaps
 matcsg status runs/gaps --json
-matcsg resume runs/gaps
 ```
+
+若计算中断，先确认原任务已停止，再在相同的 GPU 环境中执行 `matcsg resume runs/gaps`。此示例的模型 YAML 指定 `runtime.timeout: 1800`，生成阶段使用该时限（秒）。
 
 [带隙任务 YAML](../examples/generators/mattergen/band-gaps.yaml) 把不同目标写在 `tasks[].conditions` 里。算法参数放在共用的生成器 YAML 中。已冻结的候选在 `resume` 时复用，保留模型、源码、环境及适配器资源摘要。独立 GPU 采样即使种子相同也可能不同。
 

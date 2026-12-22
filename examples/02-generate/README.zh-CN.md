@@ -8,6 +8,8 @@
 
 ### PyXtal · 指定空间群
 
+本课使用随机晶格。若想先核对安装和参考匹配，按[固定晶格 NaCl 示例](../../docs/cli-parameters.zh-CN.md#example)运行。两个示例使用不同的运行目录。
+
 ```bash
 matcsg run --generator pyxtal --formula NaCl --generator-config "$EX/generators/pyxtal.yaml" \
   --num-structures 1 --workers 1 --omp-threads 1 --mkl-threads 1 \

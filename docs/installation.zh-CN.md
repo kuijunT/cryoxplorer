@@ -38,6 +38,17 @@ matcsg run --help
 command -v taskset
 ```
 
+**已有 Python 环境。** 可以跳过上面的创建环境和激活步骤，先激活已有环境，再从仓库根目录执行 `python -m pip install -e .`。可编辑安装直接加载当前工作树中的 Python 源码。更换工作树、修改依赖或命令入口后需要重新安装。若有旧作业在运行，请保留原环境，另建新环境。
+
+```bash
+python -c "import sys, matcsg; print(sys.executable); print(matcsg.__file__)"
+command -v matcsg
+matcsg --version
+python -m pip check
+```
+
+核对解释器和 `matcsg` 都来自目标环境，源码路径指向当前仓库的 `src/matcsg/__init__.py`，版本为 `matcsg 1.0.0`。从源码运行本机工作台时，可在计算端环境中先执行 `export MATCSG_PROGRAM="$(command -v matcsg)"`，再在同一终端激活客户端环境并运行 `matcsg-client`。
+
 用图形界面提交任务前，先[配置工作区和资源](workbench.zh-CN.md#指定工作区和模型)，在计算环境执行 `matcsg agent --check`。本机计算时，确保启动客户端的终端能找到 `matcsg`，或在启动前将 `MATCSG_PROGRAM` 设为计算环境中 `matcsg` 的绝对路径。
 
 | 要运行的功能 | 还需准备与验证的内容 |

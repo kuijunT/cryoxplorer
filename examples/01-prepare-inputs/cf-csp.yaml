@@ -1,5 +1,5 @@
 environment_file: ~/matcsg-envs/crystalflow/inventory.json
-model_dir: ~/packages/crystalflow/model/CSP-mp-20
+model_dir: ~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-20
 ode_steps: 100
 runtime:
   device: cuda

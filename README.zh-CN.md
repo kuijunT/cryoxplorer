@@ -76,6 +76,18 @@ MATCSG 是一款面向材料科研人员的高通量晶体结构搜索、弛豫�
 
 批处理脚本可直接使用 [Linux 命令行工具](docs/installation.zh-CN.md#安装-linux-计算端)。命令行与工作台共用计算核心和运行记录。
 
+### 从源码安装计算端
+
+在 Linux 上激活准备使用的 Python 3.12+ 环境，进入包含根目录 `pyproject.toml` 的源码目录。
+
+```bash
+python -m pip install -e .
+matcsg --version
+matcsg run --help
+```
+
+没有 AIRSS 或弛豫模型时，可用 `python -m pip install -e '.[pyxtal]'` 安装可选依赖，在 CPU 上[生成并匹配一个 NaCl 结构](docs/cli-parameters.zh-CN.md#example)。[图形工作台](docs/installation.zh-CN.md#从源码启动工作台)单独安装。
+
 ### 尝试生成一个 Si 候选
 
 先[准备 AIRSS](docs/installation.zh-CN.md#安装-linux-计算端)，再从仓库根目录运行以下命令。此处只生成结构，无需弛豫模型。

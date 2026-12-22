@@ -1,6 +1,8 @@
 # 结构生成器验证记录
 
 > 历史科研与验证记录。下列版本、路径和实测结果来自 CryoXplorer，不代表 MATCSG 的验收结果。
+>
+> 下方界面链接展示 MATCSG 1.0.0 的示例输入。原始截图见 Git 标签 `cryoxplorer-final` 下的 `docs/images/`。历史样本和统计数据保持原样。
 
 2026 年 12 月 20–21 日，Linux x86-64。工作台 `0.1.10`，计算端 `0.2.0+workbench.8`，独立模型环境适配器 `0.1.0+workbench.3`，PyXtal `1.1.5`。
 

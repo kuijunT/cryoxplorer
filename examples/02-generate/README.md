@@ -8,6 +8,8 @@ Complete lesson 01 first. Choose any one block; **PyXtal** is the shortest offli
 
 ### PyXtal · fixed symmetry
 
+This lesson samples a lattice. To check installation and reference matching first, use the [fixed-cell NaCl example](../../docs/cli-parameters.md#example). Keep the two runs in separate directories.
+
 ```bash
 matcsg run --generator pyxtal --formula NaCl --generator-config "$EX/generators/pyxtal.yaml" \
   --num-structures 1 --workers 1 --omp-threads 1 --mkl-threads 1 \

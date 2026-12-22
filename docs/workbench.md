@@ -2,6 +2,8 @@
 
 [中文教程](workbench.zh-CN.md) · [Agent configuration example](agent.example.json)
 
+Screenshots show MATCSG 1.0.0 with demo experiments and resource charts. Generator profiles, composition groups and Slurm settings use example data. Your connected host determines the available models, partitions and accounts.
+
 ## Open the offline client
 
 1. Obtain the archive for your platform and the SHA256SUMS file from a trusted channel. Compare its digest using `sha256sum filename` on Linux or `Get-FileHash filename -Algorithm SHA256` in Windows PowerShell.
@@ -55,6 +57,8 @@ The local client remembers the tab, task, composition, candidate, filters and pa
 **Reindex** rebuilds the local cache. **Forget locally** removes the local registration, index and saved viewing position while leaving server files intact. Use the bin for routine organization.
 
 ## Choose a structure generation method
+
+**Generate one candidate.** On a Linux host with PyXtal, open **New experiment** and name it `NaCl-225`. Choose **PyXtal · Symmetry site generation**, enter `NaCl` as the formula and set **Requested samples per system** to `1`. Check space group 225 and four formula units in **Generation parameters**. In **Relaxation**, turn off **Relax generated structures** if a registered model enabled it by default. Review **Compute resources** and **Save location**, then click **Check & preview**. Review the request and choose **Confirm and submit**. Once the experiment finishes, inspect the generated structure in **Analysis**.
 
 Choose **New experiment** and name the experiment. Open the **Generation method** menu to select an algorithm and mode. Enter formulas or tasks, quantity and any model or target conditions for that method. Available fields follow the connected agent's capabilities. Demo mode simulates general random search only.
 

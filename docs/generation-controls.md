@@ -14,6 +14,8 @@ Add rows individually, paste `1.0`, `2.0` and `3.0` on separate lines, or import
 
 [Band gap batch form](images/workbench-band-gaps-en.png) · [Pressure and composition form](images/workbench-pressure-en.png) · [Rock salt lattice and sites form](images/workbench-rocksalt-en.png)
 
+**Check the preview.** The band gap screenshot uses rows `gap-01` through `gap-03` for 1, 2 and 3 eV. The pressure screenshot uses `ambient` and `compressed` for the same full cell `Si3O6` at 0 and 10 GPa. At 10 samples per row, the two experiments request 30 and 20 samples respectively. CrystalFlow’s `conditions.pressure` guides generation. To relax at each matching pressure, split the runs and set the relaxation pressure separately.
+
 ### Run the same experiment from the CLI
 
 Use the same release for the client, Linux core and adapters in both model environments. The installer provides online and offline commands. Prepare model weights separately.
@@ -25,8 +27,9 @@ matcsg run --task-config examples/generators/mattergen/band-gaps.yaml \
   --num-structures 10 --workers 1 --omp-threads 2 --candidate-timeout 1200 \
   --run-dir runs/gaps --output-dir outputs/gaps
 matcsg status runs/gaps --json
-matcsg resume runs/gaps
 ```
+
+If interrupted, confirm the original task has stopped before running `matcsg resume runs/gaps` in the same GPU environment. The example model YAML sets `runtime.timeout: 1800`, giving the generation step a timeout of 1800 seconds.
 
 The [task YAML](../examples/generators/mattergen/band-gaps.yaml) stores row-specific inputs under `tasks[].conditions`. The generator YAML contains the shared controls. `resume` reuses frozen candidates and checks recorded resource identities for the model, source, environment and adapter. Independent GPU runs with identical seeds can differ.
 

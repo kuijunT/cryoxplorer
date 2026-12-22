@@ -76,6 +76,18 @@ See [controls and examples](docs/generation-controls.md) and [real generation re
 
 Install the [Linux CLI](docs/installation.md#1-python-environment-and-project) for scripted runs. The CLI and workbench share the same computation core and run records.
 
+### Install the compute core from source
+
+On Linux, activate your Python 3.12+ environment and open the repository root containing `pyproject.toml`.
+
+```bash
+python -m pip install -e .
+matcsg --version
+matcsg run --help
+```
+
+For a CPU example without AIRSS or a relaxation model, install `python -m pip install -e '.[pyxtal]'` and [generate and match one NaCl structure](docs/cli-parameters.md#example). Install the [graphical workbench](docs/installation.md#run-the-workbench-from-source) separately.
+
 ### Quick start (one AIRSS candidate)
 
 From the repository root with [AIRSS prerequisites](docs/installation.md#2-airss-generator) available, request one generation attempt without a relaxation model.

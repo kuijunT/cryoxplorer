@@ -76,10 +76,10 @@ The CLI and Workbench share a compute engine. To reproduce a setup, match the in
 | Workbench | CLI equivalent | What to check |
 | --- | --- | --- |
 | Research systems | `--formula` / `--csv` | Use a formula CSV for `run`. Convert property rows to a [task YAML](#tasks). |
-| Model profile | `model_dir` | Workbench can scan one root per generator. In YAML, point to the individual checkpoint directory, e.g. `~/packages/mattergen/model/dft_band_gap`. |
-| Sample count | `--num-structures` | New experiments start at 10. The CLI requests 1 by default for most generators. TCSP keeps all available candidates. |
+| Model profile | `model_dir` | Workbench can scan one root per generator. In YAML, point to the individual checkpoint directory, e.g. `~/packages/mattergen/checkpoints/dft_band_gap`. |
+| Sample count | `--num-structures` | A fresh form starts at 10 per system or task. The CLI defaults to 1 for AIRSS, PyXtal, MatterGen and CrystalFlow. TCSP and replay use the full available pool by default. |
 | PyXtal formula units | `formula_units` | New form 4, omitted YAML field 1. Set `formula_units: 4` for the NaCl example. |
-| Relaxation | `--backend` | Workbench can enable relaxation when a model is registered. CLI runs without a backend stop after generation. |
+| Relaxation | `--backend` | A fresh form enables relaxation if a registered model is available. Turn it off for generation only. In the CLI, omit the backend and relaxation options for generation only. |
 | Check parameters | `run --dry-run` | A normal CLI preview saves a run. Workbench preflight and `--auto-optimize --dry-run` only show a plan. |
 | Low-enthalpy ranking | `select --top-n N` | If fewer than N structures converged, Workbench shows the available results. `select` reports an error. |
 | Register a run | `realpath RUN` | For 3D viewing and ZIP export, register the [control directory](#resume) in Workbench. Registration is read-only. |
@@ -426,7 +426,7 @@ These generator YAML fields apply to MatterGen and CrystalFlow. Check the [envir
 
 ```yaml
 source_root: ~/packages/mattergen
-model_dir: ~/packages/mattergen/model/dft_band_gap
+model_dir: ~/packages/mattergen/checkpoints/dft_band_gap
 environment_file: ~/matcsg-envs/mattergen/inventory.json
 runtime:
   python: ~/matcsg-envs/mattergen/bin/python
@@ -439,7 +439,7 @@ runtime:
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `source_root` | directory | Required | Source checkout at the supported revision. |
-| `model_dir` | directory | Required | Directory of one model. For CrystalFlow, e.g. `~/packages/crystalflow/model/CSP-mp-20`. |
+| `model_dir` | directory | Required | Directory of one model. For CrystalFlow, e.g. `~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-20`. |
 | `environment_file` | file | Required | JSON inventory with a `versions` mapping for the generator environment. |
 | `runtime.python` | executable | Required | Executable in the matching external Python environment, with its adapter installed. |
 | `runtime.device` | choice | Required | Set `cuda` for the two external generators. AIRSS, PyXtal and TCSP use `cpu` by default. |
@@ -565,11 +565,11 @@ matcsg run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks
 <details>
 <summary>Model paths and environment</summary>
 
-Set `model_dir` to one CrystalFlow checkpoint, e.g. `~/packages/crystalflow/model/CSP-mp-calypso-60`. Check the [environment setup](maintenance/model-environments.md) and replace the paths below.
+Set `model_dir` to one CrystalFlow checkpoint, e.g. `~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-calypso-60`. Check the [environment setup](maintenance/model-environments.md) and replace the paths below.
 
 ```yaml
 source_root: ~/packages/crystalflow
-model_dir: ~/packages/crystalflow/model/CSP-mp-calypso-60
+model_dir: ~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-calypso-60
 environment_file: ~/matcsg-envs/crystalflow/inventory.json
 runtime:
   python: ~/matcsg-envs/crystalflow/bin/python
@@ -582,7 +582,7 @@ runtime:
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `source_root` | directory | Required | Source checkout at the supported revision. |
-| `model_dir` | directory | Required | Directory of one model, e.g. `~/packages/crystalflow/model/CSP-mp-20`. |
+| `model_dir` | directory | Required | Directory of one model, e.g. `~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-20`. |
 | `environment_file` | file | Required | JSON inventory with a `versions` mapping for the generator environment. |
 | `runtime.python` | executable | Required | Executable in the matching external Python environment, with its adapter installed. |
 | `runtime.device` | choice | Required | Set `cuda` for the two external generators. AIRSS, PyXtal and TCSP use `cpu` by default. |
@@ -673,7 +673,7 @@ To generate and relax in one run, replace `--input-candidates "$LIB"` with `--se
 | `--fmax` | float | `0.1` | Positive force convergence threshold (eV/Å). |
 | `--max-iterations` | int | `200` | Maximum optimizer steps, positive integer. |
 | `--pressure` | float | `0.001` | External pressure during relaxation (GPa). Accepts finite values, including zero. |
-| `--batch-size` | int | `1` | Positive relaxation batch size. Only `torch_sim` accepts values above 1. |
+| `--batch-size` | int | `1` | Positive batch limit for `torch_sim` relaxation of prepared candidates. Each call uses at most the number of inputs in its chunk. Direct AIRSS search does not pass a batch size to AP. |
 | `--keep-trajectories` | flag | Off | Retain relaxation trajectories. Use `record_trajectories` for the separate generation trajectory. |
 | `--ap-executable` | executable | `ap` | AP executable name or path. Required for AIRSS and for any relaxation. |
 
@@ -702,7 +702,7 @@ Set these when you create a run. A manual `resume` can change `--workers` and ex
 | `--num-structures 6` | Request six samples per task for a deep generator. |
 | `sampling_batch_size: 2` | Generate those six in three batches of two. |
 | `--workers 2` | Allow two workers across tasks, subject to resources. |
-| `--batch-size 2` | Request relaxation batches of two with `torch_sim`. |
+| `--batch-size 2` | For replay with `torch_sim`, set `--chunk-size 2` as well to relax up to two structures together. |
 
 <a id="slurm"></a>
 
@@ -720,7 +720,7 @@ matcsg resume runs/press --executor slurm --workers 1 \
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--executor` | choice | `local` | Choose `local` or `slurm`. Repeat `--executor slurm` on a Slurm resume. Scheduler resource options require Slurm. |
-| `--dry-run` | flag | Off | A normal `run` writes a control record. `resume` checks a saved run. Neither starts a worker in preview mode. [Automatic mode](#auto) only prints the plan. |
+| `--dry-run` | flag | Off | Manual `run` saves the control directory. Continue with `resume`. [Automatic mode](#auto) only prints a plan. Repeat `run` without `--dry-run` to start. A preview of `resume` uses an existing run. No preview starts workers or calibration. |
 | `--partition` | str | Site default | Slurm partition name. |
 | `--account` | str | Site default | Account to charge. |
 | `--cpus-per-task` | int | Thread count | Positive logical CPU count per task. Must cover the largest generation or relaxation thread requirement. |

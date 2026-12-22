@@ -2,6 +2,10 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Project home](../README.md)
 
+**MATCSG 1.0.0** · [Install the compute core](installation.md#1-python-environment-and-project) · [Generate and match NaCl](cli-parameters.md#example) · [Offline bilingual parameter reference](cli-parameters.html)
+
+Explore the interface in demo mode, or run the PyXtal CPU example for a real local calculation. Both paths work without a GPU or relaxation weights.
+
 ## Start with the workbench
 
 [Open a release archive](workbench.md#open-the-offline-client) or [launch from source](installation.md#run-the-workbench-from-source). Choose **EN → Explore demo mode** to [try a search](workbench.md#try-a-search) with simulated data. You can compare structures and inspect resource curves without an SSH account, a model or a compute allocation.

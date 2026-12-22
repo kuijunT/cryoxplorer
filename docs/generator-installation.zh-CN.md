@@ -4,6 +4,8 @@
 
 使用同一发行版的工作台、Linux 计算端和生成器适配器。已有模型权重可以保留在原处。
 
+**工作台和 CLI 的路径填到哪一级？** 以 MatterGen 带隙模型为例，工作台填写独立 Python 环境目录和项目目录 `~/packages/mattergen`。识别后确认 `dft_band_gap` 可用。直接运行 CLI 时，在模型 YAML 中填写解释器 `runtime.python`（含 `bin/python`）、源码目录 `source_root`、清单文件 `environment_file` 和具体的 `model_dir`（如 `~/packages/mattergen/checkpoints/dft_band_gap`）。[带隙任务示例](generation-controls.zh-CN.md)使用同一组权重。
+
 先连接准备运行实验的服务器，打开「计算环境 → 结构搜索 → 分类总览」，展开生成器。
 
 | 手上已有的内容 | 从哪里开始 |

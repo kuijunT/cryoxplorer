@@ -48,6 +48,10 @@ GPU 默认用一张可见卡。工作台中先选 Slurm 分区，再从列表选
 
 ## 命令行
 
+自动计算使用 `--auto-optimize` 和正整数 `--cpu-budget`。在一次运行中重复 `--formula` 或传一份 `--csv`。为避免与自动规划冲突，省略 `--workers`、`--chunk-size`、`--omp-threads`、`--mkl-threads`、`--auto-threads` 和 `--cpus-per-task`。续跑自动实验也不能指定 `--workers`。
+
+**先预览。** 给下面的 `run` 命令加上 `--dry-run`，查看并发数和资源预算。即使传了 `--calibrate`，也不会创建运行或启动试算。确认后去掉 `--dry-run` 再执行 `run`。手动模式的 `run --dry-run` 则会创建控制目录，后续用 `resume` 启动。
+
 在安装好 AIRSS、AP、Symmetrix 和兼容模型的 Linux 计算环境运行。把示例路径替换为已校验的实际模型。
 
 ```bash
@@ -56,7 +60,7 @@ matcsg run --formula Si --num-structures 1000 \
   --auto-optimize --cpu-budget 4 --calibrate --calibration-time 600
 ```
 
-删去 `--calibrate --calibration-time 600` 即可直接计算。在自动模式命令末尾加 `--dry-run` 只预览，不创建实验、不启动试算。重复 `--formula` 可添加体系。单次自动实验接受一份 CSV。不能同时指定手动线程、并发、每批尝试数或 `--cpus-per-task`。手动模式的原有 `--dry-run` 仍会准备目录。
+省略 `--calibrate --calibration-time 600` 可跳过试算直接计算。`--calibration-time` 仅用于新试算，范围为 1–86400 秒，默认 600 秒，不含排队时间。
 
 ```bash
 matcsg run --formula Si --num-structures 1000 \

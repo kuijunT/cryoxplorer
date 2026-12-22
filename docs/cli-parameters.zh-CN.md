@@ -76,10 +76,10 @@ CLI 和工作台共用计算核心。复现实验时，请显式对齐输入、�
 | 工作台 | CLI 对应项 | 核对要点 |
 | --- | --- | --- |
 | 研究体系 | `--formula` / `--csv` | `run --csv` 读取化学式表。性质目标表需转成[任务 YAML](#tasks)。 |
-| 模型配置 | `model_dir` | 工作台按生成器扫描权重根目录。CLI 的 YAML 要写到具体模型目录，例如 `~/packages/mattergen/model/dft_band_gap`。 |
-| 请求样本数 | `--num-structures` | 新建表单通常为 10。CLI 多数生成器默认请求 1 个，TCSP 默认保留所有可用候选。 |
+| 模型配置 | `model_dir` | 工作台按生成器扫描权重根目录。CLI 的 YAML 要写到具体模型目录，例如 `~/packages/mattergen/checkpoints/dft_band_gap`。 |
+| 请求样本数 | `--num-structures` | 全新表单每个体系或任务预填 10。CLI 中 AIRSS、PyXtal、MatterGen 和 CrystalFlow 默认 1，TCSP 和候选重放默认使用全部可用候选。 |
 | PyXtal 化学式单元数 | `formula_units` | 新表单为 4，CLI 省略时为 1。NaCl 示例需写 `formula_units: 4`。 |
-| 结构弛豫 | `--backend` | 已登记模型时工作台可能默认开启弛豫。CLI 省略后端则只生成。 |
+| 结构弛豫 | `--backend` | 有可用的已登记模型时，全新表单默认开启弛豫。只生成时在工作台关闭弛豫，CLI 省略后端和弛豫参数。 |
 | 检查参数 | `run --dry-run` | 普通 CLI 预演保存运行记录。工作台预检和 `--auto-optimize --dry-run` 只显示计划。 |
 | 低焓筛选 | `select --top-n N` | 收敛数不足 N 时，工作台显示已有结果，`select` 会报错。 |
 | 登记已有运行 | `realpath RUN` | 工作台只读登记[控制目录](#resume)后，可查看三维结构并导出 ZIP。 |
@@ -426,7 +426,7 @@ matcsg run --task-config examples/generators/mattergen/band-gaps.yaml --dry-run
 
 ```yaml
 source_root: ~/packages/mattergen
-model_dir: ~/packages/mattergen/model/dft_band_gap
+model_dir: ~/packages/mattergen/checkpoints/dft_band_gap
 environment_file: ~/matcsg-envs/mattergen/inventory.json
 runtime:
   python: ~/matcsg-envs/mattergen/bin/python
@@ -439,7 +439,7 @@ runtime:
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `source_root` | 目录 | 必填 | 使用项目锁定版本的源码仓库目录。 |
-| `model_dir` | 目录 | 必填 | 单个模型的权重目录。CrystalFlow 示例为 `~/packages/crystalflow/model/CSP-mp-20`。 |
+| `model_dir` | 目录 | 必填 | 单个模型的权重目录。CrystalFlow 示例为 `~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-20`。 |
 | `environment_file` | 文件 | 必填 | 生成器环境的 JSON 清单，须包含 `versions` 映射。 |
 | `runtime.python` | 程序 | 必填 | 对应独立环境中的 Python 可执行文件，须安装适配器。 |
 | `runtime.device` | 枚举 | 必填 | 两种深度模型须显式填 `cuda`。AIRSS、PyXtal 和 TCSP 默认使用 `cpu`。 |
@@ -565,11 +565,11 @@ matcsg run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks
 <details>
 <summary>模型路径与运行环境</summary>
 
-将 `model_dir` 指向具体的 CrystalFlow 模型目录，如 `~/packages/crystalflow/model/CSP-mp-calypso-60`。参考[环境配置](maintenance/model-environments.md)，按实际位置调整下列路径。
+将 `model_dir` 指向具体的 CrystalFlow 模型目录，如 `~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-calypso-60`。参考[环境配置](maintenance/model-environments.md)，按实际位置调整下列路径。
 
 ```yaml
 source_root: ~/packages/crystalflow
-model_dir: ~/packages/crystalflow/model/CSP-mp-calypso-60
+model_dir: ~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-calypso-60
 environment_file: ~/matcsg-envs/crystalflow/inventory.json
 runtime:
   python: ~/matcsg-envs/crystalflow/bin/python
@@ -582,7 +582,7 @@ runtime:
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `source_root` | 目录 | 必填 | 使用项目锁定版本的源码仓库目录。 |
-| `model_dir` | 目录 | 必填 | 单个模型的权重目录，例如 `~/packages/crystalflow/model/CSP-mp-20`。 |
+| `model_dir` | 目录 | 必填 | 单个模型的权重目录，例如 `~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-20`。 |
 | `environment_file` | 文件 | 必填 | 生成器环境的 JSON 清单，须包含 `versions` 映射。 |
 | `runtime.python` | 程序 | 必填 | 对应独立环境中的 Python 可执行文件，须安装适配器。 |
 | `runtime.device` | 枚举 | 必填 | 两种深度模型须显式填 `cuda`。AIRSS、PyXtal 和 TCSP 默认使用 `cpu`。 |
@@ -673,7 +673,7 @@ matcsg run --formula Si --input-candidates "$LIB" \
 | `--fmax` | 浮点数 | `0.1` | 最大力收敛阈值（eV/Å），正数。 |
 | `--max-iterations` | 整数 | `200` | 最大优化步数，正整数。 |
 | `--pressure` | 浮点数 | `0.001` | 弛豫阶段的外部压力（GPa），可填有限数，包含 0。 |
-| `--batch-size` | 整数 | `1` | 弛豫批量，正整数。只有 `torch_sim` 可大于 1。 |
+| `--batch-size` | 整数 | `1` | 弛豫批量上限，正整数。仅 `torch_sim` 弛豫已准备好的候选时可使用大于 1 的批量，实际值不超过本次调用的结构数。直接 AIRSS 搜索不会向 AP 传递批量。 |
 | `--keep-trajectories` | 开关 | 关闭 | 保留弛豫轨迹。生成轨迹单独使用 `record_trajectories`。 |
 | `--ap-executable` | 程序 | `ap` | AP 程序名或路径。AIRSS 生成和各类结构弛豫都需要。 |
 
@@ -702,7 +702,7 @@ matcsg run --formula Si --input-candidates "$LIB" \
 | `--num-structures 6` | 深度模型每条任务请求 6 个样本。 |
 | `sampling_batch_size: 2` | 上述 6 个样本按每批 2 个生成，共 3 批。 |
 | `--workers 2` | 资源允许时，可同时运行 2 个工作进程。 |
-| `--batch-size 2` | 用 `torch_sim` 按每批 2 个结构弛豫。 |
+| `--batch-size 2` | 用 `torch_sim` 重放时配合 `--chunk-size 2`，每批最多弛豫 2 个结构。 |
 
 <a id="slurm"></a>
 
@@ -720,7 +720,7 @@ matcsg resume runs/press --executor slurm --workers 1 \
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `--executor` | 枚举 | `local` | 可选 `local` 或 `slurm`。Slurm 续跑时须再次指定 `--executor slurm`，调度资源选项仅适用于 Slurm。 |
-| `--dry-run` | 开关 | 关闭 | 普通 `run` 保存控制记录，`resume` 检查已有运行。预演不启动计算。[自动模式](#auto)仅打印计划。 |
+| `--dry-run` | 开关 | 关闭 | 手动 `run` 创建控制目录，用 `resume` 启动。[自动模式](#auto)仅打印计划，去掉 `--dry-run` 后重新执行 `run`。`resume` 预演检查已有运行。预演不启动计算或试算。 |
 | `--partition` | 字符串 | 站点默认 | Slurm 分区名。 |
 | `--account` | 字符串 | 站点默认 | 计费账户。 |
 | `--cpus-per-task` | 整数 | 线程数 | 每任务的逻辑 CPU 数，正整数。须覆盖生成和弛豫阶段的最大线程需求。 |

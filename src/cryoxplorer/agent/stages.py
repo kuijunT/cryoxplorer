@@ -25,12 +25,12 @@ def _cell(structure) -> str:
 
 
 def freeze(control: Path, root: Path, run: dict, items: list[dict]) -> dict:
-    """Publish an immutable CELL library from one set of verified, relaxed RES structures."""
+    """Freeze one task and composition, using generated CELLs or converged RES structures."""
     from cryoxplorer.datasets.schema import normalize_formula
     from cryoxplorer.evaluation.matching import load_structure
 
     if not 1 <= len(items) <= 1000 or len({i["task"] for i in items}) != 1:
-        raise ValueError("Select 1–1,000 converged candidates from one task")
+        raise ValueError("Select 1–1,000 candidates from one task")
     if len({i["attempt"] for i in items}) != len(items):
         raise ValueError("Repeated candidate in stage")
     parent = control / "stages"
@@ -39,26 +39,36 @@ def freeze(control: Path, root: Path, run: dict, items: list[dict]) -> dict:
     parent.mkdir(mode=0o700, exist_ok=True)
     formula = ""
     files = []
+    initial = run["spec"]["mode"] == "generate"
+    field = "input" if initial else "result"
     with tempfile.TemporaryDirectory(dir=parent) as temp:
         stage = Path(temp) / "library"
         for number, item in enumerate(items, 1):
             directory, row = _pick(root, run, item)
-            if row["status"] != "CONVERGED":
+            if initial and row["status"] != "GENERATED":
+                raise ValueError("Only successfully generated candidates can be replayed")
+            if not initial and row["status"] != "CONVERGED":
                 raise ValueError("Only converged results can seed a new relaxation stage")
-            structure = load_structure(artifact_path(directory, row["result_path"], manifest=run))
+            source_file = artifact_path(directory, row[field + "_path"], manifest=run)
+            structure = load_structure(source_file)
             actual = component(normalize_formula(structure.composition.reduced_formula))
             if formula and actual != formula:
                 raise ValueError("Select a single composition")
             formula = actual
             target = stage / formula / "generation" / f"stage-{number:06d}.cell"
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(_cell(structure), encoding="utf-8")
+            if initial:
+                target.write_bytes(source_file.read_bytes())
+                if digest(target) != row["input_sha256"]:
+                    raise ValueError("Generation input changed during replay preparation")
+            else:
+                target.write_text(_cell(structure), encoding="utf-8")
             files.append(
                 {
                     "file": target.name,
                     "sha256": digest(target),
                     "candidate": row["candidate_id"],
-                    "result_sha256": row["result_sha256"],
+                    field + "_sha256": row[field + "_sha256"],
                     "record_sha256": item["checksum"],
                 }
             )

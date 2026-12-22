@@ -11,6 +11,9 @@
 | I want to… | Where to start |
 | --- | --- |
 | Prepare for a real calculation | [Install the Linux Agent](workbench.md#prepare-linux-for-real-calculations), check [method requirements](installation.md) and [register a workspace, models and profiles](workbench.md#register-resources-on-the-computing-host). |
+| Install MatterGen or CrystalFlow | [Connect an existing environment, install from scratch or add models](generator-installation.md). |
+| Choose a generation target | [Enter material properties, Wyckoff sites and sampling controls](generation-controls.md) or [inspect the sample runs (中文)](validation/generator.zh-CN.md). |
+| Set the relaxation pressure | [Check when zero pressure fixes the cell](workbench.md#external-pressure-and-cell-relaxation) and [identify the AIRSSpy and model runtime versions](installation.md#airsspy-and-zero-pressure-relaxation). |
 | Choose where jobs run | [Connect to local Linux, a remote SSH host or Slurm](workbench.md#connect). Check the login node and compute nodes separately. |
 | Create or manage an experiment | [Enter formulas, configure a batch, submit, stop or resume](workbench.md#run-and-recover-an-experiment). Use **Register a run** for read-only access to existing CLI results. |
 | Understand resource usage | [Read the CPU, memory, GPU and VRAM plots and export a report](workbench.md#read-the-resource-report). |
@@ -19,7 +22,7 @@
 
 ## Command-line lessons
 
-[Install the Linux CLI](installation.md#1-python-environment-and-project) and open the [command reference](usage.md). To analyze recorded results without a generator or model, start with the offline case in lesson 4.
+[Install the Linux CLI](installation.md#1-python-environment-and-project) and open the [CLI guide](usage.md) or the [parameter reference](cli-parameters.md). To analyze recorded results without a generator or model, start with the offline case in lesson 4.
 
 1. [Prepare inputs and a fresh workspace](../examples/01-prepare-inputs/README.md)
 2. [Generate structures with five generators](../examples/02-generate/README.md)
@@ -30,6 +33,8 @@
 
 ## Development and maintenance
 
-[Architecture and tests (中文)](workbench-maintenance.zh-CN.md) · [Offline packaging (中文)](workbench-maintenance.zh-CN.md#构建离线包) · [Trial validation (中文)](workbench-validation.zh-CN.md) · [Changelog](../CHANGELOG.md)
+[Reference model environments](maintenance/model-environments.md) · [Slurm validation (中文)](validation/workbench-slurm.zh-CN.md)
 
-[Design and interfaces](design/README.md) · [Architecture history](design/architecture-evolution.md) · [Troubleshooting records](troubleshooting-fixes.md)
+[Architecture and tests (中文)](maintenance/workbench.zh-CN.md) · [Offline packaging (中文)](maintenance/workbench.zh-CN.md#构建离线包) · [Trial validation (中文)](validation/workbench.zh-CN.md) · [Changelog](../CHANGELOG.md)
+
+[Design and interfaces](design/README.md) · [Architecture history](design/architecture-evolution.md) · [Troubleshooting records](maintenance/troubleshooting-fixes.md)

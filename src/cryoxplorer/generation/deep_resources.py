@@ -31,8 +31,10 @@ EXTERNAL = _adapter_sources()
 
 def normalize(data, path, runtime_options, *, project, commit, defaults):
     allowed = {"model_dir", "source_root", "environment_file", "seed", "sampling_batch_size", *defaults}
-    if runtime_options or set(data) - allowed:
-        raise ValueError(f"Unsupported {project} settings or runtime options")
+    unknown = set(data) - allowed
+    if runtime_options or unknown:
+        labels = sorted(map(str, unknown | runtime_options.keys()))
+        raise ValueError(f"Unsupported {project} settings or runtime options: {', '.join(labels)}")
     config = {"sampling_batch_size": 2, **defaults, **data}
     for field in ("seed", "sampling_batch_size", *(["ode_steps"] if project == "crystalflow" else [])):
         value = config.get(field)

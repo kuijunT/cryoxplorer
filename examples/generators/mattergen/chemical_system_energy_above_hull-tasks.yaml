@@ -1,0 +1,11 @@
+version: 1
+generator: mattergen
+generator_config: chemical_system_energy_above_hull.yaml
+tasks:
+- task_id: sample
+  generation_mode: property
+  conditions:
+    elements:
+    - Li
+    - O
+    energy_above_hull: 0.05

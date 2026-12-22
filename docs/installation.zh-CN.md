@@ -4,7 +4,7 @@
 
 | 使用目标 | 在哪里安装 |
 | --- | --- |
-| 体验演示或管理远程任务 | 向维护者获取适合个人电脑的工作台 0.1.5 试用包和 `SHA256SUMS`，[核对、解压并启动](workbench.zh-CN.md#第一次打开)。压缩包已包含客户端运行环境和网页资源。 |
+| 体验演示或管理远程任务 | 向维护者获取适合个人电脑的工作台 0.1.12 试用包和 `SHA256SUMS`，[核对、解压并启动](workbench.zh-CN.md#第一次打开)。压缩包已包含客户端运行环境和网页资源。 |
 | 从源码运行浏览器版 | 在个人电脑上[构建前端并安装 Python 客户端](#从源码启动工作台)。 |
 | 用图形界面或命令行进行真实计算 | 在 Linux 计算机器上[安装计算端 wheel 或准备离线环境](workbench.zh-CN.md#准备真实-linux-计算环境)，也可[从源码安装计算端](#安装-linux-计算端)。按所选方法另备工具、数据和权重。 |
 
@@ -43,16 +43,66 @@ command -v taskset
 | 要运行的功能 | 还需准备与验证的内容 |
 |---|---|
 | PyXtal | 执行 `python -m pip install -e '.[pyxtal]'`。纯生成可离线在 CPU 上运行，无需 AP 或权重。 |
-| AIRSS | 安装 AIRSS 的 `buildcell` 和具备工作流接口的 AIRSSpy。确认 `command -v buildcell`、`ap run search --help` 和 `ap run relax --help` 成功。当前维护环境使用过本地补丁版本，普通上游发行版的兼容性需独立检查。 |
+| AIRSS | 另装 AIRSS 的 `buildcell`，用 `command -v buildcell` 核对路径。向维护者获取带 `ap run` 接口的 AIRSSpy 构建，见[版本核对](#airsspy-与零压弛豫)。 |
 | TCSP | 执行 `python -m pip install -e '.[tcsp]'`。另备数据库、CIF 模板、embedding、BERTOS checkpoint 及对应词表。在第一课的工作副本中设置 `tcsp.yaml` 的 `resource_root`；内部相对资源路径均相对这个根。 |
 | MatterGen | 准备官方源码、对应模式的 checkpoint 与配置、独立 Python 3.10 和兼容 CUDA/PyTorch。 |
 | CrystalFlow | 准备官方源码、CSP 或 DNG 的唯一 checkpoint、配套 hparams/scaler、独立 Python 3.11 和兼容 CUDA/PyTorch。 |
 | 弛豫 | 需要 AP、所选计算后端和覆盖目标元素的本地模型。使用 Symmetrix 时检查 Symmetrix 与 MACE 均已安装；先选 CPU。 |
 | 匹配 | Core 和本地参考 CIF 足以运行；仅主动访问 Materials Project 时才需要网络和凭据。 |
 
+### AIRSSpy 与零压弛豫
+
+**升级 AIRSSpy 仍无法在 Symmetrix 中直接实现零外压全晶胞弛豫。** 截至 2026-12-20，已核对的两个 0.1.4 构建都在 `0 GPa` 时固定晶胞，只优化原子位置。CryoXplorer 默认的 `0.001 GPa`（1 MPa）允许体积和形状一起变化，属于正外压。实验要求严格零外压时，需使用能单独开启变胞优化的实现，并检查应力和晶格轨迹。
+
+| AIRSSpy 来源 | 对 CryoXplorer 的影响 |
+|---|---|
+| [PyPI 0.1.3](https://pypi.org/project/airsspy/0.1.3/) | 截至核对日的最新发行版。wheel 缺少 `ap` 命令入口和 ML 弛豫模块。仅从 PyPI 安装无法获得本项目需要的接口。 |
+| [上游 develop 的 0.1.4，提交 a5bacd9](https://github.com/zhubonan/airsspy/blob/a5bacd9a3c7089a8fb44b8d2fa96dc70bbb13a90/src/airsspy/jf/ml_runners.py#L512-L521) | Symmetrix 和 ASE/MACE 共用 ASE 弛豫逻辑，只有正外压才启用晶胞优化。 |
+| 本机带补丁的 0.1.4 | 同样的压力行为。与上游同版本号、不同源码。已有可用环境应保留，尤其是运行中或排队中的作业。 |
+
+**版本对照**　工作台 0.1.12 配套 Linux 计算端 `0.2.0+workbench.10`，可选外部生成器适配器 `0.1.0+workbench.3`。以下是本次 Linux CPU 对照环境，不能当作全新安装的依赖锁。
+
+| 用途 | 实测版本 |
+|---|---|
+| 计算环境 | Python 3.12.9、ASE 3.26.0、NumPy 2.4.4 |
+| Symmetrix 与 MACE-128-L1 | `symmetrix-xl 0.1.1`、`mace-torch 0.3.15`、PyTorch 2.9.1（本机构建 `2.9.1+cu128`，用 CPU 运行） |
+| 可选 torch_sim | 环境中另有 `torch-sim-atomistic 0.6.1`。该后端走独立的晶胞处理路径，本次未实测。 |
+
+`symmetrix-xl` 提供名为 `symmetrix` 的 Python 模块。检查实际加载路径，不要为补齐名称再装同名发行包。上游 [0.1.4 的 mace 和 symmetrix 可选依赖](https://github.com/zhubonan/airsspy/blob/a5bacd9a3c7089a8fb44b8d2fa96dc70bbb13a90/pyproject.toml#L56-L68)在 Python 3.12 及以上要求 `mace-torch>=0.3.16`。直接安装这些可选依赖可能替换实测的 0.3.15。
+
+在实际计算所用的 Linux 环境执行下列只读检查。纯生成只需核对可执行文件和帮助。下方 Python 代码针对 Symmetrix 环境，应使用 `ap` 启动器对应的解释器。若另行指定 `--ap-executable`，请核对该启动器。
+
+```bash
+command -v cryox
+cryox --version
+command -v ap
+ap run search --help
+ap run relax --help
+python - <<'PY'
+import hashlib
+import sys
+from importlib.metadata import version
+from pathlib import Path
+
+import symmetrix
+from airsspy.jf import ml_runners
+
+print("Python", sys.version.split()[0], sys.executable)
+for name in ("airsspy", "ase", "symmetrix-xl", "mace-torch", "torch", "numpy"):
+    print(name, version(name))
+print("symmetrix", symmetrix.__version__, symmetrix.__file__)
+runner = Path(ml_runners.__file__)
+print(runner, hashlib.sha256(runner.read_bytes()).hexdigest())
+PY
+```
+
+用输出中的 `ml_runners.py` 摘要对照[实测记录](validation/workbench.zh-CN.md#零外压与晶胞自由度)。将来测试候选新版本时，另建独立环境，保留旧环境。用同一个有应变的输入重放，核对晶格矩阵和残余应力。仅看到 `CONVERGED` 不能证明晶胞参与了优化。
+
 ### 外部模型环境
 
-按[模型环境说明](model-environments.md)中的源码提交和权重摘要准备资源。文中列有 uv、PyTorch、CUDA 和 PyG 的对应版本。在**每个**独立环境完成上游安装后，从 CryoXplorer 根目录执行下面这组命令。先把 `EXT_PYTHON` 设为该环境解释器的绝对路径，将 `INVENTORY` 设为新 JSON 文件的绝对路径（父目录已存在）。
+MatterGen 和 CrystalFlow 各用一个独立环境。按[分步安装教程](generator-installation.zh-CN.md)选择 Python 环境和项目目录，检查后每个生成器保存一次。安装额外权重后重新识别即可。
+
+按[模型环境说明](maintenance/model-environments.md)中的源码提交和权重摘要准备资源。文中列有 uv、PyTorch、CUDA 和 PyG 的对应版本。在**每个**独立环境完成上游安装后，从 CryoXplorer 根目录执行下面这组命令。先把 `EXT_PYTHON` 设为该环境解释器的绝对路径，将 `INVENTORY` 设为新 JSON 文件的绝对路径（父目录已存在）。
 
 ```bash
 uv pip install --python "$EXT_PYTHON" --no-deps ./external/generators
@@ -67,6 +117,6 @@ uv pip install --python "$EXT_PYTHON" --no-deps ./external/generators
 
 ## 试用范围
 
-本指南适用于私有试用包和源码，未假设已有公开的 PyPI 版本。项目尚无完整的全新环境依赖锁文件和仓库根许可证。[TCSP 声明](../src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt)仅覆盖相应的改编代码。部署前请查看[试用版验证记录](workbench-validation.zh-CN.md)。
+本指南适用于私有试用包和源码，未假设已有公开的 PyPI 版本。项目尚无完整的全新环境依赖锁文件和仓库根许可证。[TCSP 声明](../src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt)仅覆盖相应的改编代码。部署前请查看[试用版验证记录](validation/workbench.zh-CN.md)。
 
 返回[项目首页](../README.zh-CN.md)或继续阅读[命令行指南](usage.zh-CN.md)。

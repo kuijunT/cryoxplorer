@@ -1,6 +1,6 @@
 /* Native controls share their type and focus styles with Element Plus. */
 input:where(:not([type=checkbox], [type=file], [type=range], .el-switch__input)), select, textarea {
-  background-color: var(--surface); color: var(--ink); font-size: 13.5px; line-height: 1.5; font-weight: 400;
+  background-color: var(--surface); color: var(--ink); font-size: 14px; line-height: 1.5; font-weight: 400;
   padding: 8px 11px; min-height: 38px; min-width: 0; max-width: 100%;
   border: 1px solid var(--control); border-radius: 7px; box-shadow: var(--shadow); outline: none;
   transition: border-color .15s, box-shadow .15s;
@@ -22,7 +22,7 @@ input.invalid { border-color: var(--red) }
 label:has(.invalid) small { color: var(--red) }
 input[type=checkbox] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--accent); margin: 0; vertical-align: middle }
 input[type=range] { accent-color: var(--accent); cursor: pointer }
-label:where(:not(.button)) { display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; font-weight: 500; color: var(--text); min-width: 0 }
+label:where(:not(.button)) { display: flex; flex-direction: column; gap: 7px; font-size: 14px; font-weight: 500; color: var(--text); min-width: 0 }
 label.inline, .input-icon { flex-direction: row; align-items: center }
 label.inline { font-size: 13px; font-weight: 450; white-space: nowrap }
 label.inline input[type=number] { width: 100px }
@@ -35,34 +35,17 @@ label small { font-size: 12.5px }
 .filters :is(select, input:not([type=checkbox],[type=range],.el-switch__input)), .card-head .input-icon input {
   min-height: 35px; padding-block: 6px;
 }
-.run-select { flex: 1; gap: 14px; color: var(--muted) }
-.run-select select { font-weight: 500; max-width: min(40vw, 430px) }
-.run-select .icon { margin-right: -6px }
-.run-select > small { font-size: 12px }
-.run-select .divider { height: 22px; margin-inline: 6px }
-.page-analysis .card-head .input-icon { margin-left: auto }
+main.page-settings { max-width: 960px }
+.page-settings .screen-head { margin-bottom: 12px }
+.page-settings .preference + .muted { margin-top: 12px }
+.page-settings .filters { padding-inline: 0 }
+.page-settings .filters select { max-width: min(230px,100%) }
+.page-settings .filters + details { margin-top: 8px }
+.page-settings .filters + details summary { color: var(--muted) }
 .preference { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; padding-block: 16px }
 .preference + .preference { border-top: 1px solid var(--rule); padding-bottom: 0 }
 .preference select { min-width: 144px }
 
-/* New experiment */
-.steps {
-  display: flex; gap: 8px; align-items: center; padding: 3px 0 22px; margin-bottom: var(--gap);
-  border-radius: 0; border: 0; overflow-x: auto;
-}
-.steps button { flex: 1; font-size: 13.5px; white-space: nowrap; color: var(--muted); font-weight: 450; opacity: 1; gap: 9px }
-.steps button:not(:last-child)::after { content: ''; height: 1px; flex: 1; margin: 0 8px; background: var(--edge) }
-.steps button:last-child { flex: 0 }
-.steps button span {
-  display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; flex-shrink: 0;
-  font-size: 12px; font-weight: 550; background: var(--surface); border: 1px solid var(--control);
-}
-.steps .current { color: var(--ink); font-weight: 600 }
-.steps .current span { border-color: var(--ink); color: var(--page); background: var(--ink) }
-.steps .complete { color: var(--text) }
-.steps .complete span { color: var(--accent); background: var(--soft); border-color: color-mix(in srgb, var(--accent) 20%, var(--soft)) }
-.steps .complete:hover { color: var(--accent) }
-.wizard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(265px, 29%); gap: var(--gap); align-items: start }
 .stack { display: flex; flex-direction: column; gap: 19px }
 .stack > .button { align-self: flex-start }
 h2 + .stack { margin-top: 24px }
@@ -71,11 +54,7 @@ h2 + .stack { margin-top: 24px }
 .fields label code { background: var(--tint); padding: 2px 5px; border-radius: 4px; font-weight: 400 }
 .fields + .notice { margin-top: 16px }
 .form-actions { padding-top: 20px; margin-top: 26px; border-top: 1px solid var(--edge) }
-.wizard .summary { position: sticky; top: 16px; background: var(--tint); box-shadow: none }
-.summary h3, .wizard > aside > h3:first-child { font-size: 15px }
-.summary .button { width: 100% }
-.summary .muted:not(:empty) { padding-top: 14px; border-top: 1px solid var(--edge); line-height: 1.65 }
-dl { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 1.2fr); gap: 13px 10px; font-size: 13.5px; margin: 20px 0 }
+dl { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 1.2fr); gap: 13px 10px; font-size: 14px; margin: 20px 0 }
 dt { color: var(--muted) }
 dd { font-weight: 500; text-align: right; color: var(--ink) }
 .readout { display: grid; gap: 5px }
@@ -109,38 +88,12 @@ button.host-row > svg:last-child { margin-left: auto; color: var(--accent) }
 [data-theme=dark] .el-switch { --el-switch-on-color: var(--series); --el-switch-off-color: #50555f }
 .el-switch .el-switch__input:focus-visible + .el-switch__core { outline: 2px solid var(--accent); outline-offset: 3px }
 .el-dialog .row { flex-wrap: wrap }
-.wizard aside .button { white-space: normal }
-@media (max-width: 1080px) {
-  .wizard { grid-template-columns: minmax(0, 1fr) 245px }
-  .steps button { font-size: 13px; gap: 6px }
-  .steps button:not(:last-child)::after { margin: 0 3px }
-}
-@media (max-width: 930px) {
-  .wizard { grid-template-columns: minmax(0, 1fr) }
-  .wizard .summary { position: static }
-  .steps { padding-bottom: 7px }
-  .steps button:not(.current) { font-size: 0; gap: 0 }
-  .steps button:not(:last-child)::after { margin: 0 4px }
-  .steps button { flex: auto }
-  .steps button span { width: 23px; height: 23px; font-size: 12px }
-  .run-select { gap: 8px }
-  .run-select .divider { display: none }
-  .run-select > small { font-size: 11.5px }
-}
 @media (max-width: 700px) {
   .fields { grid-template-columns: 1fr }
-  .steps { gap: 4px }
-  .steps button:not(:last-child)::after { margin: 0 2px }
-  .steps button.current { flex: auto; white-space: normal }
   .stack { gap: 15px }
   .filters { gap: 9px; padding-block: 13px }
   .filters > .input-icon, .input-icon input { flex: 1 1 100%; width: 100% }
   .card-head .input-icon { order: 2; flex: 1 1 100% }
-  .run-select { flex-basis: 100%; padding: 0 }
-  .run-select select { flex: 1; min-width: 110px; max-width: none }
-  .run-select .grow { display: none }
-  .run-select small { order: 2; width: 100% }
-  .run-select .icon { margin-left: 0 }
   .host-row { gap: 8px; flex-wrap: wrap }
   .el-dialog { --el-dialog-padding-primary: 18px }
 }

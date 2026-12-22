@@ -4,7 +4,10 @@ import { ElMessage } from 'element-plus'
 import { api } from '../api'
 import type { Environment, Bootstrap } from '../api/types'
 import { capabilities, config, connect, connected, connecting, demo, environment, host, loadList, refresh, report } from '../stores/workspace'
-import { t } from '../locales'
+import TabBar from '../components/TabBar.vue'
+import { modules, type ModuleId } from '../modules'
+import { returnToSetup } from '../stores/setup'
+import { label, t } from '../locales'
 import Icon from '../components/Icon.vue'
 import SshWizard from '../components/SshWizard.vue'
 import NodePanel from '../components/NodePanel.vue'
@@ -12,6 +15,11 @@ import ExecutionDefaults from '../components/ExecutionDefaults.vue'
 import StorageLocations from '../components/StorageLocations.vue'
 import EnvironmentChecks from '../components/EnvironmentChecks.vue'
 import LocalSetup from '../components/LocalSetup.vue'
+const section = ref<'common' | ModuleId>(returnToSetup.value?.environment === environment.value ? 'structure' : 'common')
+const tabs = computed(() => [
+  { key: 'common' as const, title: t('公共配置','Shared settings') },
+  ...modules.map(m => ({ key: m.environment, title: label(m.id) })),
+])
 const wizard = ref(false)
 const local=ref(false)
 const directory=ref('')
@@ -27,7 +35,10 @@ function setup(entry?: Environment) {
   wizard.value = true
 }
 function saved(entry: Environment) {
-  if (host.value?.id === entry.id) host.value.defaults = entry.defaults
+  if (host.value?.id === entry.id) {
+    host.value.defaults = entry.defaults
+    host.value.recent_slurm = entry.recent_slurm
+  }
   ElMessage.success(t('默认配置已保存','Defaults saved'))
 }
 const busy = ref(false)
@@ -61,8 +72,24 @@ async function remove(id: string) {
   <SshWizard v-if="wizard" :profile="profile" :directory="directory" @close="wizard=false;directory=''"/>
   <template v-else>
   <LocalSetup v-if="local" :directory="directory" @close="local=false;directory=''"/>
-  <EnvironmentChecks v-if="modern" :key="environment" @select="selectInstallation"/>
-  <div class="environment-grid" :class="{space:modern}">
+  <TabBar v-model="section" :items="tabs" :label="label('environments')"/>
+  <template v-if="section==='structure'">
+    <EnvironmentChecks v-if="modern" :key="environment" @select="selectInstallation"/>
+    <section class="card padded" v-else-if="!demo && connected && capabilities">
+    <p class="notice space">{{t('升级 Linux 计算端并重新连接后，可使用分类检查、结构生成器配置和弛豫模型配置。','Upgrade the Linux agent and reconnect to check dependencies and configure generators and relaxation models.')}}</p>
+    <h3 class="section-title">{{t('本机或登录节点','Local or login host')}}</h3>
+    <div class="chips"><span v-for="(ok,key) in capabilities.tools" :key="key" :class="{missing:!ok}">{{key}} {{ok?'✓':'—'}}</span></div>
+    <dl><template v-for="(v,k) in capabilities.packages" :key="k"><dt>{{k}}</dt><dd>{{v||'—'}}</dd></template></dl>
+    <h3>{{t('模型','Models')}}</h3>
+    <div class="chips space"><span v-for="(ok,key) in capabilities.models" :key="key" :class="{missing:!ok}">{{key}} {{ok?'✓':'—'}}</span></div>
+    </section>
+    <section v-else class="card padded">
+      <h2>{{t('结构搜索环境','Structure search environment')}}</h2>
+      <p class="space muted">{{demo?t('演示环境使用模拟数据。请连接计算环境以配置结构生成器和弛豫模型。','Demo data is simulated. Connect a computing environment to configure generators and relaxation models.'):t('请先连接计算环境。','Connect a computing environment first.')}}</p>
+      <button class="button space" @click="section='common'">{{t('前往公共配置','Open shared settings')}}</button>
+    </section>
+  </template>
+  <div v-else class="environment-grid">
     <div>
       <section class="card padded">
         <h2>{{ t('已登记环境','Registered environments') }}</h2>
@@ -79,8 +106,10 @@ async function remove(id: string) {
           <button v-if="e.kind==='ssh'" class="icon" :disabled="connecting" :title="t('重新发现环境','Discover environments')" @click="setup(e)"><Icon name="settings"/></button>
           <button v-if="e.kind==='ssh'" class="icon" :disabled="connecting" :title="t('移除','Remove')" @click="remove(e.id)"><Icon name="trash"/></button>
         </div>
-        <button v-if="config?.environments.some(e=>e.kind==='local')" class="button space" @click="local=true">{{t('选择本机环境 / 安装助手','Local environment / installation')}}</button>
-        <button class="button primary space"  :disabled="connecting" @click="setup()"><Icon name="plus"/>{{t('添加 SSH 连接','Add SSH connection')}}</button>
+        <div class="row wrap space">
+          <button v-if="config?.environments.some(e=>e.kind==='local')" class="button" @click="local=true">{{t('选择本机环境 / 安装助手','Local environment / installation')}}</button>
+          <button class="button primary" :disabled="connecting" @click="setup()"><Icon name="plus"/>{{t('添加 SSH 连接','Add SSH connection')}}</button>
+        </div>
       </section>
     <details v-if="connected&&!demo" class="card padded space" open>
       <summary>{{t('存储管理','Storage management')}}</summary>
@@ -95,14 +124,6 @@ async function remove(id: string) {
         <code>{{capabilities.workspace}}</code>
         <p v-if="demo" class="notice space">{{t('演示环境是离线教学工作区。实验、焓值、晶体结构、节点和资源读数都是模拟数据。','This offline tutorial simulates experiments, enthalpies, crystals, nodes and resource readings.')}}</p>
         <template v-if="!demo">
-          <template v-if="!modern">
-          <p class="notice space">{{t('升级 Linux 计算端并重新连接后，可使用分类检查、资源登记和生成器参数表单。','Upgrade the Linux agent and reconnect to use diagnostics, registration and generator forms.')}}</p>
-          <h3 class="section-title">{{t('本机或登录节点','Local or login host')}}</h3>
-          <div class="chips"><span v-for="(ok,key) in capabilities.tools" :key="key" :class="{missing:!ok}">{{key}} {{ok?'✓':'—'}}</span></div>
-          <dl><template v-for="(v,k) in capabilities.packages" :key="k"><dt>{{k}}</dt><dd>{{v||'—'}}</dd></template></dl>
-          <h3>{{t('模型','Models')}}</h3>
-          <div class="chips space"><span v-for="(ok,key) in capabilities.models" :key="key" :class="{missing:!ok}">{{key}} {{ok?'✓':'—'}}</span></div>
-          </template>
           <button class="button space" @click="restore" :disabled="busy || !connected">{{t('恢复计算端实验登记','Restore experiment registrations')}}</button>
           <div class="notice warn space" v-if="skipped.length">
             <details><summary>{{t('部分登记无法恢复，请检查计算目录和身份。','Check directories and identities for skipped registrations.')}} ({{skipped.length}})</summary>
@@ -122,7 +143,7 @@ async function remove(id: string) {
       <p v-else-if="connected" class="notice warn">{{t('请升级 Linux 计算端至 0.2.0+workbench.2 以查看节点资源。','Upgrade the Linux core to 0.2.0+workbench.2 to see node resources.')}}</p>
       <details v-if="!demo && connected && host && capabilities" class="card padded space">
         <summary>{{t('默认执行方式与 Slurm 配额','Execution and Slurm defaults')}}</summary>
-        <ExecutionDefaults :profile="host" :capabilities="capabilities" @saved="saved"/>
+        <ExecutionDefaults :key="host.id" :profile="host" :capabilities="capabilities" @saved="saved"/>
       </details>
     </aside>
   </div>

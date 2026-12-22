@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import type { Page } from '@playwright/test'
 import type { Catalog } from '../src/api/types'
 import { test, expect } from './session'
+import { chooseMethod, openDrawer, closeDrawer } from './editor'
 
 test.skip(!process.env.CRYOX_AGENT_CONFIG, 'Requires a private agent workspace')
 
@@ -15,36 +16,41 @@ async function openLinux(page: Page, launch: string) {
 
 async function register(page: Page, launch: string, path: string) {
   await openLinux(page, launch)
-  await page.locator('nav button').nth(1).click()
+  await page.locator('#sidebar [data-nav=experiments]').click()
   await page.getByRole('button', { name: 'Register a run' }).click()
   await page.getByLabel('Absolute directory', { exact: false }).fill(path)
   await page.getByRole('button', { name: 'Register and sync' }).click()
-  await expect(page.locator('.run-table tbody tr')).toContainText('Read-only', { timeout: 20_000 })
+  await expect(page.locator('.detail-head')).toContainText('Read-only', { timeout: 20_000 })
   await expect(page.getByRole('button', { name: /^Stop$|^Resume$/ })).toHaveCount(0)
-  await page.locator('nav button').nth(2).click()
+  await page.getByRole('tab',{name:'Analysis'}).click()
 }
 
 test('Symmetrix CUDA warning follows the selected compute node, not the login host', async ({ page, launch }) => {
   await openLinux(page, launch)
-  await page.locator('.screen-head .primary').click()
-  const next = page.locator('[data-test=next]')
+  await page.locator('#sidebar [data-nav=new]').click()
   await page.locator('[data-test=name]').fill('Runtime check')
+  await openDrawer(page, 'resources')
   await page.getByLabel('Execution').selectOption({ label: 'Slurm' })
-  await next.click()
   await page.locator('[data-test=formulas]').fill('Si')
-  await next.click()
+  await openDrawer(page, 'relaxation')
   if (!await page.locator('form .el-switch input').first().isChecked()) await page.locator('form .el-switch').first().click()
   await page.getByRole('combobox', { name: 'Device', exact: true }).selectOption('cuda')
   const warning = page.getByText(/Cannot load libcudart\.so/)
   await expect(warning).toHaveCount(0)
+  await openDrawer(page, 'resources')
+  const manual = page.getByRole('button', { name: 'Advanced manual entry' })
+  if (await manual.isVisible()) await manual.click()
+  await page.getByLabel('GPU model and count').fill('gpu:1')
   await page.route('**/environments/*/probe', route => route.fulfill({ json: {
     node: 'test', job: 'mock', core: 'test', python: '3', cpus: 1, visible_gpus: 1,
     tools: { 'libcudart.so': false }, packages: {}, models: {},
   } }))
   page.once('dialog', dialog => dialog.accept())
-  await page.getByRole('button', { name: 'Check a compute node' }).click()
+  await page.getByRole('button', { name: 'Request and check compute node' }).click()
+  await openDrawer(page, 'relaxation')
   await expect(warning).toBeVisible()
-  await page.getByLabel('GPU resources').fill('gpu:1')
+  await openDrawer(page, 'resources')
+  await page.getByLabel('GPU model and count').fill('gpu:2')
   await expect(warning).toHaveCount(0)
 })
 
@@ -59,26 +65,33 @@ test('GPU task profile uses registered conditions and validates before any alloc
     if (request.method() === 'POST' && /\/(experiments|probe)$/.test(request.url())) submissions.push(request.url())
   })
   await openLinux(page, launch)
-  await page.locator('.screen-head .primary').click()
+  await page.locator('#sidebar [data-nav=new]').click()
   const next = page.locator('[data-test=next]')
   await page.locator('[data-test=name]').fill('GPU validation')
+  await openDrawer(page, 'resources')
   await page.getByLabel('Execution').selectOption({ label: 'Slurm' })
-  await next.click()
+  await closeDrawer(page)
   const selection = process.env.CRYOX_GPU_PROFILE!
-  const methods = page.locator('.method-group .method-link')
+  const methods = page.locator('[data-test=method-picker]')
   await methods.or(page.getByLabel('Input source')).first().waitFor()
   if (await methods.count()) {
-    const profile = (await catalog)?.profiles.find(item => item.name === selection)
+    // The single-page editor mounts the selector while the agent is still loading the catalog.
+    await expect(methods).toBeEnabled({ timeout: 30_000 })
+    if (!catalog) throw Error('The agent did not return a generation catalog')
+    const profile = (await catalog).profiles.find(item => item.name === selection)
     if (!profile?.available) throw Error('Missing CUDA registration for the selected profile')
-    await page.locator('[data-test="method-' + profile.generator + '.' + profile.mode + '"]').click()
+    await chooseMethod(page, profile.generator + '.' + profile.mode)
     await page.locator('[data-test=profile]').selectOption(selection)
   } else await page.getByLabel('Input source').selectOption(selection)
   await expect(page.locator('[data-test=formulas]')).toHaveCount(0)
   await page.locator('[data-test=attempts]').fill('1')
-  await next.click()
+  await openDrawer(page, 'relaxation')
   const relax = page.locator('form .el-switch input').first()
   if (await relax.isChecked()) await page.locator('form .el-switch').first().click()
-  await page.getByLabel('GPU resources').fill('gpu:1')
+  await openDrawer(page, 'resources')
+  const manual = page.getByRole('button', { name: 'Advanced manual entry' })
+  if (await manual.isVisible()) await manual.click()
+  await page.getByLabel('GPU model and count').fill('gpu:1')
   const validating = page.waitForResponse(response => response.url().endsWith('/experiments/validate'))
   await next.click()
   const response = await validating
@@ -121,17 +134,16 @@ test('mixed results, reverified structure export and a frozen next stage without
   const pending = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download ZIP' }).click()
   const archive = await readFile(await (await pending).path())
-  for (const name of ['candidates.csv', 'provenance.json', ...['cell', 'res', 'cif'].map(ext => 'structures/000001.' + ext)]) {
+  for (const name of ['candidates.csv', 'provenance.json', ...['cell', 'res', 'cif'].map(ext => 'structures/Si/000001.' + ext)]) {
     expect(archive.includes(Buffer.from(name))).toBeTruthy()
   }
-  expect(archive.includes(Buffer.from('structures/000002.'))).toBeFalsy()
+  expect(archive.includes(Buffer.from('structures/Si/000002.'))).toBeFalsy()
   await rows.getByRole('checkbox').check()
   await page.getByRole('button', { name: 'Match', exact: true }).click()
   await expect(rows.locator('.link')).toHaveText('#1')
   page.once('dialog', dialog => dialog.accept())
   await page.getByRole('button', { name: 'Relax selection' }).click()
   await expect(page.locator('h1')).toHaveText('New experiment')
-  await page.locator('[data-test=next]').click()
   await expect(page.getByText(/Frozen input from selected relaxed structures/)).toBeVisible()
   expect(submissions).toEqual([])
 })
@@ -149,6 +161,24 @@ test('register a read-only run, inspect trajectory data, switch frames and retur
   await page.getByLabel('Property').selectOption('volume')
   await page.getByRole('button', { name: '+', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Frame 1' })).toBeVisible()
+  await page.getByLabel('Repeat').selectOption('2')
+  await page.getByRole('tab',{name:'Analysis'}).click()
+  await expect(page.getByLabel('Candidate status')).toHaveValue('NONCONVERGED')
+  await page.getByRole('tab',{name:'Structures'}).click()
+  await expect(page.getByRole('heading', { name: 'Frame 1' })).toBeVisible()
+  await expect(page.getByLabel('Property')).toHaveValue('volume')
+  await expect(page.getByLabel('Repeat')).toHaveValue('2')
+  const experiment = await page.locator('.detail-head h1').innerText()
+  for (const machine of ['Demo mode', 'Linux']) {
+    await page.locator('.toolbar .environment').click()
+    await page.locator('button.host-row').filter({hasText:machine}).click()
+    await expect(page.locator('.toolbar .environment')).toHaveText(machine, {timeout:30000})
+    await expect(page.locator('.toolbar .environment .live')).toHaveCount(1)
+    if (machine==='Demo mode') await expect(page.locator('.run-title').filter({hasText:experiment})).toHaveCount(0)
+  }
+  await page.locator('.run-title').filter({hasText:experiment}).click()
+  await expect(page.getByRole('tab',{name:'Structures'})).toHaveAttribute('aria-selected','true')
+  await expect(page.getByRole('heading',{name:'Frame 1'})).toBeVisible()
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
   await expect(page.locator('.viewer-grid .canvas canvas')).toHaveCount(2)
   expect(errors).toEqual([])

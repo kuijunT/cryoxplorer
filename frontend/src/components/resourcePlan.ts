@@ -81,7 +81,7 @@ export function resourceProblem(fields: ResourceFields, settings: Settings, view
     if (cuda && (!positiveInt(gpu) || gpu > cpu || (!slurm && gpu !== 1)))
       return t('每张 GPU 至少配 1 个 CPU 核，直接运行限 1 张卡。','Allow at least one CPU per GPU. Direct runs support a single card.')
     if (slurm && cuda && !/^gpu:[a-zA-Z0-9_.-]+:1$/.test(String(slurm.gres || '')))
-      return t('请指定每个作业使用的 GPU 型号，例如 gpu:5090:1。','Select one GPU type per job, such as gpu:5090:1.')
+      return t('请选择 GPU 型号。自动计算的每个作业使用一张显卡。','Select a GPU model. Each automatic job uses one GPU.')
     if (!positiveInt(count) || !Number.isFinite(timeout) || timeout <= 0 ||
         (total !== '' && (!Number.isFinite(total) || total <= 0)))
       return t('请检查尝试数和时限。','Check attempt count and time limits.')
@@ -102,7 +102,7 @@ export function resourceProblem(fields: ResourceFields, settings: Settings, view
         `Request at least ${threads} CPUs per Slurm task or leave it blank to match the thread budget.`)
     }
     if (gpus == null || (cuda && !gpus)) {
-      return t('请填写有效的 Slurm GPU 申请，例如 gpu:1。', 'Enter a valid Slurm GPU request such as gpu:1.')
+      return t('请选择 GPU 型号与数量，或检查手动填写的申请。', 'Choose a GPU model and count or check the manual request.')
     }
   } else {
     if (cuda && workers !== 1) {

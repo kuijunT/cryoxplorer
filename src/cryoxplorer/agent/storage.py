@@ -213,13 +213,18 @@ def _describe(path: Path) -> dict:
     return {"path": str(path), "writable": True, "free_bytes": free, "exists": path == existing}
 
 
-def experiment_directory(parent: Path, name: str, uid: str) -> Path:
-    """Preserve the display name separately and fit the directory in a Linux filename."""
+def experiment_name(name: str, uid: str) -> str:
+    """Map the original display name to its exact filesystem component."""
     if not isinstance(name, str) or not name.strip() or not name.isprintable() or len(name) > 150:
         raise ValueError("Enter an experiment name of at most 150 characters")
     safe = re.sub(r'[/\\%:*?"<>|]', "_", name).strip(" .")
     safe = safe.encode("utf-8")[:230].decode("utf-8", errors="ignore").rstrip() or "experiment"
-    path = parent / f"{safe}-{identifier(uid)[:8]}"
+    return f"{safe}-{identifier(uid)[:8]}"
+
+
+def experiment_directory(parent: Path, name: str, uid: str) -> Path:
+    """Preserve the display name separately and fit the directory in a Linux filename."""
+    path = parent / experiment_name(name, uid)
     if path.is_symlink() or path.exists():
         raise FileExistsError(f"Experiment directory already exists: {path}")
     return path

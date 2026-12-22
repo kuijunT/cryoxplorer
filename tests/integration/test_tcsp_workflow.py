@@ -12,7 +12,21 @@ import yaml
 from pymatgen.core import Structure
 
 from cryoxplorer import cli
+from cryoxplorer.config.generators import load_generator_config
 from cryoxplorer.records import artifact_path, candidate_records, digest, read_run
+
+
+def test_default_tcsp_layout_uses_current_home(tmp_path, monkeypatch):
+    """Resolve the distributed example against the user's home with no real models."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    root = tmp_path / "packages/TCSP"
+    for directory in ("data/mixed_data4", "BERTOS/trained_models/ICSD_CN", "BERTOS/tokenizer"):
+        (root / directory).mkdir(parents=True)
+    for file in ("data/data.csv", "data/matscholar-embedding.json", "BERTOS/tokenizer/vocab.txt"):
+        (root / file).touch()
+    config = load_generator_config("tcsp")
+    assert config["resource_root"] == str(root)
+    assert config["database"] == str(root / "data/data.csv")
 
 
 @pytest.mark.skipif(
@@ -20,8 +34,8 @@ from cryoxplorer.records import artifact_path, candidate_records, digest, read_r
     reason="Requires explicit opt-in for local TCSP model/database inference",
 )
 def test_real_tcsp_cli_baseline_mock_workflow(tmp_path, monkeypatch):
+    from ase import Atoms
     from ase.io import read
-    from pymatgen.io.ase import AseAtomsAdaptor
 
     project = Path(__file__).resolve().parents[2]
     baseline = project / "tests/fixtures/tcsp/SrTiO3-topn1-20261105"
@@ -31,6 +45,7 @@ def test_real_tcsp_cli_baseline_mock_workflow(tmp_path, monkeypatch):
         assert digest(baseline / name) == expected
     # Reuse the existing disposable AP fixture, without duplicating its executable implementation.
     spec = importlib.util.spec_from_file_location("unit_ap_fixture", project / "tests/unit/conftest.py")
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     tools = tmp_path / "tools"
@@ -44,7 +59,7 @@ def test_real_tcsp_cli_baseline_mock_workflow(tmp_path, monkeypatch):
         extra = []
         if save_metadata:
             config = tmp_path / "custom.yaml"
-            config.write_text(yaml.safe_dump({"resource_root": "/home/taokuijun/packages/TCSP", "save_metadata": True}))
+            config.write_text(yaml.safe_dump({"resource_root": "~/packages/TCSP", "save_metadata": True}))
             extra = ["--generator-config", str(config)]
         assert (
             cli.main(
@@ -90,9 +105,9 @@ def test_real_tcsp_cli_baseline_mock_workflow(tmp_path, monkeypatch):
             source = baseline / expected["cif_path"]
             assert digest(source) == expected["cif_sha256"]
             original = Structure.from_file(source)
-            actual = AseAtomsAdaptor.get_structure(
-                read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
-            )
+            atoms = read(path, format="castep-cell", calculator_args={"keyword_tolerance": 3})
+            assert isinstance(atoms, Atoms)
+            actual = Structure.from_ase_atoms(atoms)
             assert actual.species == original.species and actual.composition == original.composition
             lattice = float(np.max(np.abs(actual.lattice.matrix - original.lattice.matrix)))
             delta = actual.frac_coords - original.frac_coords

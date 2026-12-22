@@ -1,12 +1,12 @@
-environment_file: /path/to/inventories/crystalflow-environment.json
-model_dir: /path/to/sources/crystalflow/ckpt-v1.0.0/CSP-mp-20
+environment_file: ~/cryox-envs/crystalflow/inventory.json
+model_dir: ~/packages/crystalflow/model/CSP-mp-20
 ode_steps: 100
 runtime:
   device: cuda
   mkl_threads: 1
   omp_threads: 2
-  python: /path/to/envs/crystalflow/bin/python
+  python: ~/cryox-envs/crystalflow/bin/python
   timeout: 1800
 sampling_batch_size: 2
 seed: 2718
-source_root: /path/to/sources/crystalflow
+source_root: ~/packages/crystalflow

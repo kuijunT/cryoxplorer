@@ -1,0 +1,15 @@
+source_root: ~/packages/crystalflow
+model_dir: ~/packages/crystalflow/model/DNG-mp-20-Ef
+environment_file: ~/cryox-envs/crystalflow/inventory.json
+seed: 2718
+sampling_batch_size: 2
+ode_steps: 100
+guide_factor: 1.0
+dataset: mp_20
+record_trajectories: false
+runtime:
+  python: ~/cryox-envs/crystalflow/bin/python
+  device: cuda
+  omp_threads: 2
+  mkl_threads: 1
+  timeout: 1800

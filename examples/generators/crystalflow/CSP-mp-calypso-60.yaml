@@ -1,0 +1,14 @@
+source_root: ~/packages/crystalflow
+model_dir: ~/packages/crystalflow/model/CSP-mp-calypso-60
+environment_file: ~/cryox-envs/crystalflow/inventory.json
+seed: 2718
+sampling_batch_size: 2
+ode_steps: 100
+guide_factor: 1.0
+record_trajectories: false
+runtime:
+  python: ~/cryox-envs/crystalflow/bin/python
+  device: cuda
+  omp_threads: 2
+  mkl_threads: 1
+  timeout: 1800

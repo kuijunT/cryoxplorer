@@ -24,9 +24,10 @@ def lock_is_held(path: Path, *, shared: bool = False) -> bool:
 
 @contextmanager
 def file_lock(path: Path, blocking: bool = True, *, shared: bool = False) -> Iterator[None]:
-    """Hold an advisory exclusive lock while preserving the lock file."""
+    """Hold an advisory lock while preserving the lock file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as handle:
+    # NFS implements shared flock as a read lock, requiring a readable descriptor.
+    with path.open("a+" if shared else "a", encoding="utf-8") as handle:
         operation = fcntl.LOCK_SH if shared else fcntl.LOCK_EX
         if not blocking:
             operation |= fcntl.LOCK_NB

@@ -1,8 +1,18 @@
-export type ExecutionDefaults = { execution: 'direct' | 'slurm'; slurm: Record<string, string | number> }
+export type SlurmOptions = Record<string, string | number>
+export type SlurmPartition = {
+  name: string; state: string; nodes: number | null; gpu_nodes: number | null; max_gpus: number | null
+  gpus: Record<string, number>; accounts: string[] | null
+}
+export type SlurmResources = {
+  partitions: SlurmPartition[]; accounts: string[]; default_partition: string | null
+  default_account: string | null; warnings: string[]
+}
+export type ExecutionDefaults = { execution: 'direct' | 'slurm'; slurm: SlurmOptions; gpu_slurm?: SlurmOptions }
 export type Environment = {
   temporary?: boolean
   id: string; name: string; kind: 'local' | 'demo' | 'ssh'; host?: string; port?: number
   directory?: string; defaults?: ExecutionDefaults
+  recent_slurm?: Partial<Record<'cpu' | 'gpu', SlurmOptions>>
 }
 export type Capabilities = {
   features?: string[]
@@ -15,20 +25,43 @@ export type Relaxation = {
   backend: string; model: string; optimizer: string; fmax: number; max_iterations: number; pressure_gpa: number
   device: string; batch_size: number; keep: boolean; omp_num_threads: number; mkl_num_threads: number
 }
-export type GenerationTask = { task_id: string; generation_mode: string; conditions: { formula?: string; elements?: string[] } }
+export type Conditions = { formula?: string; elements?: string[]; [key: string]: string | string[] | number | undefined }
+export type GenerationTask = { task_id: string; generation_mode: string; conditions: Conditions }
+export type Lattice = Record<'a' | 'b' | 'c' | 'alpha' | 'beta' | 'gamma', number>
+export type Site = { wyckoff: string; coords?: number[] }
+export type Sites = Record<string, Site[]>
+export type PairDistance = { elements: string[]; distance: number }
+export type SymmetryOptions = {
+  space_group: number; hall_number: number; default_hall: number; cell_multiplier: number
+  halls: { number: number; symbol: string }[]
+  sites: { label: string; multiplicity: number; representative: string }[]
+}
+export type ConditionRule = {
+  key: string; type: 'formula' | 'elements' | 'integer' | 'number'; example: string | string[] | number
+  unit?: string; min?: number; max?: number; exclusiveMin?: number
+}
+export type ModelSpec = { mode: string; fields: Record<string, ParameterRule>; conditions: ConditionRule[] }
 export type Generation = {
-  name: string; mode: string; parameters: Record<string, number | boolean | null>; tasks?: GenerationTask[]
+  name: string; mode: string; model_id?: string
+  parameters: Record<string, number | boolean | string | Lattice | Sites | PairDistance[] | null>; tasks?: GenerationTask[]
 }
 export type GeneratorInfo = {
   modes: string[]; devices: string[]; external: boolean; parameters: Generation['parameters']
   fields?: Record<string, Record<string, ParameterRule>>
+  models?: Record<string, ModelSpec>
 }
 export type ParameterRule = {
-  type: 'integer' | 'number' | 'boolean' | 'choice' | 'range' | 'pairs'
-  default: number | boolean | null
-  min?: number; max?: number; exclusiveMin?: number; optional?: boolean; choices?: string[]
+  type: 'integer' | 'number' | 'boolean' | 'choice' | 'range' | 'pairs' | 'lattice' | 'sites' | 'distances'
+  default: number | boolean | string | null
+  min?: number; max?: number; exclusiveMin?: number; exclusiveMax?: number
+  optional?: boolean; choices?: string[]; multiple?: boolean
+}
+export type ModelCheck = {
+  model_id: string; mode: string; status: 'ready' | 'missing' | 'invalid'; reason?: string; model_dir?: string
 }
 export type Profile = {
+  shared_name?: string; aliases?: string[]; model_status?: ModelCheck['status']; reason?: string
+  model_id?: string
   name: string; kind: string; generator: string; available: boolean; mode: string; seed?: string
   parameters: Generation['parameters']; tasks: GenerationTask[]
   runtime?: { device?: string; omp_threads?: number; mkl_threads?: number; timeout?: number }
@@ -43,8 +76,18 @@ export type Check = {
   required: boolean; value: string; expected: string; profile: string; action: string; environment: string
 }
 export type CheckReport = { checks: Check[]; node: string; timestamp: string; deep: boolean }
-export type ResourceEntry = { name: string; kind: string; mode: string; paths: Record<string, string> }
-export type Registrations = { entries: ResourceEntry[]; interpreters: string[] }
+export type ResourceEntry = {
+  name: string; kind: string; mode: string; paths: Record<string, string>; model_dirs?: Record<string, string>
+}
+export type Registrations = {
+  entries: ResourceEntry[]; interpreters: string[]; shared_profiles?: boolean; generator_project_discovery?: boolean
+}
+export type ProjectCheck = { state: 'ready' | 'missing' | 'invalid' | 'unknown'; reason?: string; expected?: string }
+export type ProjectReport = {
+  paths: Record<string, string>; model_dirs: Record<string, string>; models: ModelCheck[]
+  checks: Record<'environment' | 'adapter' | 'source_root' | 'environment_file' | 'model_root', ProjectCheck>
+  interpreters: string[]
+}
 export type Settings = {
   optimization?: { cpu_budget: number; gpu_budget: number; calibration_id?: string }
   generation?: Generation
@@ -57,7 +100,8 @@ export type Settings = {
 export type Theme = 'light' | 'dark'
 export type Bootstrap = {
   first_launch?: boolean
-  environments: Environment[]; settings: { environment: string; language: 'zh' | 'en'; theme?: Theme; pinned?: Record<string, string[]> }
+  desktop_ssh?: boolean
+  environments: Environment[]; settings: { environment: string; language: 'zh' | 'en'; theme?: Theme; auto_connect?: boolean; auto_reconnect?: boolean; pinned?: Record<string, string[]> }
   templates: Record<string, Settings>; version: string; protocol: number; offline: Record<string, string>
 }
 export type Reading = number | null
@@ -137,6 +181,9 @@ export type Task = {
   activity?: { name: string }; statuses?: Record<string, number>
 }
 export type Experiment = {
+  module?: string
+  trashed_at?: string
+  purge_request?: string | null
   resources?: ResourcePlan
   generation_mode?: string
   experiment_dir?: string; output_dir?: string
@@ -144,6 +191,7 @@ export type Experiment = {
   settings: Settings | null; generator: string; mode: string; backend: string | null; model_hashes: string[]
   pressure: number | null; config_hash: string; software: Record<string, string>; systems: string[]
   state: { generation_mode?: string; status: string; tasks: Task[]; updated: string; scheduler_errors: string[]
+    execution_pending?: boolean
     calibration_cost?: CalibrationCost
     first_available?: { id: string; task: string; attempt: number; indexed: string; committed: string; verified?: string; seconds?: Reading }
   } | null
@@ -165,15 +213,17 @@ export type Group = {
   converged: number; generation_failed: number; nonconverged: number; invalid: number
 }
 export type Candidate = {
+  checksum: string
   reason?: string | null
   experiment: string
   id: string; candidate: string; attempt: number; task: string; composition: string; status: string; trajectory: boolean
   atoms: number | null; initial: boolean; result: boolean; enthalpy: number | null; delta: number | null
 }
 export type Results = {
+  offset?: number
   count: number; minimum: number | null; rows: Candidate[]; insufficient: boolean; converged: number
   bins: { bin: number; low: number; high: number; count: number }[]; trend: number[][]
 }
 export type Cell = { lattice: number[][]; elements: string[]; positions: number[][]; volume: number }
 export type Crystal = { initial?: Cell; relaxed?: Cell }
-export type Panel = 'overview' | 'experiments' | 'new' | 'analysis' | 'viewer' | 'environments' | 'templates' | 'logs' | 'settings'
+export type Panel = 'overview' | 'experiments' | 'structure' | 'recycle' | 'detail' | 'new' | 'environments' | 'templates' | 'settings'

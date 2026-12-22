@@ -23,7 +23,7 @@ jobs:
           source .venv/bin/activate
           python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6"
           python -m pip install ruff pyright bandit -e ".[pyxtal,tcsp]" -e "./client[bundle]"
-          tools=(scripts/{benchmark_workbench,benchmark_automatic,benchmark_automatic_index,benchmark_airsspy_variants,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py)
+          tools=(scripts/{benchmark_workbench,benchmark_automatic,benchmark_automatic_index,benchmark_airsspy_variants,verify_automatic_report,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py)
           files=(src tests client/src client/tests desktop "${tools[@]}")
           ruff check "${files[@]}"
           ruff format --check "${files[@]}"

@@ -63,7 +63,7 @@ def _summary(key, row, checksum):
     from pymatgen.core import Composition
 
     enthalpy = None
-    composition = row.get("reduced_formula") or key
+    composition = row.get("reduced_formula") or ("unclassified" if "task_id" in row else key)
     if row["status"] in {"CONVERGED", "NONCONVERGED"}:
         composition = Composition(row["composition"]).reduced_formula
         enthalpy = row["energy_ev"] / row["atom_count"]

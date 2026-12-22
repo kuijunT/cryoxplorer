@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, shallowRef, toRefs, watch } from 'vue'
 import { ElSwitch } from 'element-plus'
 import { api, query } from '../api'
 import type { Candidate, Cell, Crystal as Geometry, Group, Results } from '../api/types'
-import { candidateId, connected, current, go, report } from '../stores/workspace'
+import { candidateId, connected, current, desktopSsh, go, report } from '../stores/workspace'
+import { chooseCandidate, position, waitingForCandidate } from '../stores/position'
 import { fixed, t, label } from '../locales'
 import Crystal from '../components/Crystal.vue'
 import Trajectory from '../components/Trajectory.vue'
 
 const rows = shallowRef<Candidate[]>([])
-const repeat = ref(1)
-const box = ref(true)
+const { viewer_repeat: repeat, viewer_box: box, viewer_frame: frame } = toRefs(position)
 const crystal = shallowRef<Geometry>()
-const frame = ref<number | null>(null)
 const item = computed(() => rows.value.find(r => r.id === candidateId.value))
 const cells = computed(() => [
   { title: frame.value === null ? t('初始结构', 'Initial structure') : t('轨迹帧', 'Frame') + ' ' + frame.value, cell: crystal.value?.initial },
@@ -24,31 +23,33 @@ const angle = (v: number[], w: number[]) => Math.acos(Math.max(-1, Math.min(1,
 watch(() => current.value?.id, async (uid, _, cleanup) => {
   let stale = false
   cleanup(() => { stale = true })
-  frame.value = null
   rows.value = []
-  if (!uid) return
+  if (!uid || waitingForCandidate.value) return
   try {
     const { groups } = await api<{ groups: Group[] }>(`/experiments/${uid}/summary`)
     const source = candidateId.value ? await api<Candidate>(`/candidates/${candidateId.value}`) : undefined
     if (stale) return
     const chosen = source?.experiment === uid ? source : undefined
-    const g = groups.find(group => group.task === chosen?.task && group.composition === chosen?.composition)
-      || groups.find(group => group.converged > 0) || groups[0]
+    const taskGroups = position.task ? groups.filter(group => group.task === position.task) : groups
+    const g = position.composition ? taskGroups.find(group => group.composition === position.composition)
+      : taskGroups.find(group => group.converged > 0 || group.generated > 0) || taskGroups[0]
     if (!g || stale) return
     const result = await api<Results>(`/experiments/${uid}/results` + query({
-      task: g.task, composition: g.composition, view: g.converged ? 'ranked' : 'all',
+      task: g.task, composition: g.composition, view: position.view, top_n: position.top_n,
+      window: position.window, offset: position.offset, anchor: chosen?.id,
     }))
     if (stale) return
     rows.value = result.rows.filter(r => r.initial && r.status !== 'INVALID')
-    if (chosen && !rows.value.some(r => r.id === chosen.id)) rows.value = [chosen, ...rows.value]
-    if (!chosen) candidateId.value = rows.value[0]?.id || ''
+    if (chosen?.initial && chosen.status !== 'INVALID' && !rows.value.some(r => r.id === chosen.id)) rows.value = [chosen, ...rows.value]
+    if (!chosen && rows.value[0]) chooseCandidate(rows.value[0])
   } catch (error) { if (!stale) report(error) }
 }, { immediate: true })
-watch([candidateId, frame, connected], async ([cid, n], _, cleanup) => {
+watch([candidateId, frame, connected, item], async ([cid, n], previous, cleanup) => {
   let stale = false
   cleanup(() => { stale = true })
+  if (desktopSsh.value && !connected.value && cid && previous[0] === cid && previous[1] === n) return
   crystal.value = undefined
-  if (!cid || !connected.value) return
+  if (!cid || !connected.value || !item.value?.initial || item.value.status==='INVALID') return
   try {
     const response = await api<Geometry>(`/candidates/${cid}/structure` + query({ frame: n }))
     if (!stale) crystal.value = response
@@ -57,9 +58,10 @@ watch([candidateId, frame, connected], async ([cid, n], _, cleanup) => {
 </script>
 <template>
   <section class="card filters space">
-    <select :value="candidateId" :aria-label="t('候选结构','Candidate')" @change="frame=null;candidateId=($event.target as HTMLSelectElement).value">
+    <b v-if="position.composition">{{position.task===position.composition?position.task:position.task+' / '+position.composition}}</b>
+    <select :value="candidateId" :aria-label="t('候选结构','Candidate')" @change="frame=null;chooseCandidate(rows.find(row=>row.id===($event.target as HTMLSelectElement).value))">
       <option v-if="!item && candidateId" :value="candidateId">{{t('分析页选中结构','Selected in Analysis')}}</option>
-      <option v-for="r in rows" :key="r.id" :value="r.id">{{ r.candidate }} · {{fixed(r.enthalpy,5)}}</option>
+      <option v-for="r in rows" :key="r.id" :value="r.id">{{r.candidate}}{{r.enthalpy==null?'':' · '+fixed(r.enthalpy,5)}}</option>
     </select>
     <button class="link" @click="go('analysis')">{{label('analysis')}}</button>
     <span class="grow"></span>
@@ -68,7 +70,7 @@ watch([candidateId, frame, connected], async ([cid, n], _, cleanup) => {
       <option v-for="n in [1,2,3,4]" :value="n" :key="n">{{n}} × {{n}} × {{n}}</option>
     </select>
   </section>
-  <Trajectory v-if="item?.trajectory" :candidate="item.id" v-model="frame"/>
+  <Trajectory v-if="item?.trajectory" :candidate="item.id" v-model="frame" v-model:metric="position.viewer_metric"/>
   <div v-if="cells.length" class="viewer-grid space">
     <section v-for="entry in cells" :key="entry.title" class="card">
       <div class="card-head"><h2>{{entry.title}}</h2><span>{{entry.cell.elements.length}} {{t('个原子','atoms')}} · {{fixed(entry.cell.volume,3)}} Å³</span></div>

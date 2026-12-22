@@ -1,0 +1,7 @@
+version: 1
+generator: crystalflow
+generator_config: DNG-mp-20.yaml
+tasks:
+- task_id: sample
+  generation_mode: unconditional
+  conditions: {}

@@ -4,7 +4,7 @@
 
 | Goal | Install on |
 | --- | --- |
-| Explore the demo or manage remote jobs | Your computer. Ask the maintainer for a Workbench 0.1.5 archive and `SHA256SUMS`. [Verify, extract and launch](workbench.md#open-the-offline-client). The archives include the client runtime and web assets. |
+| Explore the demo or manage remote jobs | Your computer. Ask the maintainer for a Workbench 0.1.12 archive and `SHA256SUMS`. [Verify, extract and launch](workbench.md#open-the-offline-client). The archives include the client runtime and web assets. |
 | Run the browser client from a checkout | Your computer. [Build the frontend and install the Python client](#run-the-workbench-from-source). |
 | Run real calculations from the GUI or CLI | A Linux host. Use the [Core wheel and offline instructions](workbench.md#prepare-linux-for-real-calculations) or [install Core from source](#1-python-environment-and-project). Add the tools, data and weights for your method. |
 
@@ -68,18 +68,9 @@ Two separate components are needed:
 
 1. Install AIRSS's external `buildcell` using the instructions referenced by
    [AIRSSpy](https://github.com/zhubonan/airsspy).
-2. Install AIRSSpy in the same environment as CryoXplorer so its `ap` executable is on `PATH`.
-
-AIRSSpy's upstream installation example is:
-
-```bash
-python -m pip install airsspy
-```
-
-This is an upstream installation command, **not** a verified compatibility pin for this project.
-The maintained environment used a locally patched AIRSSpy installation. Its cache behavior and error reporting
-may differ from a newly downloaded release; a supported clean-install revision still needs to be established.
-Do not assume that any package exposing `ap` implements the required API.
+2. Obtain a compatible AIRSSpy build from the maintainer. Make its `ap` executable available on `PATH` in
+   the Linux compute environment. Check [AIRSSpy versions and pressure behavior](#airsspy-and-zero-pressure-relaxation)
+   before replacing a working installation.
 
 Verify the executable interface without launching a search:
 
@@ -94,7 +85,7 @@ ap run relax --help
 
 CryoXplorer uses `ap run search` with generation-only or ML options, and `ap run relax` for frozen candidates.
 Pure AIRSS generation requires `ap` and `buildcell`, but does not initialize a relaxation model.
-An alternate AP launcher can be selected with `--ap-executable /path/to/ap`.
+An alternate AP launcher can be selected with `--ap-executable ~/cryox-envs/workbench/bin/ap`.
 
 AIRSS constraints belong in a seed CELL file. A small silicon example is in the
 [Quick Start](../README.md#quick-start-one-airss-candidate).
@@ -191,7 +182,7 @@ See [usage and count semantics](usage.md#pyxtal).
 
 ## MatterGen and CrystalFlow
 
-Use a separate Python/Torch environment for each model. Keep their Torch stacks separate from Core. See the [reference environments](model-environments.md) for checkpoint hashes, uv commands, CUDA and PyG wheels, and GPU validation results.
+Use a separate Python/Torch environment for each generator. [Save one profile](workbench.md#share-one-profile-across-models) per generator using the [environment and project folder](generator-installation.md). Rescan after adding checkpoints. Keep their Torch stacks separate from Core. See the [reference environments](maintenance/model-environments.md) for checkpoint hashes, uv commands, CUDA and PyG wheels, and GPU validation results.
 
 Pinned upstream sources are MatterGen `92423660a8bd70e83679086e88f88596d484dc16` (Python 3.10,
 Torch 2.2.1/cu121) and CrystalFlow `9c25ff0245d787efd87c9d1d797a8968443608cc` (Python 3.11,
@@ -205,8 +196,8 @@ uv pip install --python "$CF_PYTHON" --no-deps ./external/generators
 "$MG_PYTHON" -I -c 'import cryox_mattergen'
 "$CF_PYTHON" -I -c 'import cryox_crystalflow'
 # Choose new inventory filenames; existing inventories are never overwritten.
-"$MG_PYTHON" external/generators/record_environment.py /path/to/mg-environment.json
-"$CF_PYTHON" external/generators/record_environment.py /path/to/cf-environment.json
+"$MG_PYTHON" external/generators/record_environment.py ~/cryox-envs/mattergen/inventory.json
+"$CF_PYTHON" external/generators/record_environment.py ~/cryox-envs/crystalflow/inventory.json
 ```
 
 The adapter installs no third-party dependencies. Each inventory records the dependencies used for inference.
@@ -221,6 +212,64 @@ All Workflow relaxation requires AIRSSpy's `ap` ML interface and a separately pr
 Runs default to generation only. Select relaxation explicitly with `--backend symmetrix` (or another supported
 backend). Relaxation defaults are CPU, FIRE, `fmax=0.1 eV/angstrom`, 200 steps, and `pressure=0.001 GPa`.
 A model or other relaxation-only argument without `--backend` is an error; it does not enable relaxation.
+
+### AIRSSpy and zero-pressure relaxation
+
+**Upgrading AIRSSpy will not enable full cell relaxation at zero external pressure in the Symmetrix path checked on 2026-12-20.**
+Both 0.1.4 builds below optimize atomic positions with a fixed cell at `0 GPa`.
+The CryoXplorer default, `0.001 GPa` (1 MPa), allows both cell shape and volume to change under a small positive pressure.
+For an exact zero-pressure target, use a method with independent control of cell degrees of freedom and check the stress and lattice trajectory.
+
+| AIRSSpy source | Implications for CryoXplorer |
+|---|---|
+| [PyPI 0.1.3](https://pypi.org/project/airsspy/0.1.3/) | Latest published release at the time of the check. Its wheel lacks the `ap` console entry point and the ML relaxation module. Installing from PyPI alone cannot supply the required interface. |
+| [Upstream develop at a5bacd9, version 0.1.4](https://github.com/zhubonan/airsspy/blob/a5bacd9a3c7089a8fb44b8d2fa96dc70bbb13a90/src/airsspy/jf/ml_runners.py#L512-L521) | Symmetrix and ASE/MACE share the ASE runner. It enables the cell filter only at positive pressure. |
+| Locally patched 0.1.4 | Same pressure behavior, different source. Keep the working environment available for queued and running jobs. |
+
+Workbench 0.1.12 pairs with Linux Core `0.2.0+workbench.10` and the optional external generator adapter `0.1.0+workbench.3`.
+The versions below describe the Linux CPU comparison. They do not specify a complete installation lock.
+
+| Component | Observed versions |
+|---|---|
+| Compute environment | Python 3.12.9, ASE 3.26.0, NumPy 2.4.4 |
+| Symmetrix and MACE-128-L1 | `symmetrix-xl 0.1.1`, `mace-torch 0.3.15`, PyTorch 2.9.1 (local build `2.9.1+cu128` on CPU) |
+| Optional torch_sim | `torch-sim-atomistic 0.6.1` was present. Its separate cell handling was outside this test. |
+
+The `symmetrix-xl` distribution exposes the `symmetrix` Python module. Check the imported module path before installing
+another distribution with that name. The [upstream 0.1.4 mace and symmetrix extras](https://github.com/zhubonan/airsspy/blob/a5bacd9a3c7089a8fb44b8d2fa96dc70bbb13a90/pyproject.toml#L56-L68)
+require `mace-torch>=0.3.16` on Python 3.12+ and may replace the tested 0.3.15.
+
+Run these read-only checks in the Linux environment used for computation, including on SSH or Slurm hosts.
+For generation only, stop after the help commands. Run the Python block in a Symmetrix environment
+with the interpreter used by `ap`, including when you set a custom `--ap-executable`.
+
+```bash
+command -v cryox
+cryox --version
+command -v ap
+ap run search --help
+ap run relax --help
+python - <<'PY'
+import hashlib
+import sys
+from importlib.metadata import version
+from pathlib import Path
+
+import symmetrix
+from airsspy.jf import ml_runners
+
+print("Python", sys.version.split()[0], sys.executable)
+for name in ("airsspy", "ase", "symmetrix-xl", "mace-torch", "torch", "numpy"):
+    print(name, version(name))
+print("symmetrix", symmetrix.__version__, symmetrix.__file__)
+runner = Path(ml_runners.__file__)
+print(runner, hashlib.sha256(runner.read_bytes()).hexdigest())
+PY
+```
+
+Compare the `ml_runners.py` digest with the [recorded builds and measurements (中文)](validation/workbench.zh-CN.md#零外压与晶胞自由度).
+Test a future candidate build in a separate environment. Replay the same strained input and check the cell matrix and
+residual stress. A `CONVERGED` result alone cannot establish which degrees of freedom were optimized.
 
 ### Model preparation
 
@@ -247,12 +296,8 @@ Use only trusted model files; preserve their identity and checksum for reproduci
 | `ase` | MACE ASE calculator by default | `cpu` |
 | `torch_sim` | `torch-sim:mace:<local-model>` | `cpu`, `cuda`, `cuda:N` |
 
-For CPU Symmetrix, the [Symmetrix-XL upstream guide](https://github.com/bonan-group/symmetrix-xl)
-provides the following starting point:
-
-```bash
-python -m pip install symmetrix-xl mace-torch
-```
+For CPU Symmetrix, consult the [Symmetrix-XL upstream guide](https://github.com/bonan-group/symmetrix-xl)
+and check the [versions used for the comparison](#airsspy-and-zero-pressure-relaxation).
 
 This external installation has not been validated from a clean environment with this checkout.
 The native CPU build must match the machine; the upstream base wheel has x86-64-v3 requirements.
@@ -292,7 +337,8 @@ A short optimization may end as `NONCONVERGED`; this differs from `environment_e
 
 ### Validation status of these instructions
 
-See the [Workbench 0.1.5 validation record (中文)](workbench-validation.zh-CN.md) for platform coverage and remaining limitations.
+See [0.1.10 generator validation (中文)](validation/generator.zh-CN.md) and the [workbench validation history (中文)](validation/workbench.zh-CN.md) for coverage and limitations.
+The [2026-12-20 CPU comparison](validation/workbench.zh-CN.md#零外压与晶胞自由度) records separate checks for the compute environment and the additional client dependencies.
 
 On 2026-11-11, documentation checks exercised the then-current CLI's help/version commands, parsed the documented
 CLI examples, checked shell syntax and local links, and ran no-worker previews plus matching/selection/offline
@@ -339,6 +385,6 @@ Adapter requirements](design/generator-runtime.md). MatterGen and CrystalFlow us
 These instructions cover the private trial and source checkout. They assume no public PyPI release.
 The project has no complete clean-machine environment lock or declared root license.
 The [TCSP notice](../src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt) covers the adapted TCSP code only.
-Check the [validation record (中文)](workbench-validation.zh-CN.md) for tested configurations before deploying to a new host.
+Check the [validation record (中文)](validation/workbench.zh-CN.md) for tested configurations before deploying to a new host.
 
 Return to the [homepage](../README.md) or continue with the [CLI guide](usage.md).

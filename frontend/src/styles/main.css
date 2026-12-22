@@ -1,16 +1,16 @@
 :root {
   color-scheme: light;
-  --ink: #1c1d21;
+  --ink: #191a1d;
   --text: #36383e;
   --muted: #686d77;
-  --quiet: #70747c;
+  --quiet: #686b73;
   --edge: #e5e6e9;
   --rule: #eeeff1;
   --control: #dbdde2;
   --page: #fff;
   --surface: #fff;
-  --sidebar: #f7f7f8;
-  --current: #e9e9eb;
+  --sidebar: #f8f8f8;
+  --current: #eaeaec;
   --segment: #f3f4f6;
   --raised: #fff;
   --tint: #f7f8fa;
@@ -28,15 +28,16 @@
   --warning: #fdf6e9;
   --error: #fdf1f0;
   --success: #f2f7f4;
-  --rail: 218px;
+  --rail: 232px;
   --gutter: clamp(24px, 2.7vw, 52px);
   --gap: 20px;
   --pad: 22px;
   --radius: 12px;
-  --shadow: 0 1px 2px rgb(0 0 0 / 4%);
-  --font: Inter, "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, "Liberation Sans", "Nimbus Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --shadow: none;
+  --ui-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Cantarell, system-ui, sans-serif;
+  --font: var(--ui-font);
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", "Source Code Pro", monospace;
-  font: 14px/1.5 var(--font);
+  font: 15px/1.55 var(--font);
   font-synthesis: weight;
   font-variant-numeric: tabular-nums;
   color: var(--text);
@@ -57,6 +58,10 @@
   --el-color-error-light-9: var(--error);
   --el-color-error-light-8: var(--edge);
   --el-overlay-color-lighter: rgb(26 28 35 / 30%);
+}
+/* Keep Latin symbols and Chinese text on the same baseline in mixed experiment names. */
+:root:lang(zh) {
+  --font: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", var(--ui-font);
 }
 :root[data-theme=dark] {
   color-scheme: dark;
@@ -94,13 +99,12 @@
 * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--control) transparent }
 body, h1, h2, h3, p, pre, dl, dd { margin: 0 }
 h1, h2, h3, strong, b { font-weight: 600; color: var(--ink) }
-h1 { font-size: 28px; line-height: 1.32; letter-spacing: -.7px }
+h1 { font-size: 28px; line-height: 1.32; letter-spacing: -.015em }
 h2 { font-size: 16px; line-height: 1.45; letter-spacing: -.2px }
 h3 { font-size: 14px }
-h1:lang(en) { letter-spacing: -1px }
-h1:lang(zh), h2:lang(zh), h3:lang(zh) { font-weight: 650 }
+h1:lang(zh), h2:lang(zh) { letter-spacing: normal }
 p, code, dd, small, h2, h3 { overflow-wrap: anywhere }
-small, .muted, .plot-title { font-size: 12.5px; color: var(--muted); font-weight: 400 }
+small, .muted, .plot-title { font-size: 13px; color: var(--muted); font-weight: 400 }
 code, .mono, pre { font: 13px/1.6 var(--mono) }
 code { font-size: 12px; color: var(--code) }
 svg { flex-shrink: 0; display: block }
@@ -119,12 +123,12 @@ tr:focus-visible, .canvas:focus-visible { outline-offset: -2px }
 .icon:hover:not(:disabled) { background: var(--hover); color: var(--ink) }
 .button {
   color: var(--ink); background: var(--surface); border: 1px solid var(--control); box-shadow: var(--shadow);
-  font-size: 13.5px; font-weight: 500; border-radius: 8px; min-height: 37px; padding: 7px 14px;
+  font-size: 14px; font-weight: 500; border-radius: 10px; min-height: 37px; padding: 7px 14px;
   white-space: nowrap; max-width: 100%;
 }
 .button:hover:not(:disabled) { background: var(--tint); border-color: color-mix(in srgb, var(--control), var(--ink) 15%) }
 .button:active:not(:disabled), .icon:active:not(:disabled) { background: var(--current) }
-.button.primary { color: var(--page); background: var(--ink); border-color: var(--ink) }
+.button.primary { border-radius: 999px; padding-inline: 17px; color: var(--page); background: var(--ink); border-color: var(--ink) }
 .button.primary:hover:not(:disabled) { background: var(--text); border-color: var(--text) }
 .button.primary:active:not(:disabled) { background: var(--ink) }
 .button.small { font-size: 13px; min-height: 32px; padding: 4px 11px; border-radius: 7px }
@@ -132,10 +136,10 @@ tr:focus-visible, .canvas:focus-visible { outline-offset: -2px }
 .button.danger:hover:not(:disabled) { background: var(--error); border-color: var(--red) }
 .link { font-size: 13px; color: var(--accent); font-weight: 500; gap: 5px; white-space: nowrap }
 .link:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px }
-.row, .actions, .filters, .run-select, .form-actions, .screen-head, .card-head, .host-row, .preview-caption {
+.row, .actions, .filters, .form-actions, .screen-head, .card-head, .host-row, .preview-caption {
   display: flex; align-items: center; gap: 12px; min-width: 0;
 }
-.wrap, .filters, .run-select, .screen-head { flex-wrap: wrap }
+.wrap, .filters, .screen-head { flex-wrap: wrap }
 .grow { flex: 1 }
 .align-right { text-align: right }
 .space { margin-top: var(--gap) }
@@ -149,6 +153,13 @@ tr:focus-visible, .canvas:focus-visible { outline-offset: -2px }
   min-width: 0; background: var(--surface); overflow: hidden;
   border: 1px solid var(--edge); border-radius: var(--radius);
 }
+/* Page sections share one surface. Keep borders for interactive panels and nested controls. */
+main > .card, .dashboard > .card, .viewer-grid > .card {
+  border: 0; border-radius: 0; background: transparent;
+}
+main > .card.padded, .viewer-grid > .card .padded { padding: 15px 0 }
+main > .card > .card-head, .dashboard .card-head, .viewer-grid .card-head { padding-inline: 0 }
+main > .card + .card { border-top: 1px solid var(--edge) }
 .card-head { min-height: 61px; justify-content: space-between; padding: 14px var(--pad) }
 .card-head h2 { flex: 0 0 auto; max-width: 100% }
 .card-head .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -171,7 +182,7 @@ main > .notice { margin-bottom: var(--gap) }
 @keyframes spin { to { transform: rotate(360deg) } }
 
 @media (max-width: 1250px) {
-  :root { --rail: 192px; --gutter: 24px; --pad: 18px; --gap: 16px }
+  :root { --rail: 208px; --gutter: 24px; --pad: 18px; --gap: 16px }
 }
 @media (max-width: 900px) {
   :root { --gutter: 18px; --pad: 16px; --gap: 14px }

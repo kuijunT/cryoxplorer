@@ -6,7 +6,7 @@ import { bytes, t } from '../locales'
 
 const props = defineProps<{
   request: { environment: string; settings: Settings; storage?: string }
-  systems: number; problem: string; busy: boolean
+  systems: number; problem: string; busy: boolean; beforeStart: () => Promise<boolean>
 }>()
 const id = defineModel<string>('id', { required: true })
 const accepted = defineModel<string>('accepted', { required: true })
@@ -36,6 +36,21 @@ const labels = computed(() => ({
   BUDGET: t('已达总时限','Budget reached'), CANCELLED: t('已取消','Cancelled'), FAILED: t('试算失败','Failed'),
 }))
 const validMinutes = computed(() => Number.isInteger(minutes.value) && minutes.value >= 1 && minutes.value <= 1440)
+const reasons = computed<Record<string,string>>(() => ({
+  scientific_mismatch: t('不同线程的计算结果超出容差','Results outside tolerance'),
+  warmup_mismatch: t('与预热结果不一致','Results differ from warm-up'),
+  unequal_warmup: t('缓存预热状态不一致','Unequal cache warm-up'),
+  budget: t('试算时间不足','Time limit reached'),
+  cancelled: t('已取消','Cancelled'),
+  invalid_candidate: t('初始结构无效','Invalid initial structure'),
+  input_changed: t('输入结构已更改','Input changed'),
+  model_changed: t('模型已更改','Model changed'),
+  model_or_versions_changed: t('模型或软件版本已更改','Model or software version changed'),
+  submission_failed: t('提交失败，请检查资源设置','Submission failed. Check resources.'),
+  worker_exited: t('试算进程提前退出','Worker exited early'),
+  worker_failed: t('试算进程失败','Worker failed'),
+  trial_failed: t('结构试算失败','Trial failed'),
+}))
 const disabled = computed(() => props.busy || changing.value || pending.value || !!props.problem)
 let timer: number | undefined
 let serial = 0
@@ -101,7 +116,7 @@ async function refresh() {
   }
 }
 async function start() {
-  if (disabled.value || !validMinutes.value) return
+  if (disabled.value || !validMinutes.value || !(await props.beforeStart())) return
   reset()
   original.value = signature.value
   pending.value = true
@@ -155,7 +170,7 @@ onBeforeUnmount(() => { serial++; window.clearTimeout(timer) })
     <div class="row">
       <h3>{{t('计算效率试算','Performance calibration')}}</h3>
       <span class="grow"></span>
-      <span class="muted">{{t('可选 · 单独计费','Optional · separate cost')}}</span>
+      <span class="muted">{{t('可选 · 用量单列','Optional · usage tracked separately')}}</span>
     </div>
     <p>{{t('每个体系选取 1 个初始结构，用同一个结构对比不同线程数。试算结果单独保存，不进入正式搜索和排名。','Compare thread counts on one identical starting structure per system. Trial structures stay outside the experiment and rankings.')}}</p>
     <div class="figures">
@@ -182,7 +197,10 @@ onBeforeUnmount(() => { serial++; window.clearTimeout(timer) })
         <template v-if="state.gpus"> · {{(state.allocated_gpu_hours ?? state.gpu_hours).toFixed(4)}} GPU-h · {{t('峰值显存','Peak VRAM')}} {{bytes(state.vram_bytes)}}</template>
         <template v-if="state.billing_pending"> · {{t('暂估，等待 Slurm 结算','Estimate pending Slurm accounting')}}</template>
       </p>
-      <p class="muted" v-if="state.reason">{{state.reason}}</p>
+      <p v-if="!pending && state.completed < state.total">
+        {{state.total - state.completed}} {{t('个体系未获得有效推荐，将从单线程开始。','systems without a valid recommendation will start with one thread.')}}
+      </p>
+      <p class="muted" v-if="state.reason">{{reasons[state.reason] || state.reason}}</p>
       <details v-if="loaded && Object.keys(rows).length">
         <summary>{{t('查看各体系推荐配置','Show recommendations')}}</summary>
         <div class="table-scroll limited"><table>
@@ -191,7 +209,7 @@ onBeforeUnmount(() => { serial++; window.clearTimeout(timer) })
           <tbody><tr v-for="(row, key) in rows" :key="key">
             <td>{{key}} <small v-if="row.source==='history'">{{t('历史','History')}}</small></td><td>{{row.atoms ?? '—'}}</td>
             <td>{{row.threads}}</td><td>{{row.fastest ?? '—'}}</td><td>{{row.warmup_seconds?.toFixed(2) ?? '—'}}</td>
-            <td>{{row.measurements?.map(m => m.threads+' × CPU · '+m.seconds.toFixed(2)).join(' / ') || row.reason}}</td>
+            <td>{{row.measurements?.map(m => m.threads+' × CPU · '+m.seconds.toFixed(2)).join(' / ') || (row.reason && (reasons[row.reason] || row.reason))}}</td>
           </tr></tbody>
         </table></div>
         <small>{{t('推荐线程按总资源可并行处理的结构数选择。单结构最快的配置只在有空余核时优先使用。','Recommendations favour throughput within the budget. The first worker can use the fastest setting when spare CPUs are available.')}}</small>
@@ -212,7 +230,7 @@ onBeforeUnmount(() => { serial++; window.clearTimeout(timer) })
           {{id?t('重新试算','Run again'):t('开始试算','Start calibration')}}
         </button>
         <button class="button small" type="button" :disabled="disabled" @click="reset(); emit('review')" data-test="calibration-skip">
-          {{accepted?t('不使用推荐，直接核对','Review without recommendations'):t('跳过试算，核对并提交','Skip to review')}}
+          {{accepted?t('不使用推荐，直接核对','Review without recommendations'):t('跳过试算，检查参数','Skip to review')}}
         </button>
       </template>
     </div>

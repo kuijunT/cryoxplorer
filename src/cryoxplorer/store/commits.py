@@ -7,12 +7,13 @@ import json
 import math
 import re
 from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
 
-from cryoxplorer.identity import TASK_SCHEMA
+from cryoxplorer.identity import TASK_SCHEMAS
 from cryoxplorer.paths import contains_symlink
 from cryoxplorer.store.common import atomic_bytes, canonical, component, digest, now, write_json
-from cryoxplorer.store.manifest import artifact_path, commit_path, formula_paths, read_run
+from cryoxplorer.store.manifest import RunSnapshot, artifact_path, candidate_paths, commit_path, formula_paths, read_run
 
 TERMINAL = {"CONVERGED", "NONCONVERGED", "INVALID", "GENERATION_FAILED", "GENERATED"}
 
@@ -70,6 +71,30 @@ def parse_res(path: Path, expected_id: str | None = None) -> dict:
     }
 
 
+def _check_attempt(manifest: dict, formula: str, attempt: int, status: str) -> None:
+    """An automatic record must belong to the frozen attempt range of this system."""
+    spec = manifest["spec"]
+    if "optimization" in spec:
+        total = spec["optimization"]["systems"][spec["formulas"].index(formula)]["count"]
+        if attempt > total:
+            raise ValueError("Candidate attempt outside the automatic execution plan")
+        if status == "GENERATED":
+            raise ValueError("Automatic search requires a relaxation outcome")
+        if spec["mode"] == "replay" and status == "GENERATION_FAILED":
+            raise ValueError("A frozen replay cannot fail generation")
+
+
+def check_replay_input(spec: dict, formula: str, attempt: int, native: str, checksum: str | None) -> None:
+    """Match both the frozen name and content, even for repeated copies of the same structure."""
+    if "optimization" in spec and spec["mode"] == "replay":
+        library = spec["libraries"][formula]
+        if not 1 <= attempt <= len(library):
+            raise ValueError("Candidate outside the frozen replay library")
+        source = library[attempt - 1]
+        if native != Path(source["path"]).stem or checksum != source["sha256"]:
+            raise ValueError("Candidate does not match its frozen replay input")
+
+
 def commit_candidate(
     formula_dir: Path,
     attempt: int,
@@ -80,6 +105,7 @@ def commit_candidate(
     metadata: dict | None = None,
     keep_trajectory: bool = False,
     failed_result: Path | None = None,
+    snapshot: RunSnapshot | None = None,
 ) -> dict:
     """Keep native filenames; a durable intent makes interrupted publication safely resumable."""
     from cryoxplorer.locking import file_lock
@@ -89,8 +115,11 @@ def commit_candidate(
     for path in (formula_dir, formula_dir / "records"):
         if path.is_symlink():
             raise ValueError("Candidate store directories cannot be symlinks")
-    manifest = read_run(formula_dir.parent)
-    task_run = manifest["schema_version"] == TASK_SCHEMA
+    load = snapshot.read if snapshot is not None else read_run
+    manifest = load(formula_dir.parent)
+    _check_attempt(manifest, formula_dir.name, attempt, status)
+    automatic = "optimization" in manifest["spec"]
+    task_run = manifest["schema_version"] in TASK_SCHEMAS
     reserved = {
         "composition",
         "atom_count",
@@ -104,7 +133,7 @@ def commit_candidate(
         "generator_assets",
         "task_config_hash",
     }
-    if task_run and any(key in reserved or key.endswith(("_path", "_sha256")) for key in metadata or {}):
+    if (task_run or automatic) and any(key in reserved or key.endswith(("_path", "_sha256")) for key in metadata or {}):
         raise ValueError("Candidate metadata cannot declare reserved identity/composition fields")
     target = commit_path(formula_dir, attempt)
     if target.is_symlink():
@@ -112,9 +141,11 @@ def commit_candidate(
     if target.exists():
         stored = json.loads(target.read_text())
         validate_commit(formula_dir, stored, manifest=manifest)
-        if (task_run or "optimization" in manifest["spec"]) and (
+        if (task_run or automatic) and (
             stored["status"] != status
+            or stored["attempt"] != attempt
             or (raw is not None and digest(raw) != stored.get("input_sha256"))
+            or (result is not None and digest(result) != stored.get("result_sha256"))
             or ((metadata or {}).get("native_id") not in (None, stored["candidate_id"]))
         ):
             raise ValueError("Duplicate candidate submission disagrees with committed identity")
@@ -160,10 +191,12 @@ def commit_candidate(
             record.update(info)
             record["input_composition"] = info.get("composition")
             record["input_error"] = error
-        data = raw.read_bytes()
-        add("input", output / "generation" / f"{candidate_id}.cell", data)
     elif status != "GENERATION_FAILED":
         raise ValueError("A terminal candidate requires its initial structure")
+    generation, relaxation = candidate_paths(output, relaxation, record)
+    if raw is not None:
+        add("input", generation / f"{candidate_id}.cell", raw.read_bytes())
+    check_replay_input(manifest["spec"], formula_dir.name, attempt, candidate_id, record.get("input_sha256"))
     failed = status in {"NONCONVERGED", "INVALID"}
     result_dir = relaxation / "fail" if failed else relaxation
     if failed and raw is not None:
@@ -197,15 +230,15 @@ def commit_candidate(
     if task_run:
         intent.update(task_id=formula_dir.name, run_id=manifest["run_id"], config_hash=manifest["config_hash"])
     lock = output.parent / ".workflow" / ".locks" / f"{output.name}.publish.lock"
-    if contains_symlink(lock):
-        raise ValueError("Publication lock cannot contain a symlink")
+    if contains_symlink(lock, intent_path):
+        raise ValueError("Publication lock or intent cannot contain a symlink")
     with file_lock(lock):
         if target.exists():
             raise FileExistsError("Another process already committed this attempt")
         pending = json.loads(intent_path.read_text()) if intent_path.exists() else None
         if pending is not None and pending != intent:
             raise ValueError("Interrupted candidate publication disagrees with its durable intent")
-        current = read_run(formula_dir.parent)
+        current = load(formula_dir.parent)
         if current["config_hash"] != manifest["config_hash"] or current["run_id"] != manifest["run_id"]:
             raise ValueError("Run changed during candidate publication")
         library = manifest["spec"].get("libraries", {}).get(formula_dir.name, [])
@@ -215,18 +248,22 @@ def commit_candidate(
             # Explicit replay may reuse the same frozen library, without rewriting its input.
             reuse = (
                 source is not None
-                and Path(source["path"]) == output / "generation" / f"{candidate_id}.cell"
-                and relative.startswith("generation/")
+                and Path(source["path"]) == generation / f"{candidate_id}.cell"
+                and relative == record.get("input_path")
             )
             if path.exists():
                 if (pending is None and not reuse) or digest(path) != intent["artifacts"][relative]:
                     raise FileExistsError(f"Refusing to overwrite existing structure: {path}")
-        write_json(intent_path, intent)
+        publish = {"exclusive": True} if automatic else {}
+        if pending is None:
+            write_json(intent_path, intent, **publish)
         for relative, data in artifacts.items():
             path = artifact_path(formula_dir, relative, manifest=manifest)
             if not path.exists():
-                atomic_bytes(path, data)
-        write_json(target, record)
+                atomic_bytes(path, data, **publish)
+        if automatic:
+            record["committed_at"] = now()
+        write_json(target, record, **publish)
         intent_path.unlink(missing_ok=True)
     return record
 
@@ -238,20 +275,25 @@ def validate_commit(formula_dir: Path, record: dict, *, manifest: dict | None = 
     if (
         record.get("schema_version") != manifest["schema_version"]
         or record["status"] not in TERMINAL
-        or not isinstance(record["attempt"], int)
+        or type(record["attempt"]) is not int
         or record["attempt"] < 1
     ):
         raise ValueError("Invalid candidate commit")
+    _check_attempt(manifest, formula_dir.name, record["attempt"], record["status"])
+    check_replay_input(manifest["spec"], formula_dir.name, record["attempt"], candidate_id, record.get("input_sha256"))
     output, relaxation = formula_paths(formula_dir, manifest=manifest)
+    generation, relaxation = candidate_paths(output, relaxation, record)
     expected_result = relaxation / ("fail" if record["status"] in {"NONCONVERGED", "INVALID"} else "")
     expected = {
-        "input": output / "generation" / f"{candidate_id}.cell",
+        "input": generation / f"{candidate_id}.cell",
         "failed_input": relaxation / "fail" / f"{candidate_id}.cell",
         "result": expected_result / f"{candidate_id}.res",
         "extxyz": expected_result / f"{candidate_id}.extxyz",
         "traj": expected_result / f"{candidate_id}.traj",
     }
     for key in ("input", "failed_input", "result", "extxyz", "traj"):
+        if (key + "_path" in record) != (key + "_sha256" in record):
+            raise ValueError("Candidate artifact path and hash must be recorded together")
         if key + "_sha256" in record:
             path = artifact_path(formula_dir, record[key + "_path"], manifest=manifest)
             if path != expected[key]:
@@ -260,7 +302,7 @@ def validate_commit(formula_dir: Path, record: dict, *, manifest: dict | None = 
                 raise ValueError(f"Committed artifact hash mismatch: {path}")
     if record["status"] != "GENERATION_FAILED" and "input_sha256" not in record:
         raise ValueError("Candidate commit lacks its input hash")
-    if manifest["schema_version"] == TASK_SCHEMA:
+    if manifest["schema_version"] in TASK_SCHEMAS:
         from cryoxplorer.candidates import inspect_input
 
         request = manifest["spec"]["tasks"][formula_dir.name]
@@ -280,6 +322,10 @@ def validate_commit(formula_dir: Path, record: dict, *, manifest: dict | None = 
             if (
                 (error and record["status"] != "INVALID")
                 or info.get("composition") != record.get("input_composition")
+                or (
+                    manifest["spec"].get("output_layout") == "composition"
+                    and info.get("reduced_formula") != record.get("reduced_formula")
+                )
                 or error != record.get("input_error", "")
             ):
                 raise ValueError("Candidate composition/validation disagrees with input")
@@ -295,10 +341,10 @@ def validate_commit(formula_dir: Path, record: dict, *, manifest: dict | None = 
             raise ValueError("Candidate commit lacks its result hash")
 
 
-def candidate_records(formula_dir: Path, *, verify: bool = True) -> list[dict]:
-    """Read immutable candidates and verify their artifacts against one run snapshot."""
-    records = []
+def iter_candidates(formula_dir: Path, *, verify: bool = True) -> Iterator[dict]:
+    """Yield terminal records in attempt order without buffering all results."""
     manifest = None
+    task_ids = set()
     for path in sorted((formula_dir / "records").glob("a*.json")):
         if path.is_symlink():
             raise ValueError("Candidate commit cannot be a symlink")
@@ -309,8 +355,13 @@ def candidate_records(formula_dir: Path, *, verify: bool = True) -> list[dict]:
             if manifest is None:
                 manifest = read_run(formula_dir.parent)
             validate_commit(formula_dir, record, manifest=manifest)
-        records.append(record)
-    if records and records[0]["schema_version"] == TASK_SCHEMA:
-        if len({row["candidate_id"] for row in records}) != len(records):
-            raise ValueError("Duplicate committed candidate identity")
-    return records
+        if record["schema_version"] in TASK_SCHEMAS:
+            if record["candidate_id"] in task_ids:
+                raise ValueError("Duplicate committed candidate identity")
+            task_ids.add(record["candidate_id"])
+        yield record
+
+
+def candidate_records(formula_dir: Path, *, verify: bool = True) -> list[dict]:
+    """Read immutable candidates and verify their artifacts against one run snapshot."""
+    return list(iter_candidates(formula_dir, verify=verify))

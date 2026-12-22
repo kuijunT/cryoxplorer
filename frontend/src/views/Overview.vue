@@ -2,7 +2,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { api, query } from '../api'
 import type { Candidate, Crystal as Geometry, Group, Results } from '../api/types'
-import { candidateId, connected, current, experiments, go, refreshKey, report, totals } from '../stores/workspace'
+import { openExperiment, connected, current, desktopSsh, experiments, go, refreshKey, report, totals } from '../stores/workspace'
 import { label, num, fixed, t } from '../locales'
 import Chart from '../components/Chart.vue'
 import { chartColors } from '../components/chartColors'
@@ -70,6 +70,7 @@ watch([() => current.value?.id, refreshKey, connected], async ([uid], _, onClean
     group.value = first
     results.value = page
     const item = page.rows.find(r => r.initial && r.status !== 'INVALID')
+    if (desktopSsh.value && !connected.value && item && candidate.value?.id === item.id) return
     if (!connected.value || !item) {
       candidate.value = geometry.value = undefined
       return
@@ -83,8 +84,7 @@ watch([() => current.value?.id, refreshKey, connected], async ([uid], _, onClean
 }, { immediate: true })
 const cell = computed(() => geometry.value?.relaxed || geometry.value?.initial)
 function openViewer() {
-  candidateId.value = candidate.value?.id || ''
-  go('viewer')
+  if (current.value) openExperiment(current.value.id, 'viewer', candidate.value?.id)
 }
 </script>
 <template>
@@ -101,7 +101,7 @@ function openViewer() {
   <div v-if="experiments.length" class="dashboard">
     <section class="card recent">
       <div class="card-head">
-        <h2>{{ t('最近实验','Recent experiments') }}</h2>
+        <h2>{{ t('实验进度','Experiment progress') }}</h2>
         <button class="link" @click="go('experiments')">{{ t('查看全部','View all') }}<Icon name="right" :size="15"/></button>
       </div>
       <RunTable :items="experiments.slice(0,5)" mini/>
@@ -109,9 +109,10 @@ function openViewer() {
     <section class="card preview">
       <div class="card-head">
         <h2>{{ t('结构预览','Structure preview') }}</h2>
-        <button class="icon" :title="label('viewer')" :disabled="!cell" @click="openViewer"><Icon name="expand" :size="17"/></button>
+        <span class="muted" :title="current?.name">{{ current?.name }}</span>
+        <button class="icon" :title="label('viewer')" :disabled="!cell || !connected" @click="openViewer"><Icon name="expand" :size="17"/></button>
       </div>
-      <template v-if="cell && candidate && connected">
+      <template v-if="cell && candidate && (connected || desktopSsh)">
         <Crystal :cell="cell" :repeat="cell.elements.length<=10 ? 2:1" compact />
         <div class="preview-caption">
           <div><strong>{{ group?.composition }}</strong><small>{{ candidate.candidate }}</small></div>

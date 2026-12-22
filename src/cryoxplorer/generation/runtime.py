@@ -264,6 +264,11 @@ def finish_external(record, key, work):
         not isinstance(k, str) or not isinstance(v, str) for k, v in resources.items()
     ):
         raise ValueError("Invalid external resource manifest")
+    if (
+        record["spec"]["generator_config"].get("record_trajectories")
+        and not (work / "generation-trajectories").is_dir()
+    ):
+        raise ValueError("Missing requested generation trajectories")
     cells = []
     for name in response["cells"]:
         if not isinstance(name, str):

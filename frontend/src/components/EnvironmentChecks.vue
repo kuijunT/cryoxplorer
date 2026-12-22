@@ -2,13 +2,20 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { api, newId } from '../api'
-import type { Catalog, Check, CheckReport, Registrations, ResourceEntry, Settings, Target } from '../api/types'
+import type { Catalog, Check, CheckReport, ModelCheck, Registrations, ResourceEntry, Settings, Target } from '../api/types'
 import { t, time } from '../locales'
 import { capabilities, environment, experiments, host, report } from '../stores/workspace'
-import { methodKey, methodTitle, controls, parameterDefaults } from './methods'
-import { blocked, checkLabel, generatorNames, modeName, openForm, returnToSetup, stateText } from '../stores/setup'
+import { methodKey, methodTitle, controls, effectiveParameters, parameterDefaults } from './methods'
+import { blocked, checkLabel, generatorModes, generatorNames, modeName, openForm, returnToSetup, stateText } from '../stores/setup'
 import type { SavedForm } from '../stores/setup'
 import InstallAssistant from './InstallAssistant.vue'
+import GeneratorSetupActions from './GeneratorSetupActions.vue'
+import ModelChecklist from './ModelChecklist.vue'
+import { defaultModel, modelTitle, namedProfile, preferredProfile } from './modelProfiles'
+import type { InstallContext, InstallationPaths } from './installation'
+import SlurmSelector from './SlurmSelector.vue'
+import { nonempty, probeFlags } from './slurm'
+import { confirmProbe, describeGres, probeMessage, probeWarning, syncSlurmPreferences, useSlurm } from '../stores/slurm'
 import RegistrationDialog from './RegistrationDialog.vue'
 import Icon from './Icon.vue'
 
@@ -18,24 +25,47 @@ const url = '/environments/' + id
 const caps = capabilities.value!
 const core = host.value?.directory || caps.directory
 const defaults = host.value?.defaults
-const requested = returnToSetup.value?.environment === id ? returnToSetup.value.target : undefined
+const handoff = returnToSetup.value?.environment === id ? returnToSetup.value : undefined
+const requested = handoff?.target
 returnToSetup.value = undefined
 const tab = ref(requested ? 'task' : 'overview')
 const category = ref('generators')
 const expanded = ref(requested?.generator || '')
 const target = reactive<Target>({
   generator: 'airss', mode: 'formula', operation: 'generate', backend: 'symmetrix', device: 'cpu',
-  slurm: !!caps.slurm_only || defaults?.execution === 'slurm', gres: String(defaults?.slurm.gres || ''),
+  slurm: !!caps.slurm_only || defaults?.execution === 'slurm', gres: '',
   model: Object.keys(caps.models)[0] || '', profile: '', ...requested,
 })
-const allocation = reactive({ partition: String(defaults?.slurm.partition || ''), account: String(defaults?.slurm.account || '') })
+const allocation = ref<HTMLElement>()
 const catalog = shallowRef<Catalog>()
 const saved = shallowRef<Registrations>({ entries: [], interpreters: [] })
 const draft = shallowRef<SavedForm>()
 const result = shallowRef<CheckReport>()
 const node = shallowRef<{ node: string; job: string; checks: Check[]; visible_gpus: number | null }>()
 const installer = ref('')
+const supplement = ref<InstallContext>()
+function addModels(family: string, models: string[]) {
+  const entry = saved.value.entries.find(item => item.name === family && item.kind === expanded.value)
+  if (!entry) return
+  supplement.value = { purpose: 'weights', paths: entry.paths, models, modelDirs: entry.model_dirs }
+  installer.value = entry.kind
+}
+watch(installer, value => { if (!value) supplement.value = undefined })
 const register = ref('')
+const installation = ref<InstallationPaths>()
+const configurationMode = computed(() => {
+  if (register.value !== 'model') return register.value === target.generator ? target.mode : ''
+  return category.value === 'relaxation' && tab.value === 'overview' && expanded.value || target.backend
+})
+function configureInstalled(kind: string, paths: InstallationPaths) {
+  installer.value = ''
+  installation.value = paths
+  register.value = kind
+}
+function closeConfiguration() {
+  register.value = ''
+  installation.value = undefined
+}
 const busy = ref(false)
 const probing = ref(false)
 const error = ref('')
@@ -48,27 +78,70 @@ function environmentLabel(name: string) {
 }
 const categories = computed(() => [
   { id: 'base', name: t('基础环境', 'Base'), icon: 'layers', items: ['core'] },
-  { id: 'generators', name: t('生成器', 'Generators'), icon: 'viewer', items: ['airss', 'pyxtal', 'tcsp', 'mattergen', 'crystalflow'].filter(k => catalog.value?.generators[k]) },
+  { id: 'generators', name: t('结构生成器', 'Structure generators'), icon: 'viewer', items: ['airss', 'pyxtal', 'tcsp', 'mattergen', 'crystalflow'].filter(k => catalog.value?.generators[k]) },
   { id: 'relaxation', name: t('结构弛豫', 'Relaxation'), icon: 'experiments', items: caps.backends },
   { id: 'slurm', name: 'Slurm', icon: 'environments', items: ['slurm'] },
   { id: 'gpu', name: t('GPU 与运行库', 'GPU & runtime'), icon: 'desktop', items: ['gpu'] },
 ])
 const active = computed(() => categories.value.find(c => c.id === category.value)!)
-const items = computed(() => result.value?.checks || [])
+const items = computed(() => (result.value?.checks || []).map(row => {
+  if (row.action !== 'probe') return row
+  return node.value?.checks?.find(check => check.component === row.component && check.key === row.key) || row
+}))
 const required = computed(() => items.value.filter(row => row.required).sort((a, b) => Number(blocked(b)) - Number(blocked(a))))
 const issues = computed(() => required.value.filter(blocked))
-const profiles = computed(() => catalog.value?.profiles.filter(p => p.generator === target.generator && p.mode === target.mode) || [])
+const requestedModel = computed(() => requested?.generator === target.generator && requested.mode === target.mode
+  ? handoff?.modelId : undefined)
+const modelId = ref(requestedModel.value || '')
+const candidates = computed(() => catalog.value?.profiles.filter(p => p.generator === target.generator && p.mode === target.mode) || [])
+const modelIds = computed(() => Object.entries(catalog.value?.generators[target.generator]?.models ?? {})
+  .filter(([,spec]) => spec.mode === target.mode).map(([key]) => key))
+const profiles = computed(() => candidates.value.filter(p => !modelId.value || p.model_id === modelId.value))
+const sharedLists = computed(() => {
+  const groups = new Map<string, ModelCheck[]>()
+  for (const p of catalog.value?.profiles ?? []) {
+    if (p.generator !== expanded.value || !p.shared_name || !p.model_id || !p.model_status) continue
+    if (!groups.has(p.shared_name)) groups.set(p.shared_name, [])
+    groups.get(p.shared_name)!.push({ model_id: p.model_id, mode: p.mode, status: p.model_status, reason: p.reason })
+  }
+  return [...groups]
+})
+function profileLabel(key: string) {
+  return namedProfile(catalog.value?.profiles ?? [], key)?.shared_name ?? key
+}
 const modes = computed(() => catalog.value?.generators[target.generator]?.modes || [])
 const usesProfile = computed(() => !['airss', 'pyxtal'].includes(target.generator) || profiles.value.length > 0)
-const gpu = computed(() => target.operation !== 'replay' && catalog.value?.generators[target.generator]?.external || target.operation !== 'generate' && target.device === 'cuda')
+const gpu = computed(() => target.operation !== 'replay' &&
+  (catalog.value?.generators[target.generator]?.external ?? ['mattergen','crystalflow'].includes(target.generator)) ||
+  target.operation !== 'generate' && target.device === 'cuda')
+const resources = useSlurm(host.value!, () => capabilities.value, () => target.slurm, () => gpu.value,
+  undefined, handoff?.scheduler)
+const probeOptions = computed(() => probeFlags(resources.fields))
+const nodeWarning = computed(() => node.value && probeWarning(probeOptions.value, node.value.visible_gpus))
+const nodeChecks = computed(() => node.value?.checks?.filter(r => r.state !== 'unknown' || r.group === 'gpu' && r.action !== 'diagnose'))
+watch(() => target.slurm ? String(resources.fields.gres) : '', gres => { target.gres = gres }, { immediate: true, flush: 'sync' })
 const selectedRun = ref('')
 const sources = computed(() => experiments.value.filter(e => !e.task_run && e.state?.tasks.length))
 const status = computed(() => Object.fromEntries(categories.value.flatMap(g => g.items.map(k => [k, summary(k)]))))
 function rows(name: string) { return items.value.filter(r => r.component === name) }
+function detailRows(name: string) {
+  // The summary and setup choices already cover an empty generator profile.
+  return rows(name).filter(r => {
+    if (r.profile && r.group === 'generators' && r.profile !== target.profile &&
+      namedProfile(catalog.value?.profiles ?? [], r.profile)?.shared_name) return false
+    return r.key !== 'profile' || r.state !== 'unregistered' || selection(r)
+  })
+}
 function summary(name: string) {
   const all = rows(name)
   const missing = all.find(blocked)
   if (missing) return { state: 'blocked', text: checkLabel(missing) + ' · ' + checkState(missing) }
+  const models = catalog.value?.profiles.filter(p => p.generator === name && p.shared_name) ?? []
+  if (models.length && !all.some(r => r.required && r.state !== 'ready')) {
+    const count = new Set(models.filter(p => p.available).map(p => p.model_id)).size
+    const total = new Set(models.map(p => p.model_id)).size
+    return { state: count ? 'ready' : 'missing', text: t('已识别模型', 'Verified models') + ' · ' + count + ' / ' + total }
+  }
   // A usable registration is enough. Do not penalize other optional models.
   const relevant = all.filter(r => !['airss.pl', 'srun'].includes(r.key) && (r.key !== 'symmetrix-xl' || r.required))
   const fixed = relevant.filter(r => !r.profile)
@@ -86,12 +159,18 @@ function groupStatus(group: typeof categories.value[number]) {
   if (group.items.length > 1) return good + '/' + group.items.length + ' ' + t('可用', 'ready')
   return status.value[group.items[0]]?.text || '—'
 }
-function chooseProfile() {
-  target.profile = profiles.value.find(p => p.available)?.name || ''
+function chooseProfile(family?: string) {
+  const previous = namedProfile(catalog.value?.profiles ?? [], target.profile)
+  target.profile = preferredProfile(profiles.value, family ?? previous?.shared_name)?.name || ''
+}
+function chooseMode() {
+  modelId.value = requestedModel.value || defaultModel(modelIds.value, candidates.value)
+  chooseProfile()
 }
 function chooseGenerator() {
-  target.mode = modes.value[0] || 'formula'
-  chooseProfile()
+  const choices = catalog.value?.profiles.filter(p => p.generator === target.generator && p.available) ?? []
+  target.mode = modes.value.find(mode => choices.some(p => p.mode === mode)) || modes.value[0] || 'formula'
+  chooseMode()
 }
 const profileSelect = ref<HTMLSelectElement>()
 const modelSelect = ref<HTMLSelectElement>()
@@ -106,25 +185,46 @@ function selection(row: Check) {
 function checkState(row: Check) {
   return selection(row) ? t('未选择', 'Not selected') : stateText(row)
 }
+function checkHelp(row: Check) {
+  if (row.key === 'adapter') return t('通过适配器调用独立环境中的生成器。', 'The adapter runs the generator in its dedicated environment.')
+  if (row.key === 'gres') return t('工作台根据你的选择生成 Slurm 资源申请（GRES）。', 'Your choices set the Slurm resource request (GRES).')
+  if (row.key === 'nvidia-smi' && row.action === 'probe') return t('登录节点无法确认计算节点的显卡。', 'The login node cannot verify GPUs on a compute node.')
+  return ''
+}
+function showAction(row: Check) {
+  if (row.state === 'ready') return false
+  if (selection(row)) return true
+  if (row.action === 'register') return row.group === 'relaxation' && tab.value === 'task'
+  return !(generatorModes[row.component] && row.action === 'install')
+}
 function actionText(row: Check) {
   if (selection(row)) return t('选择已有配置', 'Select existing')
-  if (row.action === 'probe') return t('检查节点', 'Check node')
-  if (row.action === 'register') return t('登记资源', 'Register')
+  if (row.action === 'probe') return t('选择检查资源', 'Choose resources')
+  if (row.action === 'register') return t('配置弛豫模型', 'Configure relaxation model')
   if (row.action === 'configure') return t('修改配置', 'Configure')
-  if (row.action === 'diagnose') return t('深入检查', 'Inspect')
-  return t('安装指引', 'Installation')
+  if (row.action === 'diagnose') return t('检查软件与依赖', 'Check software and dependencies')
+  if (row.component === 'gpu') return t('查看 GPU 检查步骤', 'View GPU check steps')
+  if (row.component === 'slurm') return t('查看 Slurm 检查步骤', 'View Slurm check steps')
+  return t('查看安装步骤', 'View installation steps')
 }
 function resolve(row: Check) {
   const select = selection(row)
   if (select) select.focus()
-  else if (row.action === 'register') register.value = row.group === 'relaxation' ? 'model' : row.component
-  else if (row.action === 'probe') { tab.value = 'task'; void probe() }
-  else if (row.action === 'configure') tab.value = 'task'
+  else if (row.action === 'register') register.value = 'model'
+  else if (row.action === 'probe' || row.action === 'configure') {
+    tab.value = 'task'
+    requestAnimationFrame(() => {
+      allocation.value?.scrollIntoView({ block: 'center' })
+      allocation.value?.querySelector<HTMLElement>('select,input')?.focus({ preventScroll: true })
+    })
+  }
   else if (row.action === 'diagnose') {
     if (row.group === 'generators') {
       target.generator = row.component
       target.profile = row.profile
-      target.mode = catalog.value?.profiles.find(p => p.name === row.profile)?.mode || 'formula'
+      const chosen = namedProfile(catalog.value?.profiles ?? [], row.profile)
+      target.mode = chosen?.mode || 'formula'
+      modelId.value = chosen?.model_id || ''
       if (target.operation === 'replay') target.operation = 'generate'
     }
     if (row.key === 'torch.cuda' && row.group === 'gpu') {
@@ -150,15 +250,27 @@ async function inspect(deep = false) {
   } catch (e) { if (sequence === key) { result.value = undefined; error.value = String(e) } }
   finally { if (sequence === key) busy.value = false }
 }
-watch([target, tab], () => {
+watch([target, tab, modelId], () => {
   sequence++; node.value = undefined; result.value = undefined; busy.value = false
   clearTimeout(timer)
   if (catalog.value) timer = setTimeout(() => inspect(), 180)
 }, { flush: 'sync', deep: true })
-watch(allocation, () => { node.value = undefined })
+let probeVersion = 0
+watch([probeOptions, capabilities, target, tab, modelId], () => {
+  probeVersion++
+  node.value = undefined
+}, { flush: 'sync', deep: true })
 let loadVersion = 0
+const scanning = ref(false)
 async function load(entry?: ResourceEntry) {
   const version = ++loadVersion
+  scanning.value = true
+  probeVersion++
+  sequence++
+  clearTimeout(timer)
+  busy.value = false
+  result.value = undefined
+  node.value = undefined
   try {
     const [info, registered, stored] = await Promise.all([
       api<Catalog>(url + '/generators'), api<Registrations>(url + '/registrations'), api<SavedForm | undefined>(url + '/draft'),
@@ -173,14 +285,31 @@ async function load(entry?: ResourceEntry) {
       category.value = 'relaxation'
       expanded.value = entry.mode
     } else if (entry) {
+      const same = target.generator === entry.kind
       target.generator = entry.kind
-      target.mode = entry.mode
-      target.profile = entry.name
+      if (entry.mode === 'shared') {
+        const found = info.profiles.filter(p => p.shared_name === entry.name && p.available)
+        const chosen = found.find(p => same && p.model_id === modelId.value) ??
+          found.find(p => same && p.mode === target.mode) ?? found[0]
+        if (!requestedModel.value) target.mode = chosen?.mode ?? modes.value[0]
+        modelId.value = requestedModel.value || chosen?.model_id || ''
+        chooseProfile(entry.name)
+      } else {
+        target.mode = entry.mode
+        modelId.value = namedProfile(candidates.value, entry.name)?.model_id || ''
+        target.profile = profiles.value.some(p => p.name === entry.name) ? entry.name : ''
+      }
       category.value = 'generators'
       expanded.value = entry.kind
+    } else if (modelIds.value.length) {
+      const previous = namedProfile(candidates.value, target.profile)
+      modelId.value = modelId.value || previous?.model_id || defaultModel(modelIds.value, candidates.value)
+      if (previous?.available && previous.model_id === modelId.value) target.profile = previous.name
+      else chooseProfile(previous?.shared_name)
     }
     await inspect()
   } catch (e) { if (!closed && version === loadVersion) error.value = String(e) }
+  finally { if (version === loadVersion) scanning.value = false }
 }
 onMounted(() => load())
 onBeforeUnmount(() => { closed = true; sequence++; clearTimeout(timer) })
@@ -198,20 +327,23 @@ async function recheck(directory?: string) {
   } catch (e) { if (!closed) report(e) }
 }
 async function registered(entry: ResourceEntry) {
-  register.value = ''
+  closeConfiguration()
   try {
     const fresh = await api<typeof caps>('/capabilities?environment=' + id)
     if (closed || id !== environment.value) return
     capabilities.value = fresh
-    ElMessage.success(t('登记已保存', 'Registration saved'))
+    ElMessage.success(t('配置已保存', 'Configuration saved'))
     await load(entry)
   } catch (e) { report(e) }
 }
 function resume() {
   if (!draft.value || id !== environment.value) return
   const form: SavedForm = JSON.parse(JSON.stringify(draft.value))
-  if (form.target.generator === target.generator && form.target.mode === target.mode && target.profile && form.settings.generation && target.profile !== form.settings.profile &&
-    confirm(t('草稿使用当前选中的资源配置？', 'Use the selected registration for the draft?') + ' ' + target.profile)) {
+  const expected = form.settings.generation?.model_id
+  const original = namedProfile(candidates.value, form.settings.profile)
+  if (form.target.generator === target.generator && form.target.mode === target.mode && target.profile && form.settings.generation &&
+    (!expected || expected === modelId.value) && target.profile !== (original?.name ?? form.settings.profile) &&
+    confirm(t('草稿使用当前选中的生成器配置？', 'Use the selected generator configuration for the draft?') + ' ' + profileLabel(target.profile))) {
     form.settings.profile = target.profile; form.target.profile = target.profile
   }
   if (form.settings.relaxation.backend === target.backend && target.model && target.model !== form.settings.relaxation.model &&
@@ -222,15 +354,19 @@ function resume() {
   openForm(form)
 }
 async function probe() {
-  if (probing.value || !target.slurm || !capabilities.value?.tools.srun) return
-  const slurm = Object.fromEntries(Object.entries({ ...allocation, gres: target.gres }).filter(([, v]) => v))
-  if (!confirm(t('申请计算节点检查，1 个 CPU，最长 1 分钟。', 'Allocate 1 CPU for up to 1 minute on a compute node?') + '\n' + JSON.stringify(slurm))) return
-  const key = JSON.stringify([target, allocation])
+  if (probing.value || resources.issue || !target.slurm || !capabilities.value?.tools.srun) return
+  const slurm = probeOptions.value
+  if (!confirmProbe(slurm)) return
+  const version = ++probeVersion
   probing.value = true
+  node.value = undefined
   try {
     const result = await api<NonNullable<typeof node.value>>(url + '/probe', { confirmed: true, target, slurm })
-    if (!closed && key === JSON.stringify([target, allocation])) node.value = result
-  } catch (e) { report(e) }
+    if (!closed && version === probeVersion) {
+      node.value = result
+    }
+    if (id === environment.value) void syncSlurmPreferences(host.value).catch(report)
+  } catch (e) { if (!closed && version === probeVersion) report(e) }
   finally { probing.value = false }
 }
 function trial() {
@@ -242,7 +378,7 @@ function trial() {
     name: t('单样本试算', 'Sample trial') + ' · ' + t(...methodTitle(target.operation === 'replay' ? 'replay' : methodKey(generator, mode))),
     workers: 1, options: { num_structures: 1, chunk_size: 1 },
     relaxation: target.operation === 'generate' ? {} : { backend: target.backend, device: target.device, model: target.model },
-    ...(target.slurm ? { slurm: { ...defaults?.slurm, ...allocation, gres: target.gres } } : {})
+    ...(target.slurm ? { slurm: nonempty(resources.fields) } : {})
   }
   if (target.operation === 'replay') {
     const run = sources.value.find(r => r.id === selectedRun.value)
@@ -252,12 +388,14 @@ function trial() {
     if (profile?.seed) settings.profile = profile.name
     settings.formulas = ['Si']; settings.seed = profile?.seed || '#NFORM=1\n#SYMMOPS=1\n#VARVOL=20\n#MINSEP=1.5\n'
   } else {
-    const parameters = { ...parameterDefaults(controls(info, mode)), ...profile?.parameters }
-    if (mode !== 'chemical_system') delete parameters.diffusion_guidance_factor
-    settings.generation = { name: generator, mode, parameters }
+    const model = profile?.model_id
+    const spec = model && info.models?.[model]
+    const parameters = effectiveParameters({ ...parameterDefaults(controls(info, mode, model)), ...profile?.parameters })
+    settings.generation = { name: generator, mode, parameters, ...(model ? {model_id: model} : {}) }
     if (target.profile) settings.profile = target.profile
     if (info.external || profile?.kind === 'task') settings.generation.tasks = profile?.tasks?.length ? profile.tasks.slice(0, 1) : [
-      { task_id: 'trial', generation_mode: mode, conditions: mode === 'formula' ? { formula: 'Na4Cl4' } : mode === 'chemical_system' ? { elements: ['Li', 'O'] } : {} },
+      { task_id: 'trial', generation_mode: mode, conditions: spec && mode === 'property'
+        ? Object.fromEntries(spec.conditions.map(rule => [rule.key, rule.example])) : mode === 'formula' ? { formula: 'Na4Cl4' } : mode === 'chemical_system' ? { elements: ['Li', 'O'] } : {} },
     ]
     else settings.formulas = ['NaCl']
   }
@@ -288,11 +426,16 @@ function trial() {
           <option v-for="(_,key) in catalog.generators" :key="key" :value="key">{{generatorNames[key]}}</option>
         </select>
       </label>
-      <label v-if="target.operation!=='replay' && modes.length>1">{{t('生成模式','Mode')}}<select v-model="target.mode" @change="chooseProfile">
-        <option v-for="mode in modes" :key="mode" :value="mode">{{modeName(mode)}}</option></select></label>
-      <label v-if="target.operation!=='replay' && usesProfile">{{t('资源配置','Profile')}}<select ref="profileSelect" v-model="target.profile">
+      <label v-if="target.operation!=='replay' && modes.length>1">{{t('生成模式','Generation mode')}}<select v-model="target.mode" @change="chooseMode">
+        <option v-for="mode in modes" :key="mode" :value="mode">{{modeName(target.generator,mode)}}</option></select></label>
+      <label v-if="target.operation!=='replay' && modelIds.length>1">{{t('目标模型','Target model')}}
+        <select v-model="modelId" data-test="check-model" @change="chooseProfile()">
+          <option v-for="key in modelIds" :key="key" :value="key">{{t(...modelTitle(key))}}{{candidates.some(p=>p.available && p.model_id===key)?'':t(' · 不可用',' · Unavailable')}}</option>
+        </select>
+      </label>
+      <label v-if="target.operation!=='replay' && usesProfile">{{t('生成器配置','Generator configuration')}}<select ref="profileSelect" v-model="target.profile">
         <option value="">{{t('未选择','None selected')}}</option>
-        <option v-for="p in profiles" :key="p.name" :value="p.name" :disabled="!p.available">{{p.name}}</option></select></label>
+        <option v-for="p in profiles" :key="p.name" :value="p.name" :disabled="!p.available">{{p.shared_name || p.name}}</option></select><small v-if="modelId">{{modelId}}</small></label>
       <label>{{t('计算方式','Operation')}}<select v-model="target.operation">
         <option value="generate">{{t('纯生成','Generation only')}}</option>
         <option value="search">{{t('生成后弛豫','Generate and relax')}}</option>
@@ -304,7 +447,6 @@ function trial() {
         <label>{{t('弛豫设备','Relaxation device')}}<select v-model="target.device"><option value="cpu">CPU</option><option value="cuda" :disabled="target.backend==='ase'">GPU</option></select></label>
       </template>
       <label>{{t('执行方式','Execution')}}<select v-model="target.slurm"><option :value="false" :disabled="caps.slurm_only">{{t('直接计算','Direct')}}</option><option :value="true">Slurm</option></select></label>
-      <label v-if="target.slurm&&gpu">GRES<input v-model.trim="target.gres" placeholder="gpu:1"></label>
     </div>
     <template v-if="tab==='overview'">
       <div class="category-grid">
@@ -315,8 +457,8 @@ function trial() {
       </div>
       <section class="card">
         <div class="card-head wrap"><h2>{{active.name}}</h2><span class="grow"/>
-          <button v-if="['generators','relaxation'].includes(category)" class="button small" @click="register=category==='relaxation'?'model':['tcsp','mattergen','crystalflow'].includes(target.generator)?target.generator:'tcsp'">
-            <Icon name="plus"/>{{t('登记资源','Register resources')}}</button>
+          <button v-if="category==='relaxation'" class="button small" @click="register='model'">
+            <Icon name="plus"/>{{t('配置弛豫模型','Configure relaxation model')}}</button>
         </div>
         <div v-for="name in active.items" :key="name" class="setup-component">
           <button class="setup-summary" :aria-expanded="expanded===name" @click="expanded=expanded===name?'':name">
@@ -326,15 +468,15 @@ function trial() {
             <span class="link">{{t('详情','Details')}}</span>
           </button>
           <div v-if="expanded===name" class="checks-table">
-            <div class="row wrap" v-if="['tcsp','mattergen','crystalflow'].includes(name)">
-              <button class="link" @click="register=name">{{t('配置已有资源','Register resources')}}</button>
-              <button class="link" @click="installer=name">{{t('安装指引','Installation')}}</button>
-            </div>
-            <div v-for="(r,i) in rows(name)" :key="i" class="check-row">
-              <span><b>{{checkLabel(r)}}</b><small v-if="r.profile">{{r.profile}} · {{r.environment==='core'?t('主环境','Core'):t('独立环境','Independent')}}</small></span>
-              <code>{{r.value||'—'}}<small v-if="r.expected">{{t('要求','Expected')}} {{r.expected}}</small></code>
+            <GeneratorSetupActions v-if="generatorModes[name]" :generator="name" :shared="saved.shared_profiles" :discovery="saved.generator_project_discovery" @configure="register=name" @install="installer=name"/>
+            <ModelChecklist v-for="[family,models] in sharedLists" :key="family" :name="family" :models="models" :busy="scanning"
+              :kind="saved.generator_project_discovery ? name : undefined" @refresh="load()" @repair="addModels(family,$event)"/>
+            <div v-for="(r,i) in detailRows(name)" :key="i" class="check-row">
+              <span><b>{{checkLabel(r)}}</b><small v-if="r.profile">{{profileLabel(r.profile)}} · {{r.environment==='core'?t('主环境','Core'):t('独立环境','Independent')}}</small>
+                <small v-if="checkHelp(r)">{{checkHelp(r)}}</small></span>
+              <code :title="r.key==='gres'?r.value:undefined">{{r.key==='gres'&&r.value?describeGres(r.value):r.value||'—'}}<small v-if="r.expected && r.key!=='gres'">{{t('要求','Expected')}} {{r.expected}}</small></code>
               <span class="setup-state" :class="blocked(r)?'blocked':r.state">{{checkState(r)}}</span>
-              <button class="link" v-if="r.state!=='ready'" @click="resolve(r)">{{actionText(r)}}</button>
+              <button class="link" v-if="showAction(r)" @click="resolve(r)">{{actionText(r)}}</button>
             </div>
           </div>
         </div>
@@ -343,34 +485,45 @@ function trial() {
     <section v-else class="card padded">
       <div class="row wrap">
         <h2 v-if="result">{{issues.length?t('阻止提交的缺项','Blocking checks')+' · '+issues.length:t('未发现阻止项','No known blockers')}}</h2>
-        <span class="grow"/><button class="button" :disabled="busy" @click="inspect(true)">{{t('深入检查','Deep check')}}</button>
+        <span class="grow"/><button class="button" :disabled="busy" @click="inspect(true)">{{t('检查软件与依赖','Check software and dependencies')}}</button>
       </div>
-      <p class="muted space">{{result?.deep?t('深入检查完成。已核对所选任务的依赖和资源。','Deep check complete for the selected task.'):t('仅列出目标任务需要的组件。深入检查读取文件并核对依赖，可能耗时。两种检查都不会提交作业。','Only task requirements are listed. Deep checks read files and verify dependencies. Neither check submits a job.')}}</p>
+      <p class="muted space">{{result?.deep?t('软件与依赖检查完成。请查看下方各项结果。','Software checks complete. Review the results below.'):t('检查 Python 环境、生成器连接组件、源码和模型文件。无需申请计算节点。','Check Python, the generator connector, source code and model files without allocating a compute node.')}}</p>
       <div class="check-row" v-for="(row,i) in required" :key="i">
-        <span><b>{{checkLabel(row)}}</b><small>{{row.profile||generatorNames[row.component]}}</small></span>
-        <code>{{row.value||'—'}}<small v-if="row.expected">{{t('要求','Expected')}} {{row.expected}}</small></code>
+        <span><b>{{checkLabel(row)}}</b><small>{{profileLabel(row.profile)||generatorNames[row.component]}}</small>
+          <small v-if="checkHelp(row)">{{checkHelp(row)}}</small></span>
+        <code :title="row.key==='gres'?row.value:undefined">{{row.key==='gres'&&row.value?describeGres(row.value):row.value||'—'}}<small v-if="row.expected && row.key!=='gres'">{{t('要求','Expected')}} {{row.expected}}</small></code>
         <span class="setup-state" :class="blocked(row)?'blocked':row.state">{{checkState(row)}}</span>
-        <button class="link" v-if="row.state!=='ready'" @click="resolve(row)">{{actionText(row)}}</button>
+        <button class="link" v-if="showAction(row)" @click="resolve(row)">{{actionText(row)}}</button>
       </div>
-      <div class="row wrap space" v-if="target.slurm">
-        <label>{{t('分区','Partition')}}<input v-model.trim="allocation.partition"></label>
-        <label>{{t('账户','Account')}}<input v-model.trim="allocation.account"></label>
-        <button class="button" :disabled="probing||!capabilities?.tools.srun" @click="probe">{{t('申请计算节点检查','Check compute node')}}</button>
-      </div>
-      <div class="notice wrap space" v-if="node">{{node.node}} · {{node.job}} · GPU {{node.visible_gpus??'—'}}
-        <span v-for="(r,i) in node.checks.filter(r=>r.state!=='ready')" :key="i">{{checkLabel(r)}} · {{checkState(r)}}</span>
-      </div>
-      <div v-if="target.operation!=='replay'&&usesProfile" class="row wrap space">
-        <button v-if="!['airss','pyxtal'].includes(target.generator)" class="link" @click="register=target.generator">{{t('登记已有资源','Register existing resources')}}</button>
-        <button class="link" @click="installer=target.generator">{{t('查看安装步骤','View installation steps')}}</button>
-      </div>
+      <section v-if="target.slurm" ref="allocation" class="node-allocation">
+        <h3>{{t('计算节点检查','Compute node check')}}</h3>
+        <SlurmSelector :form="resources"/>
+        <div class="row wrap notice">
+          <span class="grow">{{probeMessage(probeOptions)}}</span>
+          <button class="button" :disabled="probing || !!resources.issue || !capabilities?.tools.srun" @click="probe">
+            {{probing?t('正在检查…','Checking…'):t('申请并检查计算节点','Request and check compute node')}}
+          </button>
+        </div>
+        <small v-if="!capabilities?.tools.srun">{{t('未找到 srun，暂时无法申请计算节点检查。','The srun command is unavailable for node checks.')}}</small>
+        <div v-if="node" role="status" class="notice wrap space" data-test="node-check-result">
+          <b>{{node.node}} · {{t('作业','Job')}} {{node.job}}</b>
+          <span v-if="gpu">{{t('可见 GPU','Visible GPUs')}} {{node.visible_gpus??t('未确认','Unknown')}}</span>
+          <span v-if="nodeWarning" class="missing">{{nodeWarning}}</span>
+          <span v-for="r in nodeChecks" :key="r.component+r.key" :class="{missing:blocked(r)}">{{checkLabel(r)}} · {{checkState(r)}}</span>
+        </div>
+      </section>
+      <GeneratorSetupActions v-if="target.operation!=='replay' && generatorModes[target.generator]" :generator="target.generator" :shared="saved.shared_profiles" :discovery="saved.generator_project_discovery"
+        @configure="register=target.generator" @install="installer=target.generator"/>
       <div class="row wrap section-title">
         <label v-if="target.operation==='replay'">{{t('候选来源','Candidate source')}}<select v-model="selectedRun"><option value="">—</option><option v-for="r in sources" :key="r.id" :value="r.id">{{r.name}}</option></select></label>
-        <button class="button primary" :disabled="!catalog||!result||busy||!!issues.length||(target.operation==='replay'&&!selectedRun)" @click="trial">{{t('预填单样本试算','Prepare one sample')}}</button>
-        <small>{{t('打开独立实验，确认前不会启动计算。','Opens a separate experiment. Nothing runs until confirmed.')}}</small>
+        <button class="button primary" :disabled="!catalog||!result||busy||!!resources.issue||!!issues.length||(target.operation==='replay'&&!selectedRun)" @click="trial">{{t('准备单样本试算','Prepare one-sample trial')}}</button>
+        <small>{{t('打开只尝试一个样本的独立实验，确认提交后才运行。','Open a separate experiment for one attempt. It runs only after you confirm submission.')}}</small>
       </div>
     </section>
   </div>
-  <InstallAssistant v-if="installer" :machine="host?.host||host?.name||'Linux'" :feature="installer" :directory="core" :paths="saved.interpreters" :checks="items" @close="installer=''" @recheck="recheck"/>
-  <RegistrationDialog v-if="register" :kind="register" :saved="saved" :environment="id" :mode="register==='model'?target.backend:target.mode" @saved="registered" @close="register=''"/>
+  <InstallAssistant v-if="installer" :initial-model="requestedModel" :machine="host?.host||host?.name||'Linux'" :feature="installer" :directory="core" :paths="saved.interpreters" :checks="items"
+    :environment="saved.generator_project_discovery ? id : undefined" :context="supplement" :profiles="saved.entries"
+    @close="installer=''" @recheck="recheck" @configure="configureInstalled"/>
+  <RegistrationDialog v-if="register" :initial-model="modelId || requestedModel" :kind="register" :saved="saved" :environment="id"
+    :machine="host?.host||host?.name||'Linux'" :directory="core" :mode="configurationMode" :installation="installation" @saved="registered" @close="closeConfiguration"/>
 </template>

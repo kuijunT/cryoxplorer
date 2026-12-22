@@ -332,7 +332,10 @@ def main(argv=None) -> int:
     parser.add_argument("action", choices=("status", "results", "cancel"))
     parser.add_argument("id", help="ID printed by cryox run --calibrate")
     parser.add_argument(
-        "--workspace", type=Path, default=Path.cwd(), help="Directory containing .cryoxplorer (default: current directory)"
+        "--workspace",
+        type=Path,
+        default=Path.cwd(),
+        help="Directory containing .cryoxplorer (default: current directory)",
     )
     args = parser.parse_args(argv)
     workspace = args.workspace.expanduser().absolute()

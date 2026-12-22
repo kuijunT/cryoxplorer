@@ -1,0 +1,7 @@
+version: 1
+generator: mattergen
+generator_config: mattergen_base.yaml
+tasks:
+- task_id: sample
+  generation_mode: unconditional
+  conditions: {}

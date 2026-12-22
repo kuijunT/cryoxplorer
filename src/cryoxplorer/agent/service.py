@@ -8,7 +8,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-from cryoxplorer.agent import artifacts, manager, planning, registrations, stages, storage
+from cryoxplorer.agent import artifacts, manager, planning, registrations, removal, stages, storage
 from cryoxplorer.agent.resources import Resources, check_files, confined, identifier
 from cryoxplorer.identity import execution_ids
 from cryoxplorer.locking import file_lock
@@ -48,6 +48,7 @@ def _registration(uid: str, root: Path, run: dict, *, settings=None, name=None) 
     limit = attempt_limit(spec)
     return {
         "id": uid,
+        "module": "structure",
         "run_id": component(run["run_id"]),
         "run_dir": str(root),
         "output_dir": spec["output_dir"],
@@ -78,11 +79,14 @@ class Agent:
         self.scheduler_cache = {}
         self.settling = {}
 
-    def _run(self, uid):
+    def _registration(self, uid):
+        """Resolve the registered run without loading replay inputs or querying Slurm."""
         control = self.resources.control(uid)
         path = control / "entry.json"
         check_files(path)
         entry = json.loads(path.read_text())
+        if entry["id"] != uid:
+            raise ValueError("Registration no longer matches this run")
         base = control.parent.parent
         root = Path(entry["run_dir"])
         if entry["imported"]:
@@ -91,6 +95,11 @@ class Agent:
             self.resources.check_path(root)
         elif root != base / "runs" / uid or entry["run_id"] != uid:
             raise PermissionError("Not a managed run")
+        return control, entry, root
+
+    def _run(self, uid):
+        control, entry, root = self._registration(uid)
+        base = control.parent.parent
         check_files(root / "run.json")
         run = read_run(root)
         output = Path(run["spec"]["output_dir"])
@@ -99,8 +108,7 @@ class Agent:
         elif confined(output, (base,)) != base / "outputs" / uid:
             raise PermissionError("Invalid managed output directory")
         if (
-            entry["id"] != uid
-            or entry["config_hash"] != run["config_hash"]
+            entry["config_hash"] != run["config_hash"]
             or entry["run_id"] != run["run_id"]
             or entry["systems"] != execution_ids(run["spec"])
         ):
@@ -117,6 +125,7 @@ class Agent:
         folder = reserved or storage.destination(self.resources, parent, settings.get("name", ""), uid)
         source = None
         if settings.get("replay"):
+            self._require_available(settings["replay"])
             control, _, root, prior = self._run(settings["replay"])
             formulas = settings.get("formulas")
             if not isinstance(formulas, list) or not formulas or not all(isinstance(f, str) for f in formulas):
@@ -164,6 +173,8 @@ class Agent:
         direct = not entry["imported"] and entry["settings"].get("slurm") is None
         active = direct and manager.alive(control)
         state = _state(observed["tasks"], active)
+        if active or removal.execution_pending(cache):
+            observed["execution_pending"] = True
         if direct and not active and state not in {"RUNNING", "DONE"}:
             process = control / "process.json"
             check_files(process)
@@ -226,6 +237,8 @@ class Agent:
         check_files(lock)
         signature = planning.fingerprint(data)
         with file_lock(lock, blocking=False):
+            if (registry / "purge.json").exists():
+                raise ValueError("This experiment ID is reserved by a permanent deletion")
             control = self.resources.control(uid)
             path = control / "entry.json"
             check_files(path)
@@ -300,12 +313,43 @@ class Agent:
         self.scheduler_cache.pop(entry["id"], None)
         return response
 
+    def _require_available(self, uid: str) -> None:
+        """Keep interrupted removals closed to new requests, including before rename."""
+        if (self.site.registration(uid) / "purge.json").exists():
+            raise ValueError("This experiment ID is reserved by a permanent deletion")
+
     def handle(self, op: str, data: dict):
         """Dispatch a fixed set of operations. No caller-supplied executable or shell."""
-        if op in {"registrations", "registration_preview", "registration_save"}:
+        if op in {"purge_preview", "purge", "purge_status"}:
+            return removal.handle(self, op, data)
+        if op in {
+            "create",
+            "import",
+            "resume",
+            "stop",
+            "stage",
+            "calibration_start",
+            "registration_save",
+            "storage_authorize",
+            "export",
+            "usage",
+        }:
+            # New consumers of a source and writes to its tree must not race detachment.
+            with removal.registry_lock(self.site, shared=True):
+                return self._dispatch(op, data)
+        return self._dispatch(op, data)
+
+    def _dispatch(self, op: str, data: dict):
+        if op in {"registrations", "registration_discover", "registration_preview", "registration_save"}:
             return registrations.handle(self.site, op, data)
         if op in {"check", "generators", "diagnostics", "probe", "validate", "create", "calibration_start"}:
-            self.resources = registrations.merged(self.site)
+            target = data.get("settings") or data.get("target") or data
+            selected = target.get("profile") if isinstance(target, dict) else None
+            self.resources = registrations.merged(self.site, discover=op == "generators", selected=selected)
+        if op == "pyxtal_symmetry":
+            from cryoxplorer.generation.crystal_controls import symmetry_options
+
+            return symmetry_options(data.get("space_group"), data.get("hall_number"))
         if op == "generators":
             from cryoxplorer.agent.generators import catalog
 
@@ -316,6 +360,12 @@ class Agent:
             return inspect_environment(self.resources, data)
         if op == "check":
             return self.resources.capabilities()
+        if op == "slurm_resources":
+            from cryoxplorer.agent.slurm_resources import discover_slurm
+
+            if data:
+                raise ValueError("Slurm discovery does not accept arguments")
+            return discover_slurm()
         if op == "node":
             from cryoxplorer.agent.node import snapshot
 
@@ -339,6 +389,8 @@ class Agent:
             }
             for registered in sorted(entries_by_id):
                 try:
+                    if (index / registered / "purge.json").exists():
+                        continue
                     entries.append(self._run(registered)[1])
                 except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
                     if not data.get("report"):
@@ -376,6 +428,15 @@ class Agent:
             return checked
         if op in {"create", "import"}:
             return self._register(uid, data, op == "import")
+        self._require_available(uid)
+        if op == "first_ready":
+            _, entry, root = self._registration(uid)
+            if entry["imported"] or not (entry.get("resources") or {}).get("automatic"):
+                return {"ready": False}
+            # This is only a wake-up hint. The records page verifies the actual commit.
+            marker = root / ".first.json"
+            check_files(marker)
+            return {"ready": marker.is_file()}
         control, entry, root, run = self._run(uid)
         if op in {"files", "file_preview", "file_read", "file_structure"}:
             from cryoxplorer.agent.files import access

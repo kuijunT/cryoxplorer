@@ -1,4 +1,4 @@
-resource_root: /home/taokuijun/packages/TCSP
+resource_root: ~/packages/TCSP
 database: data/data.csv
 template_dir: data/mixed_data4
 embeddings: data/matscholar-embedding.json

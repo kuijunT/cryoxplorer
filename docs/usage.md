@@ -1,6 +1,6 @@
 # Command-line guide
 
-**English** · [简体中文](usage.zh-CN.md) · [Four hands-on lessons](README.md#command-line-lessons) · [Graphical workbench](workbench.md)
+**English** · [简体中文](usage.zh-CN.md) · [CLI parameter reference](cli-parameters.md) · [Four hands-on lessons](README.md#command-line-lessons) · [Graphical workbench](workbench.md)
 
 [Install Core and the required tools](installation.md) on Linux. Run examples from the source root with fresh output and control directories. Prepare any referenced models, resource YAMLs and reference CIFs before running the commands.
 
@@ -94,19 +94,21 @@ Use fresh directories for each new run. `DONE` alone does not mean relaxed, conv
 
 ### External model Generators
 
+See [property ranges and batch examples](generation-controls.md). Keep joint targets on the same row and evaluate target properties independently after generation.
+
 Prepare [separate environments for MatterGen and CrystalFlow](installation.md#mattergen-and-crystalflow).
 Do not run model inference on a login node. All paths below are placeholders to replace with your local assets.
-Each model configuration declares its source checkout, dependency inventory and external Python:
+The [workbench form](generator-installation.md) uses the Python environment and the project directory to locate models and the inventory. CLI YAML includes the model ID in `model_dir` and specifies its source checkout, inventory and interpreter.
 
 ```yaml
 # mattergen.yaml
-model_dir: /path/to/mattergen/checkpoints/mattergen_base
-source_root: /path/to/mattergen
-environment_file: /path/to/mg-environment.json
+model_dir: ~/packages/mattergen/checkpoints/mattergen_base
+source_root: ~/packages/mattergen
+environment_file: ~/cryox-envs/mattergen/inventory.json
 seed: 2718
 sampling_batch_size: 2
 runtime:
-  python: /path/to/mattergen-env/bin/python
+  python: ~/cryox-envs/mattergen/bin/python
   device: cuda
   omp_threads: 2
   mkl_threads: 1
@@ -132,18 +134,18 @@ cryox status runs/mg-base --json
 cryox resume runs/mg-base
 ```
 
-MatterGen base supports empty unconditional conditions. For chemical-system generation, use a separate configuration
-pointing to `checkpoints/chemical_system`, add `diffusion_guidance_factor: 2.0`, and use
+MatterGen base supports empty unconditional conditions. For chemical-system generation, use a CLI YAML
+pointing to `~/packages/mattergen/checkpoints/chemical_system`, add `diffusion_guidance_factor: 2.0`, and use
 `generation_mode: chemical_system` with `conditions: {elements: [Li, O]}`. Core records an endpoint lacking either
 requested element as INVALID; this condition does not fix Li/O ratios. Fixed-formula MatterGen is not supported.
-Sampling uses the native 1000-step configuration, disables trajectories, and gives a remainder call an independent
+Sampling uses the native 1000-step configuration, records trajectories only on request and gives a remainder call an independent
 deterministic child seed. No invalid endpoints are replenished automatically.
 The seed records sampling initialization, not a guarantee of identical independent GPU runs. The exercised
 pure-generation and generation-plus-relaxation runs produced differing initial endpoints with the same seed/batch
 size; the cause has not been isolated. Frozen resume was verified to reuse the original candidates without sampling.
 
 For CrystalFlow, the resource YAML uses the same fields, with its own Python, source and inventory; set
-`model_dir: /path/to/crystalflow/ckpt-v1.0.0/CSP-mp-20` and add `ode_steps: 100`.
+`model_dir: ~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-20` and add `ode_steps: 100`.
 Exactly one checkpoint and all three scaler files are required. Then, within a GPU allocation:
 
 ```bash
@@ -154,12 +156,12 @@ cryox run --generator crystalflow --generator-config crystalflow.yaml --formula 
 Na4Cl4 is passed as eight atoms, never reduced to a two-atom model input. Formula task YAML uses the same constraint.
 DNG uses a separate YAML selecting `DNG-mp-20`, a task file with `generator: crystalflow`,
 `generation_mode: unconditional`, and empty conditions. Its native MP-20 atom-count prior is preserved.
-No chemical-system/property guidance is offered for CrystalFlow in this integration.
+Use `CSP-mp-calypso-60` for complete cell counts and generation pressure, or `DNG-mp-20-Ef` for formation energy. Both use `generation_mode: property` and their own native scalers.
 
 Both Generators hand ordinary CELL files to the existing freeze/Records/AP path. Add the usual `--backend` and
 local `--model` to relax, or replay frozen candidates without resampling. GPU requirements apply to generation
 independently of relaxation's device. Local CUDA requires one worker. Slurm resource configuration remains the
-existing executor configuration. Check [validation limits](model-environments.md#validation-limits)
+existing executor configuration. Check [validation limits](maintenance/model-environments.md#validation-limits)
 for actual native/CLI/AP results and any unverified cases.
 
 ## 2. Generate and relax
@@ -188,6 +190,11 @@ cryox run --generator tcsp --generator-config configs/tcsp.yaml \
 TCSP relaxation uses `ap` even though its pure generation path does not.
 Defaults are FIRE, `fmax=0.1 eV/angstrom`, 200 optimizer steps, and `--pressure 0.001` in GPa.
 `--model` and `--calculator` are mutually exclusive.
+
+**Choosing the pressure.** With the [checked AIRSSpy 0.1.4 builds](installation.md#airsspy-and-zero-pressure-relaxation),
+`--pressure 0` fixes the cell for Symmetrix and ASE/MACE. Only atomic positions relax.
+The default allows cell length and angle changes at 1 MPa. Exact zero-pressure cell optimization
+requires separate cell control. The torch_sim preset follows a different code path.
 
 Other supported presets, after separately installing their runtimes:
 
@@ -518,7 +525,7 @@ independent runs rather than one merged formula list. Existing run configuration
 | `--candidate-timeout` | Default 600 seconds per candidate multiplied by AP batch size; also the single TCSP preparation timeout |
 | `--max_running_time` | Per-formula total wall-time budget in seconds; the spelling uses underscores |
 | `--fmax`, `--max-iterations` | Force threshold and optimizer-step limit; defaults 0.1 and 200 |
-| `--pressure` | External pressure in GPa, default 0.001 |
+| `--pressure` | External pressure in GPa, default 0.001. [Zero fixes the cell with the tested ASE runner](installation.md#airsspy-and-zero-pressure-relaxation). |
 | `--keep-trajectories` | Publish optional trajectory artifacts; not enabled by default |
 | `DONE` | Stopping condition satisfied; no promise of convergence, reference matching, or a ground state |
 | `NONCONVERGED` | A candidate did not converge; distinct from a formula-level environment failure |

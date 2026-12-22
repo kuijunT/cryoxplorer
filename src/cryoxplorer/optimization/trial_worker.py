@@ -20,6 +20,7 @@ from cryoxplorer.optimization.cache import fingerprint, private_dir
 from cryoxplorer.optimization.calibration import compare_system
 from cryoxplorer.optimization.trials import MODULE, read
 from cryoxplorer.store import write_json
+from cryoxplorer.store.common import write_live_json
 
 _ERRORS = (OSError, ValueError, RuntimeError, KeyError, TypeError, subprocess.SubprocessError)
 
@@ -145,7 +146,7 @@ def _supervise(folder: Path, stop: threading.Event):
         started=started,
         queue_seconds=max(0.0, started - definition["created"]) if os.environ.get("SLURM_JOB_ID") else 0,
     )
-    write_json(folder / "state.json", state)
+    write_live_json(folder / "state.json", state)
     if state["gpus"]:
         threading.Thread(target=_vram, args=(stop, peak), daemon=True).start()
     last = begin
@@ -163,13 +164,13 @@ def _supervise(folder: Path, stop: threading.Event):
                 active[index] = (child, lease, name)
             changed = _collect(folder, active, free, results, state)
             current = time.monotonic()
-            if changed or current - last > 1:
+            if (waiting or active) and current < deadline and (changed or current - last > 1):
                 if changed:
-                    write_json(folder / "results.json", results)
+                    write_live_json(folder / "results.json", results)
                 last = current
                 _save(folder, state, begin, peak[0])
             if active:
-                stop.wait(min(0.1, max(0, deadline - current)))
+                stop.wait(min(0.1, max(0, deadline - time.monotonic())))
     finally:
         active_end = time.monotonic()
         stop.set()
@@ -202,7 +203,9 @@ def _save(folder, state, begin, peak, active_end=None):
         cpu_hours=total * state["cpus"] / 3600,
         gpu_hours=total * state["gpus"] / 3600,
     )
-    write_json(folder / "state.json", state)
+    # Progress is disposable. A verified final result must survive a restart.
+    publish = write_live_json if active_end is None else write_json
+    publish(folder / "state.json", state)
 
 
 def main():

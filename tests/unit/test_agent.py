@@ -630,6 +630,15 @@ def test_automatic_agent_preflight_and_independent_trials(site, fake_ap, monkeyp
     assert page["rows"][0]["attempt"] == row["performance"]["first"]["attempt"]
     assert page["rows"][0]["verified"] == row["performance"]["first"]["verified"]
     assert page["rows"][0]["seconds"] == row["performance"]["first"]["seconds"]
+    assert agent.handle("first_ready", {"id": uid}) == {"ready": True}
+    marker = Path(created["run_dir"]) / ".first.json"
+    saved = marker.with_suffix(".saved")
+    marker.rename(saved)
+    assert agent.handle("first_ready", {"id": uid}) == {"ready": False}
+    marker.symlink_to(saved)
+    with pytest.raises(ValueError, match="symbolic"):
+        agent.handle("first_ready", {"id": uid})
+    saved.replace(marker)
     assert not agent.handle("records", {"id": uid, "cursor": page["cursor"]})["rows"]
     assert agent.handle("logs", {"id": uid, "task": "Si", "kind": "performance-1"})["text"]
     with pytest.raises(ValueError):

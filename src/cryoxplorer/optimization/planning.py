@@ -216,6 +216,63 @@ def build_plan(spec: dict, options: Automatic) -> dict:
     )
 
 
+def validate_plan(spec: dict) -> None:
+    """Check a frozen plan offline, without replanning on the machine reading it."""
+    plan = spec["optimization"]
+    if not isinstance(plan, dict) or plan.get("version") != VERSION:
+        raise ValueError("Unsupported automatic execution plan version")
+    try:
+        systems, units = plan["systems"], plan["units"]
+        cpu, gpu, concurrent = plan["cpu_budget"], plan["gpu_budget"], plan["concurrent"]
+        if (
+            not isinstance(systems, list)
+            or not isinstance(units, list)
+            or len(systems) != len(spec["formulas"])
+            or not all(type(n) is int for n in (cpu, gpu, concurrent))
+            or not 0 <= gpu <= cpu <= 65536
+            or not 1 <= concurrent <= min(len(units), gpu or cpu)
+            or bool(gpu) != (spec["relaxation"]["device"] == "cuda")
+        ):
+            raise ValueError("Invalid automatic resource limits")
+        expected = {}
+        for index, row in enumerate(systems):
+            name = spec["formulas"][index]
+            count = spec["num_structures"]
+            if spec["mode"] == "replay":
+                available = len(spec["libraries"][name])
+                count = min(count or available, available)
+            if (
+                row["formula"] != name
+                or row["index"] != index
+                or row["count"] != count
+                or type(count) is not int
+                or type(row["parts"]) is not int
+                or not 1 <= row["parts"] <= min(count, cpu, len(units) - len(expected))
+                or row["threads"] not in (1, 2, 4)
+                or row["threads"] > cpu
+            ):
+                raise ValueError("Invalid automatic system or attempt count")
+            for part, (start, end) in enumerate(split_attempts(count, row["parts"])):
+                expected[(index, part)] = start, end, row["threads"]
+        for unit in units:
+            fields = ("system", "part", "start", "end", "threads")
+            if any(type(unit[k]) is not int for k in fields):
+                raise ValueError("Invalid automatic worker identity")
+            key = unit["system"], unit["part"]
+            startup = unit.get("startup_threads", unit["threads"])
+            if (
+                expected.pop(key, None) != (unit["start"], unit["end"], unit["threads"])
+                or type(startup) is not int
+                or startup not in (1, 2, 4)
+                or startup > cpu
+            ):
+                raise ValueError("Invalid automatic worker interval or thread count")
+        if expected:
+            raise ValueError("Missing automatic worker interval")
+    except (KeyError, IndexError, TypeError, AttributeError) as error:
+        raise ValueError("Invalid automatic execution plan") from error
+
+
 def units_for(spec: dict) -> list[dict]:
     """Map worker indices to systems without changing user-facing task identity."""
     from cryoxplorer.identity import execution_ids

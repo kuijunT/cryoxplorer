@@ -50,6 +50,26 @@ def _write(path, data):
         staging.unlink(missing_ok=True)
 
 
+def _validate_slurm(options: dict) -> None:
+    """Validate the scheduler flags before persisting them on the client."""
+    for key, value in options.items():
+        if key == "cpus_per_task":
+            if not 1 <= value <= 65536:
+                raise ValueError("Invalid CPU count")
+        elif not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_:.,-]{0,127}", value):
+            raise ValueError(f"Invalid Slurm {key}")
+
+
+def _slurm_defaults(defaults: dict) -> dict:
+    """Compare legacy shared defaults using the same device split as the resource selector."""
+    if "gpu_slurm" in defaults:
+        return defaults
+    shared = defaults.get("slurm", {})
+    gpu = any(flag.partition(":")[0] == "gpu" for flag in shared.get("gres", "").split(","))
+    limits = {key: value for key, value in shared.items() if key not in {"partition", "account", "gres"}}
+    return {"slurm": limits if gpu else shared, "gpu_slurm": shared if gpu else limits}
+
+
 class Preferences:
     """Keep connection names and parameter templates out of the rebuildable index."""
 
@@ -64,7 +84,7 @@ class Preferences:
                 raise ValueError("Client data files cannot be symlinks")
         self.root = root
         self.lock = threading.RLock()
-        self.environments = {"demo": {"id": "demo", "kind": "demo", "name": "Demo"}}
+        self.environments: dict[str, dict] = {"demo": {"id": "demo", "kind": "demo", "name": "Demo"}}
         if sys.platform == "linux":
             self.environments["local"] = {"id": "local", "kind": "local", "name": "Linux"}
         self.environments.update(_read(root / "environments.json", {}))
@@ -104,12 +124,12 @@ class Preferences:
                 uid: value
                 for uid, value in hosts.items()
                 if not value.get("temporary")
-                and (value["kind"] == "ssh" or "defaults" in value or "directory" in value)
+                and (value["kind"] == "ssh" or "defaults" in value or "directory" in value or "recent_slurm" in value)
             },
         )
         self.environments = hosts
 
-    def configure(self, uid, *, directory=None, defaults=None):
+    def configure(self, uid, *, directory=None, defaults=None, saved_mode=None):
         """Persist only a verified directory or scheduler defaults on a real host."""
         with self.lock:
             entry = self.environments[uid].copy()
@@ -118,16 +138,33 @@ class Preferences:
             if directory is not None:
                 entry["directory"] = directory
             if defaults is not None:
-                for key, value in defaults["slurm"].items():
-                    if key == "cpus_per_task":
-                        if not 1 <= value <= 65536:
-                            raise ValueError("Invalid CPU count")
-                    elif not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_:.,-]{0,127}", value):
-                        raise ValueError(f"Invalid Slurm {key}")
+                recent = entry.get("recent_slurm", {}).copy()
+                previous = _slurm_defaults(entry.get("defaults", {}))
+                for mode, key in (("cpu", "slurm"), ("gpu", "gpu_slurm")):
+                    if key in defaults:
+                        _validate_slurm(defaults[key])
+                        if mode == saved_mode or previous.get(key, {}) != defaults[key]:
+                            recent.pop(mode, None)
+                if "recent_slurm" in entry:
+                    entry["recent_slurm"] = recent
                 entry["defaults"] = defaults
                 entry.pop("temporary", None)
             self._save_hosts({**self.environments, uid: entry})
             return entry
+
+    def remember_slurm(self, uid: str, options: dict) -> None:
+        """Record only the routing and generic resources used for this successful allocation."""
+        selection = {k: options[k] for k in ("partition", "account", "gres") if options.get(k)}
+        _validate_slurm(selection)
+        mode = "gpu" if any(item.startswith("gpu:") for item in selection.get("gres", "").split(",")) else "cpu"
+        with self.lock:
+            entry = self.environments.get(uid)
+            if not entry or entry.get("temporary") or entry["kind"] == "demo":
+                return
+            recent = entry.get("recent_slurm", {})
+            if recent.get(mode) != selection:
+                updated = {**entry, "recent_slurm": {**recent, mode: selection}}
+                self._save_hosts({**self.environments, uid: updated})
 
     def remove_host(self, uid):
         with self.lock:
@@ -137,13 +174,27 @@ class Preferences:
                 self.update(self.settings["language"], "demo")
             self._save_hosts({key: value for key, value in self.environments.items() if key != uid})
 
-    def update(self, language, environment, *, theme: str | None = None, pinned: dict | None = None):
+    def update(
+        self,
+        language,
+        environment,
+        *,
+        theme: str | None = None,
+        pinned: dict | None = None,
+        auto_connect: bool | None = None,
+        auto_reconnect: bool | None = None,
+    ):
         """Persist appearance with local preferences, preserving older clients' two-field requests."""
         with self.lock:
             host = self.environments.get(environment)
             if language not in {"en", "zh"} or host is None or host.get("temporary"):
                 raise ValueError("Invalid language or computing environment")
             settings = {"language": language, "environment": environment}
+            for key, value in (("auto_connect", auto_connect), ("auto_reconnect", auto_reconnect)):
+                if value is not None:
+                    settings[key] = value
+                elif key in self.settings:
+                    settings[key] = self.settings[key]
             previous = self.settings.get("pinned")
             if pinned is None and isinstance(previous, dict):
                 pinned = previous

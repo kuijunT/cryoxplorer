@@ -15,7 +15,7 @@ function edit(event: Event) {
 <template>
   <div class="duration-field">
     <label>{{label}}
-      <input type="number" step="any" :required="!optional" :value="seconds === '' ? '' : seconds / unit"
+      <input type="number" :name="optional?'max_running_time':'candidate_timeout'" step="any" :required="!optional" :value="seconds === '' ? '' : seconds / unit"
         :placeholder="optional ? t('不另设时限','No additional limit') : ''" @input="edit">
     </label>
     <select v-model.number="unit" :aria-label="label + t('单位',' unit')">

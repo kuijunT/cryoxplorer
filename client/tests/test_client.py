@@ -36,12 +36,12 @@ def test_host_key_verification_and_child_environment(monkeypatch):
         command({"kind": "local"})
 
 
-def test_windows_ssh_console_only_for_windowed_connections(monkeypatch):
+def test_windows_ssh_hides_console_only_for_windowed_connections(monkeypatch):
     from types import SimpleNamespace
 
     monkeypatch.setattr(connections, "sys", SimpleNamespace(platform="win32", stdin=None))
-    monkeypatch.setattr(connections.subprocess, "CREATE_NEW_CONSOLE", 16, raising=False)
-    assert connections._console_flags("ssh") == 16
+    monkeypatch.setattr(connections.subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False)
+    assert connections._console_flags("ssh") == 0x08000000
     assert connections._console_flags("local") == 0
     monkeypatch.setattr(connections.sys, "stdin", object())
     assert connections._console_flags("ssh") == 0
@@ -177,4 +177,8 @@ def test_desktop_wraps_same_private_session_and_shuts_down(monkeypatch):
     url = "http://127.0.0.1:1234/#session=test"
     launcher._serve_desktop(make_server, listener, url)
     assert stopped.is_set() and calls == [("CryoXplorer", url, 1440)]
-    assert module.settings == {"ALLOW_DOWNLOADS": True, "ALLOW_FILE_URLS": False}
+    assert module.settings == {
+        "ALLOW_DOWNLOADS": True,
+        "ALLOW_FILE_URLS": False,
+        "OPEN_EXTERNAL_LINKS_IN_BROWSER": True,
+    }

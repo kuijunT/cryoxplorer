@@ -6,6 +6,7 @@ import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
+from uuid import uuid4
 
 from fastapi import APIRouter, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -18,15 +19,20 @@ from cryox_client.api.download import download
 from cryox_client.api.models import (
     Calibration,
     Compare,
+    ConnectionAttempt,
     CsvInput,
     Defaults,
     Diagnostics,
     DirectoryPage,
+    Discovery,
     Experiment,
+    ExperimentBatch,
     ExperimentFile,
     ExperimentFiles,
+    ExperimentView,
     Export,
     Formulas,
+    GeneratorProject,
     Host,
     Identifier,
     ImportRun,
@@ -35,6 +41,7 @@ from cryox_client.api.models import (
     NodeCheck,
     Operation,
     PreferencesRequest,
+    PurgeConfirmation,
     Registration,
     RegistrationPreview,
     Selection,
@@ -45,6 +52,7 @@ from cryox_client.api.models import (
     Template,
 )
 from cryox_client.connections import aliases
+from cryox_client.connections.desktop import Login, SshError
 from cryox_client.export import archive
 from cryox_client.installation import installation_plan
 from cryox_client.usage import csv_report
@@ -57,6 +65,8 @@ def _error(request, error):
         return JSONResponse({"detail": "Invalid request fields"}, status_code=422)
     if isinstance(error, sqlite3.Error):
         return JSONResponse({"detail": "Local index unavailable. Check disk space and permissions."}, status_code=503)
+    if isinstance(error, SshError):
+        return JSONResponse({"detail": str(error), "ssh_error": error.reason}, status_code=502)
     if isinstance(error, ConnectionError):
         return JSONResponse({"detail": str(error)}, status_code=502)
     code = 404 if isinstance(error, KeyError) else 503 if isinstance(error, OSError) else 400
@@ -123,6 +133,7 @@ def create_app(root: Path, token: str, port: int, static: Path | None = None) ->
             "settings": prefs.settings,
             "first_launch": prefs.first_launch and not work.index.list(),
             "offline": work.offline,
+            **({"desktop_ssh": True} if work.desktop_ssh else {}),
             "templates": prefs.templates,
             "version": __version__,
             "protocol": PROTOCOL,
@@ -150,41 +161,105 @@ def create_app(root: Path, token: str, port: int, static: Path | None = None) ->
         work.require_feature(eid, "generator_forms")
         return work.call(eid, "generators", {})
 
+    @api.get("/environments/{eid}/pyxtal-symmetry")
+    def pyxtal_symmetry(
+        eid: str, space_group: int = Query(ge=1, le=230), hall_number: int | None = Query(None, ge=1, le=530)
+    ):
+        work.require_feature(eid, "generator_targets")
+        return work.call(eid, "pyxtal_symmetry", {"space_group": space_group, "hall_number": hall_number})
+
     @api.get("/environments/{eid}/registrations")
     def registrations(eid: str):
         work.require_feature(eid, "registrations")
         return work.call(eid, "registrations", {})
 
+    @api.post("/environments/{eid}/registrations/discover")
+    def discover_project(eid: str, data: GeneratorProject):
+        work.require_feature(eid, "generator_project_discovery")
+        return work.call(eid, "registration_discover", data.model_dump(exclude_none=True))
+
     @api.post("/environments/{eid}/registrations/preview")
     def registration_preview(eid: str, data: RegistrationPreview):
         work.require_feature(eid, "registrations")
-        return work.call(eid, "registration_preview", data.model_dump())
+        if data.entry.mode == "shared":
+            work.require_feature(eid, "shared_generator_profiles")
+        if data.entry.model_dirs is not None:
+            work.require_feature(eid, "generator_project_discovery")
+        return work.call(eid, "registration_preview", data.model_dump(exclude_none=True))
 
     @api.post("/environments/{eid}/registrations")
     def register(eid: str, data: Registration):
         work.require_feature(eid, "registrations")
+        if data.entry.mode == "shared":
+            work.require_feature(eid, "shared_generator_profiles")
         if not data.confirmed:
             raise ValueError("Confirm the registration preview")
-        return work.call(eid, "registration_save", data.model_dump())
+        if data.entry.model_dirs is not None:
+            work.require_feature(eid, "generator_project_discovery")
+        return work.call(eid, "registration_save", data.model_dump(exclude_none=True))
+
+    def login(eid: str, data: Discovery, *, silent=False):
+        host = prefs.environments[eid]
+        if not work.desktop_ssh or host["kind"] != "ssh":
+            if data.attempt or silent or data.language or data.theme:
+                raise ValueError("Desktop SSH is unavailable")
+            return None
+        if silent and host.get("temporary"):
+            raise ValueError("Automatic connection requires a saved host")
+        return Login(
+            data.attempt or uuid4().hex,
+            silent,
+            data.language or prefs.settings["language"],
+            data.theme or prefs.settings.get("theme", "light"),
+        )
 
     @api.post("/environments/{eid}/discover")
-    def discover(eid: str):
-        return work.discover(eid)
+    def discover(eid: str, data: Discovery | None = None):
+        return work.discover(eid, login=login(eid, data or Discovery()))
+
+    def desktop_session(eid: str):
+        if not work.desktop_ssh or prefs.environments[eid]["kind"] != "ssh":
+            raise ValueError("Desktop SSH is unavailable")
+        # Never queue cancellation behind a background index read on this session.
+        return work.sessions.get(eid) or work.session(eid)
+
+    @api.get("/environments/{eid}/connection")
+    def connection(eid: str):
+        return desktop_session(eid).status()
+
+    @api.post("/environments/{eid}/connection/cancel")
+    def cancel_login(eid: str, data: ConnectionAttempt):
+        desktop_session(eid).interrupt(data.attempt)
 
     @api.get("/environments/{eid}/resources")
     def node_resources(eid: str):
         return work.node(eid)
+
+    @api.get("/environments/{eid}/slurm-resources")
+    def slurm_resources(eid: str, refresh: bool = False):
+        return work.slurm_resources(eid, refresh=refresh)
 
     @api.post("/environments/{eid}/defaults")
     def defaults(eid: str, data: Defaults):
         with work.guard:
             if work.capabilities.get(eid, {}).get("slurm_only") and data.execution != "slurm":
                 raise ValueError("This host requires Slurm")
-            return prefs.configure(eid, defaults=data.model_dump())
+            return prefs.configure(
+                eid, defaults=data.model_dump(exclude={"saved_mode"}, exclude_none=True), saved_mode=data.saved_mode
+            )
 
     @api.post("/environments/{eid}/check")
     def check(eid: str, data: Selection | None = None):
-        return work.check(eid, restart=True, **(data.model_dump() if data else {}))
+        selection = data or Selection()
+        if selection.silent and (selection.direct_agent or selection.directory is not None):
+            raise ValueError("Automatic connection cannot change the remote environment")
+        return work.check(
+            eid,
+            restart=True,
+            directory=selection.directory,
+            direct_agent=selection.direct_agent,
+            login=login(eid, selection, silent=selection.silent),
+        )
 
     @api.post("/environments/{eid}/restore")
     def restore(eid: str):
@@ -198,7 +273,7 @@ def create_app(root: Path, token: str, port: int, static: Path | None = None) ->
             work.require_feature(eid, "diagnostics")
         if data.storage is not None:
             work.require_feature(eid, "storage")
-        return work.call(eid, "probe", data.model_dump(exclude={"confirmed"}, exclude_none=True))
+        return work.probe(eid, data.model_dump(exclude={"confirmed"}, exclude_none=True))
 
     @api.get("/environments/{eid}/storage")
     def storage_roots(eid: str):
@@ -241,7 +316,7 @@ def create_app(root: Path, token: str, port: int, static: Path | None = None) ->
 
     @api.post("/preferences")
     def update_preferences(data: PreferencesRequest):
-        prefs.update(data.language, data.environment, theme=data.theme, pinned=data.pinned)
+        prefs.update(**data.model_dump(exclude_none=True))
 
     @api.get("/environments/{eid}/draft")
     def draft(eid: str):
@@ -316,12 +391,47 @@ def create_app(root: Path, token: str, port: int, static: Path | None = None) ->
         return work.submit(data.environment, "import", data.model_dump(exclude={"environment"}))
 
     @api.get("/experiments")
-    def experiments():
-        return work.index.list()
+    def experiments(trashed: bool = False):
+        return work.index.list(trashed=trashed)
+
+    @api.post("/experiments/trash")
+    def trash(data: ExperimentBatch):
+        work.move(data.environment, data.ids, restore=False)
+
+    @api.post("/experiments/restore")
+    def restore_local(data: ExperimentBatch):
+        work.move(data.environment, data.ids, restore=True)
+
+    @api.get("/experiments/{uid}/view")
+    def experiment_view(uid: Identifier):
+        return work.index.view(uid)
+
+    @api.post("/experiments/{uid}/view")
+    def save_view(uid: Identifier, data: ExperimentView):
+        work.index.save_view(uid, data.model_dump())
+
+    @api.post("/experiments/{uid}/purge/preview")
+    def purge_preview(uid: Identifier):
+        return work.purge(uid, "purge_preview")
+
+    @api.post("/experiments/{uid}/purge")
+    def purge(uid: Identifier, data: PurgeConfirmation):
+        return work.purge(uid, "purge", data.model_dump())
+
+    @api.post("/experiments/{uid}/purge/status")
+    def purge_status(uid: Identifier):
+        return work.purge(uid, "purge_status")
 
     @api.get("/experiments/{uid}/status")
     def status(uid: str):
         return work.refresh(uid)
+
+    @api.get("/experiments/{uid}/first-ready")
+    def first_ready(uid: str):
+        entry = work.index.entry(uid)
+        if entry["imported"] or not (entry.get("resources") or {}).get("automatic"):
+            return {"ready": False}
+        return work.call(entry["environment"], "first_ready", {"id": uid})
 
     @api.get("/experiments/{uid}/files")
     def locations(uid: str):
@@ -395,10 +505,11 @@ def create_app(root: Path, token: str, port: int, static: Path | None = None) ->
         offset: int = Query(0, ge=0),
         limit: int = Query(100, ge=1, le=500),
         view: str = "ranked",
+        anchor: Identifier | None = None,
     ):
         work.index.entry(uid)
         return work.index.results(
-            uid, task, composition, top_n=top_n, window=window, offset=offset, limit=limit, view=view
+            uid, task, composition, top_n=top_n, window=window, offset=offset, limit=limit, view=view, anchor=anchor
         )
 
     @api.get("/experiments/{uid}/logs")

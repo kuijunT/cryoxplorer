@@ -488,6 +488,8 @@ def test_cli_preview_is_free_and_manual_controls_are_exclusive(tmp_path, fake_ap
         assert failure.value.code == 2
     assert cli.main([*controls, "--no-progress"]) == 0
     assert len(read_run(root)["spec"]["optimization"]["units"]) == 2
+    assert cli.main(["resume", str(root), "--work=1", "--no-progress"]) == 1
+    assert "Cannot override" in capsys.readouterr().err
     assert cli.main(["resume", str(root), "--no-progress"]) == 0
     assert len(candidate_records(root / "Si")) == 4
 
@@ -669,3 +671,196 @@ def test_cross_node_negative_cache_cannot_overwrite_an_elected_result(make_run, 
     for name in ("Si", "Ge"):
         summary = json.loads((root / name / "progress.json").read_text())
         assert summary["performance"]["first"] == json.loads(previous[first])
+
+
+@pytest.mark.parametrize("field,value", [("start", 2), ("end", 8), ("part", 0), ("part", "../other"), ("threads", 3)])
+def test_unsafe_frozen_shard_rejected_even_with_matching_hash(make_run, monkeypatch, field, value):
+    """A valid JSON digest alone does not prove a migrated or imported plan is disjoint."""
+    import hashlib
+
+    from cryoxplorer.store import canonical, write_json
+
+    monkeypatch.setattr("cryoxplorer.optimization.planning.local_limits", lambda: (2, 10 << 30))
+    root = make_run(target=None, max_attempts=6, optimization=auto(2))
+    record = read_run(root)
+    record["spec"]["optimization"]["units"][1][field] = value
+    record["config_hash"] = hashlib.sha256(canonical(record["spec"]).encode()).hexdigest()
+    write_json(root / "run.json", record)
+    with pytest.raises(ValueError, match="automatic"):
+        read_run(root)
+
+
+def test_stale_negative_lookup_cannot_replace_an_already_published_artifact(make_run, monkeypatch):
+    """Another node may see stale ENOENT, even after obtaining the publish lock."""
+    from pathlib import Path
+
+    from cryoxplorer.store import commit_candidate
+
+    root = make_run(target=None, max_attempts=1, optimization=auto())
+    directory = root / "Si"
+    output = Path(read_run(root)["spec"]["output_dir"]) / "Si/generation/Si-1.cell"
+    output.parent.mkdir(parents=True)
+    output.write_bytes(b"previous structure")
+    raw = root / "Si-1.cell"
+    raw.write_bytes(b"different structure")
+    exists = Path.exists
+    monkeypatch.setattr(Path, "exists", lambda p: False if p == output else exists(p))
+    with pytest.raises(FileExistsError):
+        commit_candidate(directory, 1, "INVALID", raw=raw)
+    assert output.read_bytes() == b"previous structure"
+    assert not (directory / "records/a00000001.json").exists()
+
+
+def test_automatic_commit_rejects_out_of_range_or_conflicting_result(make_run):
+    from threading import Event
+
+    from cryoxplorer.store import artifact_path, commit_candidate
+    from cryoxplorer.workflow.loop import run_unit
+
+    root = make_run(target=None, max_attempts=1, optimization=auto())
+    directory = root / "Si"
+    run_unit(root, 0, Event())
+    (record,) = candidate_records(directory)
+    with pytest.raises(ValueError, match="attempt"):
+        commit_candidate(directory, 2, "GENERATION_FAILED")
+    different = root / "other.res"
+    different.write_text("unrelated result")
+    with pytest.raises(ValueError, match="Duplicate"):
+        commit_candidate(
+            directory, 1, "CONVERGED", raw=artifact_path(directory, record["input_path"]), result=different
+        )
+    assert candidate_records(directory) == [record]
+
+
+def _replay(make_run, count):
+    generated = make_run(target=None, max_attempts=count, chunk=count, generate_only=True)
+    assert run_formula(generated, "Si")["generated"] == count
+    return make_run(target=None, max_attempts=count, input_candidates=generated, optimization=auto())
+
+
+def test_replay_recovery_rejects_even_identical_inputs_bound_to_other_attempts(make_run):
+    from threading import Event
+
+    from cryoxplorer.store import write_json
+    from cryoxplorer.workflow.ingest import _prepare_batch
+    from cryoxplorer.workflow.loop import run_unit
+
+    root = _replay(make_run, 2)
+    manifest = read_run(root)
+    library = manifest["spec"]["libraries"]["Si"]
+    (root / "Si").mkdir(exist_ok=True)
+    work, batch = _prepare_batch(root, manifest, "Si", 1, 2, library, workspace=root / "Si/.work-0")
+    first, second = batch["entries"]
+    assert first["input_sha256"] == second["input_sha256"]
+    first["attempt"], second["attempt"] = 2, 1
+    write_json(work / "batch.json", batch)
+    result = run_unit(root, 0, Event())
+    assert result["status"] == "FAILED"
+    assert "frozen replay" in result["reason"]
+    assert not candidate_records(root / "Si")
+    assert not (root / ".first.json").exists()
+
+
+def test_replay_checks_name_and_hash_before_publication_and_on_read(make_run):
+    from pathlib import Path
+    from threading import Event
+
+    from cryoxplorer.store import commit_candidate, validate_commit
+    from cryoxplorer.workflow.loop import run_unit
+
+    root = _replay(make_run, 2)
+    directory = root / "Si"
+    source = Path(read_run(root)["spec"]["libraries"]["Si"][0]["path"])
+    forged = root / source.name
+    forged.write_bytes(source.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="frozen replay"):
+        commit_candidate(directory, 1, "INVALID", raw=forged)
+    with pytest.raises(ValueError, match="frozen replay"):
+        commit_candidate(directory, 1, "GENERATION_FAILED")
+    with pytest.raises(ValueError, match="requires a relaxation"):
+        commit_candidate(directory, 1, "GENERATED", raw=source)
+    assert run_unit(root, 0, Event())["status"] == "DONE"
+    first, second = candidate_records(directory)
+    with pytest.raises(ValueError, match="frozen replay"):
+        validate_commit(directory, {**first, "attempt": second["attempt"]})
+
+
+def test_replay_manifest_reads_are_bounded_across_batches_and_final_packing(make_run, monkeypatch):
+    from pathlib import Path
+    from threading import Event
+
+    from cryoxplorer.store import artifact_path, formula_paths
+    from cryoxplorer.workflow.loop import run_unit
+
+    root = _replay(make_run, 15)
+    reads = 0
+    read = Path.read_text
+
+    def count(path, *args, **kwargs):
+        nonlocal reads
+        if path == root / "run.json":
+            reads += 1
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", count)
+    assert run_unit(root, 0, Event())["status"] == "DONE"
+    assert reads == 1
+    directory = root / "Si"
+    manifest = read_run(root)
+    packed = formula_paths(directory, manifest=manifest)[1] / "packed.res"
+    assert packed.read_bytes() == b"".join(
+        artifact_path(directory, item["result_path"], manifest=manifest).read_bytes()
+        for item in candidate_records(directory)
+    )
+
+
+def test_replay_rejects_replacement_of_verified_manifest_during_ap(make_run, monkeypatch):
+    from threading import Event
+
+    from cryoxplorer.store import write_json
+    from cryoxplorer.workflow.loop import run_unit
+
+    root = _replay(make_run, 2)
+    original = ap.execute
+
+    def replace(*args, **kwargs):
+        outcome = original(*args, **kwargs)
+        write_json(root / "run.json", {**read_run(root), "run_id": "replacement"})
+        return outcome
+
+    monkeypatch.setattr(ap, "execute", replace)
+    result = run_unit(root, 0, Event())
+    assert result["status"] == "FAILED" and "changed" in result["reason"]
+    assert not candidate_records(root / "Si")
+    assert not (root / ".first.json").exists()
+
+
+def test_modified_res_is_never_packed_over_previous_output(make_run):
+    from threading import Event
+
+    from cryoxplorer.store import artifact_path, checkpoint, formula_paths
+    from cryoxplorer.workflow.loop import run_unit
+
+    root = _replay(make_run, 3)
+    assert run_unit(root, 0, Event())["status"] == "DONE"
+    directory = root / "Si"
+    packed = formula_paths(directory)[1] / "packed.res"
+    good = packed.read_bytes()
+    row = candidate_records(directory)[-1]
+    artifact_path(directory, row["result_path"]).write_bytes(b"truncated")
+    with pytest.raises(ValueError, match="artifact hash"):
+        checkpoint(directory, {"attempted": 3, "converged": 3}, "DONE")
+    assert packed.read_bytes() == good
+    assert not list(packed.parent.glob(".commit-*"))
+
+
+@pytest.mark.parametrize("option", ["--chun=1", "--work=1", "--mkl=1", "--omp=1", "--auto-t", "--cpus-p=1"])
+def test_automatic_rejects_manual_cli_aliases_even_at_defaults(option):
+    from cryoxplorer.cli import _workflow_args
+
+    common = ["--formula", "Si", "--backend", "symmetrix", option]
+    manual = _workflow_args("run", common)
+    assert (manual.workers, manual.mkl_threads, manual.chunk_size) == (1, 1, 1)
+    with pytest.raises(SystemExit) as error:
+        _workflow_args("run", [*common, "--auto-optimize", "--cpu-budget", "4"])
+    assert error.value.code == 2

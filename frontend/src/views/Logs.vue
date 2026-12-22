@@ -1,22 +1,23 @@
 <script setup lang="ts">
 const makeBlob = (s: string) => new Blob([s], { type: "text/plain" })
-import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
+import { position } from '../stores/position'
+import { computed, ref, toRef, watch, nextTick, onBeforeUnmount } from 'vue'
 import { api, query, download } from '../api'
-import { activeTask, connected, current, demo, report } from '../stores/workspace'
+import { activeTask, connected, current, demo, desktopSsh, report } from '../stores/workspace'
 import { t, label, hint } from '../locales'
 import Icon from '../components/Icon.vue'
 import { ElSwitch } from 'element-plus'
-const kind = ref('events')
-const part = ref(0)
+const kind = toRef(position, 'log_kind')
+const part = toRef(position, 'log_part')
 const parts = computed(() => current.value?.resources?.systems?.find(row => row.formula === activeTask.value)?.parts)
 const split = computed(() => parts.value && ['worker','ap','slurm','performance'].includes(kind.value))
 watch(activeTask, () => { part.value = 0 })
 const log = ref('')
 const output = ref<HTMLPreElement>()
 const following = ref(true)
-const search = ref('')
-const level = ref('')
-const date = ref('')
+const search = toRef(position, 'log_search')
+const level = toRef(position, 'log_level')
+const date = toRef(position, 'log_date')
 const visible = computed(() => {
   const term = search.value.toLowerCase()
   return log.value.split('\n').filter(line => {
@@ -53,7 +54,11 @@ async function read(reset = false) {
 watch(() => current.value?.id, () => {
   if (!current.value?.systems.includes(activeTask.value)) activeTask.value = current.value?.systems[0] || ''
 }, { immediate: true })
-watch([activeTask, kind, part, () => current.value?.id, connected], () => { void read(true) }, { immediate: true })
+watch([activeTask, kind, part, () => current.value?.id], () => { void read(true) }, { immediate: true })
+watch(connected, online => {
+  if (!online && desktopSsh.value) serial++
+  else void read(!desktopSsh.value)
+})
 const timer = window.setInterval(() => { if (following.value && !document.hidden) void read() }, 5000)
 onBeforeUnmount(() => { serial++; window.clearInterval(timer) })
 </script>
@@ -76,7 +81,7 @@ onBeforeUnmount(() => { serial++; window.clearInterval(timer) })
         </select>
         <label class="inline">UTC <input type="date" v-model="date" :aria-label="t('事件日期','Event date')"></label>
       </template>
-      <label class="input-icon"><Icon name="search"/><input v-model="search" :placeholder="t('查找日志行','Find lines')"></label>
+      <label class="input-icon"><Icon name="search"/><input v-model="search" maxlength="512" :placeholder="t('查找日志行','Find lines')"></label>
       <span class="grow"></span>
       <label class="inline"><ElSwitch v-model="following"/>{{ t('跟随','Follow') }}</label>
       <button class="icon" @click="read(true)" :title="t('读取最新日志','Reload tail')"><Icon name="refresh"/></button>

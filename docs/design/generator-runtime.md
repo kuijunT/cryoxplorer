@@ -145,4 +145,4 @@ required resources must be declared. Runtime settings are removed from algorithm
 Core independently validates actual structure/composition and writes the existing prepared checkpoint.
 
 Model weights, scientific properties and model/GPU compatibility still require separate integration validation.
-See [model environments](../model-environments.md) for the tested combinations and limits.
+See [model environments](../maintenance/model-environments.md) for the tested combinations and limits.

@@ -5,6 +5,7 @@ import { api } from '../api'
 import type { Experiment, FileLocation, FilePaths, UsageReport } from '../api/types'
 import { hint, t } from '../locales'
 import { capabilities, connected, demo, host } from '../stores/workspace'
+import { position } from '../stores/position'
 import Icon from './Icon.vue'
 
 const FileBrowser = defineAsyncComponent(() => import('./FileBrowser.vue'))
@@ -17,6 +18,12 @@ const available = computed(() => connected.value && !!capabilities.value?.featur
 const problem = ref('')
 const initial = ref<FileLocation>()
 const open = ref(false)
+const generationTask = ref('')
+const trajectoryTasks = computed(() => props.run.settings?.generation?.parameters.record_trajectories
+  ? props.run.settings.generation.tasks?.map(task => task.task_id) ?? [] : [])
+watch(trajectoryTasks, tasks => {
+  if (!tasks.includes(generationTask.value)) generationTask.value = tasks[0] ?? ''
+}, { immediate: true })
 const locations = computed(() => [
   { title: t('实验目录','Experiment folder'), value: paths.value.experiment_dir },
   { title: t('运行记录','Run records'), value: paths.value.run_dir, section: 'run' },
@@ -50,7 +57,7 @@ watch([available, () => props.run.state?.status], async ([ready], _, onCleanup) 
 }, { immediate: true })
 
 function browse(location?: FileLocation) {
-  initial.value = location
+  initial.value = location ?? position.file ?? undefined
   open.value = true
 }
 async function copy(path: string) {
@@ -76,6 +83,15 @@ async function copy(path: string) {
       </template>
     </div>
     <template v-if="!demo">
+      <div class="row wrap" v-if="available && generationTask">
+        <label class="inline">{{t('生成轨迹','Generation trajectories')}}
+          <select v-model="generationTask" data-test="trajectory-task">
+            <option v-for="key in trajectoryTasks" :key="key" :value="key">{{key}}</option>
+          </select>
+        </label>
+        <button class="button small" data-test="trajectory-files"
+          @click="browse({section:'run', path:generationTask+'/generation-trajectories'})">{{t('查看并下载 EXTXYZ','Browse and download EXTXYZ')}}</button>
+      </div>
       <div class="file-locations">
         <template v-for="item in locations" :key="item.title">
           <div class="file-location" v-if="item.value">
@@ -94,7 +110,7 @@ async function copy(path: string) {
       <p v-if="!connected" class="muted">{{t('当前显示上次登记的路径，重新连接后可浏览文件。','Showing cached paths. Reconnect to browse files.')}}</p>
       <p v-else-if="!available" class="muted">{{t('升级 Linux 计算端并重新连接，即可在此浏览文件。','Upgrade the Linux computing agent and reconnect to browse files here.')}}</p>
       <p v-if="problem" class="notice warn">{{hint(problem)}} <small>{{problem}}</small></p>
-      <FileBrowser v-if="open" :run="run" :paths="paths" :initial="initial" @close="open=false"/>
+      <FileBrowser v-if="open" :run="run" :paths="paths" :initial="initial" @close="open=false" @folder="position.file=$event"/>
     </template>
   </div>
 </template>

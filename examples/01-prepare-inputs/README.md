@@ -23,4 +23,6 @@ echo "$WORK"
 
 For TCSP, edit `resource_root` in your copy of `tcsp.yaml`. For a GPU example, edit the four paths in its model YAML in `$WORK/inputs`: `source_root`, `model_dir`, `environment_file`, and `runtime.python`. Keep the corresponding `*-task.yaml` beside it. Relative model paths resolve beside the model YAML; the task resolves `generator_config` beside the task YAML. Supply real paths directly in YAML. [Environment setup](../../docs/installation.md).
 
+The sample paths follow the installation assistant defaults. The [shared workbench profile](../../docs/workbench.md#share-one-profile-across-models) uses the parent folder, for example `~/packages/mattergen/model`. The command line uses a specific model directory, such as `~/packages/mattergen/model/chemical_system`. Check the actual location on your computing host.
+
 For evaluation, `references.csv` resolves `NaCl.cif` beside the CSV. This teaching reference was constructed from two interpenetrating fcc sublattices in an ideal cubic rocksalt cell with chosen edge 5.64 Å and eight explicit sites. For scientific use, substitute a traceable measured or calculated reference.

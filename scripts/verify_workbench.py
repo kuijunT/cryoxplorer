@@ -1,9 +1,11 @@
 """Exercise a native, extracted client across installation, replacement and rollback."""
 
 import argparse
+import ctypes
 import json
 import os
 import re
+import secrets
 import shutil
 import signal
 import sqlite3
@@ -173,6 +175,71 @@ def _time_desktop(folder: Path, variant: str):
             )
 
 
+def _verify_askpass(folder: Path):
+    """Exercise the packaged native dialogs without connecting to a host or using credentials."""
+    if os.name != "nt":
+        raise RuntimeError("Requires Windows")
+    user = ctypes.WinDLL("user32")
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.CreateEventW.restype = user.FindWindowW.restype = user.FindWindowExW.restype = ctypes.c_void_p
+    helper = folder / "_runtime/CryoXplorer-Askpass.exe"
+    fingerprint = "SHA256:" + "a" * 43
+    question = (
+        "The authenticity of host 'fixture' can't be established.\n"
+        f"ED25519 key fingerprint is {fingerprint}.\n"
+        "Are you sure you want to continue connecting (yes/no/[fingerprint])? "
+    )
+    for trust in (True, False):
+        name = "fixture-" + secrets.token_hex(16)
+        event = "Local\\CryoXplorer-" + name
+        handle = ctypes.c_void_p(kernel.CreateEventW(None, True, False, event))
+        if not handle.value:
+            raise RuntimeError("Could not create SSH test event")
+        env = dict(
+            os.environ,
+            CRYOX_SSH_CANCEL=event,
+            CRYOX_SSH_HOST=name,
+            CRYOX_SSH_OWNER=str(os.getpid()),
+            CRYOX_SSH_LANGUAGE="en" if trust else "zh",
+            CRYOX_SSH_THEME="light" if trust else "dark",
+        )
+        env.pop("SSH_ASKPASS_PROMPT", None)
+        try:
+            with subprocess.Popen(
+                [str(helper), question if trust else "Verification code:"],
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                creationflags=subprocess.CREATE_NO_WINDOW,
+            ) as child:
+                try:
+                    deadline = time.monotonic() + 15
+                    while child.poll() is None and time.monotonic() < deadline:
+                        dialog = ctypes.c_void_p(user.FindWindowW(None, "CryoXplorer  ·  SSH  ·  " + name))
+                        if dialog.value and user.IsWindowVisible(dialog):
+                            if not trust:
+                                kernel.SetEvent(handle)
+                                break
+                            button = ctypes.c_void_p(user.FindWindowExW(dialog, None, None, "Trust and connect"))
+                            if button.value:
+                                user.PostMessageW(button, 0x00F5, 0, 0)  # BM_CLICK on this fixture only
+                                break
+                        time.sleep(0.1)
+                    else:
+                        raise RuntimeError("Packaged SSH dialog failed to open")
+                    answer, errors = child.communicate(timeout=10)
+                    if errors or (child.returncode, answer) != ((0, b"yes\n") if trust else (1, b"")):
+                        raise RuntimeError("Unexpected SSH answer or cancellation behavior")
+                finally:
+                    kernel.SetEvent(handle)
+                    if child.poll() is None:
+                        child.kill()
+        finally:
+            kernel.CloseHandle(handle)
+    print("Native SSH fingerprint and cancellation checks passed.")
+
+
 def _compare_startup(folder: Path):
     """Compare identical sources with and without the prebuilt bytecode, keeping the ZIP read-only."""
     if not (folder / "_runtime/__pycache__/_cryox_splash.cpython-314.pyc").is_file():
@@ -188,6 +255,8 @@ def _compare_startup(folder: Path):
 def verify(folder: Path, previous: Path | None = None, *, startup=False):
     """Boot clean, save a template and preference, and check both directions of client replacement."""
     executable = folder.resolve() / "CryoXplorer.exe"
+    if os.name == "nt" and executable.is_file():
+        _verify_askpass(executable.parent)
     if startup:
         if os.name != "nt" or not executable.is_file():
             raise ValueError("--startup requires the extracted Windows desktop package on Windows")

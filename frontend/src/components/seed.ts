@@ -1,12 +1,23 @@
 /** Structured edits are limited to unambiguous, single-line buildcell directives. */
-export const keys = ['NFORM', 'SYMMOPS', 'SYMMNO', 'SYSTEM', 'SLACK', 'COMPACT', 'VARVOL', 'MINSEP'] as const
+export const keys = ['NFORM', 'SYMMOPS', 'MINSEP', 'VARVOL', 'PACKING', 'SLACK', 'AUTOSLACK',
+  'CONS', 'ACONS', 'COMPACT', 'SYSTEM', 'SYMMNO', 'BREAKAMP'] as const
+const basic = ['NFORM', 'SYMMOPS', 'MINSEP', 'VARVOL', 'SLACK', 'COMPACT']
+const alternatives = [['SYMMOPS', 'SYMMNO'], ['SLACK', 'AUTOSLACK']] as const
+
+/** The demo has all controls. Agents predating field descriptors have only the basic six. */
+export function seedFields(advertised?: string[]) {
+  return [...keys.filter(key => !advertised || basic.includes(key) || advertised.includes(key)),
+    ...(!advertised || advertised.includes('element_pairs') ? ['element_pairs'] : [])]
+}
 export const systems = ['Tric', 'Mono', 'Orth', 'Tetra', 'Rhom', 'Hexa', 'Cubi']
 export type Key = typeof keys[number]
 export type Pair = { first: string; second: string; distance: string }
 export type SeedDraft = {
   edits: Partial<Record<Key, string>>
   pairs: Pair[]
-  symmetry: 'SYMMOPS' | 'SYMMNO' | ''
+  symmetry?: 'SYMMOPS' | 'SYMMNO' | ''
+  manualSlack?: string
+  percentText?: string
 }
 const elements = new Set(('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr ' +
   'Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn ' +
@@ -15,21 +26,48 @@ const elements = new Set(('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc
 function readLine(text: string) {
   return text.trim().match(/^#([a-z]+)(?:=(.*))?$/i)
 }
+
+function validGroups(text: string) {
+  let count = 0
+  for (const part of text.split(',')) {
+    if (!/^[1-9]\d{0,2}(?:-[1-9]\d{0,2})?$/.test(part)) return false
+    const [lo, hi = lo] = part.split('-').map(Number)
+    if (lo > hi || hi > 230) return false
+    count += hi - lo + 1
+    if (count > 230) return false
+  }
+  return true
+}
+
+function decimal(text: string) {
+  return /^(\d+(\.\d*)?|\.\d+)([Ee][+-]?\d+)?$/.test(text) && Number.isFinite(+text)
+}
+
 export function validValue(key: Key, text: string) {
   if (key === 'COMPACT') return text === 'true'
   if (key === 'SYSTEM') return systems.includes(text)
-  if (key === 'SYMMNO') return /^[1-9]\d{0,2}$/.test(text) && Number(text) <= 230
+  if (key === 'SYMMNO') return validGroups(text)
+  if (key === 'MINSEP') {
+    // buildcell uses the first hyphen as the range separator, including in negative exponents.
+    const parts = text.split('-')
+    return parts.length <= 2 && parts.every(p => decimal(p) && +p > 0)
+      && (parts.length === 1 || +parts[0] <= +parts[1])
+  }
   if (key === 'NFORM' || key === 'SYMMOPS') {
     if (!/^[1-9]\d*(?:-[1-9]\d*)?$/.test(text)) return false
     const [a, b] = text.split('-').map(Number)
     if (key === 'SYMMOPS') {
       const end = b ?? a
-      return end <= 48 && [1,2,3,4,6,8,12,16,24,48].some(n => a <= n && n <= end)
+      const counts = [1, 2, 3, 4, 6, 8, 12, 16, 24, 48]
+      return a <= end && counts.includes(a) && counts.includes(end)
     }
     return Number.isSafeInteger(a) && (b === undefined || (Number.isSafeInteger(b) && a <= b))
   }
-  return /^(\d+(\.\d*)?|\.\d+)([Ee][+-]?\d+)?$/.test(text) && Number.isFinite(+text)
-    && (key === 'SLACK' ? +text >= 0 : +text > 0)
+  if (!decimal(text)) return false
+  if (key === 'SLACK' || key === 'AUTOSLACK' || key === 'ACONS') return +text < 1
+  if (key === 'PACKING') return +text > 0 && +text <= 1
+  if (key === 'CONS') return +text <= 1
+  return key === 'BREAKAMP' || +text > 0
 }
 
 export function validPairs(pairs: Pair[]) {
@@ -60,6 +98,7 @@ export function parseSeed(seed: string) {
   const values: Partial<Record<Key, string>> = {}
   const blocked = new Set<Key>()
   const unknown: string[] = []
+  const conflicts: string[] = []
   let pairs: Pair[] = []
   let inBlock = false
   for (const line of seed.split(/\r?\n/)) {
@@ -93,13 +132,16 @@ export function parseSeed(seed: string) {
       unknown.push(line)
     } else values[key] = value
   }
-  if ((values.SYMMNO && values.SYMMOPS) || blocked.has('SYMMNO') || blocked.has('SYMMOPS')) {
-    blocked.add('SYMMNO')
-    blocked.add('SYMMOPS')
+  for (const [first, second] of alternatives) {
+    if (values[first] && values[second]) conflicts.push(first + ' / ' + second)
+    if ((values[first] && values[second]) || blocked.has(first) || blocked.has(second)) {
+      blocked.add(first)
+      blocked.add(second)
+    }
   }
   for (const key of blocked) delete values[key]
   if (blocked.has('MINSEP')) pairs = []
-  return { values, pairs, blocked, unknown }
+  return { values, pairs, blocked, unknown, conflicts }
 }
 
 export function changeSeed(seed: string, key: Key, value: string) {
@@ -128,7 +170,8 @@ export function seedValues(text: string) {
 }
 
 /** Keep the destination's formula, structural blocks and unrecognized directives. */
-export function mergeSeed(current: string, template: string, formulas: string[], extended = true) {
+export function mergeSeed(current: string, template: string, formulas: string[], supported: string[] | boolean = true) {
+  const fields = typeof supported === 'boolean' ? seedFields(supported ? undefined : []) : supported
   const before = parseSeed(current)
   const incoming = parseSeed(template)
   const previous = seedValues(current)
@@ -137,17 +180,21 @@ export function mergeSeed(current: string, template: string, formulas: string[],
     const elements = new Set(formula.match(/[A-Z][a-z]?/g))
     return !elements.has(p.first) || !elements.has(p.second)
   }))
-  const group = !!(incoming.values.SYMMNO || before.values.SYMMNO)
   const hasPairs = !!(incoming.pairs.length || before.pairs.length)
+  const unsupported = new Set(keys.filter(key => !fields.includes(key) && (values[key] || previous[key])))
+  for (const [first, second] of alternatives) {
+    if (unsupported.has(second)) unsupported.add(first)
+  }
+  if (hasPairs && !fields.includes('element_pairs')) unsupported.add('MINSEP')
   let text = current
   for (const key of keys) {
-    if (!extended && (key === 'SYSTEM' || (group && key.startsWith('SYMM')) || (hasPairs && key === 'MINSEP'))) continue
+    if (unsupported.has(key)) continue
     if (before.blocked.has(key) || incoming.blocked.has(key) || (key === 'MINSEP' && incompatible)) continue
     if (values[key] !== previous[key]) text = changeSeed(text, key, values[key] ?? '')
   }
   return {
     text, incompatible, hasPairs,
     complex: !!(before.unknown.length || incoming.unknown.length || before.blocked.size || incoming.blocked.size
-      || !extended && (group || hasPairs || values.SYSTEM)),
+      || unsupported.size),
   }
 }

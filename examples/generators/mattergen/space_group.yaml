@@ -1,0 +1,18 @@
+source_root: ~/packages/mattergen
+model_dir: ~/packages/mattergen/model/space_group
+environment_file: ~/cryox-envs/mattergen/inventory.json
+seed: 2718
+sampling_batch_size: 2
+diffusion_guidance_factor: 2.0
+n_steps_corrector: 1
+position_snr: 0.4
+cell_snr: 0.2
+position_max_step_size: 1000000
+cell_max_step_size: 1000000
+record_trajectories: false
+runtime:
+  python: ~/cryox-envs/mattergen/bin/python
+  device: cuda
+  omp_threads: 2
+  mkl_threads: 1
+  timeout: 1800

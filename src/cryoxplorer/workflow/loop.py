@@ -27,6 +27,7 @@ from cryoxplorer.store import (
     read_run,
     write_json,
 )
+from cryoxplorer.store.manifest import RunSnapshot
 from cryoxplorer.workflow.ingest import _ingest, _prepare_batch
 
 
@@ -77,7 +78,8 @@ def run_unit(root: Path, index: int, cancelled: threading.Event) -> dict:
     from cryoxplorer.optimization.runtime import verify_allocation
 
     root = root.expanduser().resolve()
-    record = read_run(root)
+    snapshot = RunSnapshot(root)
+    record = snapshot.read(root)
     spec = record["spec"]
     if record.get("imported") or not 0 <= index < len(spec["optimization"]["units"]):
         raise ValueError("Invalid automatic worker")
@@ -98,7 +100,7 @@ def run_unit(root: Path, index: int, cancelled: threading.Event) -> dict:
                 record["hardware_changed"] = True
         relax = {**spec["relaxation"], "omp_num_threads": unit["threads"], "mkl_num_threads": 1}
         record.update(spec={**spec, "relaxation": relax}, unit=unit)
-        return _run_formula_locked(root, root / formula, formula, record, cancelled)
+        return _run_formula_locked(root, root / formula, formula, record, cancelled, snapshot=snapshot)
 
 
 def run_task(root: Path, task_id: str, cancelled: threading.Event | None = None) -> dict:
@@ -110,19 +112,35 @@ def run_task(root: Path, task_id: str, cancelled: threading.Event | None = None)
         return _run_formula_locked(root, root / task_id, task_id, record, cancelled or threading.Event())
 
 
-def _run_formula_locked(root: Path, directory: Path, formula: str, record: dict, cancelled: threading.Event) -> dict:
+def _run_formula_locked(
+    root: Path,
+    directory: Path,
+    formula: str,
+    record: dict,
+    cancelled: threading.Event,
+    *,
+    snapshot: RunSnapshot | None = None,
+) -> dict:
     """Start optional workbench monitoring only after taking the task lock."""
     if root.parent.name == "runs" and len(root.name) == 32:
         from cryoxplorer.agent.monitor import monitor
 
         with monitor(root, formula, record) as outcome:
-            result = _compute(root, directory, formula, record, cancelled)
+            result = _compute(root, directory, formula, record, cancelled, snapshot=snapshot)
             outcome["status"] = result["status"]
             return result
-    return _compute(root, directory, formula, record, cancelled)
+    return _compute(root, directory, formula, record, cancelled, snapshot=snapshot)
 
 
-def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled: threading.Event) -> dict:
+def _compute(
+    root: Path,
+    directory: Path,
+    formula: str,
+    record: dict,
+    cancelled: threading.Event,
+    *,
+    snapshot: RunSnapshot | None = None,
+) -> dict:
     spec = record["spec"]
     limit = attempt_limit(spec)
     time_budget = spec.get("max_running_time", spec.get("time_budget_seconds"))
@@ -134,7 +152,7 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
     if "unit" in record:
         from cryoxplorer.optimization.runtime import Shard
 
-        shard = Shard(directory, record, record["unit"])
+        shard = Shard(directory, record, record["unit"], snapshot=snapshot)
         limit = shard.unit["end"] - shard.unit["start"] + 1
         counters = shard.reconcile(record)
     else:
@@ -182,6 +200,8 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
         )
 
     def check_models():
+        if snapshot is not None:
+            snapshot.read(root)
         if (work / "invalidated.json").exists():
             raise ValueError("In-flight results were invalidated by a model change; use a new run")
         for name, old in model_stats.items():
@@ -206,7 +226,8 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
 
     try:
         verify_assets(root, record)
-        output, _ = formula_paths(directory)
+        manifest = snapshot.read(root) if snapshot is not None else None
+        output, _ = formula_paths(directory, manifest=manifest)
         if spec["mode"] != "replay":
             # Two runs may have been prepared before either creates the public formula directory.
             owner = output.parent / ".workflow" / ".owners" / f"{formula}.json"
@@ -231,7 +252,7 @@ def _compute(root: Path, directory: Path, formula: str, record: dict, cancelled:
                         seed_work,
                         spec.get("generator_config", {}),
                     )["seed"]
-                    destination = artifact_path(directory, f"{formula}.cell")
+                    destination = artifact_path(directory, f"{formula}.cell", manifest=manifest)
                     if destination.exists() and destination.read_bytes() != seed.read_bytes():
                         raise FileExistsError(f"Formula seed differs from the frozen run: {destination}")
                     if not destination.exists():

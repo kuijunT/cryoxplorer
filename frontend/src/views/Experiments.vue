@@ -1,40 +1,42 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toRefs, watch } from 'vue'
 import { ElDialog } from 'element-plus'
 import { api, newId } from '../api'
 import type { Experiment, Group } from '../api/types'
-import { fixed, label, num, t, time } from '../locales'
-import { active, activeTask, connected, create, current, demo, environment, experiments, go, loadList, matchesExperiment, refresh, report, runTitle, selected, totals } from '../stores/workspace'
+import { fixed, label, num, t } from '../locales'
+import { moduleOf } from '../modules'
+import { canRecycle, connected, demo, environment, experiments, loadList, matchesExperiment, openExperiment, panel, report, runTitle, totals } from '../stores/workspace'
+import { experimentList } from '../stores/lists'
 import Icon from '../components/Icon.vue'
-import Badge from '../components/Badge.vue'
 import RunTable from '../components/RunTable.vue'
-import ExperimentFiles from '../components/ExperimentFiles.vue'
-import AutomaticSummary from '../components/AutomaticSummary.vue'
+import RecycleDialog from '../components/RecycleDialog.vue'
 
-const ResourceMonitor = defineAsyncComponent(() => import('../components/ResourceMonitor.vue'))
-const Logs = defineAsyncComponent(() => import('./Logs.vue'))
-const tab = ref('overview')
-const tabs = computed(() => [
-  ['overview', t('实验概览','Experiment overview')],
-  ['usage', t('资源监控','Resources')],
-  ['logs', t('计算日志','Calculation logs')],
-])
-const search = ref('')
-const filter = ref('')
-const sort = ref('created')
+const scope = panel.value
+const list = experimentList(environment.value, scope)
+const { search, filter, sort } = toRefs(list)
+const checks = ref<string[]>([])
+const targets = ref<Experiment[]>([])
 const rows = computed(() => experiments.value.filter(e =>
-  (!filter.value || e.state?.status === filter.value) &&
+  (scope === 'experiments' || moduleOf(e)?.list === scope) &&
+  (!filter.value || (e.state?.status ?? 'UNKNOWN') === filter.value) &&
   matchesExperiment(e, search.value)
 ).sort((a, b) => sort.value === 'name' ? a.name.localeCompare(b.name) : sort.value === 'count' ?
   totals(b).attempted - totals(a).attempted : b.created.localeCompare(a.created)))
+const checked = computed(() => rows.value.filter(row => checks.value.includes(row.id) && canRecycle(row)))
+watch(rows, () => { checks.value = checked.value.map(row => row.id) })
+function rememberPage() {
+  if (panel.value === scope) list.pageScroll = window.scrollY
+}
+onMounted(() => {
+  window.scrollTo(0, list.pageScroll)
+  window.addEventListener('scroll', rememberPage, { passive: true })
+})
+onBeforeUnmount(() => window.removeEventListener('scroll', rememberPage))
 const busy = ref(false)
 const registering = ref(false)
 const runPath = ref('')
 const name = ref('')
 const importId = ref(newId())
-const searchTask = ref('')
-const tasks = computed(() => current.value?.state?.tasks.filter(row =>
-  (row.formula || row.task_id || '').toLowerCase().includes(searchTask.value.toLowerCase())) || [])
 const compare = ref(false)
 const comparison = shallowRef<{ run: Experiment; groups: Group[]; incomplete: boolean }[]>([])
 const composition = ref('')
@@ -62,35 +64,13 @@ async function register() {
     const row = await api<Experiment>('/experiments/import', { id: importId.value, environment: environment.value, name: name.value, path: runPath.value })
     registering.value = false
     await loadList()
-    selected.value = row.id
-  } catch (error) { report(error) }
-  finally { busy.value = false }
-}
-async function act(action: 'stop' | 'resume' | 'forget' | 'reset') {
-  const messages = {
-    stop: t('停止整个实验？已完成的候选会保留。', 'Stop this entire experiment? Committed candidates will be kept.'),
-    resume: t('使用原始配置续跑？', 'Resume using the original settings?'),
-    forget: t('移除本机登记及索引？计算文件会保留。', 'Forget local registration and index? Run files will remain.'),
-    reset: t('清除并重新同步本机候选索引？', 'Clear and rebuild the local candidate index?'),
-  }
-  const e = current.value
-  if (!e || !confirm(e.name + '\n' + messages[action])) return
-  busy.value = true
-  const url = '/experiments/' + e.id
-  try {
-    if (action === 'forget' || action === 'reset') {
-      await api(url + '?forget=' + (action === 'forget'), undefined, 'DELETE')
-      if (action === 'reset') await refresh(true)
-    } else {
-      await api(url + '/' + action, { confirmed: true, request_id: newId() })
-    }
-    await loadList()
+    openExperiment(row.id)
   } catch (error) { report(error) }
   finally { busy.value = false }
 }
 </script>
 <template>
-  <div class="card">
+  <div class="card experiment-list">
     <div class="filters">
       <label class="input-icon"><Icon name="search"/><input v-model="search" :placeholder="t('搜索实验、体系或方法','Find name, formula or method')"></label>
       <select v-model="filter" :aria-label="t('状态','Status')">
@@ -106,56 +86,15 @@ async function act(action: 'stop' | 'resume' | 'forget' | 'reset') {
       <button class="button" @click="openComparison" :disabled="rows.length<2"><Icon name="analysis"/>{{ t('对比实验','Compare') }}</button>
       <button v-if="!demo" class="button" :disabled="!connected" @click="name=runPath='';importId=newId();registering=true"><Icon name="plus"/>{{t('登记已有运行','Register a run')}}</button>
     </div>
-    <RunTable :items="rows"/>
+    <div v-if="checked.length" class="selection-strip row wrap">
+      <b>{{t('已选择','Selected')}} {{checked.length}}</b>
+      <button class="link" @click="checks=[]">{{t('取消选择','Clear selection')}}</button>
+      <span class="grow"/>
+      <button class="button danger small" @click="targets=checked"><Icon name="trash" :size="15"/>{{label('moveToBin')}}</button>
+    </div>
+    <RunTable :items="rows" v-model:checks="checks" v-model:scroll="list.scroll" @trash="targets=[$event]"/>
   </div>
-  <section class="card space padded" v-if="current && rows.some(e=>e.id===current?.id)">
-    <div class="row wrap">
-      <h2>{{current.name}}</h2><Badge :state="current.state?.status"/>
-      <span class="grow"></span>
-      <button v-if="current.settings" class="button" :disabled="!connected" @click="create(current.settings)"><Icon name="copy" :size="15"/>{{t('复制','Copy')}}</button>
-      <button v-if="!current.imported && active(current)" class="button danger" @click="act('stop')" :disabled="busy||!connected||current.state?.status==='UNKNOWN'">{{t('停止','Stop')}}</button>
-      <button v-if="!current.imported && ['STOPPED','FAILED'].includes(current.state?.status||'')" class="button" @click="act('resume')" :disabled="busy||!connected">{{t('续跑','Resume')}}</button>
-      <button class="button primary" @click="go('analysis')">{{label('analysis')}}<Icon name="right"/></button>
-    </div>
-    <div class="experiment-tabs" role="tablist" :aria-label="t('实验详情','Experiment details')">
-      <button v-for="[key,title] in tabs" :key="key" role="tab" :aria-selected="tab===key" @click="tab=key">{{title}}</button>
-    </div>
-    <ResourceMonitor v-if="tab==='usage'" :key="current.id" :run="current"/>
-    <Logs v-else-if="tab==='logs'" :key="current.id"/>
-    <template v-else>
-    <p class="muted space">{{ t('上次同步','Last synced') }} {{time(current.state?.updated)}} · {{num(current.systems.length)}} {{t('个体系','systems')}} · {{current.run_id}}</p>
-    <p class="notice warn space" v-if="current.state?.scheduler_errors.length">{{current.state.scheduler_errors.join(' · ')}}</p>
-    <div class="notice warn space" v-if="current.state?.status==='DONE' && current.mode!=='generate' && !totals(current).converged">
-      {{t('运行已达到停止条件，但没有收敛结构。请查看候选和日志。','The run finished without converged structures. Inspect candidates and logs.')}}
-    </div>
-    <AutomaticSummary v-if="current.resources?.automatic" :budget="current.resources" :run="current"/>
-    <ExperimentFiles :key="current.id" :run="current" @logs="tab='logs'"/>
-    <div class="filters inset"><input v-model="searchTask" :placeholder="t('搜索体系','Find system')"></div>
-    <div class="table-scroll limited">
-      <table>
-        <thead><tr><th>{{t('体系','System')}}</th><th>Slurm</th><th>{{t('状态','Status')}}</th><th>{{t('已尝试','Attempted')}}</th><th>{{t('收敛','Converged')}}</th><th>{{t('失败','Failed')}}</th><th>{{t('用时','Time')}} (s)</th><th></th></tr></thead>
-        <tbody>
-          <tr v-for="row in tasks" :key="row.formula||row.task_id">
-            <td><b>{{row.formula||row.task_id}}</b></td><td>
-              <details v-if="row.job_ids && row.job_ids.length>1"><summary>{{row.job_ids.length}} {{t('个作业','jobs')}}</summary>{{row.job_ids.join(', ')}}</details>
-              <template v-else>{{row.job_id||'—'}} {{row.scheduler_state}}</template>
-            </td>
-            <td><Badge :state="row.status"/><small>{{row.reason || row.activity?.name}}</small></td><td>{{num(row.attempted)}}</td>
-            <td>{{num(row.converged)}}</td><td>{{num(row.failed)}}</td><td>{{fixed(row.wall_seconds,2)}}</td>
-            <td><button class="link" @click="activeTask=row.formula||row.task_id||'';tab='logs'">{{t('日志','Logs')}}</button></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <details class="space"><summary>{{t('配置、版本与本机索引','Configuration, versions and local index')}}</summary>
-      <pre class="code">{{JSON.stringify({settings:current.settings,run_dir:current.run_dir,software:current.software,config_hash:current.config_hash,models:current.model_hashes},null,2)}}</pre>
-      <div class="row">
-        <button v-if="!demo" class="button" :disabled="busy||!connected" @click="act('reset')">{{t('重建索引','Reindex')}}</button>
-        <button class="button danger" :disabled="busy" @click="act('forget')">{{t('移除本地登记','Forget locally')}}</button>
-      </div>
-    </details>
-    </template>
-  </section>
+  <RecycleDialog v-model="targets" @moved="checks=[]"/>
   <ElDialog v-model="registering" :title="t('只读登记已有运行','Register a read-only run')" width="min(540px,94vw)" append-to-body>
     <form class="stack" @submit.prevent="register">
       <label>{{t('实验名称','Name')}}<input v-model="name" maxlength="150"></label>

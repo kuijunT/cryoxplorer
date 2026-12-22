@@ -2,6 +2,8 @@
 
 TASK_SCHEMA = 4
 AUTOMATIC_SCHEMA = 5
+GROUPED_TASK_SCHEMA = 6
+TASK_SCHEMAS = (TASK_SCHEMA, GROUPED_TASK_SCHEMA)
 
 
 def execution_ids(spec):
@@ -16,7 +18,11 @@ def fixed_formula(spec, key):
     if "tasks" not in spec:
         return key
     request = spec["tasks"][key]
-    return request["conditions"]["formula"] if request["generation_mode"] == "formula" else None
+    if request["generation_mode"] == "formula" or (
+        request.get("generator") == "crystalflow" and "pressure" in request["conditions"]
+    ):
+        return request["conditions"]["formula"]
+    return None
 
 
 def generation_formula(spec, key):

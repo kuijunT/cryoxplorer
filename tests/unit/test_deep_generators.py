@@ -214,6 +214,8 @@ def test_diffusion_controls_use_only_fixed_sampler_paths(external, monkeypatch, 
         "n_steps_corrector": 2,
         "position_snr": 0.33,
         "cell_snr": 0.11,
+        "position_max_step_size": 500,
+        "cell_max_step_size": 900.5,
         "diffusion_guidance_factor": 1.8,
         "seed": 1234,
         "sampling_batch_size": 1,
@@ -224,11 +226,15 @@ def test_diffusion_controls_use_only_fixed_sampler_paths(external, monkeypatch, 
     assert calls[0]["sampling_config_overrides"] == [
         "sampler_partial.n_steps_corrector=2",
         "sampler_partial.corrector_partials.pos.snr=0.33",
+        "sampler_partial.corrector_partials.pos.max_step_size=500.0",
         "sampler_partial.corrector_partials.cell.snr=0.11",
+        "sampler_partial.corrector_partials.cell.max_step_size=900.5",
     ]
     assert ("diffusion_guidance_factor" in calls[0]) == (mode == "chemical_system")
     for key, value in [
         ("n_steps_corrector", -1),
+        ("position_max_step_size", "1,2"),
+        ("cell_max_step_size", False),
         ("position_snr", "1,2"),
         ("cell_snr", float("nan")),
         ("cell_snr", 10**400),
@@ -298,7 +304,6 @@ def test_flow_native_sampler_receives_conditions_and_typed_controls(external, tm
         get_pymatgen=lambda x: x,
     )
     torch = SimpleNamespace(
-        load=lambda *args, **kwargs: {"state_dict": {}},
         cuda=SimpleNamespace(manual_seed_all=lambda seed: None),
         no_grad=nullcontext,
         manual_seed=lambda seed: None,
@@ -321,6 +326,7 @@ def test_flow_native_sampler_receives_conditions_and_typed_controls(external, tm
     monkeypatch.setattr(np.random, "seed", lambda seed: None)
     monkeypatch.setattr(adapter, "verify", lambda *args: None)
     monkeypatch.setattr(adapter, "export", lambda rows, *args: rows)
+    monkeypatch.setitem(adapter._STATE_DIGESTS, "DNG-mp-20" if predict else "CSP-mp-20", adapter._state_digest({}))
     (tmp_path / "model.ckpt").touch()
     controls = {"anneal_coords": False, "anneal_lattice": True, "anneal_slope": 2.5, "anneal_offset": 0.15}
     config = {
@@ -339,3 +345,82 @@ def test_flow_native_sampler_receives_conditions_and_typed_controls(external, tm
     if not predict:
         expected["return_traj"] = False
     assert calls == [((("mp_20" if predict else "Na4Cl4", 1), 1), expected)]
+
+
+def test_mattergen_joint_sampling_and_trajectory_offsets(external, monkeypatch, tmp_path):
+    from zipfile import ZipFile
+
+    adapter = external[1]
+    calls = []
+
+    def sample(**kwargs):
+        assert kwargs["record_trajectories"] is True
+        assert kwargs["diffusion_guidance_factor"] == 1.25
+        assert kwargs["properties_to_condition_on"] == {"chemical_system": "Li-O", "energy_above_hull": 0.05}
+        assert "sampler_partial.n_steps_corrector=0" in kwargs["sampling_config_overrides"]
+        output = Path(kwargs["output_path"])
+        output.mkdir()
+        count = kwargs["batch_size"] * kwargs["num_batches"]
+        with ZipFile(output / "generated_trajectories.zip", "w") as archive:
+            for i in range(count):
+                calls.append((kwargs["seed"], i))
+                archive.writestr(f"gen_{i}.extxyz", str(len(calls)))
+        return [None] * count
+
+    monkeypatch.setattr(adapter, "export", lambda rows, *args: rows)
+    monkeypatch.setitem(sys.modules, "mattergen.scripts.generate", SimpleNamespace(main=sample))
+    config = {
+        "seed": 2**32 - 1,
+        "sampling_batch_size": 2,
+        "diffusion_guidance_factor": 1.25,
+        "model_dir": "fixture",
+        "n_steps_corrector": 0,
+        "record_trajectories": True,
+    }
+    conditions = {"elements": ["Li", "O"], "energy_above_hull": 0.05}
+    task = {"generation_mode": "property", "conditions": conditions}
+    assert len(adapter.prepare_task(task, None, tmp_path, config, 5)) == 5
+    assert task["conditions"]["elements"] == ["Li", "O"]
+    assert calls[-1] == (0, 0)
+    trajectories = sorted((tmp_path / "generation-trajectories").iterdir())
+    assert [p.name for p in trajectories] == [f"sample-{i:06d}.extxyz" for i in range(1, 6)]
+    assert [int(p.read_text()) for p in trajectories] == [1, 2, 3, 4, 5]
+    assert not list(tmp_path.rglob("*.zip"))
+
+
+@pytest.mark.parametrize("predict", [True, False])
+def test_flow_guidance_uses_the_matching_scaler_and_sampler(external, predict):
+    import cryox_crystalflow as adapter
+
+    key, value = ("formation_energy_per_atom", -2) if predict else ("pressure", 10)
+    cfg = SimpleNamespace(data=SimpleNamespace(properties=["other", key]))
+    scaled = SimpleNamespace(numel=lambda: 1, isfinite=lambda: SimpleNamespace(all=lambda: True))
+    calls = []
+    target = SimpleNamespace(transform=lambda x: calls.append(x) or scaled)
+    model = SimpleNamespace(cond_emb=SimpleNamespace(cond_keys=[key]), scalers=[None, target])
+    task = {"generation_mode": "property", "conditions": {key: value}}
+    if not predict:
+        task["conditions"]["formula"] = "Si3O6"
+    assert adapter._scaled_targets(task, model, cfg) == {key: scaled}
+    assert calls == [value]
+    options = adapter._sample_options(
+        {
+            "predict_types": predict,
+            "ode_steps": 2,
+            "step_lr": 0.4,
+            "guide_factor": 1.2,
+            "anneal_type": predict,
+            "anneal_lattice": True,
+            "anneal_slope": 2.4,
+            "anneal_offset": 0.2,
+        }
+    )
+    assert options["N"] == 2 and options["step_lr"] == 0.4
+    assert options["guide_factor"] == 1.2 and options.get("anneal_type", False) == predict
+    assert options["anneal_lattice"] and options["anneal_slope"] == 2.4 and options["anneal_offset"] == 0.2
+    scaled.numel = lambda: 2
+    with pytest.raises(ValueError, match="Invalid normalized"):
+        adapter._scaled_targets(task, model, cfg)
+    model.cond_emb.cond_keys = ["other"]
+    with pytest.raises(ValueError, match="disagree"):
+        adapter._scaled_targets(task, model, cfg)

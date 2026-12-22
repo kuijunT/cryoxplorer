@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
-import { api } from '../api'
+import { api, ApiError, newId } from '../api'
 import type { Bootstrap, Capabilities, Environment, NodeSnapshot } from '../api/types'
-import { t } from '../locales'
-import { capabilities, config, connect, connected, environment, failure, go, refresh } from '../stores/workspace'
+import { language, t } from '../locales'
+import { capabilities, config, connect, connected, environment, failure, go, refresh, sshMessage, theme } from '../stores/workspace'
 import NodePanel from './NodePanel.vue'
 import ExecutionDefaults from './ExecutionDefaults.vue'
 import Icon from './Icon.vue'
@@ -29,6 +29,21 @@ const choice = ref('')
 const manual = ref(props.directory || '')
 const caps = shallowRef<Capabilities>()
 const busy = ref(false)
+const native = computed(() => config.value?.desktop_ssh)
+const attempt = ref('')
+function login() {
+  if (!native.value) return {}
+  attempt.value = newId()
+  return { attempt: attempt.value, language: language.value, theme: theme.value }
+}
+function cancel() {
+  if (!profile.value || !attempt.value) return
+  void api(`/environments/${profile.value.id}/connection/cancel`, { attempt: attempt.value })
+    .catch(error => { problem.value = describe(error) })
+}
+function describe(error: unknown) {
+  return error instanceof ApiError && error.sshError ? sshMessage(error.sshError) : String(error)
+}
 const problem = ref('')
 const tested = ref(false)
 let committed = false
@@ -53,9 +68,11 @@ async function discardTrial() {
 }
 onBeforeUnmount(() => {
   closed = true
+  cancel()
   void discardTrial().catch(() => { /* In-memory trials expire with the launcher. */ })
 })
 async function begin(direct = false) {
+  if (busy.value) return
   problem.value = ''
   busy.value = true
   try {
@@ -71,10 +88,10 @@ async function begin(direct = false) {
       capabilities.value = undefined
     }
     if (direct) {
-      caps.value = await api<Capabilities>(`/environments/${id}/check`, {direct_agent:true})
+      caps.value = await api<Capabilities>(`/environments/${id}/check`, {direct_agent:true, ...login()})
       step.value = 3
     } else {
-      const found = await api<{ node: NodeSnapshot; environments: string[]; interpreters?: string[] }>(`/environments/${id}/discover`, {})
+      const found = await api<{ node: NodeSnapshot; environments: string[]; interpreters?: string[] }>(`/environments/${id}/discover`, login())
       node.value = found.node
       paths.value = found.environments
       interpreters.value=found.interpreters||[]
@@ -84,19 +101,19 @@ async function begin(direct = false) {
     }
   } catch (error) {
     tested.value = true
-    problem.value = String(error)
-  } finally { busy.value = false }
+    problem.value = describe(error)
+  } finally { busy.value = false; attempt.value = '' }
 }
 async function activate() {
   if (!profile.value) return
   busy.value = true
   problem.value = ''
   try {
-    caps.value = await api<Capabilities>(`/environments/${profile.value.id}/check`, { directory: path.value })
+    caps.value = await api<Capabilities>(`/environments/${profile.value.id}/check`, { directory: path.value, ...login() })
     profile.value.directory = path.value
     step.value = 3
-  } catch (error) { problem.value = String(error) }
-  finally { busy.value = false }
+  } catch (error) { problem.value = describe(error) }
+  finally { busy.value = false; attempt.value = '' }
 }
 async function finish(saved: Environment) {
   committed = true
@@ -143,9 +160,11 @@ function back() {
           <label>{{t('用户名','Username')}}<input v-model.trim="user" :disabled="!!props.profile" :placeholder="t('沿用 SSH 配置','Use SSH config')" maxlength="64"></label>
           <label>{{t('端口','Port')}}<input type="number" min="1" max="65535" :disabled="!!props.profile" v-model.number="port" :placeholder="t('SSH 默认值（通常为 22）','SSH default (usually 22)')"></label>
         </div>
-        <p>{{t('系统 OpenSSH 自动选择认证方式。首次连接请在系统终端核对主机指纹，并且只在终端输入密码或验证码。','OpenSSH chooses authentication. Verify the first host fingerprint and enter passwords or codes only in the system terminal.')}}</p>
-        <p class="muted">{{t('Windows 桌面版若未出现终端，请使用 CryoXplorer-SSH.cmd 启动。','If the desktop prompt is missing, start with CryoXplorer-SSH.cmd.')}}</p>
-        <button class="button primary" :disabled="busy" data-test="discover"><Icon :name="busy?'refresh':'right'" :class="{spin:busy}"/>{{busy?t('请查看 SSH 终端…','Check your terminal…'):t('测试连接','Test connection')}}</button>
+        <p v-if="native">{{t('免密登录会在后台完成。首次连接请向管理员核对指纹，仅在 CryoXplorer 的 SSH 弹窗中输入认证信息。','Key-based sign-in runs in the background. Verify new fingerprints with your administrator and enter credentials only in the native SSH dialog.')}}</p>
+        <p v-else>{{t('系统 OpenSSH 自动选择认证方式。首次连接请在系统终端核对主机指纹，并且只在终端输入密码或验证码。','OpenSSH chooses authentication. Verify the first host fingerprint and enter passwords or codes only in the system terminal.')}}</p>
+        <p v-if="native" class="muted">{{t('特殊认证方式可通过 CryoXplorer-SSH.cmd 启动。','For other authentication methods, start CryoXplorer-SSH.cmd.')}}</p>
+        <p v-else class="muted">{{t('Windows 桌面版若未出现终端，请使用 CryoXplorer-SSH.cmd 启动。','If the desktop prompt is missing, start with CryoXplorer-SSH.cmd.')}}</p>
+        <button class="button primary" :disabled="busy" data-test="discover"><Icon :name="busy?'refresh':'right'" :class="{spin:busy}"/>{{busy?(native?t('连接中…','Connecting…'):t('请查看 SSH 终端…','Check your terminal…')):t('测试连接','Test connection')}}</button>
         <button type="button" class="link" @click="installing=true">{{t('安装助手','Installation assistant')}}</button>
         <template v-if="tested">
           <p>{{t('请检查地址、主机指纹和系统 Python 3.8+。若服务器只有可用的 cryox 命令，可直接连接。','Check the host, fingerprint and system Python 3.8+. If cryox is on PATH, connect to it directly.')}}</p>
@@ -181,6 +200,7 @@ function back() {
         <p class="muted space">{{caps.workspace}}</p>
         <ExecutionDefaults :profile="profile" :capabilities="caps" wizard @saved="finish"/>
       </template>
+      <button v-if="busy && attempt" type="button" class="link space" @click="cancel">{{t('取消连接','Cancel connection')}}</button>
       <p class="notice error space" role="alert" v-if="problem">{{problem}}</p>
     </div>
     <p v-if="legacy" class="notice warn">{{t('已连接旧版 Agent。查看节点资源和监控新实验需要升级 Linux 计算端至 0.2.0+workbench.2。','Connected to an older agent. Upgrade the Linux core to 0.2.0+workbench.2 for node resources and new recordings.')}}</p>

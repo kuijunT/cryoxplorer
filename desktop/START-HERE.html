@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'">
+<title>CryoXplorer {{client}} · 开始使用 / Quick start</title>
+<style>
+:root{color-scheme:light dark;--paper:#f3f6f8;--card:#fff;--ink:#172636;--dim:#506173;--edge:#d7e1e8;--accent:#006c63;--wash:#e2f4ee}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:990px;padding:26px clamp(16px,4.5vw,44px) 50px;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--edge)}
+header b{font-size:21px;letter-spacing:-.5px}
+small,p,li{color:var(--dim)}
+strong{color:var(--ink)}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.25;letter-spacing:-.6px;margin:30px 0 10px}
+h2{font-size:19px;margin:0 0 4px}
+p,ol{margin:6px 0}
+article,details{padding:20px 22px;background:var(--card);border:1px solid var(--edge);border-radius:14px;margin:15px 0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0 16px}
+.cards article{margin:0}
+ol{padding-left:1.5em}
+li{margin:9px 0}
+a,summary{color:var(--accent);font-weight:650;text-underline-offset:4px}
+summary{cursor:pointer}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+code,pre{font: .94em/1.6 ui-monospace,Consolas,monospace}
+code{color:var(--accent)}
+pre{padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border-radius:8px}
+.tip{background:var(--wash);border-radius:8px;padding:12px 16px;color:var(--ink)}
+.links{margin:25px 0 0}
+section{scroll-margin-top:150px}
+#en{display:none}
+#en:target{display:block}
+#en:target + #zh{display:none}
+@media(max-width:680px){.cards{grid-template-columns:1fr}article,details{padding:16px}nav{gap:10px}}
+@media(prefers-color-scheme:dark){:root{--paper:#101a21;--card:#192631;--ink:#f2f7f8;--dim:#bccbd4;--edge:#354754;--accent:#71ddcb;--wash:#123934}}
+</style>
+</head>
+<body>
+<header><div><b>CryoXplorer</b>　<small>v{{client}}　·　x86-64</small></div><nav><a href="#zh">简体中文</a><a href="#en" lang="en">English</a></nav></header>
+<main>
+<section id="en" lang="en">
+<h1>Open the workbench</h1>
+<p>Extract the entire ZIP to a new folder. Close the previous client and keep its folder for rollback. Use the demo to explore without a server.</p>
+<div class="cards">
+<article><h2>Windows 10 / 11</h2><p>Double-click <code>CryoXplorer.exe</code>. Keep <code>_runtime</code> beside it. If WebView2 is unavailable, open <code>CryoXplorer-Browser.cmd</code> and leave the terminal open.</p></article>
+<article><h2>Linux</h2><p>Extract <code>{{linux}}</code> in <code>Linux-Client</code>. In the extracted folder run <code>./CryoXplorer</code> and leave the terminal open.</p></article>
+</div>
+<article><h2>Connect to a Linux server</h2>
+<ol><li>Select <strong>Connect to a remote server</strong> and verify its SSH fingerprint. Existing users can reopen the saved environment.</li>
+<li>Under <strong>Environments → Structure search</strong>, check the software and dependencies. A Slurm node check requests resources and requires confirmation.</li>
+<li>If an upgrade is needed, transfer <code>Linux-Core</code> to the server. In that folder, run <code>sha256sum -c SHA256SUMS</code>. Both wheels must pass.</li></ol>
+<p class="tip">Updating the desktop leaves the server unchanged. Keep environments used by queued or running jobs intact. Model weights, upstream libraries and GPU drivers are separate.</p>
+</article>
+<details><summary>Where do the two Linux wheels go?</summary>
+<p><strong>Core</strong> goes in the Linux environment that runs <code>cryox</code>. For a new installation, use the installation assistant to prepare dependencies.</p>
+<pre>{{core}}</pre>
+<p><strong>Connector</strong> goes in the dedicated Python environment of each model generator you use. If both MatterGen and CrystalFlow are in use, install this same wheel in each environment.</p>
+<pre>{{connector}}</pre>
+<p>For an existing installation with all dependencies and uv available, open a Bash terminal in <code>Linux-Core</code>. Replace the example directory with the generator environment shown in its saved configuration. Use a separate environment for new work while jobs are queued or running. Copy the entire command block.</p>
+<pre>env_dir=~/cryox-envs/mattergen
+uv pip install --offline --no-deps --python "$env_dir/bin/python" \
+  ./{{connector}}</pre>
+<p>Repeat with the CrystalFlow directory if needed. Reconnect and check each configuration. A successful check does not run a model.</p>
+</details>
+<p data-samples>Explore the archived examples in <a href="structure-samples.zip">structure-samples.zip</a>. Model weights are optional for viewing the files.</p>
+<nav class="links"><a href="workbench.md">User guide</a><a href="generation-controls.md">Generation examples</a><a href="automatic-computing.md">Automatic computing</a><a href="CHANGELOG.md">Release notes</a></nav>
+</section>
+<section id="zh">
+<h1>打开工作台</h1>
+<p>先退出旧客户端，把整个 ZIP 解压到新文件夹，保留旧版方便切回。第一次使用可以点「体验演示环境」，无需连接服务器。</p>
+<div class="cards">
+<article><h2>Windows 10 / 11</h2><p>双击 <code>CryoXplorer.exe</code>，保留旁边的 <code>_runtime</code> 文件夹。缺少 WebView2 时可以双击 <code>CryoXplorer-Browser.cmd</code>，使用期间请保留终端窗口。</p></article>
+<article><h2>Linux</h2><p>进入 <code>Linux-Client</code>，解压 <code>{{linux}}</code>。在解压后的文件夹内打开终端，执行 <code>./CryoXplorer</code>，使用期间请保留终端窗口。</p></article>
+</div>
+<article><h2>连接 Linux 服务器</h2>
+<ol><li>点击「连接远程服务器」，核对 SSH 主机指纹。已保存过连接的用户可直接选择原来的计算环境。</li>
+<li>打开「计算环境 → 结构搜索 → 按任务检查」，点击「检查软件与依赖」。选择 Slurm 时，「申请并检查计算节点」会另行确认并申请资源。</li>
+<li>如果需要升级服务器端软件，把 <code>Linux-Core</code> 整个文件夹传到服务器。在该文件夹内打开终端，运行 <code>sha256sum -c SHA256SUMS</code>，确认两个安装包都通过校验。</li></ol>
+<p class="tip">解压客户端后，服务器上的软件保持原样。请保留排队中和运行中作业使用的环境。生成器源码、科学计算依赖、模型权重和 GPU 驱动需要另行准备。</p>
+</article>
+<details open><summary>两个安装包分别装到哪里？</summary>
+<p><strong>计算端</strong>装在运行 <code>cryox</code> 的 Linux 主环境。首次安装可打开「安装助手」准备依赖。</p>
+<pre>{{core}}</pre>
+<p><strong>生成器连接组件</strong>装在对应生成器的独立 Python 环境。使用 MatterGen 和 CrystalFlow 时，两边各装一次同一个包。</p>
+<pre>{{connector}}</pre>
+<details><summary>出现「连接组件缺失或不兼容」时，怎样只更新这个组件？</summary>
+<p>适用于已装好模型依赖和 uv 的环境。进入服务器的 <code>Linux-Core</code> 文件夹，先把第一行的示例目录换成「配置结构生成器」里实际使用的独立 Python 环境目录。有作业使用该目录时请另备新环境。修改后把整段命令复制到 Bash 终端执行。</p>
+<pre>env_dir=~/cryox-envs/mattergen
+uv pip install --offline --no-deps --python "$env_dir/bin/python" \
+  ./{{connector}}</pre>
+<p>如需更新 CrystalFlow，把第一行改成 CrystalFlow 的环境目录，再执行整段命令。重新连接，分别点击「检查软件与依赖」。检查通过后，可用「准备单样本试算」打开新实验，确认提交后才会运行。</p>
+</details>
+</details>
+<p data-samples>想先看真实结构？打开 <a href="structure-samples.zip">结构与轨迹样本</a>，无需加载模型。<a href="generator-validation.zh-CN.md">查看样本来源与核对记录</a></p>
+<nav class="links"><a href="workbench.zh-CN.md">使用指南</a><a href="generator-installation.zh-CN.md">配置 MatterGen 和 CrystalFlow</a><a href="generator-installation.md">Generator setup</a><a href="generation-controls.zh-CN.md">生成参数和示例</a><a href="automatic-computing.zh-CN.md">自动计算</a><a href="CHANGELOG.md">更新记录</a></nav>
+</section>
+</main>
+</body>
+</html>

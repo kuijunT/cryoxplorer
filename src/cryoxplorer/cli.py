@@ -81,7 +81,7 @@ def _workflow_args(command, argv):
             "--num-structures", type=int, help="AIRSS attempts (default 1); TCSP retained candidates (default all)"
         )
         parser.add_argument("--topn", type=int, help="TCSP template formula count (default 10)")
-        parser.add_argument("--chunk-size", type=int, default=1)
+        parser.add_argument("--chunk-size", type=int)
         parser.add_argument("--candidate-timeout", type=float, default=600)
         parser.add_argument("--max_running_time", type=float, help="Total seconds per formula")
         parser.add_argument("--backend", choices=tuple(PRESETS), help="Enable relaxation with this backend")
@@ -94,7 +94,7 @@ def _workflow_args(command, argv):
         threads = parser.add_mutually_exclusive_group()
         threads.add_argument("--omp-threads", type=int, default=None)
         threads.add_argument("--auto-threads", action="store_true")
-        parser.add_argument("--mkl-threads", type=int, default=1)
+        parser.add_argument("--mkl-threads", type=int)
         parser.add_argument("--device", help="cpu/cuda for Symmetrix; cpu/cuda/cuda:N for torch_sim (default: cpu)")
         parser.add_argument("--batch-size", type=int)
         parser.add_argument("--keep-trajectories", action="store_true", default=None)
@@ -120,7 +120,7 @@ def _workflow_args(command, argv):
         parser.add_argument("run_dir", type=Path)
     if command in {"run", "resume"}:
         parser.add_argument("--executor", choices=("local", "slurm"), default="local")
-        parser.add_argument("--workers", type=int, default=1)
+        parser.add_argument("--workers", type=int)
         parser.add_argument("--dry-run", action="store_true")
         for option in ("partition", "account", "time", "mem", "gres", "exclude", "activate-script"):
             parser.add_argument("--" + option)
@@ -147,15 +147,9 @@ def _workflow_args(command, argv):
         ):
             parser.error("Resource budgets and calibration require --auto-optimize")
         if args.auto_optimize:
-            manual = {
-                "--workers",
-                "--omp-threads",
-                "--mkl-threads",
-                "--chunk-size",
-                "--auto-threads",
-                "--cpus-per-task",
-            }
-            if any(token.split("=", 1)[0] in manual for token in argv):
+            # Check parsed options so argparse abbreviations and --key=value are covered.
+            manual = (args.workers, args.omp_threads, args.mkl_threads, args.chunk_size, args.cpus_per_task)
+            if args.auto_threads or any(value is not None for value in manual):
                 parser.error("--auto-optimize cannot be combined with manual worker, thread or chunk settings")
             if not args.cpu_budget or args.cpu_budget < 1:
                 parser.error("--auto-optimize requires a positive --cpu-budget")
@@ -165,6 +159,14 @@ def _workflow_args(command, argv):
                 parser.error("Use one CSV per automatic experiment to share a single resource budget")
             if args.calibration_time is not None and (not args.calibrate or not 1 <= args.calibration_time <= 86400):
                 parser.error("--calibration-time requires --calibrate and a budget of 1–86400 seconds")
+        if args.chunk_size is None:
+            args.chunk_size = 1
+        if args.mkl_threads is None:
+            args.mkl_threads = 1
+    if command in {"run", "resume"}:
+        args.workers_explicit = args.workers is not None
+        if not args.workers_explicit:
+            args.workers = 1
     if command == "status" and args.json and args.watch:
         parser.error("--json and --watch cannot be combined")
     return args
@@ -450,7 +452,7 @@ def _workflow_main(command, argv):
     else:
         root = args.run_dir.expanduser().resolve()
         record = read_run(root)
-        if record["spec"].get("optimization") and any(token.split("=", 1)[0] == "--workers" for token in argv):
+        if record["spec"].get("optimization") and args.workers_explicit:
             raise ValueError("Cannot override the frozen automatic worker plan")
         if record.get("imported"):
             raise ValueError("Imported runs are read-only; create a replay run instead")

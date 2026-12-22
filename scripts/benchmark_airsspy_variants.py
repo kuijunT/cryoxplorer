@@ -1,7 +1,8 @@
 """Isolated AIRSSpy experiments. Never imported by the production worker.
 
 Run with python -m scripts.benchmark_airsspy_variants SOURCE FRESH_DIR under
-Slurm. Each variant launches a new AP interpreter with process-local probes.
+Slurm or explicitly bound to a local CPU set with --local-seconds.
+Each variant launches a new AP interpreter with process-local probes.
 The input order includes size changes, two chemical systems and A-B-A repeats.
 """
 
@@ -18,10 +19,12 @@ import sys
 import tempfile
 import time
 import weakref
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from cryoxplorer.ap import prepare_symmetrix_cache
 from cryoxplorer.optimization.cache import private_dir, versions
+from cryoxplorer.optimization.planning import split_attempts
 from cryoxplorer.relaxation.config import get_relaxation_config
 from cryoxplorer.store import atomic_bytes, digest, parse_res, write_json
 from scripts.benchmark_compute_stages import MODEL_SHA, SIZES
@@ -30,6 +33,23 @@ from scripts.compute_trace import APTrace
 VARIANTS = ("native", "reuse", "local", "final", "release")
 LIFECYCLE = ("native", "finalize", "reuse_finalize")
 SHUTDOWN_TEST = ("native", "interrupted", "finalize")
+
+
+def _deadline(local_seconds: int | None, *, parallel: bool) -> float:
+    """Keep direct runs explicitly bounded, without overriding a scheduler's clock."""
+    if not os.getenv("SYMMETRIX_JIT_CACHE"):
+        raise RuntimeError("Need an isolated JIT directory")
+    if os.getenv("SLURM_JOB_ID"):
+        if local_seconds is not None:
+            raise ValueError("Cannot override the Slurm allocation with --local-seconds")
+        return int(os.environ["SLURM_JOB_END_TIME"]) - 90
+    if local_seconds is None:
+        raise RuntimeError("Need a Slurm allocation or an explicit --local-seconds budget")
+    if local_seconds <= 0:
+        raise ValueError("Local time budget must be positive")
+    if len(os.sched_getaffinity(0)) != (4 if parallel else 1):
+        raise ValueError("Use taskset to select one CPU, or four CPUs with --parallel")
+    return time.time() + local_seconds
 
 
 class _InjectedExit(SystemExit):
@@ -137,8 +157,9 @@ class VariantTrace(APTrace):
 
 def _ap(variant: str, scratch: Path):
     """This code is reachable only in the short-lived experiment child."""
-    if variant not in VARIANTS + LIFECYCLE + SHUTDOWN_TEST or not os.environ.get("SLURM_JOB_ID"):
-        raise RuntimeError("Only run the experiment in an assigned node")
+    local = os.getenv("CRYOX_VARIANT_LOCAL") == "1" and len(os.sched_getaffinity(0)) <= 4
+    if variant not in VARIANTS + LIFECYCLE + SHUTDOWN_TEST or not (os.getenv("SLURM_JOB_ID") or local):
+        raise RuntimeError("Only run the experiment within the benchmark allocation")
     if getattr(sys.modules.get("symmetrix.backend_loader"), "_native_module", None) is not None:
         raise RuntimeError("This test requires a fresh process without an inherited backend")
     trace = VariantTrace(variant, scratch)
@@ -201,11 +222,13 @@ def differences(reference, probe):
     return maxima
 
 
-def _run(path, model, library, variant, device, deadline):
+def _run(path, model, library, variant, device, deadline, *, cpus=()):
     path.mkdir(mode=0o700)
     shutil.copytree(library, path / "inputs")
-    config = get_relaxation_config("symmetrix", model=model, device=device)
+    config = get_relaxation_config("symmetrix", model=model, device=device, omp_num_threads=len(cpus) or 1)
     env = config.environment()
+    if not os.getenv("SLURM_JOB_ID"):
+        env["CRYOX_VARIANT_LOCAL"] = "1"
     env["AIRSSPY_SYMMETRIX_CACHE"] = str(path.parent / "models")
     prepare_symmetrix_cache(env, path)
     with tempfile.TemporaryDirectory() as local:
@@ -229,6 +252,11 @@ def _run(path, model, library, variant, device, deadline):
             str(path),
             *config.command_options(),
         ]
+        if cpus:
+            taskset = shutil.which("taskset")
+            if not taskset:
+                raise RuntimeError("Validation requires taskset")
+            argv = [taskset, "--cpu-list", ",".join(map(str, cpus)), *argv]
         started = time.monotonic()
         with (path / "ap.log").open("xb") as stream:
             result = subprocess.run(
@@ -270,18 +298,79 @@ def _run(path, model, library, variant, device, deadline):
     return row
 
 
+def _validation_groups(cuda: bool):
+    """Change CPU masks and AP batch boundaries while keeping one process per GPU."""
+    if cuda:
+        return [(1, 2, 5), (1, 4, 10)]
+    return [(4, 1, 5), (2, 2, 10), (1, 4, 10)]
+
+
+def _validate_parallel(root, model, library, cuda, deadline):
+    """Compare every endpoint against one serial reference. Never benchmark with these probes on."""
+    cpus = sorted(os.sched_getaffinity(0))
+    allocated = os.getenv("SLURM_CPUS_PER_TASK") if os.getenv("SLURM_JOB_ID") else str(len(cpus))
+    if len(cpus) < 4 or allocated != "4":
+        raise ValueError("Parallel validation requires a step bound to four CPUs")
+    paths = sorted(library.glob("*.cell"))
+    control = json.loads((root / "native/metrics.json").read_text())
+    reference = json.loads((root / "native/endpoints.json").read_text())["samples"]
+    device = "cuda" if cuda else "cpu"
+
+    def validate(part, bounds, threads, batch, label):
+        lease = cpus[part * threads : (part + 1) * threads]
+        lo, hi = bounds
+        observed = []
+        for start in range(lo - 1, hi, batch):
+            if time.time() + 10 > deadline:
+                raise TimeoutError("Allocation ending before a complete validation")
+            case = root / f"{label}-{part}-{start:03d}"
+            source = private_dir(root / "slices" / case.name)
+            for cell in paths[start : min(start + batch, hi)]:
+                shutil.copyfile(cell, source / cell.name)
+                if digest(cell) != digest(source / cell.name):
+                    raise ValueError("Input changed while preparing validation")
+            row = _run(case, model, source, "native", device, deadline, cpus=lease)
+            if row["exit_code"] or not row.get("complete"):
+                raise RuntimeError(f"Incomplete validation at {case.name}")
+            samples = json.loads((case / "endpoints.json").read_text())["samples"]
+            deviations = differences({key: reference[key] for key in samples}, samples)
+            consistent = max(deviations.values()) <= 1e-10 and all(
+                row["outputs"][key] == control["outputs"][key] and row["steps"][key] == control["steps"][key]
+                for key in samples
+            )
+            row.update(variant=label, part=part, cpus=lease, deltas=deviations, consistent=consistent)
+            write_json(case / "metrics.json", row)
+            if not consistent:
+                raise ValueError(f"Scientific mismatch at {case.name}")
+            observed.extend(samples)
+        return observed
+
+    for workers, width, size in _validation_groups(cuda):
+        label = f"w{workers}-t{width}-b{size}"
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [
+                pool.submit(validate, part, bounds, width, size, label)
+                for part, bounds in enumerate(split_attempts(len(paths), workers))
+            ]
+            names = [name for future in futures for name in future.result()]
+        if sorted(names) != sorted(reference):
+            raise ValueError("Duplicate or missing validation endpoint")
+        print(label, len(names), "matched", flush=True)
+
+
 def main():
     """Validate A-B-A transitions against the native path before considering any use."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--cuda", action="store_true")
+    parser.add_argument("--local-seconds", type=int, help="Direct execution time limit, requires CPU binding")
     variant = parser.add_mutually_exclusive_group()
     variant.add_argument("--lifecycle", action="store_true", help="Test Kokkos shutdown in a fresh AP process only")
     variant.add_argument("--shutdown-test", action="store_true", help="Interrupt a force call and check a fresh retry")
+    variant.add_argument("--parallel", action="store_true", help="Compare all endpoints across CPU masks and batches")
     args = parser.parse_args()
-    if not os.environ.get("SLURM_JOB_ID") or not os.getenv("SYMMETRIX_JIT_CACHE"):
-        raise RuntimeError("Need a Slurm allocation and an isolated JIT directory")
+    deadline = _deadline(args.local_seconds, parallel=args.parallel)
     if args.cuda and (not os.getenv("CUDA_VISIBLE_DEVICES") or "," in os.environ["CUDA_VISIBLE_DEVICES"]):
         raise RuntimeError("Expected one allocated CUDA device")
     if (args.lifecycle or args.shutdown_test) and not args.cuda:
@@ -296,21 +385,24 @@ def main():
         root / "environment.json",
         dict(
             node=os.uname().nodename,
-            job=os.environ["SLURM_JOB_ID"],
+            job=os.getenv("SLURM_JOB_ID"),
+            local_seconds=args.local_seconds,
+            affinity=sorted(os.sched_getaffinity(0)),
             versions=versions(),
             model=MODEL_SHA,
             inputs=[digest(x) for x in names],
         ),
     )
-    deadline = int(os.environ["SLURM_JOB_END_TIME"]) - 90
     warm = private_dir(root / "warm")
     for path in (names[0], names[-1]):
         shutil.copyfile(path, warm / path.name)
     ref = {}
     variants = SHUTDOWN_TEST if args.shutdown_test else LIFECYCLE if args.lifecycle else VARIANTS
+    if args.parallel:
+        variants = ("native",)
     for label in ("warmup", *variants):
         if time.time() + 60 > deadline:
-            break
+            raise TimeoutError("Allocation ending before a complete comparison")
         row = _run(
             root / label,
             model,
@@ -344,8 +436,12 @@ def main():
             continue
         if not row.get("complete") or row["exit_code"]:
             raise RuntimeError(f"{label} has incomplete evidence. Inspect ap.log before continuing")
-        if args.shutdown_test and label == "finalize" and (not row["consistent"] or row["kokkos_error"]):
+        if label != "warmup" and not row["consistent"]:
+            raise ValueError(f"Scientific mismatch in {label}")
+        if args.shutdown_test and label == "finalize" and row["kokkos_error"]:
             raise RuntimeError("Retry after controlled failure was inconsistent")
+    if args.parallel:
+        _validate_parallel(root, model, library, args.cuda, deadline)
 
 
 if __name__ == "__main__":

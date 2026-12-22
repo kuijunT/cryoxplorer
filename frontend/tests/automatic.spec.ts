@@ -1,7 +1,8 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test as base, expect } from './session'
+import { openDrawer } from './editor'
 
 // The private executable emulates only AP file I/O. The client, agent, worker,
 // trial supervisor and SQLite synchronization run through their normal entry points.
@@ -38,7 +39,11 @@ const test = base.extend({
       const model = join(root, 'fixture.model')
       const file = join(root, 'agent.json')
       if (realModel) {
-        if (!process.env.SLURM_JOB_ID || !process.env.CRYOX_CACHE_DIR) throw Error('Use an isolated Slurm allocation')
+        const local = process.env.CRYOX_AUTOMATIC_GUI_LOCAL === '1' && availableParallelism() === 2
+          && !!process.env.SYMMETRIX_JIT_CACHE
+        if (!process.env.CRYOX_CACHE_DIR || (!process.env.SLURM_JOB_ID && !local)) {
+          throw Error('Use private caches and a Slurm allocation or an explicit two-CPU local test')
+        }
         await writeFile(file, JSON.stringify({ workspace: join(root, 'work'), models: { MACE: realModel }, supervisor: 'session' }), { mode: 0o600 })
         await use({ CRYOX_AGENT_CONFIG: file })
         return
@@ -58,19 +63,22 @@ test.skip(process.platform !== 'linux' || (!realModel && process.env.CRYOX_STORA
 test('manual defaults, isolated calibration, automatic submit and first verified structure', async ({ page, launch }) => {
   test.setTimeout(realModel ? 640000 : 105000)
   const errors: string[] = []
+  let hints = 0
+  page.on('request', request => {
+    if (request.url().endsWith('/first-ready')) hints++
+  })
   page.on('pageerror', e => errors.push(e.message))
   await page.goto(launch)
   await page.locator('[data-test=welcome-local]').click()
   await page.locator('.toolbar .language').click()
   await expect(page.locator('.toolbar .environment')).toHaveText('Linux', { timeout: 30000 })
-  await page.locator('.screen-head .primary').click()
+  await page.locator('#sidebar [data-nav=new]').click()
   const next = page.locator('[data-test=next]')
   await page.locator('[data-test=name]').fill('Scheduled Si')
-  await next.click()
   await page.locator('[data-test=formulas]').fill('Si')
   await page.locator('[data-test=attempts]').fill('6')
   if (realModel) await page.locator('input[type=file][accept=".cell"]').setInputFiles('../examples/01-prepare-inputs/si.cell')
-  await next.click()
+  await openDrawer(page, 'resources')
   await expect(page.locator('[data-test=mode-manual]')).toHaveAttribute('aria-pressed', 'true')
   await page.locator('[data-test=workers]').fill('3')
   await page.locator('[data-test=mode-auto]').click()
@@ -112,7 +120,7 @@ test('manual defaults, isolated calibration, automatic submit and first verified
     if (!response.ok() || !(created || /\/experiments\/[0-9a-f]+\/status$/.test(response.url()))) return false
     return !!(await response.json()).state?.first_available
   }, {timeout: realModel ? 90000 : 32000})
-  await next.click()
+  await page.locator('[data-test=submit]').click()
   const response = await submit
   if (!response.ok()) throw Error(await response.text())
   await expect(page.locator('[data-test=auto-summary]')).toContainText('First converged structure', {timeout: realModel ? 85000 : 25000})
@@ -123,12 +131,12 @@ test('manual defaults, isolated calibration, automatic submit and first verified
   expect(Date.parse(first.verified)).toBeGreaterThanOrEqual(Date.parse(first.committed))
   expect(state.first_available).toMatchObject({ task: first.task, attempt: first.attempt, committed: first.committed })
   if (realModel) console.log('First available', JSON.stringify({
-    committed: first.committed, verified: first.verified, indexed: state.first_available.indexed,
+    hints, committed: first.committed, verified: first.verified, indexed: state.first_available.indexed,
     verified_s: first.seconds, sync_s: (Date.parse(state.first_available.indexed) - Date.parse(first.committed)) / 1000,
   }))
-  await page.locator('.experiment-tabs button').nth(1).click()
+  await page.getByRole('tab',{name:'Resources'}).click()
   await expect(page.locator('[data-test=auto-summary]')).toContainText('1 / 1', { timeout: 10000 })
-  await page.locator('.experiment-tabs button').nth(2).click()
+  await page.getByRole('tab',{name:'Calculation logs'}).click()
   await page.getByRole('combobox',{name:'Source'}).selectOption('performance')
   await expect(page.getByRole('combobox',{name:'Worker'})).toBeVisible()
   await page.getByRole('combobox',{name:'Worker'}).selectOption('1')
@@ -151,11 +159,10 @@ test('skip is free and never starts a trial', async ({ page, launch }) => {
   await page.locator('[data-test=welcome-local]').click()
   await page.locator('.toolbar .language').click()
   await expect(page.locator('.toolbar .environment')).toHaveText('Linux', { timeout: 30000 })
-  await page.locator('.screen-head .primary').click()
+  await page.locator('#sidebar [data-nav=new]').click()
   await page.locator('[data-test=name]').fill('No trial')
-  await page.locator('[data-test=next]').click()
   await page.locator('[data-test=formulas]').fill('Si')
-  await page.locator('[data-test=next]').click()
+  await openDrawer(page, 'resources')
   await page.locator('[data-test=mode-auto]').click()
   await page.locator('[data-test=calibration-time]').fill('0')
   await expect(page.locator('[data-test=calibration-start]')).toBeDisabled()
@@ -183,12 +190,11 @@ test('a lost start response restores the same trial from a saved draft without r
   await page.locator('[data-test=welcome-local]').click()
   await page.locator('.toolbar .language').click()
   await expect(page.locator('.toolbar .environment')).toHaveText('Linux', { timeout: 30000 })
-  await page.locator('.screen-head .primary').click()
+  await page.locator('#sidebar [data-nav=new]').click()
   const next = page.locator('[data-test=next]')
   await page.locator('[data-test=name]').fill('Reconnect Si')
-  await next.click()
   await page.locator('[data-test=formulas]').fill('Si')
-  await next.click()
+  await openDrawer(page, 'resources')
   await page.locator('[data-test=mode-auto]').click()
   await page.locator('[data-test=calibration-start]').click()
   await expect(page.locator('.calibration').getByText('Check again')).toBeVisible()
@@ -202,6 +208,7 @@ test('a lost start response restores the same trial from a saved draft without r
   expect(response.request().postDataJSON().settings.optimization.calibration_id).toBe(submissions[0])
   await page.reload()
   await page.getByRole('button', { name:'Environments', exact:true }).first().click()
+  await page.getByRole('tab',{name:'Structure search'}).click()
   await page.getByText(/Return to draft.*Reconnect Si/).click()
   await expect(page.locator('.calibration code')).toHaveText(submissions[0])
   await expect(page.locator('[data-test=calibration-use]')).toContainText('Review with recommendations', { timeout:30000 })

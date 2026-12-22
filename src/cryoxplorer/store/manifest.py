@@ -6,11 +6,31 @@ import hashlib
 import json
 from pathlib import Path
 
-from cryoxplorer.identity import AUTOMATIC_SCHEMA, TASK_SCHEMA, execution_ids
+from cryoxplorer.identity import AUTOMATIC_SCHEMA, GROUPED_TASK_SCHEMA, TASK_SCHEMA, TASK_SCHEMAS, execution_ids
 from cryoxplorer.paths import contains_symlink
 from cryoxplorer.store.common import canonical, component
 
 SCHEMA = 3
+
+
+class RunSnapshot:
+    """Pin a validated manifest for a worker without rereading a large library per attempt."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        self._signature = self._stat()
+        self._record = read_run(root)
+        self.read(root)
+
+    def _stat(self) -> tuple[int, ...]:
+        info = (self.root / "run.json").lstat()
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+    def read(self, root: Path) -> dict:
+        """Reject replacement or mutation, including while loading and under the publication lock."""
+        if root != self.root or self._stat() != self._signature:
+            raise ValueError("Run manifest changed during execution")
+        return self._record
 
 
 def read_run(root: Path) -> dict:
@@ -20,10 +40,12 @@ def read_run(root: Path) -> dict:
     if (record.get("schema_version"), record.get("kind")) not in {
         (SCHEMA, "workflow"),
         (TASK_SCHEMA, "generation-tasks"),
+        (GROUPED_TASK_SCHEMA, "generation-tasks"),
         (AUTOMATIC_SCHEMA, "automatic-search"),
     }:
         raise ValueError(
-            f"Only schema-{SCHEMA} workflows, schema-{TASK_SCHEMA} generation-tasks and schema-{AUTOMATIC_SCHEMA} automatic searches are supported; create a new run in a new output root."
+            f"Only schema-{SCHEMA} workflows, schema-{TASK_SCHEMA} and schema-{GROUPED_TASK_SCHEMA} generation-tasks "
+            f"and schema-{AUTOMATIC_SCHEMA} automatic searches are supported. Please create a new run in a new output root."
         )
     expected = hashlib.sha256(canonical(record["spec"]).encode()).hexdigest()
     if record.get("config_hash") != expected:
@@ -31,9 +53,14 @@ def read_run(root: Path) -> dict:
     automatic = record["spec"].get("optimization")
     if (record["schema_version"] == AUTOMATIC_SCHEMA) != (automatic is not None):
         raise ValueError("Automatic execution plan and schema do not match")
-    if automatic is not None and automatic.get("version") != 1:
-        raise ValueError("Unsupported automatic execution plan version")
-    if record["schema_version"] == TASK_SCHEMA:
+    if automatic is not None:
+        from cryoxplorer.optimization.planning import validate_plan
+
+        validate_plan(record["spec"])
+    expected_layout = "composition" if record["schema_version"] == GROUPED_TASK_SCHEMA else None
+    if record["spec"].get("output_layout") != expected_layout:
+        raise ValueError("Output layout and schema do not match")
+    if record["schema_version"] in TASK_SCHEMAS:
         tasks = record["spec"].get("tasks")
         if not isinstance(tasks, dict) or "formulas" in record["spec"]:
             raise ValueError("Task run requires tasks, not formula identities")
@@ -56,7 +83,7 @@ def attempt_limit(spec: dict) -> int | None:
 
 
 def formula_paths(directory: Path, *, manifest: dict | None = None) -> tuple[Path, Path]:
-    """Resolve schema-3 formula or schema-4 task output paths from the control manifest."""
+    """Return the shared task root and its task-wide logs and aggregate directory."""
     manifest = read_run(directory.parent) if manifest is None else manifest
     formula = component(directory.name)
     if formula not in execution_ids(manifest["spec"]):
@@ -67,6 +94,14 @@ def formula_paths(directory: Path, *, manifest: dict | None = None) -> tuple[Pat
         raise ValueError("Structure directory cannot contain a symlink")
     backend = component(manifest["spec"]["relaxation"]["backend"])
     return output, output / "relax" / backend / component(manifest["run_id"])
+
+
+def candidate_paths(output: Path, relaxation: Path, record: dict) -> tuple[Path, Path]:
+    """Resolve a candidate's input/result folders relative to the immutable task root."""
+    if record["schema_version"] == GROUPED_TASK_SCHEMA:
+        group = output / component(record.get("reduced_formula") or "unclassified")
+        return group / "generation", group / relaxation.relative_to(output)
+    return output / "generation", relaxation
 
 
 def artifact_path(directory: Path, relative: str, *, manifest: dict | None = None) -> Path:

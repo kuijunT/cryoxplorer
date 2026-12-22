@@ -1,0 +1,8 @@
+version: 1
+generator: crystalflow
+generator_config: DNG-mp-20-Ef.yaml
+tasks:
+- task_id: sample
+  generation_mode: property
+  conditions:
+    formation_energy_per_atom: -2.0

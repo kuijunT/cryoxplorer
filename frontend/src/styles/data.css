@@ -12,8 +12,23 @@
 .metric dd { margin-top: 7px; color: var(--ink); font-size: 32px; font-weight: 550; letter-spacing: -1px; line-height: 1.12; text-align: left }
 .dashboard {
   display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(350px, 1fr);
-  gap: var(--gap); align-items: stretch;
+  gap: var(--gap) clamp(24px, 3vw, 48px); align-items: stretch;
 }
+.dashboard > section.card { border-top: 1px solid var(--edge) }
+.dashboard .preview-caption { padding-inline: 0; border-top: none }
+.dashboard .distribution { padding-inline: 0 }
+.dashboard .plot:not(.ring .plot) { margin-inline: 0 }
+.dashboard .card-head h2 { font-size: 16px }
+.dashboard .preview .crystal, .viewer-grid .crystal { border: none; border-radius: 14px }
+.dashboard .preview .card-head .icon { margin-right: 0 }
+.dashboard .recent th { background: var(--page); border-top: 0 }
+.dashboard .recent tr.selected td:first-child { border-radius: 8px 0 0 8px; box-shadow: none }
+.dashboard .recent tr.selected td:last-child { border-radius: 0 8px 8px 0 }
+.dashboard .recent td:first-child, .dashboard .recent th:first-child { padding-left: 12px }
+.page-detail > .card.filters { padding-inline: 0; padding-block: 4px }
+.page-detail .viewer-grid .card-head { flex-wrap: wrap; min-height: 52px }
+.page-detail .viewer-grid > .card .padded { border-top: 0 }
+.page-detail .viewer-grid .cell-values { row-gap: 12px }
 .recent, .distribution, .preview { container-type: inline-size }
 .recent .table-scroll { max-height: none }
 .recent .link { color: var(--muted); font-size: 12.5px; gap: 6px; font-weight: 400 }
@@ -111,7 +126,7 @@ td:last-child, th:last-child { padding-right: var(--pad) }
 td { height: 47px; border-bottom: 1px solid var(--rule); vertical-align: middle }
 td small { display: block; font-size: 12px; margin-top: 3px }
 tbody tr:last-child td { border-bottom: 0 }
-tbody tr[tabindex], .page-analysis .limited tbody tr { cursor: pointer }
+tbody tr[tabindex] { cursor: pointer }
 tbody tr:hover { background: var(--tint) }
 tbody tr.selected { background: var(--soft) }
 tbody tr.selected td:first-child { box-shadow: inset 2px 0 var(--series) }
@@ -144,9 +159,6 @@ progress.STOPPED, progress.FAILED { --fill: #c5ac8c }
 .badge:is(.RUNNING,.GENERATED) svg { color: var(--accent) }
 .badge:is(.PENDING,.STOPPED,.NONCONVERGED) svg { color: var(--orange) }
 .badge:is(.FAILED,.INVALID,.GENERATION_FAILED) svg { color: var(--red) }
-.page-analysis .group-table :is(td,th):not(:first-child),
-.page-analysis .limited :is(td,th):is(:nth-child(2),:nth-child(5),:nth-child(6),:nth-child(7)) { text-align: right }
-.page-analysis .group-table td:last-child { font-weight: 500; color: var(--ink) }
 @container (max-width: 555px) {
   .mini .method { display: none }
   .mini .progress-line progress { width: 15cqw }

@@ -1,0 +1,111 @@
+/* The editor and preview use the same reading width. Only one drawer is visible. */
+main.page-new { max-width: none; padding-top: 20px }
+.editor-layout, .experiment-editor .review { margin: 0 auto; max-width: 756px; min-width: 0 }
+.drawer-content .raw-toggle { font-weight: 500; font-size: 13.5px; gap: 7px; text-align: left; line-height: 1.55 }
+.editor-title { gap: 6px; flex-wrap: wrap; margin-bottom: 5px }
+.editor-title h1 { font-size: 24px }
+.button.ghost { color: var(--muted); background: transparent; border-color: transparent; box-shadow: none }
+.button.ghost:hover:not(:disabled) { color: var(--ink); border-color: transparent; background: var(--hover) }
+.experiment-name { position: relative; margin-inline: -10px }
+.experiment-name input {
+  padding: 7px 42px 7px 10px; font-weight: 500; font-size: 20px;
+  border-color: transparent; background: transparent; box-shadow: none;
+}
+.experiment-name input:not(:focus):hover { border-color: transparent; background: var(--tint) }
+.experiment-name svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none }
+.method-row { font-size: 14px }
+.formula-box {
+  border: 1px solid var(--control); border-radius: 18px; padding: 13px 15px 9px;
+  background: var(--surface); box-shadow: 0 2px 6px #11182706;
+}
+.formula-box:focus-within { border-color: var(--muted); box-shadow: 0 0 0 2px var(--hover) }
+.formula-box > label { color: var(--muted); font-size: 13px; font-weight: 400 }
+.formula-box textarea, .formula-box textarea:focus {
+  padding: 6px 0; font: 16px/1.55 var(--mono); box-shadow: none; border: 0; background: transparent; border-radius: 0;
+}
+.formula-box textarea::placeholder { font: 14px/1.6 var(--font) }
+.formula-box .row { margin-inline: -8px }
+.formula-box .button { position: relative }
+.formula-box input[type=file] { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer }
+.formula-box .button:focus-within { outline: 2px solid var(--accent) }
+.generation-body .quantity { justify-content: space-between; margin-top: 4px }
+.quantity input { width: 115px; text-align: right }
+.quantity-hint { margin-top: -12px }
+.editor-options { border-block: 1px solid var(--edge) }
+.editor-option {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: center;
+  gap: 12px; padding: 15px 0; min-height: 52px; width: 100%; text-align: left; color: var(--ink);
+}
+.editor-option + .editor-option { border-top: 1px solid var(--rule) }
+.editor-option small { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px }
+.editor-option svg { color: var(--muted) }
+.editor-option:hover, .editor-option[aria-expanded=true] { font-weight: 600 }
+.editor-option:hover :is(small,svg), .editor-option[aria-expanded=true] :is(small,svg) { color: var(--ink) }
+.editor-option[aria-expanded=true] svg { transform: rotate(90deg) }
+.experiment-editor .review { max-width: 830px; overflow-wrap: anywhere }
+.experiment-editor .summary { margin-block: 0; gap: 9px 20px; border-block: 1px solid var(--edge); padding-block: 18px }
+.review .form-actions { margin-top: 6px }
+.leave-actions { justify-content: flex-end }
+
+.surface { --drawer-width: 444px }
+.surface:has(.drawer-wide) { --drawer-width: min(46vw, 616px) }
+.parameter-drawer {
+  position: fixed; inset: 0 0 0 auto; z-index: 8; width: var(--drawer-width); max-width: 100vw;
+  background: var(--page); border-left: 1px solid var(--edge);
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere; --drawer-pad: clamp(18px, 2vw, 28px);
+}
+.parameter-drawer > :is(header,footer) { min-height: 66px; padding: 12px var(--drawer-pad); flex-wrap: nowrap }
+.parameter-drawer > header { border-bottom: 1px solid var(--rule) }
+.parameter-drawer > header h2 { outline: none; font-size: 18px }
+.parameter-drawer > footer { border-top: 1px solid var(--rule); padding-bottom: max(12px, env(safe-area-inset-bottom)) }
+.drawer-error { color: var(--red); overflow: auto; max-height: 12vh }
+.drawer-content {
+  overflow-y: auto; overscroll-behavior: contain; padding: 22px var(--drawer-pad) 28px;
+  scroll-padding: 20px; container-type: inline-size;
+}
+.drawer-content .parameter-groups { border: none; padding-top: 0 }
+.drawer-content .fields { gap: 16px }
+.drawer-content .fields > .notice { grid-column: 1 / -1 }
+.drawer-content .button { white-space: normal }
+.drawer-content :is(.fields, .row) > * { min-width: 0 }
+.drawer-content .row > svg { flex-shrink: 0 }
+.drawer-content .resource-node { margin-top: 18px }
+.drawer-content .section-title { margin-top: 16px }
+@media (min-width: 1200px) {
+  .surface:has(.drawer-open) { margin-right: var(--drawer-width) }
+}
+@media (max-width: 1199px) {
+  .drawer-scrim { position: fixed; inset: 0; background: rgb(20 22 26 / 24%); z-index: 7 }
+  .surface:has(.drawer-wide) { --drawer-width: min(85vw, 620px) }
+  body:has(.drawer-scrim) { overflow: hidden }
+}
+@media (max-height: 830px) and (min-width: 701px) {
+  .generation-body.stack { gap: 13px }
+  .editor-title { margin-bottom: 0 }
+  .editor-option { min-height: 47px; padding-block: 12px }
+  .formula-box { padding-block: 10px 7px }
+  .quantity-hint { margin-top: -9px }
+}
+@media (max-width: 700px) {
+  .parameter-drawer { width: 100%; border: 0 }
+  .parameter-drawer > :is(header,footer) { min-height: 56px }
+  .editor-title h1 { font-size: 22px }
+  .editor-title .button { padding-inline: 5px }
+  .editor-title .button svg { display: none }
+  .experiment-name input { font-size: 18px }
+  .method-row { gap: 6px 10px }
+  .method-row .grow { display: none }
+  .method-row > [data-test=apply-template] { margin-left: auto }
+  .editor-option { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 11px 0 }
+  .editor-option small { grid-column: 1; text-align: left }
+  .editor-option svg { grid-area: 1 / 2 / 3 }
+  .generation-actions .button { min-height: 42px }
+  .generation-actions { gap: 10px 6px }
+  .method-totals { font-size: 12px }
+}
+@media (max-width: 480px) {
+  .editor-title:lang(en) h1 { flex: 1 0 100% }
+  .editor-title:lang(en) .grow { display: none }
+  .generation-actions:lang(en) .button { width: 100% }
+}

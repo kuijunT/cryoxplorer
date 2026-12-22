@@ -1,13 +1,13 @@
 # CryoXplorer 工作台开发与维护
 
-[第一次使用](workbench.zh-CN.md) · [验证记录](workbench-validation.zh-CN.md) · [版本记录](../CHANGELOG.md) · [Windows 桌面版](../desktop/README.md)
+[第一次使用](../workbench.zh-CN.md) · [验证记录](../validation/workbench.zh-CN.md) · [版本记录](../../CHANGELOG.md) · [Windows 桌面版](../../desktop/README.md)
 
 ## 先找到要改的地方
 
 界面、客户端和计算端同在一个仓库。三个模块各自声明依赖。先看一个用户操作如何到达计算端，再决定要改哪一层。
 
 ```text
-点击“检查参数”    frontend/src/views/NewExperiment.vue
+点击“检查并预览”    frontend/src/views/NewExperiment.vue
   → 浏览器请求     frontend/src/api/index.ts
   → 本机校验       client/src/cryox_client/api/models.py
   → 选择环境       client/src/cryox_client/workbench.py
@@ -21,11 +21,13 @@
 | 需求 | 入口 | 验收重点 |
 |---|---|---|
 | 页面、配色、布局 | `frontend/src/App.vue`、`styles/`、`views/` | 两种语言、窄屏、键盘、等待和错误状态 |
+| 模块和详情 | `frontend/src/modules.ts`、`views/ExperimentDetail.vue`、`stores/position.ts`、`stores/lists.ts` | 导航文字和折叠箭头独立，环境分栏和详情页签与模块一致，重连、重建索引后恢复所选候选 |
+| 本机回收站和计算端删除 | `views/RecycleBin.vue`、`cryox_client/workbench.py`、`cryox_client/cache/`、`agent/removal.py` | 整批移入或恢复，逐个删除，目录身份、依赖、作业、回执和断线重试 |
 | 新按钮、表格、图表、晶体 | `frontend/src/components/` | 单位、空值、切换实验时释放资源 |
 | 文案与状态 | `frontend/src/locales/`、`stores/workspace.ts` | 避免把完成翻译成收敛 |
 | 实验模板与连接 | `client/src/cryox_client/settings.py`、`connections/` | 只保存连接信息、环境目录和计算参数，写入失败保留旧文件 |
 | 存储位置和文件 | `agent/storage.py`、`agent/files.py`、`cryox_client/api/download.py`、`StoragePicker.vue`、`ExperimentFiles.vue`、`FileBrowser.vue` | 限定授权根和实验身份，旧目录兼容，重连、分页、分块传输和文件变更 |
-| 首屏与连接 | `views/Welcome.vue`、`components/SshWizard.vue`、`NodePanel.vue`、`ExecutionDefaults.vue` | 新用户选择环境，旧用户沿用设置，认证仅在终端完成 |
+| 首屏与连接 | `views/Welcome.vue`、`components/SshWizard.vue`、`NodePanel.vue`、`ExecutionDefaults.vue` | 新用户选择环境，旧用户沿用设置，认证由原生 SSH 助手或启动终端处理 |
 | 资源记录和报告 | `agent/monitor.py`、`sampler.py`、`usage.py`、`accounting.py`、`cryox_client/usage.py`、`ResourceMonitor.vue` | 进程身份、并行时间与峰值、缺失区间、离线缓存、Slurm 记账 |
 | 排名、同步、ZIP | `client/src/cryox_client/cache/`、`export.py` | 同组成、同条件、快照、校验和、来源 |
 | 计算资源与安全 | `src/cryoxplorer/agent/resources.py`、`probe.py` | 可信路径、资源登记、登录节点与计算节点分开 |
@@ -36,7 +38,7 @@
 
 ### 调整视觉样式
 
-`frontend/src/styles/main.css` 定义通用字体、间距、浅色与深色变量，`shell.css` 负责导航和搜索，`data.css` 负责工作台、图表、结构和表格，`forms.css` 负责参数、设置和弹窗。优先复用现有颜色变量。ECharts 的画布不会自动更新已有图形，`components/chartColors.ts` 在主题改变时读取新色值，图表通过响应式选项重绘。
+`frontend/src/styles/main.css` 定义通用字体、间距、浅色与深色变量，`shell.css` 负责导航和搜索，`data.css` 负责工作台、图表、结构和表格，`forms.css` 负责参数、设置和弹窗，`editor.css` 负责单页表单、右侧参数面板及确认页。优先复用现有颜色变量。ECharts 的画布不会自动更新已有图形，`components/chartColors.ts` 在主题改变时读取新色值，图表通过响应式选项重绘。
 
 如需更换标志，修改 `frontend/public/crystal.svg`。在已准备 Playwright Chromium 的开发环境运行 `node frontend/icon.mjs`，更新浏览器和桌面窗口使用的多尺寸 `crystal.ico`。普通构建会直接使用仓库内的图标。每次改变布局后，用 `tests/appearance.spec.ts` 检查中英文、主题持久化、键盘查找、长列表跳转和窄屏导航。手工检查两种主题的图例和坐标轴，再用演示环境刷新 `docs/images/workbench-*.png`。
 
@@ -45,7 +47,7 @@
 在仓库根目录执行。此工作区的 Python 工具与检查均先激活项目环境。其他机器应先创建自己的项目专用环境。以 Linux x86-64、CPython 3.12、Node 24 为例，以下方式将客户端的运行依赖放在单独的临时目录，保留原计算环境中的包版本。
 
 ```bash
-source /home/taokuijun/.Structure-search/bin/activate
+source ~/.Structure-search/bin/activate
 npm --prefix frontend ci --ignore-scripts
 npm --prefix frontend run build
 mkdir -p .local-build
@@ -63,9 +65,9 @@ python -m cryox_client.launcher --data-dir "$PWD/.local-build/tutorial"
 ## 通信与数据边界
 
 - 只有本机服务监听 `127.0.0.1`。前端与服务同源，静态资源全部本地提供。启动密钥只在当前标签页有效，读取 URL 片段后立即清掉地址栏中的片段。API 校验 Host、Origin、会话，请求写操作还需同源标记。启动终端和浏览器扩展属于本机信任范围。不要转发端口或把启动链接贴进问题单。
-- Windows 的浏览器和 Python 客户端无需 ASE、PyTorch 或 AIRSS。本机计算只在 Linux 开放。系统 OpenSSH 在显式测试首次连接时询问主机指纹，重连时要求已知密钥匹配。禁用转发和本地命令。SSH 登录提示留在 OpenSSH 终端。Windows 桌面入口在需要时为 SSH 启动终端，也可用 `CryoXplorer-SSH.cmd` 保留交互窗口。私钥、密码、验证码不进浏览器参数和诊断日志。
+- Windows 的浏览器和 Python 客户端无需 ASE、PyTorch 或 AIRSS。本机计算只在 Linux 开放。系统 OpenSSH 在显式测试首次连接时询问主机指纹，重连时要求已知密钥匹配。禁用转发和本地命令。Windows 桌面入口使用 [CREATE_NO_WINDOW](https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags)。静默连接只访问已保存的服务器，强制 `BatchMode=yes`、`StrictHostKeyChecking=yes`。手动认证通过 [SSH_ASKPASS](https://man.openbsd.org/ssh.1#SSH_ASKPASS_REQUIRE) 调用 `_runtime/CryoXplorer-Askpass.exe`，助手将响应直接写入 OpenSSH 继承的管道。每个连接只共享一个命名取消事件。原始错误输出仅用于识别固定状态。浏览器和 `CryoXplorer-SSH.cmd` 保留终端登录。私钥、密码、验证码不进浏览器、配置或诊断日志。
 - 连接向导仅解析本机 SSH 配置中明确列出的 Host 别名。探测程序是随客户端分发的 `agent/node.py` 副本，完整构建会生成 `remote_node.txt`，打包时校验两者一致。它由固定的 `python3 -I -S -B -u` 命令执行，只接收结构化的 `discover`、`node` 和 `activate`。选择环境后核对所有者和权限，限定入口为该环境的 `bin/cryox`，在原通道用 `execv` 启动 Agent。已在 PATH 中的旧连接仍可走固定的 `cryox agent`。不要向命令行拼接网页传入的目录或脚本。
-- `agent.json` 只由计算端本人维护，路径见[示例](agent.example.json)。不要将未经审查的历史文件、模型、解释器和 YAML 注册为受信任资源。校验和能发现登记后内容变化，不能证明一个未知来源的模型可信。工作区和历史根须指向真实目录，避免目录树由其他账户写入。
+- `agent.json` 只由计算端本人维护，路径见[示例](../agent.example.json)。不要将未经审查的历史文件、模型、解释器和 YAML 注册为受信任资源。校验和能发现登记后内容变化，不能证明一个未知来源的模型可信。工作区和历史根须指向真实目录，避免目录树由其他账户写入。
 - 正式计算和记录读取都在研究者本人的权限下执行。`slurm_only` 在集群上禁止直接计算。`validate` 不创建运行目录。`probe` 会申请短作业，网页要求另行确认。环境检查能报告工具、模型可见性和版本，无法预判所有元素或驱动组合的兼容性。
 
 设计参考 [OpenSSH 参数](https://man.openbsd.org/ssh.1)、[OWASP 跨站请求防护](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) 和 [OWASP 日志处理](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)。这些控制针对个人工作站场景。共享服务器、多用户权限和公网发布需要独立的安全设计。
@@ -78,8 +80,10 @@ python -m cryox_client.launcher --data-dir "$PWD/.local-build/tutorial"
 |---|---|
 | 读取环境、偏好、模板、协议 | `GET /environments`、`GET /capabilities?environment=…` |
 | 管理环境 | `POST /environments`、`DELETE /environments/{eid}`、`POST /environments/{eid}/check`、`/probe`、`/restore` |
+| Windows 桌面连接 | `GET /environments` 的 `desktop_ssh` 启用桌面控件。`POST /check`、`/discover` 的 `attempt` 和外观字段只在本机使用。`GET /environments/{eid}/connection` 仅查看本机进程。`POST /environments/{eid}/connection/cancel` 按 `attempt` 取消。`auto_connect` 和 `auto_reconnect` 缺省开启。恢复仅重新检查和同步，不重发任何计算命令 |
 | SSH 探测和运行偏好 | `GET /ssh/aliases`、`POST /environments/{eid}/discover`、`/defaults`，通过 `/check` 选择 `directory` 或直接连接已有 Agent。新向导连接使用 `temporary=true`，保存默认参数后才写入磁盘 |
 | 当前连接节点 | `GET /environments/{eid}/resources`，在选择计算端前也可使用 |
+| Slurm 资源列表 | `GET /environments/{eid}/slurm-resources`，带 `?refresh=true` 会绕过缓存。连接后的只读查询不申请作业 |
 | 存储位置 | `GET /environments/{eid}/storage`，以及该路径下的 `POST /check`、`/authorize`、`/browse`、`/mkdir` |
 | 实验文件 | `GET /experiments/{id}/files` 读取路径，`POST` 到同一路径列出目录，追加 `/preview`、`/structure`、`/download` 读取文件 |
 | 实验资源 | `GET /experiments/{id}/resources`，`task` 选择体系，`window` 可取 300、1800、3600 或 0 秒，`cache_only=1` 仅读缓存 |
@@ -88,6 +92,9 @@ python -m cryox_client.launcher --data-dir "$PWD/.local-build/tutorial"
 | 读取和验证输入 | `POST /formulas`、`POST /formulas/validate` |
 | 预览、创建、只读登记 | `POST /experiments/validate`、`POST /experiments`、`POST /experiments/import` |
 | 查询、停止、续跑 | `GET /experiments`、`GET /experiments/{id}/status`、`POST /experiments/{id}/stop`、`/resume` |
+| 浏览位置 | `GET` 和 `POST /experiments/{id}/view`，`GET /experiments/{id}/results` 支持当前索引中的 `anchor` |
+| 本机回收站 | `GET /experiments?trashed=true`、`POST /experiments/trash`、`POST /experiments/restore`。后两项传入 `environment` 和 `ids` |
+| 永久删除计算文件 | `POST /experiments/{id}/purge/preview`、`POST /experiments/{id}/purge`、`POST /experiments/{id}/purge/status` |
 | 汇总、分页、日志 | `GET /experiments/{id}/summary`、`/results`、`/logs` |
 | 读取候选、晶体、轨迹 | `GET /candidates/{cid}`、`/structure`、`/trajectory` |
 | 匹配、二次弛豫、导出 | `POST /experiments/{id}/compare`、`/stage`、`/export` |
@@ -96,12 +103,20 @@ python -m cryox_client.launcher --data-dir "$PWD/.local-build/tutorial"
 
 `cid` 是客户端为某一环境中已登记运行的任务和尝试生成的随机标识。重建索引后重新获取它。调用 Agent 前客户端解析为 `id`、`task`、`attempt` 和原记录的 SHA-256。实验层和运行层分开，首版每个实验对应一次运行。导出的来源文件保留持久运行身份。
 
+SQLite 版本 1 在旧缓存上增加 `experiment_view` 和 `experiment_trash`。登记绑定计算环境，删除登记才级联删除浏览位置和回收记录。重建候选索引后按任务、尝试序号和校验和匹配候选。切换实验列表时在当前窗口按环境和列表分别记住搜索、排序和滚动位置。恢复计算端登记不得覆盖本机回收状态。
+
+`POST /experiments/{id}/export` 的 `layout` 可选 `flat` 和 `grouped`。省略时采用平铺，工作台默认显式请求分组。两种格式均按原始记录核验并生成 CSV 中的文件路径。见[目录对照](../workbench.zh-CN.md#新旧目录和-zip-对照)。
+
 ### Agent 协议 1
+
+支持 `slurm_resources` 的计算端在 `check.features` 中声明该能力。请求的数据只能是 `{}`。计算端用固定参数读取 `sinfo`、`scontrol` 和 `sacctmgr`，每条命令限时 3 秒。返回 `partitions`、`default_partition`、`accounts`、`default_account` 和 `warnings`。分区对象中的 `nodes` 与 `gpu_nodes` 表示配置的节点数，`gpus` 和 `max_gpus` 表示每个型号或不限型号时的单节点上限。未知值保留为 `null`，不代表零。账户限制和实时调度结果以集群为准。
+
+客户端将查询结果按连接保留 5 分钟。重连或切换环境会重新查询，旧计算端继续允许手动填写。`environments.json` 中的 `defaults.slurm` 和 `defaults.gpu_slurm` 分别保存 CPU 和 GPU 默认值。旧记录没有 `gpu_slurm` 时按原 GRES 判断类型。`recent_slurm.cpu` 和 `recent_slurm.gpu` 仅保存上次成功使用的分区、账户和 GRES。保存偏好时的 `saved_mode` 只用于判断这次手动更新的类型。预检与取消不会写入成功记录。
 
 Linux Agent 只读写标准流。每条消息是一行 UTF-8 JSON。请求上限 4 MiB，客户端限制响应为 32 MiB。正常响应包含相同的 `version`、`request_id` 和 `result`，错误返回 `kind` 与 `error`。调试信息写入标准错误。单次只读连通测试可用以下命令。
 
 ```bash
-source /home/taokuijun/.Structure-search/bin/activate
+source ~/.Structure-search/bin/activate
 printf '%s\n' '{"version":1,"request_id":"example","op":"check","data":{}}' | cryox agent
 ```
 
@@ -109,23 +124,54 @@ printf '%s\n' '{"version":1,"request_id":"example","op":"check","data":{}}' | cr
 
 `.cryoxplorer/<实验 ID>/` 保存登记、请求标记、进程身份、事件和再弛豫来源。直接执行使用独立会话和运行锁，检测到 systemd 用户驻留时可使用用户作用域。停止时核对 Linux 用户、启动实例、进程启动时刻、机器启动标识和命令行，由该实例处理停止请求。Slurm 只取消提交记录、实时用户、作业名和工作脚本都匹配的数组。计划内断开连接后应检查远端是否回收用户会话。站点不支持长期驻留时使用 Slurm。
 
+### 工作台目录和永久删除
+
+1. `composition_layout` 表示支持独立任务清单 6。工作台预检和创建同时冻结 `output_layout`。续跑从原始清单读布局。普通化学式、命令行默认独立任务和自动计算继续使用各自的清单 3、4、5。解析候选路径时使用 `store/manifest.py`、`store/commits.py`，保留任务级控制记录和汇总。生成结构重放能力由 `replay_selection` 声明。
+2. `purge_experiment` 启用 `purge_preview`、`purge` 和 `purge_status`。预览给出计算端确定的目录、操作号和有效期 120 秒的确认凭据。执行需原名、原操作号、原凭据，计算端拒绝路径参数。不要在日志中记录凭据。
+3. 计算端核对独立目录、配置、直接进程、所有任务、调度器和依赖，在登记锁内复核并将目录改名到同一父目录的隐藏位置。外部登记中的 `purge.json` 保存操作号、目录身份、时间和清理阶段。操作中断时先查状态。已经改名的目录只允许按原身份继续清理，不能将后来出现的同名目录当作原目录。保留审计记录，避免手工清除锁、改名或重建目录。
+4. 客户端在发送删除前保存待确认操作。只有确认同一实验、同一请求删除成功后才移除本机登记。操作未启动时，计算端先使旧凭据失效。连接异常后不要自动重发删除。测试仅使用一次性工作区，覆盖相邻目录、符号链接、活动任务、预览超时、部分失败和回执丢失。
+
+### 自动计算与试算
+
+Agent 的 `check.features` 包含 `auto_optimize` 时，客户端才发送 `settings.optimization`。其中 `cpu_budget` 和 `gpu_budget` 表示整批同时可用的上限，后者默认 0。复用一次完整或达到时限的试算时附上 `calibration_id`。服务端只接受资源上限和编号，推荐参数由计算端校验后读取。手动模式省略整个字段。
+
+| 本机接口，前缀为 `/api/v1` | Agent 操作 | 用途 |
+|---|---|---|
+| `POST /calibrations` | `calibration_start` | 独立的 32 位十六进制 ID、环境、实验参数、`seconds` 和 `reuse`。相同 ID 与配置可查询原请求，配置冲突会拒绝 |
+| `GET /calibrations/{id}/status` | `calibration_status` | 按 `environment` 查询进度和资源用量。Slurm 账单可能晚于结果 |
+| `GET /calibrations/{id}/results` | `calibration_results` | 按 `environment` 和 `offset` 读取，每页最多 100 个体系，`more` 表示还有下一页 |
+| `POST /calibrations/{id}/cancel` | `calibration_cancel` | 传 `environment`，只取消该试算。停止正式实验仍走原有接口 |
+| `GET /experiments/{id}/first-ready` | `first_ready` | 检查首条记录标记，不读结构、不访问调度器。客户端随后调用正常同步流程 |
+
+试算在计算端工作区的 `.cryoxplorer/calibrations/<试算 ID>/` 中独立运行。检查 `state.json`、`results.json`、`trial.log` 和 `accounting.json`。只有 `DONE` 和 `BUDGET` 可附加到正式实验。工作区、输入、版本或条件改变后，按需重新试算。丢失启动响应时先按原 ID 查询，不创建第二次试算。
+
+自动搜索使用运行格式 5 和执行计划版本 1。旧的 3、4 格式沿用原读取流程。分片边界保存在 `run.json`，锁、工作目录和 `<体系>/parts/<分片>/progress.json` 各自独立，`performance.jsonl` 记录实际批次和缓存决定。共享文件系统需要文件锁和同目录硬链接。恢复时以带有校验和的候选终态为准。检查 `.first.json` 时需同时确认其对应的候选、收敛状态、提交时间与文件哈希。工作台只能在本地索引事务完成后提供结构入口。
+
+排查性能时先区分排队、试算、冷启动和正式热批次，再对照[用户说明](../automatic-computing.zh-CN.md)与[资源配置设计](../design/workbench-resource-configuration.zh-CN.md)。较早的安装包可能未提供这些能力，需分别更新客户端和计算端。
+
 ### 结构生成、草稿与模板
 
-`frontend/src/components/methods.ts` 维护七种方法的显示名称、输入语义和初始星标。`generator + mode` 唯一确定方法。安装与诊断仍使用软件名称。只读历史记录从冻结任务中取得唯一的 `generation_mode`，混合模式不猜测。模板先读取明确的生成设置，再按登记项、种子、重放或固定阶段信息判断。信息冲突时需重新选择。
+`App.vue` 使用当前环境的实验列表构建侧边栏，打开实验沿用 `stores/workspace.ts` 的浏览位置恢复逻辑。`NewExperiment.vue` 和 `Templates.vue` 共用 `MethodMenu.vue`。新建页保留各参数面板的表单实例，按当前选择切换可见性。`experimentFields.ts` 将计算端报告的字段对应到面板和控件。检查预览时要同时核对表单修订及提交内容，避免把较早请求的结果用于已修改的输入。草稿沿用原有流程版本和步骤编号，读取时映射到主表单或计算资源面板。
+
+`frontend/src/components/methods.ts` 维护九种方法的显示名称、输入语义和初始星标。`generator + mode` 唯一确定方法。安装与诊断仍使用软件名称。只读历史记录从冻结任务中取得唯一的 `generation_mode`，混合模式不猜测。模板先读取明确的生成设置，再按登记项、种子、重放或固定阶段信息判断。信息冲突时需重新选择。
 
 `generators` 响应保留原有 `parameters` 示例，新增可选的 `generators[name].fields[mode]`。每个字段声明类型、默认值、范围或选项，校验逻辑见 `generation/parameters.py` 和 `agent/generators.py`。较早的计算端只返回可编辑示例。新客户端隐藏未声明的扩展控件，遇到无法执行的已保存参数时提示更换配置或升级。普通任务仍用表单提交，通用随机搜索沿用 `.cell` 种子接口。
 
+新计算端声明 `generator_targets` 能力。`generation/models.py` 维护官方模型、可用条件组合及文件摘要。`generators[name].models[model_id]` 提供按模型排列的条件、单位、示例和采样字段。表单通过 `model_id` 确认已登记的配置，资源路径由计算端解析。`PropertyTasks.vue` 和 `targets.ts` 负责逐行录入、粘贴及 CSV。`CrystalFields.vue` 通过 `pyxtal_symmetry` 读取所选设置下的 Hall 表和位点信息。详见[模型与参数表](../generation-controls.zh-CN.md)及[验证记录](../validation/generator.zh-CN.md)。
+
 | 方法 | 传递给计算端的字段 | 校验要点 |
 |---|---|---|
-| 通用随机搜索 | `NFORM`、`SYMMOPS` 或 `SYMMNO`、`SYSTEM`、`MINSEP`、`VARVOL`、`SLACK`、`COMPACT` | 原文保留复杂指令，元素对写入同一行 `MINSEP`。预览和提交都用 `render_seed` 注入当前化学式 |
-| 按对称位点生成 | `space_group`、`formula_units`、`seed`、`max_count`、`factor`、`t_factor`、`symprec`、`angle_tolerance` | 常规晶胞，距离用 Å，角度用度。旧配置未写单元数时按 1，新建表单示例为 4 |
+| 通用随机搜索 | `NFORM`、`SYMMOPS` 或 `SYMMNO`、`MINSEP`、`VARVOL`、`PACKING`、`SLACK` 或 `AUTOSLACK`、`CONS`、`ACONS`、`COMPACT`、`SYSTEM`、`BREAKAMP` | 只传模板文本。间距范围和元素对写入同一行 `MINSEP`。放宽比例从界面百分比转换为小数。预览和提交由 `render_seed` 注入当前化学式 |
+| 按对称位点生成 | `space_group`、`formula_units`、`seed`、`max_count`、`factor`、`t_factor`、`symprec`、`angle_tolerance`、`hall_number`、`conventional`、`use_asu`、`lattice`、`sites`、`element_pairs` | 核对 Hall 设置、计量、晶格度量、位点多重性和周期性距离。固定晶格时移除 `factor`。旧配置未写单元数时按 1，新建表单示例为 4 |
 | 原型替换 | `topn`、`save_metadata`、`allow_oxidation_fallback`、`target_space_group` | 原型排名后才替换，筛选后再截取。`target_space_group` 省略时沿用登记值，表单明确传 null 可清除筛选。排除数与原因进入 `prepared.json`，全部被排除时在错误中说明 |
-| 限定元素集合、扩散生成 | `seed`、`sampling_batch_size`、`n_steps_corrector`、`position_snr`、`cell_snr` | 仅元素集合模式接受 `diffusion_guidance_factor`。适配器把校验后的数值写入固定采样器路径 |
-| 固定晶胞组成、流模型生成 | `seed`、`sampling_batch_size`、`ode_steps`、`anneal_coords`、`anneal_lattice`、`anneal_slope`、`anneal_offset` | 模型权重必须与模式一致。固定组成按原始晶胞计数，两个模式均按原有默认退火安排执行 |
+| MatterGen 元素、性质和无条件生成 | `seed`、`sampling_batch_size`、`diffusion_guidance_factor`、`n_steps_corrector`、`position_snr`、`cell_snr`、`position_max_step_size`、`cell_max_step_size`、`record_trajectories` | 仅条件模型接收引导强度。扩散总步数为 1000。校正次数为 0 时不使用 SNR 和步长上限 |
+| CrystalFlow 组成、性质和无条件生成 | `seed`、`sampling_batch_size`、`ode_steps`、`step_lr`、`anneal_coords`、`anneal_lattice`、`anneal_type`、`anneal_slope`、`anneal_offset`、`guide_factor`、`dataset`、`record_trajectories` | 步长与积分步数互斥。固定组成保留未约简计数。类型退火与原子数分布只用于 DNG。引导强度只用于压力和形成能模型 |
 
 `settings.json` 内的 `pinned` 使用方法键，例如 `pyxtal.formula`。空列表表示取消全部可选星标，删除对应键则恢复默认布局。星标、临时输入和预检凭据均不进入模板。模板库的完整副本在目标环境复核，表单内使用模板仅应用已确认的同方法生成参数及数量。草稿 `flowVersion: 2` 的步骤从 0 计数。旧步骤 1、2 合并为 1，旧步骤 3、4 均回到 2 并重新预检。未完成的种子字段只存入 `seedDraft`。
 
-本版用独立计算端和外部环境安装配套 wheel。预检验证模型摘要、外部解释器和适配器源码。挂起或运行中的作业仍使用原有环境和安装目录。参阅[工作台验证记录](workbench-validation.zh-CN.md)。
+`ParameterGroups.vue` 负责响应式网格和星标，`parameterText.ts` 只翻译解释与操作文字。AIRSS 的 `seed.ts` 按计算端声明的字段开放控件。旧星标 `SYMMETRY` 映射到 `SYMMOPS`。在 `SeedEditor.vue` 中修改参数时保留结构块及自定义指令。`CellEditor.vue` 用原生文本框编辑，行号和着色层只渲染可见行。其他生成器通过 `GeneratorParameters.vue` 按模式读取控件和默认值。
+
+本版用独立计算端和外部环境安装配套 wheel。预检验证模型摘要、外部解释器和适配器源码。挂起或运行中的作业仍使用原有环境和安装目录。参阅[工作台验证记录](../validation/workbench.zh-CN.md)。
 
 ### 实验位置与文件访问
 
@@ -162,6 +208,7 @@ printf '%s\n' '{"version":1,"request_id":"example","op":"check","data":{}}' | cr
 | 进程或集群身份不符合 | `process.json`、`submissions/` 和站点调度器 | 停止进一步写入，核对运行归属，不能根据猜测的 PID 或作业号操作 |
 | 计算节点无法加载模型 | 节点检查、权重路径、环境版本和驱动 | 在相同资源条件下跑一个小样，避免在登录节点加载大模型 |
 | Symmetrix CUDA 没有优化记录 | 查看计算节点的 `libcudart.so` 和 `symmetrix-xl`，对照 AP 日志 | 在启动 Agent 的环境中加载与后端和驱动匹配的站点工具包，重连后再试一条。库名检查只在独立子进程内加载动态库，不验证驱动、硬件或模型 |
+| 零外压显示收敛，晶胞保持不变 | 检查 `ap.log` 的 `--pressure`、启动器和[实际加载的 AIRSSpy](../installation.zh-CN.md#airsspy-与零压弛豫) | [核对过的 0.1.4 构建](../validation/workbench.zh-CN.md#零外压与晶胞自由度)在 Symmetrix 和 ASE/MACE 路径只对正外压开启变胞。严格零外压变胞需单独验证实现，不要把默认的 0.001 GPa 报作零压。 |
 | 外部适配器不匹配 | 对照 YAML 中独立解释器与本次生成器 wheel | 在另一个已准备的生成器环境安装同批次 `cryoxplorer_generators` wheel。切换 YAML 后再预检。保留旧任务仍在使用的环境 |
 
 计算日志跟随原运行保留。实验操作使用 `events.jsonl`，客户端诊断在用户目录 `logs/`，每个文件约 2 MB 共 5 份，启动和跨日写入时清理 30 天前记录。诊断只记录固定标识、时间、操作、级别和异常类型，用户预览后手动导出最近 300 条。不要在诊断里插入请求体、密钥、密码、命令、路径或原始异常。科研参数、原始日志和来源文件可能含研究内容，分享前另行核对。
@@ -170,12 +217,12 @@ printf '%s\n' '{"version":1,"request_id":"example","op":"check","data":{}}' | cr
 
 先从一个候选检查 AP 输出。如果 RES 已明确包含 `REM ML Relax converged True` 或 `False`，无需使用本节工具。部分 AP 实现会返回几何和能量，即使达到步数上限也会返回状态。结束码、能量和文件存在都不足以证明收敛。缺少标记时原记录保持 `INVALID`，不进入排名。
 
-本仓库的 [独立副本工具](../scripts/prepare_torchsim_ap.py) 只适用于本次实测的 AIRSSpy 0.1.4 本地分支和 torch-sim-atomistic 0.6.1。它核对两个实现文件的 SHA-256、包版本和目录类型，拒绝未知实现与已有输出目录。它把本机的 AIRSSpy 源目录复制到新的个人目录，只在副本中补上逐体系的布尔值。对 force 和 force_stress 模式，调用优化器原有的 `conv_fn` 检查恢复到原顺序的最终状态，要求每个输入恰好有一个布尔结果。energy 模式需要额外历史值，工具保持它原来的行为。未改动静态计算、科学判据、安装目录或旧结果。该工具从不由客户端自动执行，离线包也不分发 AP 本身。
+本仓库的 [独立副本工具](../../scripts/prepare_torchsim_ap.py) 只适用于本次实测的 AIRSSpy 0.1.4 本地分支和 torch-sim-atomistic 0.6.1。它核对两个实现文件的 SHA-256、包版本和目录类型，拒绝未知实现与已有输出目录。它把本机的 AIRSSpy 源目录复制到新的个人目录，只在副本中补上逐体系的布尔值。对 force 和 force_stress 模式，调用优化器原有的 `conv_fn` 检查恢复到原顺序的最终状态，要求每个输入恰好有一个布尔结果。energy 模式需要额外历史值，工具保持它原来的行为。未改动静态计算、科学判据、安装目录或旧结果。该工具从不由客户端自动执行，离线包也不分发 AP 本身。
 
 以下命令只在计算机器上单独使用，建议在一次性终端中执行。工作区示例先激活原项目环境，其他机器应使用自己为此版本准备好的科研环境。保留生成的目录直到所有引用它的作业都结束。
 
 ```bash
-source /home/taokuijun/.Structure-search/bin/activate
+source ~/.Structure-search/bin/activate
 python scripts/prepare_torchsim_ap.py "$HOME/cryox-ap-torchsim-trial"
 export PATH="$HOME/cryox-ap-torchsim-trial:$PATH"
 command -v ap
@@ -183,7 +230,7 @@ ap run relax --help
 cryox agent --check
 ```
 
-只在上述终端内启动客户端，或者在指定的计算端环境里设置同样的 PATH，再连接新的 Agent。原始 `run.json` 记录 AP 的绝对路径及启动器哈希，私有启动器会校验修改后的模块摘要。使用小规模的新实验验证，用 `ap.log`、RES、extxyz 和原始提交记录核对状态。对比测试分别用了逐个弛豫和每次两个结构的弛豫，见[验证记录](workbench-validation.zh-CN.md)。退出临时终端就可恢复原 PATH。使用其他版本时应在相应的 AP 维护分支核对其优化器和输出格式，不要移除哈希检查或手动修改存档。
+只在上述终端内启动客户端，或者在指定的计算端环境里设置同样的 PATH，再连接新的 Agent。原始 `run.json` 记录 AP 的绝对路径及启动器哈希，私有启动器会校验修改后的模块摘要。使用小规模的新实验验证，用 `ap.log`、RES、extxyz 和原始提交记录核对状态。对比测试分别用了逐个弛豫和每次两个结构的弛豫，见[验证记录](../validation/workbench.zh-CN.md)。退出临时终端就可恢复原 PATH。使用其他版本时应在相应的 AP 维护分支核对其优化器和输出格式，不要移除哈希检查或手动修改存档。
 
 ## 依赖和版本评审
 
@@ -202,19 +249,19 @@ cryox agent --check
 | cffi、pycparser、bottle | 2.1.1 MIT-0、3.12 BSD-3-Clause、0.13.5 MIT | 2026 年发布。选用 CPython 3.14 x64 对应扩展，省略 bottle 独立命令脚本 |
 | [proxy_tools](https://pypi.org/project/proxy-tools/0.1.0/) | 0.1.0，PyPI 标 MIT，[上游](https://github.com/jtushman/proxy_tools/blob/master/LICENSE.txt)附 BSD 许可 | 2014 年发布，维护活动有限。保留元数据和上游许可，只读取校验过的模块，避免执行安装脚本 |
 | [distlib](https://github.com/pypa/distlib/blob/0.4.2/PC/launcher.c) | 0.4.2，PSF-2.0，Windows 启动器单独附 BSD 许可 | 2026 年 6 月发布。仅嵌入 64 位图形启动器，应用使用相对路径定位随附解释器 |
-| [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3856.49) | 1.0.3856.49，微软随包许可和第三方声明 | 核对 pywebview 随附 DLL 和 SDK 归档，许可放在 [NOTICE.txt](../desktop/NOTICE.txt)。系统运行时独立安装和维护 |
+| [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3856.49) | 1.0.3856.49，微软随包许可和第三方声明 | 核对 pywebview 随附 DLL 和 SDK 归档，许可放在 [NOTICE.txt](../../desktop/NOTICE.txt)。系统运行时独立安装和维护 |
 | SQLite、OpenSSH、CPython | Python 自带 SQLite，SSH 使用操作系统版本 | 由运行环境维护，Windows 内嵌 Python 由发布维护者跟踪升级 |
 
 依赖评审同时检查锁定版本、运行平台轮子、活跃发布记录、许可证、漏洞与体积。前端第三方声明在 `static/THIRD_PARTY_NOTICES.txt`，Linux 的 Python 许可放在 `licenses/`，Windows 保留解释器许可和包的 `dist-info`。前端构建器对 3Dmol 可选的字符串回调提示直接求值风险。界面只传入结构化几何数据，内容安全策略禁用动态脚本求值。不要放宽策略来消除构建提示。
 
-`npm audit` 和三份锁定清单的 `pip-audit` 结果见[验证记录](workbench-validation.zh-CN.md)。首次筛选复用现有环境版本时，anyio、idna 和 setuptools 有已知安全告警。发布清单选择了单独核验的版本。旧科研环境保持原样。后续更新应重新审查依赖，尤其是原生扩展、跨平台安装和许可证，保留旧锁文件用于回滚。
+`npm audit` 和三份锁定清单的 `pip-audit` 结果见[验证记录](../validation/workbench.zh-CN.md)。首次筛选复用现有环境版本时，anyio、idna 和 setuptools 有已知安全告警。发布清单选择了单独核验的版本。旧科研环境保持原样。后续更新应重新审查依赖，尤其是原生扩展、跨平台安装和许可证，保留旧锁文件用于回滚。
 
 ## 自测和发布
 
 在功能或修复分支上开发，保持原 CLI 参数和测试兼容。开发测试用私有目录，在 Linux 计算节点才运行真实计算。每条新 shell 都要先激活项目环境。以下命令以已准备好上述客户端依赖的终端为例。若缺少测试工具，按项目依赖管理流程处理。
 
 ```bash
-source /home/taokuijun/.Structure-search/bin/activate
+source ~/.Structure-search/bin/activate
 ruff check src tests/unit tests/integration client/src client/tests desktop scripts/*workbench*.py scripts/client_entry.py scripts/prepare_torchsim_ap.py
 ruff format --check src tests/unit tests/integration client/src client/tests desktop scripts/*workbench*.py scripts/client_entry.py scripts/prepare_torchsim_ap.py
 pyright src client/src desktop scripts/*workbench*.py scripts/client_entry.py scripts/prepare_torchsim_ap.py
@@ -247,7 +294,7 @@ npm --prefix frontend test
 在 Linux x86-64、Python 3.12 环境运行。一次构建需要联网取得已锁定的包，也可在本地提供完全匹配的 npm 和 pip 缓存。构建脚本在临时目录中准备打包依赖，打包结束后清理临时环境。
 
 ```bash
-source /home/taokuijun/.Structure-search/bin/activate
+source ~/.Structure-search/bin/activate
 npm --prefix frontend ci --ignore-scripts
 mkdir -p .local-build/win/wheels
 python -m pip download --no-deps --only-binary=:all: --require-hashes \
@@ -265,7 +312,7 @@ bash scripts/build_workbench.sh .local-build/win/runtime.zip .local-build/win/wh
 Linux 验证可以把前后两次构建分别解压。以下命令的 `previous` 是旧解压目录。若省略 `--previous` 则仅测试同一版本重启。Windows PowerShell 中使用相同脚本并传入解压后的顶层目录。桌面包传含 `CryoXplorer.exe` 的目录，浏览器包传含 `python.exe` 的目录。
 
 ```bash
-source /home/taokuijun/.Structure-search/bin/activate
+source ~/.Structure-search/bin/activate
 mkdir -p .local-build/installed
 tar -xzf dist/CryoXplorer-0.1.5-linux-x86_64.tar.gz -C .local-build/installed
 current="$PWD/.local-build/installed/CryoXplorer-0.1.5-linux-x86_64"

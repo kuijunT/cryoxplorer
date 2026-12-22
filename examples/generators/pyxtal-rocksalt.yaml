@@ -1,0 +1,24 @@
+# Conventional NaCl x 4, distances and lattice lengths in Å, angles in degrees.
+space_group: 225
+hall_number: 523
+formula_units: 4
+conventional: true
+use_asu: false
+seed: 2718
+max_count: 10
+lattice:
+  a: 5.64
+  b: 5.64
+  c: 5.64
+  alpha: 90
+  beta: 90
+  gamma: 90
+sites:
+  Na:
+    - wyckoff: 4a
+      coords: [0, 0, 0]
+  Cl:
+    - wyckoff: 4b
+element_pairs:
+  - elements: [Na, Cl]
+    distance: 2.4

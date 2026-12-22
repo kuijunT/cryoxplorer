@@ -44,6 +44,8 @@ cryox run --generator tcsp --formula SrTiO3 --generator-config "$WORK/inputs/tcs
 
 ### MatterGen 与 CrystalFlow · 在已分配 GPU 上运行
 
+[结构生成参数指南](../../docs/generation-controls.zh-CN.md)列出全部 13 个官方模型和性质条件。调整模型 YAML 中的路径后，可运行[三组带隙任务](../generators/mattergen/band-gaps.yaml)。
+
 修改循环列表即可只运行一种模式；资源均已就绪时可运行全部四种。模型 YAML 的采样批大小为 2，申请 3 个样本会检查最后一个余批。
 
 ```bash

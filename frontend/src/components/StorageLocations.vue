@@ -47,7 +47,7 @@ onMounted(() => load())
     </div>
     <div v-if="adding" class="location-add">
       <label>{{ t('计算端已有的个人专用目录','Existing personal directory on the computing host') }}
-        <input v-model="path" :disabled="busy" placeholder="/data/username" maxlength="4096" data-test="storage-root" @keydown.enter.prevent="load(true)">
+        <input v-model="path" :disabled="busy" :placeholder="t('例如 ~/projects','e.g. ~/projects')" maxlength="4096" data-test="storage-root" @keydown.enter.prevent="load(true)">
       </label>
       <small>{{t('目录须归你所有，且其他用户不可写。请填写绝对路径或以 ~/ 开头的路径。','Use an absolute or ~/ path you own. Others must not have write access.')}}</small>
       <div class="row">

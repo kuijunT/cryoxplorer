@@ -39,6 +39,18 @@
   grid-template-columns: repeat(2, minmax(0,1fr));
   gap: var(--gap);
 }
+.environment-grid { column-gap: clamp(32px, 5vw, 80px) }
+.environment-grid .card, .ssh-setup > .card {
+  border: 0; border-radius: 0; background: transparent; padding-inline: 0;
+}
+.environment-grid > div > section:first-child { padding-block: 0 }
+.environment-grid .card.space { border-top: 1px solid var(--edge); padding-block: 20px 0 }
+.environment-grid :is(aside,div) > details > summary { font-size: 15px; font-weight: 550; color: var(--ink) }
+.environment-grid .node-panel { padding-block: 16px 0 }
+.environment-grid .node-panel h2 { font-size: 14px }
+.environment-grid .host-row { gap: 10px }
+.environment-grid .host-row > div { min-width: 0; overflow-wrap: anywhere }
+.environment-grid .host-row > svg, .environment-grid .dot { flex-shrink: 0 }
 .ssh-setup.expanded { width: min(100%, 1080px) }
 .ssh-setup .card, .environment-grid > *, .node-panel { min-width: 0; overflow-wrap: anywhere }
 .ssh-setup p, .node-panel p { font-size: 13px; text-wrap: pretty }
@@ -62,10 +74,6 @@
 .node-panel dd { text-align: right }
 
 /* The selected experiment owns the tabs and the current sampling scope. */
-.experiment-tabs { display: flex; gap: 26px; margin-top: 16px; border-bottom: 1px solid var(--edge) }
-.experiment-tabs button { padding: 11px 0; margin-bottom: -1px; color: var(--muted); border-bottom: 2px solid transparent }
-.experiment-tabs button:hover, .experiment-tabs button[aria-selected=true] { color: var(--ink) }
-.experiment-tabs button[aria-selected=true] { font-weight: 600; border-bottom-color: currentColor }
 .resource-monitor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: var(--pad); font-variant-numeric: tabular-nums }
 .resource-monitor > * { min-width: 0; overflow-wrap: anywhere }
 .resource-controls select { width: auto; max-width: min(50vw, 260px) }
@@ -104,8 +112,6 @@
   .welcome-body { padding-top: 15px; padding-bottom: 30px }
   .welcome-option { padding: 16px 14px; gap: 14px }
   .setup-steps li { flex-direction: column; text-align: center; flex: 1; font-size: 12px }
-  .experiment-tabs { gap: 15px }
-  .experiment-tabs button { font-size: 12px; max-width: 32%; text-align: left }
   .resource-charts, .report-stats { grid-template-columns: minmax(0,1fr) }
   .reading-grid > div { padding: 12px; align-content: start }
   .reading-grid strong { font-size: 18px }

@@ -23,4 +23,6 @@ echo "$WORK"
 
 使用 TCSP 时，修改副本 `tcsp.yaml` 的 `resource_root`。使用 GPU 时，在 `$WORK/inputs` 对应模型 YAML 中填写四个实际路径：`source_root`、`model_dir`、`environment_file` 和 `runtime.python`。保留旁边配套的 `*-task.yaml`。模型的相对路径以模型 YAML 所在目录为准，任务的 `generator_config` 相对任务 YAML。详见[安装指南](../../docs/installation.zh-CN.md)。
 
+示例路径采用安装助手的默认位置，请按计算端实际位置核对。使用[工作台共享配置](../../docs/workbench.zh-CN.md#一次配置同一生成器的多个模型)时，模型根目录填到 `~/packages/mattergen/model` 这一层。使用命令行时，`model_dir` 须包含具体模型名，例如 `~/packages/mattergen/model/chemical_system`。
+
 分析用的 `references.csv` 按 CSV 所在目录读取 `NaCl.cif`。这是教学用理想岩盐结构：取边长 5.64 Å 的立方晶胞，用两套面心立方子晶格列出八个位点。研究中请替换为来源可追溯的实测或计算参考结构。

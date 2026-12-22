@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { position } from '../stores/position'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { api, exportUsage, query } from '../api'
 import type { Experiment, UsagePoint, UsageReport, UsageSummary } from '../api/types'
 import { num, t } from '../locales'
-import { active, connected, report } from '../stores/workspace'
+import { active, connected, desktopSsh, report } from '../stores/workspace'
 import Badge from './Badge.vue'
 import Icon from './Icon.vue'
 import { bytes, duration, stamp, value } from './measurements'
@@ -11,9 +12,9 @@ import ResourceChart from './ResourceChart.vue'
 import AutomaticSummary from './AutomaticSummary.vue'
 
 const props = defineProps<{ run: Experiment }>()
-const scope = ref('')
+const scope = ref(position.resource_task)
 const running = computed(() => active(props.run))
-const period = ref(running.value ? 300 : 0)
+const period = ref(position.resource_period ?? (running.value ? 300 : 0))
 const paused = ref(false)
 const busy = ref(false)
 const problem = ref('')
@@ -102,7 +103,7 @@ async function read(manual = false) {
     if (request !== serial) return
     data.value = page
     loadedPeriod.value = period.value
-    if (page.offline && connected.value && !paused.value) connected.value = false
+    if (page.offline && connected.value && !desktopSsh.value && !paused.value) connected.value = false
   } catch (error) { if (request === serial) problem.value = String(error) }
   finally {
     if (request === serial) {
@@ -119,7 +120,11 @@ function visibility() {
   if (document.hidden) stop()
   else if (!paused.value && (running.value || settle > 0 || !data.value || data.value.warnings.includes('syncing'))) void read()
 }
-watch([scope,period], () => { void read(true) })
+watch([scope, period], () => {
+  position.resource_task = scope.value
+  position.resource_period = period.value
+  void read(true)
+})
 watch([connected,running], ([online,active], old) => {
   if (old?.[1] && !active) settle = 2
   if (online && !paused.value) void read()

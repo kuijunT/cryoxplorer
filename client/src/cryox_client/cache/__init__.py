@@ -1,5 +1,7 @@
 """Rebuildable candidate index and last-known experiment state, backed by local SQLite."""
 
+from __future__ import annotations
+
 import json
 import sqlite3
 import tempfile
@@ -13,6 +15,14 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS experiment (
     id TEXT PRIMARY KEY, environment TEXT NOT NULL, entry TEXT NOT NULL,
     state TEXT, cursor TEXT NOT NULL DEFAULT '{}', incomplete INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS experiment_view (
+    experiment TEXT PRIMARY KEY REFERENCES experiment(id) ON DELETE CASCADE,
+    view TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS experiment_trash (
+    experiment TEXT PRIMARY KEY REFERENCES experiment(id) ON DELETE CASCADE,
+    trashed_at TEXT NOT NULL, purge_request TEXT
 );
 CREATE TABLE IF NOT EXISTS candidate (
     id TEXT PRIMARY KEY, experiment TEXT NOT NULL REFERENCES experiment(id) ON DELETE CASCADE,
@@ -50,6 +60,80 @@ CREATE INDEX IF NOT EXISTS pending_minutes ON resource_minute(experiment,bucket)
 CREATE INDEX IF NOT EXISTS minute_time ON resource_minute(experiment,bucket);
 """
 
+_TERMINAL = {"DONE", "FAILED", "STOPPED"}
+_FINAL_JOB_STATES = {
+    "CANCELLED",
+    "COMPLETED",
+    "FAILED",
+    "NODE_FAIL",
+    "OUT_OF_MEMORY",
+    "TIMEOUT",
+    "BOOT_FAIL",
+    "DEADLINE",
+    "PREEMPTED",
+    "REVOKED",
+}
+
+
+def _can_recycle(state: dict) -> bool:
+    """Do not hide a run if a worker or the scheduler still has unresolved work."""
+    if state.get("status") not in _TERMINAL or state.get("scheduler_errors") or state.get("execution_pending"):
+        return False
+    return all(
+        task.get("status") in _TERMINAL and (not task.get("job_id") or task.get("scheduler_state") in _FINAL_JOB_STATES)
+        for task in state.get("tasks", ())
+    )
+
+
+def normalized_candidate(row: dict, task_run: bool) -> dict:
+    """Keep legacy task IDs from appearing as chemical compositions after a failed generation."""
+    if (
+        task_run
+        and row["composition"] == row["task"]
+        and row["atoms"] is None
+        and row["status"] in {"INVALID", "GENERATION_FAILED"}
+    ):
+        return {**row, "composition": "unclassified"}
+    return row
+
+
+def _upgrade(db: sqlite3.Connection) -> None:
+    """Apply once to old local indices. Original records and their checksums are immutable."""
+    db.executescript(SCHEMA)
+    if db.execute("PRAGMA user_version").fetchone()[0] == 0:
+        db.execute(
+            """UPDATE candidate SET composition='unclassified'
+            WHERE status IN ('INVALID','GENERATION_FAILED') AND atoms IS NULL AND composition=task
+            AND experiment IN (SELECT id FROM experiment WHERE json_extract(entry,'$.task_run')=1)"""
+        )
+        db.execute("PRAGMA user_version=1")
+
+
+def _anchor_page(db, params, cid, count, ranked):
+    """Follow the same candidate when incoming records move it across a page boundary."""
+    row = db.execute(
+        """SELECT attempt, enthalpy, candidate FROM candidate WHERE id=:id AND experiment=:uid
+        AND task=:task AND composition=:formula AND (:state='all' OR status=:state)
+        AND (:ceiling IS NULL OR enthalpy<=:ceiling)""",
+        {**params, "id": cid},
+    ).fetchone()
+    if not row:
+        return params["offset"]
+    if ranked:
+        before = db.execute(
+            """SELECT COUNT(*) FROM candidate WHERE experiment=:uid AND task=:task AND composition=:formula
+            AND status='CONVERGED' AND (enthalpy,candidate,attempt)<(:enthalpy,:candidate,:attempt)""",
+            {**params, **row},
+        )
+    else:
+        before = db.execute(
+            """SELECT COUNT(*) FROM candidate WHERE experiment=:uid AND task=:task AND composition=:formula
+            AND (:state='all' OR status=:state) AND attempt<:attempt""",
+            {**params, "attempt": row["attempt"]},
+        )
+    index = before.fetchone()[0]
+    return index - index % params["limit"] if index < count else params["offset"]
+
 
 class Index:
     """Local index only. Original manifests and structures never depend on this database."""
@@ -66,13 +150,13 @@ class Index:
                     self.quick_check_ns = time.perf_counter_ns() - start
                 if result != "ok":
                     raise sqlite3.DatabaseError("Index is corrupt")
-                db.executescript(SCHEMA)
+                _upgrade(db)
         except sqlite3.DatabaseError as error:
             if isinstance(error, sqlite3.OperationalError) or not path.exists():
                 raise
             path.rename(path.with_name(f"damaged-{uuid4().hex}.sqlite3"))
             with self.connection() as db:
-                db.executescript(SCHEMA)
+                _upgrade(db)
 
     @contextmanager
     def connection(self):
@@ -117,9 +201,99 @@ class Index:
         with self.connection() as db:
             return self._entry(db.execute("SELECT * FROM experiment WHERE id=?", (uid,)).fetchone())
 
-    def list(self):
+    def list(self, *, trashed: bool | None = None):
+        """Return all registrations internally, or a single side of the local bin for the UI."""
         with self.connection() as db:
-            return [self._entry(row) for row in db.execute("SELECT * FROM experiment ORDER BY rowid DESC")]
+            return [
+                {
+                    **self._entry(row),
+                    **(
+                        {"trashed_at": row["trashed_at"], "purge_request": row["purge_request"]}
+                        if row["trashed_at"]
+                        else {}
+                    ),
+                }
+                for row in db.execute(
+                    """SELECT e.*, t.trashed_at, t.purge_request FROM experiment e
+                    LEFT JOIN experiment_trash t ON e.id=t.experiment
+                    WHERE ? IS NULL OR (t.experiment IS NOT NULL)=? ORDER BY e.rowid DESC""",
+                    (trashed, trashed),
+                )
+            ]
+
+    def move(self, environment: str, ids: list[str], *, restore: bool):
+        """Move the whole selection or roll it back, including on a concurrent state change."""
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            stamp = datetime.now(UTC).isoformat()
+            for uid in dict.fromkeys(ids):
+                if restore:
+                    result = db.execute(
+                        """DELETE FROM experiment_trash WHERE experiment=? AND purge_request IS NULL
+                        AND experiment IN (SELECT id FROM experiment WHERE environment=?)""",
+                        (uid, environment),
+                    )
+                    if not result.rowcount:
+                        raise ValueError("Refresh the recycle bin and check deletion status")
+                else:
+                    row = db.execute(
+                        """SELECT state FROM experiment WHERE id=? AND environment=?
+                        AND NOT EXISTS(SELECT 1 FROM experiment_trash WHERE experiment=?)""",
+                        (uid, environment, uid),
+                    ).fetchone()
+                    if not row or not _can_recycle(json.loads(row["state"] or "{}")):
+                        raise ValueError("Only completed, failed or stopped experiments can be moved")
+                    db.execute("INSERT INTO experiment_trash(experiment,trashed_at) VALUES(?,?)", (uid, stamp))
+
+    def trash(self, uid: str):
+        with self.connection() as db:
+            row = db.execute("SELECT * FROM experiment_trash WHERE experiment=?", (uid,)).fetchone()
+            return dict(row) if row else None
+
+    def mark_purge(self, uid: str, request_id: str | None):
+        """Keep the local record recoverable while the remote outcome is uncertain."""
+        with self.connection() as db:
+            result = db.execute("UPDATE experiment_trash SET purge_request=? WHERE experiment=?", (request_id, uid))
+            if not result.rowcount:
+                raise ValueError("Permanent deletion requires a recycled experiment")
+
+    def save_view(self, uid: str, view: dict):
+        """Persist a stable candidate reference and filters across reindex and restart."""
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            entry = db.execute("SELECT environment FROM experiment WHERE id=?", (uid,)).fetchone()
+            if not entry:
+                raise KeyError("Unknown experiment")
+            if view.get("selection") and view["selection"]["task"] != view["task"]:
+                raise ValueError("Selection belongs to another task")
+            db.execute(
+                """INSERT INTO experiment_view VALUES(?,?) ON CONFLICT(experiment) DO UPDATE SET view=excluded.view""",
+                (uid, json.dumps(view, allow_nan=False)),
+            )
+
+    def view(self, uid: str):
+        """Resolve a saved position against the current local index, never by row ID."""
+        with self.connection() as db:
+            row = db.execute(
+                """SELECT e.incomplete, v.view FROM experiment e LEFT JOIN experiment_view v ON v.experiment=e.id
+                WHERE e.id=?""",
+                (uid,),
+            ).fetchone()
+            if not row:
+                raise KeyError("Unknown experiment")
+            view = json.loads(row["view"]) if row["view"] else None
+            candidate = None
+            if view and (selection := view.get("selection")):
+                candidate = db.execute(
+                    """SELECT id FROM candidate WHERE experiment=? AND task=? AND composition=?
+                    AND attempt=? AND checksum=?""",
+                    (uid, selection["task"], view["composition"], selection["attempt"], selection["checksum"]),
+                ).fetchone()
+            return {
+                "view": view,
+                "candidate_id": candidate["id"] if candidate else None,
+                "incomplete": bool(row["incomplete"]),
+            }
 
     def reset(self, uid, *, forget=False):
         """Forget only local rows. Reconnecting to a computing environment can rebuild them."""
@@ -184,12 +358,16 @@ class Index:
     def insert(self, uid, page):
         """Commit a page and its cursor together; never acknowledge a partial insert."""
         with self.connection() as db:
+            entry = db.execute("SELECT entry FROM experiment WHERE id=?", (uid,)).fetchone()
+            if not entry:
+                raise KeyError("Unknown experiment")
+            task_run = bool(json.loads(entry[0]).get("task_run"))
             inserted = db.executemany(
                 """INSERT INTO candidate VALUES
                 (:id,:experiment,:task,:composition,:attempt,:candidate,:status,:enthalpy,:atoms,:committed,
                  :checksum,:trajectory,:initial,:result)
                 ON CONFLICT(experiment,task,attempt) DO NOTHING""",
-                ({**row, "id": uuid4().hex, "experiment": uid} for row in page["rows"]),
+                ({**normalized_candidate(row, task_run), "id": uuid4().hex, "experiment": uid} for row in page["rows"]),
             )
             if inserted.rowcount != len(page["rows"]):
                 # Retried pages are safe only if the same immutable record was acknowledged.
@@ -292,7 +470,9 @@ class Index:
                 )
             ]
 
-    def results(self, uid, task, composition, *, top_n=10, window=None, offset=0, limit=100, view="ranked"):
+    def results(
+        self, uid, task, composition, *, top_n=10, window=None, offset=0, limit=100, view="ranked", anchor=None
+    ):
         """Rank per-atom enthalpy (eV) and apply a window in meV relative to the converged minimum."""
         if view not in {"ranked", "all", "GENERATED", "CONVERGED", "NONCONVERGED", "INVALID", "GENERATION_FAILED"}:
             raise ValueError("Unknown result view")
@@ -317,7 +497,10 @@ class Index:
             ).fetchone()[0]
             if view == "ranked" and top_n:
                 count = min(count, top_n)
-                params["limit"] = max(0, min(limit, count - offset))
+            if anchor:
+                params["offset"] = _anchor_page(db, params, anchor, count, view == "ranked")
+            if view == "ranked" and top_n:
+                params["limit"] = max(0, min(limit, count - params["offset"]))
             if view == "ranked":
                 page = db.execute(
                     """SELECT * FROM candidate WHERE experiment=:uid AND task=:task AND composition=:formula
@@ -360,6 +543,7 @@ class Index:
                 ]
         return {
             "rows": rows,
+            "offset": params["offset"],
             "count": count,
             "converged": total,
             "minimum": minimum,

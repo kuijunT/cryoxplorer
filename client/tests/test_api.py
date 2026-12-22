@@ -25,7 +25,7 @@ def web(tmp_path):
         yield client
 
 
-def _demo(name="Si · trial", count=3, backend="symmetrix"):
+def _demo(name="Si · trial", count=3, backend: str | None = "symmetrix") -> dict:
     return {
         "environment": "demo",
         "id": uuid4().hex,
@@ -98,6 +98,23 @@ def test_storage_requires_real_capability_and_confirmation(web, monkeypatch):
         == 200
     )
     assert calls[-1] == ("site", "probe", {"storage": "/data", "slurm": {}})
+
+
+def test_first_result_hint_is_scoped_and_does_not_sync_unverified_rows(web, monkeypatch):
+    work = web.app.state.workbench
+    calls = []
+
+    def respond(environment, op, data):
+        calls.append((environment, op, data))
+        return {"ready": True}
+
+    monkeypatch.setattr(work, "call", respond)
+    for automatic, imported in ((False, False), (True, True), (True, False)):
+        uid = uuid4().hex
+        work.index.register("site", {"id": uid, "imported": imported, "resources": {"automatic": automatic}})
+        assert web.get(f"{V1}/experiments/{uid}/first-ready").json() == {"ready": automatic and not imported}
+        assert work.index.entry(uid)["state"] is None
+    assert calls == [("site", "first_ready", {"id": uid})]
 
 
 def test_file_download_pins_identity_and_streams_chunks(web, monkeypatch):
@@ -190,6 +207,7 @@ def test_local_demo_lifecycle_and_archive(web):
     action = {"request_id": uuid4().hex, "confirmed": True}
     assert web.post(url + "/stop", json=action).json()["state"]["status"] == "STOPPED"
     assert web.post(url + "/resume", json={**action, "request_id": uuid4().hex}).json()["state"]["status"] == "RUNNING"
+    status: dict = {}
     for _ in range(8):
         status = web.get(url + "/status").json()
     assert status["state"]["status"] == "DONE" and not status["incomplete"]
@@ -360,6 +378,152 @@ def test_environment_wizard_rejects_secret_fields_and_keeps_verified_entry(web, 
     assert json.loads((tmp_path / "environments.json").read_text())[uid]["port"] == 2211
 
 
+def test_slurm_resource_endpoint_cache_is_connection_scoped(web, monkeypatch):
+    work = web.app.state.workbench
+    url = V1 + "/environments/cluster/slurm-resources"
+    calls = []
+
+    def call(eid, op, data):
+        calls.append((eid, op, data))
+        return {"partitions": [], "accounts": ["lab"]}
+
+    monkeypatch.setattr(work, "call", call)
+    assert web.get(url).status_code == 400 and not calls
+    work.capabilities["cluster"] = {"features": ["slurm_resources"]}
+    for _ in range(2):
+        assert web.get(url).json()["accounts"] == ["lab"]
+    assert calls == [("cluster", "slurm_resources", {})]
+    assert web.get(url + "?refresh=true").is_success
+    work.capabilities["cluster"] = {"features": ["slurm_resources"]}
+    assert web.get(url).is_success
+    assert len(calls) == 3
+    work.capabilities["other"] = {"features": ["slurm_resources"]}
+    assert web.get(url.replace("cluster", "other")).is_success
+    assert web.get(url).is_success
+    assert len(calls) == 5
+    cached = work._slurm_cache
+    assert cached is not None
+    work._slurm_cache = (cached[0], cached[1], 0, cached[3])
+    assert web.get(url).is_success
+    assert len(calls) == 6
+
+
+def test_slurm_choices_persist_only_after_success(web, tmp_path, monkeypatch):
+    from cryox_client.settings import Preferences
+
+    work = web.app.state.workbench
+    uid = work.preferences.add_host("one", "login")["id"]
+    other = work.preferences.add_host("two", "other")["id"]
+    base = f"{V1}/environments/{uid}"
+    cpu = {"partition": "compute", "account": "project"}
+    gpu = {"partition": "accelerated", "gres": "gpu:a5000:1"}
+    defaults = {"execution": "slurm", "slurm": cpu, "gpu_slurm": gpu}
+    assert web.post(base + "/defaults", json=defaults).json()["defaults"] == defaults
+    assert web.post(base + "/defaults", json={**defaults, "gpu_slurm": {"account": ";env"}}).status_code == 400
+    reply = {"node": "node", "job": "123", "visible_gpus": 0, "checks": []}
+    monkeypatch.setattr(work, "call", lambda *args: reply)
+
+    def recent():
+        hosts = Preferences(tmp_path).environments
+        assert "recent_slurm" not in hosts[other]
+        return hosts[uid].get("recent_slurm", {})
+
+    def probe(options, confirmed=True):
+        return web.post(base + "/probe", json={"confirmed": confirmed, "slurm": options})
+
+    assert probe(cpu, False).status_code == 400 and not recent()
+    assert probe(gpu).is_success and not recent()
+    assert probe(cpu).is_success and recent() == {"cpu": cpu}
+    reply.update(visible_gpus=1, checks=[{"state": "missing", "required": True}])
+    assert probe(gpu).is_success and "gpu" not in recent()
+    reply.update(checks=[], storage={"shared": False})
+    assert probe(gpu).is_success and "gpu" not in recent()
+    reply.update(storage={"shared": True})
+    assert probe({**gpu, "gres": "gpu:2"}).is_success and "gpu" not in recent()
+    assert probe(gpu).is_success and recent() == {"cpu": cpu, "gpu": gpu}
+    assert web.post(base + "/defaults", json={**defaults, "slurm": {"partition": "short"}}).is_success
+    assert recent() == {"gpu": gpu}
+
+
+@pytest.mark.parametrize("original_gpu", [True, False])
+@pytest.mark.parametrize("mode", ["cpu", "gpu"])
+def test_split_legacy_defaults_retains_other_device_history(web, tmp_path, original_gpu, mode):
+    """Saving a CPU default must preserve the last GPU choice and vice versa."""
+    from cryox_client.settings import Preferences
+
+    prefs = web.app.state.workbench.preferences
+    uid = prefs.add_host("legacy", "login")["id"]
+    old = {"partition": "legacy", "memory": "4G", **({"gres": "gpu:1"} if original_gpu else {})}
+    prefs.configure(uid, defaults={"execution": "slurm", "slurm": old})
+    recent = {"cpu": {"partition": "new"}, "gpu": {"partition": "fast", "gres": "gpu:device:2"}}
+    for options in recent.values():
+        prefs.remember_slurm(uid, options)
+    other = "cpu" if mode == "gpu" else "gpu"
+    data = {
+        "saved_mode": mode,
+        "execution": "slurm",
+        "slurm": {"memory": "4G"} if original_gpu else old,
+        "gpu_slurm": old if original_gpu else {"memory": "4G"},
+    }
+    assert web.post(f"{V1}/environments/{uid}/defaults", json=data).is_success
+    assert Preferences(tmp_path).environments[uid]["recent_slurm"] == {other: recent[other]}
+
+
+def test_slurm_submission_remembers_only_accepted_jobs(web, tmp_path, monkeypatch):
+    from cryox_client.settings import Preferences
+
+    work = web.app.state.workbench
+    uid = work.preferences.add_host("test", "login")["id"]
+    options = {"partition": "gpu", "account": "lab", "gres": "gpu:a5000:1,license:1"}
+    data = {"id": uuid4().hex, "settings": {"slurm": {**options, "memory": "8G", "cpus_per_task": 2}}}
+    state = {"tasks": [{}]}
+
+    def recent():
+        return Preferences(tmp_path).environments[uid].get("recent_slurm", {})
+
+    def submit_error(*args):
+        raise RuntimeError("Job not accepted")
+
+    monkeypatch.setattr(work, "call", submit_error)
+    with pytest.raises(RuntimeError, match="not accepted"):
+        work.submit(uid, "create", data)
+    monkeypatch.setattr(work, "call", lambda *args: {})
+    monkeypatch.setattr(work.index, "register", lambda *args: None)
+    monkeypatch.setattr(work, "refresh", lambda _: {"state": state})
+    work.submit(uid, "validate", data)
+    work.submit(uid, "create", data)
+    assert not recent()
+    state["tasks"][0]["job_ids"] = ["100_0", "101_0"]
+    work.submit(uid, "create", data)
+    assert recent() == {"gpu": options}
+    cpu = {"partition": "normal"}
+    work.submit(uid, "create", {"id": uuid4().hex, "settings": {"slurm": cpu}})
+    assert recent() == {"gpu": options, "cpu": cpu}
+    base = f"{V1}/environments/{uid}"
+    update = {"execution": "slurm", "slurm": cpu, "gpu_slurm": {}, "saved_mode": "cpu"}
+    assert web.post(base + "/defaults", json=update).is_success
+    assert recent() == {"gpu": options}
+
+    def read_only(*args):
+        raise OSError("Cannot save settings")
+
+    monkeypatch.setattr(work.preferences, "remember_slurm", read_only)
+    assert work.submit(uid, "create", data) == {"state": state}
+    assert recent() == {"gpu": options}
+
+
+def test_command_builder_can_be_imported_without_loading_the_server():
+    import subprocess
+    import sys
+
+    script = (
+        "import sys\n"
+        "from cryox_client.installation import installation_plan\n"
+        "assert 'cryox_client.api' not in sys.modules\n"
+    )
+    subprocess.run([sys.executable, "-c", script], check=True)
+
+
 def test_installation_instructions_are_local_quoted_and_offline(web, monkeypatch, tmp_path):
     import shlex
     import shutil
@@ -370,6 +534,7 @@ def test_installation_instructions_are_local_quoted_and_offline(web, monkeypatch
 
     monkeypatch.setattr(web.app.state.workbench, "call", no_connection)
     url = V1 + "/installation/plan"
+    assert web.post(url, json={"features": [], "core": "~/core", "package": "~/core.whl"}).status_code == 400
     directory = str(tmp_path / "my env' $(false)")
     data = {
         "features": [
@@ -396,6 +561,14 @@ def test_installation_instructions_are_local_quoted_and_offline(web, monkeypatch
         response = web.post(url, json={**data, "offline": offline})
         assert response.status_code == 200, response.text
         commands = {item["key"]: item["command"] for item in response.json()["steps"]}
+        guide = response.json()["guide"]
+        assert guide[0]["phase"] == "tools"
+        assert {part["feature"] for part in guide[1:]} == commands.keys()
+        external = [part for part in guide if part["feature"] == "mattergen"]
+        assert [part["phase"] for part in external] == ["source", "environment", "dependencies", "adapter", "inventory"]
+        assert "uv venv" not in external[1]["command"]
+        assert "inventory.json" in external[-1]["command"]
+        assert "uv pip check" in external[-1]["command"]
         assert shlex.quote(directory) in commands["core"] and "[pyxtal,tcsp]" in commands["core"]
         assert "uv venv" not in commands["mattergen"] and "uv venv" in commands["crystalflow"]
         assert "sha256sum" in commands["mattergen_weights"]
@@ -409,6 +582,11 @@ def test_installation_instructions_are_local_quoted_and_offline(web, monkeypatch
             assert "git clone" in text and "curl " in text
         if bash := shutil.which("bash"):
             subprocess.run([bash, "-n"], input=text, text=True, check=True)
+            for i, part in enumerate(guide, 1):
+                assert f"[OK] {i:02d}" in part["command"]
+                subprocess.run([bash, "-n"], input=part["command"], text=True, check=True)
+                if offline:
+                    assert not any(word in part["command"] for word in ("https:", "git clone", "curl "))
     for key, value in [
         ("core", "../outside"),
         ("weights", "/path\nrm"),
@@ -417,6 +595,89 @@ def test_installation_instructions_are_local_quoted_and_offline(web, monkeypatch
     ]:
         assert web.post(url, json={**data, key: value}).status_code == 400
     assert not (tmp_path / "my env' $(false)").exists()
+
+
+def test_installation_guide_environment_check_has_an_unambiguous_success_marker(web, tmp_path):
+    import shutil
+    import subprocess
+    import sys
+
+    bash = shutil.which("bash")
+    if not bash or sys.platform != "linux":
+        pytest.skip("Linux Bash recipe")
+    directory = tmp_path / "my env' $(exit 1)"
+    payload = {
+        "features": ["mattergen"],
+        "core": "~/core",
+        "package": "~/core.whl",
+        "mattergen": str(directory),
+        "reuse": ["mattergen"],
+    }
+    plan = web.post(V1 + "/installation/plan", json=payload).json()
+    guide = plan["guide"]
+    assert "python3.12" not in guide[0]["command"]
+    assert "core.whl" not in guide[0]["command"]
+    assert [s["phase"] for s in guide[-2:]] == ["mattergen_weights", "inventory"]
+    command = next(s["command"] for s in guide if s["phase"] == "environment")
+    python = directory / "bin/python"
+    python.parent.mkdir(parents=True)
+    for version in ("3.9", "3.10", "3.11"):
+        python.write_text(f"#!/bin/sh\necho Python {version}.7\n")
+        python.chmod(0o700)
+        result = subprocess.run([bash], input=command, capture_output=True, text=True)
+        assert (result.returncode == 0) == (version != "3.9")
+        assert ("[OK] 03" in result.stdout) == (version != "3.9")
+
+
+def test_offline_guide_stops_on_missing_files_and_bad_weights(web, tmp_path, monkeypatch):
+    import hashlib
+    import shutil
+    import subprocess
+    import sys
+
+    from cryox_client.installation import MATTERGEN, MATTERGEN_CONFIG
+
+    bash = shutil.which("bash")
+    if not bash or sys.platform != "linux":
+        pytest.skip("Linux Bash recipe")
+    payload = {
+        "features": ["mattergen", "crystalflow"],
+        "core": "~/core",
+        "package": "~/core.whl",
+        "offline": True,
+        "sources": str(tmp_path / "sources"),
+        "weights": str(tmp_path / "weights"),
+        "mattergen_models": ["chemical_system"],
+    }
+    monkeypatch.setitem(MATTERGEN, "chemical_system", hashlib.sha256(b"fixture").hexdigest())
+    monkeypatch.setitem(MATTERGEN_CONFIG, "chemical_system", hashlib.sha256(b"config").hexdigest())
+    guide = web.post(V1 + "/installation/plan", json=payload).json()["guide"]
+
+    def verify(phase, expected):
+        step = next(s for s in guide if s["phase"] == phase)
+        result = subprocess.run([bash], input=step["command"], capture_output=True, text=True)
+        assert (result.returncode == 0) == expected
+        assert (step["marker"] in result.stdout) == expected
+
+    verify("flow_archive", False)
+    for folder in ["CSP-mp-20", "DNG-mp-20", "CSP-mp-calypso-60", "DNG-mp-20-Ef"]:
+        (tmp_path / "weights/ckpt-v1.0.0" / folder).mkdir(parents=True)
+    # Empty directories are not installed models.
+    verify("flow_archive", False)
+    verify("flow_weights", False)
+    verify("mattergen_weights", False)
+    source = tmp_path / "sources/mattergen/checkpoints/chemical_system"
+    model = tmp_path / "weights/chemical_system"
+    for folder in (source, model):
+        folder.mkdir(parents=True)
+        (folder / "config.yaml").write_text("config")
+    (model / "checkpoints").mkdir()
+    checkpoint = model / "checkpoints/last.ckpt"
+    checkpoint.write_bytes(b"truncated")
+    verify("mattergen_weights", False)
+    assert checkpoint.read_bytes() == b"truncated"
+    checkpoint.write_bytes(b"fixture")
+    verify("mattergen_weights", True)
 
 
 def test_new_environment_features_and_confirmation_are_guarded(web, monkeypatch):
@@ -429,7 +690,7 @@ def test_new_environment_features_and_confirmation_are_guarded(web, monkeypatch)
     assert web.get(base + "/generators").status_code == 400
     assert web.get(base + "/registrations").status_code == 400
     assert web.post(base + "/diagnostics", json={}).status_code == 400
-    data = dict(_demo(), environment="site")
+    data: dict = dict(_demo(), environment="site")
     data["settings"]["generation"] = {"name": "pyxtal", "mode": "formula", "parameters": {"max_count": 9}}
     assert web.post(V1 + "/experiments/validate", json=data).status_code == 400
     work.capabilities["site"] = {"features": ["diagnostics", "generator_forms", "registrations"]}
@@ -570,3 +831,478 @@ def test_trial_api_requires_feature_and_strict_budgets(web, monkeypatch):
     ]
     assert calls[0][2]["settings"]["optimization"] == {"cpu_budget": 4, "gpu_budget": 0}
     assert len(work.index.list()) == 0
+
+
+def test_desktop_ssh_is_opt_in_and_does_not_change_remote_requests(web, tmp_path, monkeypatch):
+    from cryox_client.connections.desktop import SshError
+    from cryox_client.settings import Preferences
+
+    work = web.app.state.workbench
+    host = work.preferences.add_host("Lab", "lab")
+    temporary = work.preferences.add_host("Trial", "trial", temporary=True)
+    path = V1 + "/environments/" + host["id"]
+    login = {"attempt": uuid4().hex, "silent": True}
+    assert "desktop_ssh" not in web.get(V1 + "/environments").json()
+    assert web.post(path + "/check", json=login).status_code == 400
+    work.desktop_ssh = True
+    assert web.get(V1 + "/environments").json()["desktop_ssh"]
+    assert web.get(path + "/connection").json()["connected"] is False
+    assert web.post(path + "/connection/cancel", json={"attempt": "bad"}).status_code == 422
+    assert web.post(path + "/connection/cancel", json={"attempt": login["attempt"]}).is_success
+    assert web.post(path + "/check", json=login).json()["ssh_error"] == "cancelled"
+    assert web.post(path + "/check", json=dict(login, direct_agent=True)).status_code == 400
+    assert web.post(path + "/check", json=dict(login, directory="/tmp")).status_code == 400
+    assert web.post(V1 + "/environments/" + temporary["id"] + "/check", json=login).status_code == 400
+    settings = {"language": "en", "environment": host["id"], "theme": "dark"}
+    assert web.post(V1 + "/preferences", json=dict(settings, auto_connect=False, auto_reconnect=False)).is_success
+    assert web.post(V1 + "/preferences", json=settings).is_success
+    assert Preferences(tmp_path).settings == dict(settings, auto_connect=False, auto_reconnect=False)
+    for route in ("check", "discover", "connection/cancel"):
+        data = {"attempt": login["attempt"], "password": "not-a-real-password"}
+        response = web.post(path + "/" + route, json=data)
+        assert response.status_code == 422 and "not-a-real-password" not in response.text
+
+    calls = []
+
+    def call(op, data, *, login):
+        assert login.theme == "dark" and login.language == "en"
+        calls.append((op, data, login.silent))
+        raise SshError("authentication")
+
+    monkeypatch.setattr(work.session(host["id"]), "call", call)
+    response = web.post(path + "/check", json=login)
+    assert response.status_code == 502 and response.json()["ssh_error"] == "authentication"
+    assert web.post(path + "/discover", json={"attempt": uuid4().hex}).status_code == 502
+    assert calls == [("check", {"restart": True}, True), ("discover", {}, False)]
+    for file in tmp_path.rglob("*"):
+        if file.is_file():
+            assert b"not-a-real-password" not in file.read_bytes()
+
+
+def test_experiment_position_and_recycle_http_contract(web):
+    root = V1 + "/experiments"
+    data = _demo(count=1)
+    url = _submit(web, data)
+    for _ in range(3):
+        web.get(url + "/status").raise_for_status()
+    result = web.get(url + "/results?task=Si&composition=Si").json()["rows"][0]
+    assert web.get(url + "/view").json()["view"] is None
+    view = {
+        "task": "Si",
+        "composition": "Si",
+        "tab": "viewer",
+        "top_n": 25,
+        "viewer_repeat": 2,
+        "viewer_frame": 0,
+        "viewer_metric": "volume",
+        "selection": {k: result[k] for k in ("task", "attempt", "checksum")},
+    }
+    assert web.post(url + "/view", json=view).is_success
+    assert web.get(url + "/view").json()["candidate_id"] == result["id"]
+    assert web.get(url + "/view").json()["view"]["viewer_metric"] == "volume"
+    assert web.post(url + "/view", json={**view, "viewer_frame": 5000}).status_code == 422
+    assert web.post(url + "/view", json={**view, "viewer_repeat": 0}).status_code == 422
+    assert web.post(url + "/view", json={**view, "task": "NaCl"}).status_code == 400
+    assert web.post(url + "/view", json={**view, "tab": "unsupported"}).status_code == 422
+    batch = {"environment": "demo", "ids": [data["id"]]}
+    assert web.post(root + "/trash", json=batch).is_success
+    assert web.get(root).json() == []
+    assert web.get(root + "?trashed=true").json()[0]["trashed_at"]
+    assert web.post(url + "/purge/preview").status_code == 400
+    assert web.post(url + "/purge", json={"path": "forbidden"}).status_code == 422
+    assert web.post(root + "/restore", json=batch).is_success
+    assert web.get(url + "/view").json()["candidate_id"] == result["id"]
+    assert web.get(root).json()[0]["id"] == data["id"]
+
+
+def test_crystal_parameters_and_target_tasks_survive_transport(web, monkeypatch):
+    work = web.app.state.workbench
+    calls = []
+
+    def call(eid, op, data):
+        calls.append((eid, op, data))
+        return {"id": data.get("id"), "mock": True}
+
+    monkeypatch.setattr(work, "call", call)
+    features = ["generator_forms", "composition_layout"]
+    work.capabilities["site"] = {"features": features}
+    url = V1 + "/experiments/validate"
+    lookup = V1 + "/environments/site/pyxtal-symmetry?space_group=225&hall_number=523"
+    data = dict(_demo(backend=None), environment="site")
+    params = {
+        "space_group": 225,
+        "seed": 2718,
+        "hall_number": None,
+        "conventional": False,
+        "lattice": dict(a=5.64, b=5.64, c=5.64, alpha=90, beta=90, gamma=90),
+        "sites": {"Na": [{"wyckoff": "4a", "coords": [0, 0, 0]}], "Cl": [{"wyckoff": "4b"}]},
+        "element_pairs": [{"elements": ["Na", "Cl"], "distance": 2.4}],
+    }
+    settings = data["settings"]
+    settings["formulas"] = ["NaCl"]
+    settings["generation"] = {"name": "pyxtal", "mode": "formula", "parameters": params}
+    assert web.get(lookup).status_code == 400
+    assert web.post(url, json=data).status_code == 400
+    assert not calls
+    features.append("generator_targets")
+    assert web.get(lookup.replace("523", "531")).status_code == 422
+    assert web.get(lookup).status_code == 200
+    assert calls[-1] == ("site", "pyxtal_symmetry", {"space_group": 225, "hall_number": 523})
+    assert web.post(url, json=data).status_code == 200
+    assert calls[-1][-1]["settings"] == settings
+    for bad in [{"K": [{"wyckoff": "4b", "hidden": True}]}, {"K": [{"wyckoff": "4a", "coords": [True, 0, 0]}]}]:
+        bad_params = {**params, "sites": bad}
+        bad_config = {**settings["generation"], "parameters": bad_params}
+        assert web.post(url, json={**data, "settings": {**settings, "generation": bad_config}}).status_code == 422
+    assert len(calls) == 2
+    settings.pop("formulas")
+    settings["generation"] = {
+        "name": "mattergen",
+        "mode": "property",
+        "model_id": "chemical_system_energy_above_hull",
+        "parameters": {"record_trajectories": True, "diffusion_guidance_factor": 1.5},
+        "tasks": [
+            {
+                "task_id": "a",
+                "generation_mode": "property",
+                "conditions": {"elements": ["Li", "O"], "energy_above_hull": 0.05},
+            }
+        ],
+    }
+    features.pop()
+    assert web.post(url, json=data).status_code == 400
+    assert len(calls) == 2
+    features.append("generator_targets")
+    assert web.post(url, json=data).status_code == 200
+    assert calls[-1][-1]["settings"] == settings
+    result = web.post(V1 + "/templates", json={"name": "joint", "value": settings})
+    assert result.status_code == 200 and result.json()["joint"] == settings
+
+
+def test_mattergen_installation_only_downloads_selected_official_models(web):
+    from cryox_client.installation import MATTERGEN
+
+    url = V1 + "/installation/plan"
+    data = {"features": ["mattergen"], "core": "~/core", "package": "~/core.whl"}
+    for invalid in [[], ["other"], ["dft_band_gap;exit"]]:
+        assert web.post(url, json={**data, "mattergen_models": invalid}).status_code == 400
+    assert len(MATTERGEN) == 9
+    for models in [["dft_band_gap"], list(MATTERGEN)]:
+        result = web.post(url, json={**data, "mattergen_models": models})
+        assert result.status_code == 200, result.text
+        steps = {s["key"]: s["command"] for s in result.json()["steps"]}
+        command = steps["mattergen_weights"]
+        for name, sha in MATTERGEN.items():
+            assert (sha in command) == (name in models)
+            assert (f"weights[{name}]=" in command) == (name in models)
+        assert 'git -C "$project" lfs pull --include="$rel" --exclude=""' in command
+        assert "cryoxplorer_generators-0.1.0+workbench.3" in steps["mattergen"]
+
+
+def test_crystalflow_archive_uses_private_files_without_clobbering(web, tmp_path, monkeypatch):
+    import hashlib
+    import shutil
+    import subprocess
+    from zipfile import ZipInfo
+
+    from cryox_client import installation
+
+    bash = shutil.which("bash")
+    if not bash or not shutil.which("unzip") or not shutil.which("sha256sum"):
+        pytest.skip("Needs the Linux installation tools")
+    root = tmp_path / "private weights"
+    root.mkdir()
+    archive = root / "ckpt-v1.0.0.zip"
+    members = {"CSP-mp-20/hparams.yaml": b"official", "DNG-mp-20-Ef/prop_scalers.pt": b"scaler"}
+    with ZipFile(archive, "w") as package:
+        for name, payload in members.items():
+            item = ZipInfo("ckpt-v1.0.0/" + name)
+            item.external_attr = 0o100664 << 16
+            package.writestr(item, payload)
+        package.writestr("ckpt-v1.0.0/CSP-mp-20/ignored", b"other")
+    monkeypatch.setattr(installation, "CRYSTALFLOW_ZIP", hashlib.sha256(archive.read_bytes()).hexdigest())
+    monkeypatch.setattr(
+        installation, "CRYSTALFLOW_FILES", {k: hashlib.sha256(v).hexdigest() for k, v in members.items()}
+    )
+    data = {
+        "features": ["crystalflow"],
+        "core": "~/core",
+        "package": "~/core.whl",
+        "weights": str(root),
+        "offline": True,
+    }
+    result = web.post(V1 + "/installation/plan", json=data)
+    assert result.status_code == 200, result.text
+    recipe = next(item for item in result.json()["steps"] if item["key"] == "crystalflow_weights")
+    command = "umask 002\n" + recipe["command"]
+    subprocess.run([bash], input=command, text=True, check=True)
+    model = root / "ckpt-v1.0.0"
+    assert not (model / "CSP-mp-20/ignored").exists()
+    assert not any(p.stat().st_mode & 0o022 for p in model.rglob("*"))
+    for name, payload in members.items():
+        target = model / name
+        assert target.read_bytes() == payload
+        assert target.stat().st_nlink == 1
+    original = model / "CSP-mp-20/hparams.yaml"
+    original.write_bytes(b"user's existing configuration")
+    assert subprocess.run([bash], input=command, text=True).returncode != 0
+    assert original.read_bytes() == b"user's existing configuration"
+
+
+def test_shared_registration_requires_capability_and_confirmation(web, monkeypatch):
+    work = web.app.state.workbench
+    calls = []
+    monkeypatch.setattr(work, "call", lambda eid, op, data: calls.append((eid, op, data)) or {})
+    features = ["registrations"]
+    work.capabilities["site"] = {"features": features}
+    url = V1 + "/environments/site/registrations"
+    entry = {
+        "kind": "mattergen",
+        "mode": "shared",
+        "name": "family",
+        "paths": {
+            "source_root": "~/packages/mattergen",
+            "environment": "~/cryox-envs/mattergen",
+            "environment_file": "~/cryox-envs/mattergen/inventory.json",
+            "model_root": "~/packages/mattergen/model",
+        },
+    }
+    save = {"entry": entry, "preview": "checked", "confirmed": True}
+    assert web.post(url + "/preview", json={"entry": entry}).status_code == 400
+    assert web.post(url, json=save).status_code == 400
+    features.append("shared_generator_profiles")
+    assert web.post(url, json={**save, "confirmed": False}).status_code == 400
+    assert not calls
+    assert web.post(url + "/preview", json={"entry": entry}).is_success
+    assert web.post(url, json=save).is_success
+    assert calls == [("site", "registration_preview", {"entry": entry}), ("site", "registration_save", save)]
+
+
+@pytest.mark.parametrize("kind", ["mattergen", "crystalflow"])
+def test_new_model_roots_verify_skip_and_clean_only_private_downloads(web, tmp_path, monkeypatch, kind):
+    """Run the real Bash guide with tiny local artifacts and no network access."""
+    import hashlib
+    import os
+    import shutil
+    import subprocess
+
+    from cryox_client import installation
+
+    bash = shutil.which("bash")
+    if not bash or not shutil.which("unzip") or not shutil.which("sha256sum"):
+        pytest.skip("Needs the Linux installation tools")
+    sources = tmp_path / "source folders"
+    root = sources / kind / ("checkpoints" if kind == "mattergen" else "ckpt-v1.0.0")
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    curl = tools / "curl"
+    curl.write_text('#!/bin/bash\necho call >> "$CALLS"\ncp "$FILE" "${!#}"\n')
+    curl.chmod(0o700)
+    log, download = tmp_path / "calls", tmp_path / "download"
+    env = {**os.environ, "PATH": str(tools) + os.pathsep + os.environ["PATH"], "CALLS": str(log), "FILE": str(download)}
+    model = "chemical_system"
+    if kind == "mattergen":
+        source = sources / kind / "checkpoints" / model
+        source.mkdir(parents=True)
+        (source / "config.yaml").write_text("configuration")
+        member = model + "/checkpoints/last.ckpt"
+        download.write_bytes(b"weights")
+        monkeypatch.setitem(installation.MATTERGEN, model, hashlib.sha256(b"weights").hexdigest())
+        monkeypatch.setitem(installation.MATTERGEN_CONFIG, model, hashlib.sha256(b"configuration").hexdigest())
+        git = tools / "git"
+        git.write_text(f"#!/bin/bash\n[[ $3 = rev-parse ]] || exit 1\necho {installation.EXTERNAL[kind][2]}\n")
+        git.chmod(0o700)
+    else:
+        member = "CSP-mp-20/release.ckpt"
+        with ZipFile(download, "w") as package:
+            package.writestr("ckpt-v1.0.0/" + member, b"weights")
+        monkeypatch.setattr(installation, "CRYSTALFLOW_ZIP", hashlib.sha256(download.read_bytes()).hexdigest())
+        monkeypatch.setattr(installation, "CRYSTALFLOW_FILES", {member: hashlib.sha256(b"weights").hexdigest()})
+    original = download.read_bytes()
+    base = {
+        "features": [kind],
+        "core": "~/core",
+        "package": "~/core.whl",
+        "mattergen_models": [model],
+        "sources": str(sources),
+        "purpose": "weights",
+    }
+    url = V1 + "/installation/plan"
+
+    def commands(data):
+        result = web.post(url, json=data)
+        assert result.is_success, result.text
+        return next(step["command"] for step in result.json()["steps"] if step["key"] == kind + "_weights")
+
+    command = commands(base)
+    # A full new client request also contains the separate relaxation weight directory.
+    assert commands({**base, "weights": "~/relax", "model_roots": {kind: str(root)}}) == command
+    assert web.post(url, json={**base, "model_roots": {kind: "../bad"}}).status_code == 400
+
+    def run(success):
+        result = subprocess.run([bash], env=env, input=command, text=True, capture_output=True)
+        assert (result.returncode == 0) == success, result.stderr
+        assert not any(p.name.startswith(".weights.") or ".ckpt." in p.name for p in root.rglob("*"))
+        assert not list(root.glob("*.zip"))
+
+    download.write_bytes(b"incomplete download")
+    run(False)
+    checkpoint = root / member
+    assert not checkpoint.exists()
+    download.write_bytes(original)
+    run(True)
+    assert checkpoint.read_bytes() == b"weights"
+    signature = checkpoint.stat().st_ino
+    run(True)
+    assert checkpoint.stat().st_ino == signature
+    checkpoint.write_bytes(b"local changes")
+    run(False)
+    assert checkpoint.read_bytes() == b"local changes"
+    assert log.read_text().splitlines() == ["call", "call"]
+    # A complete legacy or saved copy takes precedence over an incomplete download.
+    for folder in [sources / kind / "model", tmp_path / "saved"]:
+        legacy = folder / member
+        legacy.parent.mkdir(parents=True)
+        legacy.write_bytes(b"weights")
+        if kind == "mattergen":
+            (folder / model / "config.yaml").write_text("configuration")
+        name = member.split("/")[0]
+        dirs = {name: str(folder / name)} if folder.name == "saved" else {}
+        command = commands({**base, "model_dirs": dirs, "verify_only": True})
+        assert "curl " not in command and "mkdir " not in command
+        run(True)
+        command = commands({**base, "model_dirs": dirs})
+        run(True)
+        legacy.unlink()
+    assert checkpoint.read_bytes() == b"local changes"
+    assert log.read_text().splitlines() == ["call", "call"]
+    if kind == "crystalflow":
+        renamed = checkpoint.rename(checkpoint.with_name("renamed.ckpt"))
+        command = commands(base)
+        run(False)
+        assert not checkpoint.exists() and renamed.read_bytes() == b"local changes"
+        renamed.write_bytes(b"weights")
+        run(True)
+        checkpoint.write_bytes(b"weights")
+        run(False)
+        assert renamed.read_bytes() == checkpoint.read_bytes() == b"weights"
+        assert log.read_text().splitlines() == ["call", "call"]
+
+
+def test_project_discovery_is_read_only_and_version_gated(web, monkeypatch):
+    work = web.app.state.workbench
+    calls = []
+    monkeypatch.setattr(work, "call", lambda eid, op, data: calls.append((eid, op, data)) or {})
+    features = ["registrations", "shared_generator_profiles"]
+    work.capabilities["site"] = {"features": features}
+    url = V1 + "/environments/site/registrations"
+    inputs = {"kind": "mattergen", "source_root": "~/packages/mattergen", "environment": "~/cryox-envs/mattergen"}
+    paths = {key: value for key, value in inputs.items() if key != "kind"}
+    entry = {
+        "kind": "mattergen",
+        "mode": "shared",
+        "name": "family",
+        "paths": {**paths, "environment_file": "~/env.json", "model_root": "~/packages/mattergen/model"},
+        "model_dirs": {"mattergen_base": "~/packages/mattergen/checkpoints/mattergen_base"},
+    }
+    assert web.post(url + "/discover", json=inputs).status_code == 400
+    assert web.post(url + "/preview", json={"entry": entry}).status_code == 400
+    assert web.post(url, json={"entry": entry, "confirmed": True, "preview": "a"}).status_code == 400
+    assert not calls
+    features.append("generator_project_discovery")
+    assert web.post(url + "/discover", json={**inputs, "kind": "other"}).is_error
+    assert web.post(url + "/discover", json={**inputs, "execute": True}).is_error
+    assert web.post(url + "/discover", json=inputs).is_success
+    assert calls == [("site", "registration_discover", inputs)]
+    assert web.post(url + "/preview", json={"entry": entry}).is_success
+    assert calls[-1] == ("site", "registration_preview", {"entry": entry})
+
+
+def test_project_repair_steps_are_independent(web):
+    url = V1 + "/installation/plan"
+    data = {
+        "core": "~/core",
+        "package": "~/core.whl",
+        "features": ["mattergen"],
+        "projects": {"mattergen": "~/my project"},
+        "mattergen": "~/existing environment",
+    }
+    for purpose in ["adapter", "inventory", "source"]:
+        plan = web.post(url, json={**data, "purpose": purpose}).json()
+        assert [part["phase"] for part in plan["guide"]] == [purpose]
+        command = plan["guide"][0]["command"]
+        assert ("inventory.json" in command) == (purpose == "inventory")
+        assert ("--no-deps" in command) == (purpose == "adapter")
+        assert ("git clone" in command) == (purpose == "source")
+        assert ("my project" in command) == (purpose == "source")
+        assert ("existing environment" in command) == (purpose != "source")
+        assert "uv venv" not in command and "curl " not in command
+    assert web.post(url, json={**data, "purpose": "weights", "features": ["mattergen", "crystalflow"]}).is_error
+
+
+@pytest.mark.parametrize("method", ["lfs", "direct"])
+def test_mattergen_guide_only_replaces_matching_pointer(web, tmp_path, monkeypatch, method):
+    """Exercise the copy-only guide using a local Git pointer and simulated transfer."""
+    import hashlib
+    import os
+    import shutil
+    import subprocess
+
+    from cryox_client import installation
+
+    bash = shutil.which("bash")
+    if not bash or not shutil.which("sha256sum"):
+        pytest.skip("Linux Bash recipe")
+    root = tmp_path / "project"
+    name = "mattergen_base"
+    folder = root / "checkpoints" / name
+    (folder / "checkpoints").mkdir(parents=True)
+    (folder / "config.yaml").write_bytes(b"configuration")
+    weight = folder / "checkpoints/last.ckpt"
+    digest = hashlib.sha256(b"artifact").hexdigest()
+    monkeypatch.setitem(installation.MATTERGEN, name, digest)
+    monkeypatch.setitem(installation.MATTERGEN_CONFIG, name, hashlib.sha256(b"configuration").hexdigest())
+    pointer = f"version https://git-lfs.github.com/spec/v1\noid sha256:{digest}\nsize 8\n".encode()
+    (root / "pointer").write_bytes(pointer)
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    git = tools / "git"
+    git.write_text(
+        "#!/bin/bash\n"
+        "if [[ $1 == lfs && $2 == version ]]; then exit 0; fi\n"
+        'case "$3" in\n'
+        f"  rev-parse) echo {installation.EXTERNAL['mattergen'][2]};;\n"
+        '  show) cat "$2/pointer";;\n'
+        '  lfs) echo "$*" >> "$CALLS"; printf artifact > "$WEIGHT";;\n'
+        "  *) exit 1;;\nesac\n"
+    )
+    git.chmod(0o700)
+    curl = tools / "curl"
+    curl.write_text('#!/bin/bash\necho curl >> "$CALLS"\nprintf artifact > "${!#}"\n')
+    curl.chmod(0o700)
+    log = tmp_path / "calls"
+    env = {**os.environ, "PATH": str(tools) + os.pathsep + os.environ["PATH"], "CALLS": str(log), "WEIGHT": str(weight)}
+    data = {
+        "core": "~/core",
+        "package": "~/core.whl",
+        "features": ["mattergen"],
+        "projects": {"mattergen": str(root)},
+        "purpose": "weights",
+        "mattergen_models": [name],
+        "mattergen_download": method,
+    }
+    guide = web.post(V1 + "/installation/plan", json=data).json()["guide"]
+    assert len(guide) == 1
+    command = guide[0]["command"]
+    weight.write_bytes(pointer + b"unexpected")
+    assert subprocess.run([bash], env=env, input=command, text=True).returncode != 0
+    assert weight.read_bytes() == pointer + b"unexpected" and not log.exists()
+    weight.write_bytes(pointer)
+    for _ in range(2):
+        subprocess.run([bash], env=env, input=command, text=True, check=True)
+        assert weight.read_bytes() == b"artifact"
+    assert len(log.read_text().splitlines()) == 1
+    if method == "lfs":
+        assert "lfs pull --include=checkpoints/mattergen_base/checkpoints/last.ckpt --exclude=" in log.read_text()
+    else:
+        assert log.read_text().strip() == "curl"

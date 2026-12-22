@@ -64,11 +64,36 @@ def read_prepared(directory, record, formula):
     return library, expected
 
 
+def _publish_trajectories(frozen: Path, record: dict) -> None:
+    """Publish only completed, explicitly requested trajectories beside the private cache."""
+    config = record["spec"].get("generator_config", {})
+    if not config.get("record_trajectories"):
+        return
+    source = frozen / "generation-trajectories"
+    destination = frozen.parent / source.name
+    if source.is_symlink() or destination.is_symlink():
+        raise ValueError("Unsafe generation trajectory directory")
+    if not source.exists():
+        return  # Optional downloads may have been removed after the first publication.
+    if destination.exists():
+        raise FileExistsError(f"Generation trajectory directory already exists: {destination}")
+    count = record["spec"].get("num_structures") or 1
+    if not source.is_dir() or len(list(source.iterdir())) != count:
+        raise ValueError("Unexpected generation trajectory count")
+    for index in range(1, count + 1):
+        path = source / f"sample-{index:06d}.extxyz"
+        if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1 or not path.stat().st_size:
+            raise ValueError(f"Invalid generation trajectory {path.name}")
+    source.rename(destination)
+
+
 def freeze_candidates(root, record, formula, cancelled, *, time_limit=None):
     directory = root / formula
     frozen, work = directory / ".prepared", directory / ".preparing"
     if frozen.exists():
-        return (*read_prepared(frozen, record, formula), None)
+        prepared = read_prepared(frozen, record, formula)
+        _publish_trajectories(frozen, record)
+        return (*prepared, None)
     if work.is_symlink():
         raise ValueError("Preparation workspace cannot be a symlink")
     if work.exists() and ap.active_process(work):
@@ -95,4 +120,5 @@ def freeze_candidates(root, record, formula, cancelled, *, time_limit=None):
                 return None, None, outcome
     read_prepared(work, record, formula)
     work.rename(frozen)
+    _publish_trajectories(frozen, record)
     return (*read_prepared(frozen, record, formula), None)

@@ -15,7 +15,7 @@ import yaml
 from cryoxplorer import __version__
 from cryoxplorer.config.generators import DEFAULT_CONFIG_DIR, load_generator_config, normalize_generator_config
 from cryoxplorer.generation.registry import generator_assets, generator_kind
-from cryoxplorer.identity import AUTOMATIC_SCHEMA, TASK_SCHEMA, execution_ids
+from cryoxplorer.identity import AUTOMATIC_SCHEMA, GROUPED_TASK_SCHEMA, TASK_SCHEMA, execution_ids
 from cryoxplorer.inputs import read_inputs
 from cryoxplorer.optimization.planning import Automatic, build_plan
 from cryoxplorer.paths import contains_symlink
@@ -73,6 +73,7 @@ class RunRequest:
     generator_data: dict | None = None
     task_rows: list[dict] | None = None
     optimization: Automatic | None = None
+    group_task_outputs: bool = False
 
 
 def validate_run_paths(destination: Path, output_dir: Path, names, mode: str) -> tuple[Path, Path]:
@@ -226,7 +227,16 @@ def plan_run(request: RunRequest) -> tuple[Path, dict, list[tuple[str, bytes]]]:
         if generation_formulas[row["formula"]] not in (None, value):
             raise ValueError("Different original formulas normalize to the same generation task; submit separately")
         generation_formulas[row["formula"]] = value
+    if task_input is None and mode != "replay" and generator in {"pyxtal", "crystalflow"}:
+        from cryoxplorer.generation.registry import normalize_conditions
+
+        for formula in generation_formulas.values():
+            normalize_conditions(generator, "formula", {"formula": formula}, settings)
     assets = generator_assets(generator, settings) if mode != "replay" else {}
+    if mode != "replay" and generator in {"mattergen", "crystalflow"} and "model_id" in settings:
+        from cryoxplorer.generation.models import verify_model_files
+
+        verify_model_files(settings, assets)
     needs_ap = not (mode == "generate" and kind == "candidates")
     executable = shutil.which(ap_executable) if needs_ap else None
     if needs_ap and executable is None:
@@ -294,6 +304,10 @@ def plan_run(request: RunRequest) -> tuple[Path, dict, list[tuple[str, bytes]]]:
         spec.pop("formulas")
         spec.pop("generation_formulas")
         spec.update(tasks=task_input["tasks"], task_source=task_input["source"])
+    if request.group_task_outputs:
+        if task_input is None:
+            raise ValueError("Composition layout requires explicit tasks")
+        spec["output_layout"] = "composition"
     from cryoxplorer.generation.runtime import validate_configuration
 
     validate_configuration(spec)
@@ -315,6 +329,8 @@ def plan_run(request: RunRequest) -> tuple[Path, dict, list[tuple[str, bytes]]]:
         "spec": spec,
         "config_hash": hashlib.sha256(canonical(spec).encode()).hexdigest(),
     }
+    if request.group_task_outputs:
+        record.update(schema_version=GROUPED_TASK_SCHEMA)
     if request.optimization is not None:
         record.update(schema_version=AUTOMATIC_SCHEMA, kind="automatic-search")
     import importlib.metadata

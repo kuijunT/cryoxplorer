@@ -15,7 +15,7 @@ buildcell 科学生成约束仍保存在 seed 文件，不在 YAML 重复定义�
 
 ```yaml
 # tcsp.yaml
-resource_root: /home/taokuijun/packages/TCSP
+resource_root: ~/packages/TCSP
 database: data/data.csv
 template_dir: data/mixed_data4
 embeddings: data/matscholar-embedding.json

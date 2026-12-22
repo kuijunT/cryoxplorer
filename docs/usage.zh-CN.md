@@ -1,6 +1,6 @@
 # 命令行指南
 
-[English](usage.md) · **简体中文** · [四课教程](README.zh-CN.md#命令行四课) · [图形工作台](workbench.zh-CN.md)
+[English](usage.md) · **简体中文** · [CLI 参数参考](cli-parameters.zh-CN.md) · [四课教程](README.zh-CN.md#命令行四课) · [图形工作台](workbench.zh-CN.md)
 
 先在 Linux 上[安装计算端和所需工具](installation.zh-CN.md)，按所选方法准备模型、资源 YAML 或参考 CIF。从源码根目录运行示例，每次新建实验都使用新的输出和控制目录。
 
@@ -18,19 +18,22 @@
 
 ## 从输入选择生成器
 
+命令行 YAML 的 `model_dir` 要指向具体模型，例如 `~/packages/crystalflow/ckpt-v1.0.0/CSP-mp-20`。工作台可按[项目目录](generator-installation.zh-CN.md)自动匹配模型。参见[条件范围和批量示例](generation-controls.zh-CN.md)。联合目标按行配对，生成后的结构仍需单独计算目标性质。
+
 | 目标 | 入口 | 数量的含义 |
 |---|---|---|
 | AIRSS 随机搜索 | `--formula Si` 或 `--csv`，可指定 `--seed-cell` | `--num-structures N` 为每公式最多 N 次尝试（含失败），默认 1 |
 | TCSP 模板替换 | 固定 formula/CSV 与资源 YAML | `--topn` 选择模板 formula，`--num-structures` 截取有序候选池，不指定时保留全部 |
 | PyXtal 固定空间群 | formula 加空间群/公式单元数 YAML | 默认一次构造，拒绝的样本可使有效池比申请数小 |
-| MatterGen | task YAML 的 `unconditional` 或 `chemical_system` | 设置请求样本数；后者要求元素集合相同，允许不同计量比 |
-| CrystalFlow | CSP 可传完整 formula，或用 formula task；DNG 用 unconditional task | CSP 的 `Na4Cl4` 要求晶胞中各 4 个原子；DNG 的候选可有不同组成 |
+| MatterGen | `unconditional`、`chemical_system` 或 `property` 任务 | 9 个模型，指定元素时要求集合一致，比例可变 |
+| CrystalFlow | `formula`、`unconditional` 或 `property` 任务 | 4 个模型，CSP 固定完整晶胞组成，可指定压力。DNG 可指定形成能 |
 
 先做[第一课](../examples/01-prepare-inputs/README.zh-CN.md)，再选择[生成命令](../examples/02-generate/README.zh-CN.md)。显式任务的 YAML 用 `version: 1`、`generator`、`generator_config` 和 `tasks`；每项包含唯一的 `task_id`、`generation_mode`、`conditions`。模式和权重必须对应。task 中的 `generator_config` 相对任务文件解析，模型配置的相对资源路径相对该配置文件；请在 YAML 中直接填写路径。
 
 ## 执行与输出
 
 - 只生成时省略后端。生成后弛豫时显式提供 `--backend symmetrix|ase|torch_sim` 和适用的模型；`--generate-only` 与后端互斥。`--device` 选择弛豫设备，生成器设备在 YAML 的 `runtime.device`。线程和配额应与分配资源相符。
+- **外部压力**以 GPa 为单位。在[核对过的 AIRSSpy 0.1.4 构建](installation.zh-CN.md#airsspy-与零压弛豫)中，Symmetrix 和 ASE/MACE 使用 `--pressure 0` 会固定晶胞，仅优化原子位置。默认 `--pressure 0.001` 允许晶格常数和夹角变化，对应 1 MPa。严格零压变胞需要单独控制晶胞自由度。torch_sim 走另一条路径。
 - 固定组成候选已经存在时，可以新建重放任务，传入包含 `FORMULA/generation/*.cell` 的库根目录。需要显式后端。参见[直接弛豫和重放示例](../examples/03-relax/README.zh-CN.md)。
 - `--output-dir` 存结构，`--run-dir` 保存控制文件。formula 结构位于 `FORMULA/generation/` 和 `FORMULA/relax/BACKEND/RUN_ID/`；条件任务按 `tasks/TASK_ID/` 分开。控制目录下的候选终态 JSON 是提交依据。
 - 默认两个目录共享 RUN_ID，位于任务根目录的 `outputs/` 与 `runs/`。纯命令行 formula 采用启动目录，有显式 AIRSS seed 且无 CSV 时采用 seed 父目录。每个 CSV 都在自己的父目录启动独立 run；重复 `--formula` 可在一个 run 中处理多个公式。

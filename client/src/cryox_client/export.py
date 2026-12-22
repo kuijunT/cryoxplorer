@@ -4,11 +4,13 @@ import base64
 import csv
 import io
 import json
+import re
 import tempfile
 from contextlib import closing
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from cryox_client.cache import normalized_candidate
 from cryox_client.workbench import Workbench, pick
 
 FIELDS = ("task", "composition", "candidate", "attempt", "status", "atoms", "enthalpy", "committed", "checksum")
@@ -21,12 +23,27 @@ def _csv_value(value):
     return value
 
 
+def _file_stem(row, number, grouped, task_run):
+    """Build portable relative ZIP paths from verified, single-component identities."""
+    prefix = "structures"
+    if grouped:
+        task, composition = row["task"], row["composition"]
+        for part in (task, composition):
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.()-]*", part) or part.endswith("."):
+                raise ValueError("Invalid task or composition in grouped archive")
+        prefix += f"/{task}"
+        if task_run or composition != task:
+            prefix += f"/{composition}"
+    return f"{prefix}/{number:06d}"
+
+
 def archive(workbench: Workbench, uid: str, options):
     """Stage a complete ZIP before responding, so a failed hash check never yields a partial download."""
     from itertools import batched
 
     entry = workbench.index.entry(uid)
     environment = entry["environment"]
+    task_run = bool(entry.get("task_run"))
     if entry["incomplete"]:
         raise ValueError("Index incomplete. Refresh before exporting.")
     if environment == "demo" and set(options.formats) != {"csv"}:
@@ -59,11 +76,11 @@ def archive(workbench: Workbench, uid: str, options):
                         },
                     )
                 for expected, item in zip(page, verified, strict=True):
-                    row = item["row"]
+                    row = normalized_candidate(item["row"], task_run)
                     if any(expected[field] != row[field] for field in FIELDS):
                         raise ValueError("Stale index. Rebuild the index before export.")
                     count += 1
-                    stem = f"structures/{count:06d}"
+                    stem = _file_stem(row, count, options.layout == "grouped", task_run)
                     for suffix, data in item["files"].items():
                         if suffix not in {"cell", "res", "cif"}:
                             raise ValueError("Unexpected structure file type")
@@ -99,6 +116,7 @@ def archive(workbench: Workbench, uid: str, options):
                 )
             provenance.update(
                 count=count,
+                layout=options.layout,
                 request=batch_id,
                 pressure_unit="GPa",
                 enthalpy_unit="eV/atom",

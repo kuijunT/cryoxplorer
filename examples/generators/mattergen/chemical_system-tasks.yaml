@@ -1,0 +1,10 @@
+version: 1
+generator: mattergen
+generator_config: chemical_system.yaml
+tasks:
+- task_id: sample
+  generation_mode: chemical_system
+  conditions:
+    elements:
+    - Li
+    - O

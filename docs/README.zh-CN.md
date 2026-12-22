@@ -11,6 +11,9 @@
 | 想完成的操作 | 从这里开始 |
 | --- | --- |
 | 准备真实计算 | [安装 Linux 计算端](workbench.zh-CN.md#准备真实-linux-计算环境)，核对[各方法的依赖](installation.zh-CN.md)，[登记工作区、模型与生成器配置](workbench.zh-CN.md#指定工作区和模型)。 |
+| 安装 MatterGen 或 CrystalFlow | [接入已有环境、首次安装或补充模型](generator-installation.zh-CN.md)。 |
+| 按性质或位点生成 | [输入性质、晶格和位点，配置采样参数](generation-controls.zh-CN.md)，查看[真实结构与验证记录](validation/generator.zh-CN.md)。 |
+| 选择弛豫压力 | [了解零压与固定晶胞的关系](workbench.zh-CN.md#外部压力与晶胞弛豫)，[核对 AIRSSpy 和模型环境版本](installation.zh-CN.md#airsspy-与零压弛豫)。 |
 | 选择计算环境 | [连接本机 Linux、SSH 服务器或 Slurm 集群](workbench.zh-CN.md#连接机器)，分别核对登录节点和计算节点。 |
 | 创建和管理实验 | [输入化学式、设置批量参数、提交、停止与续跑](workbench.zh-CN.md#提交观察和恢复)，也可以只读登记已有的命令行计算结果。 |
 | 查看资源用量 | [读懂 CPU、内存、GPU 和显存曲线并导出报告](workbench.zh-CN.md#读懂资源用量)。 |
@@ -19,7 +22,7 @@
 
 ## 命令行四课
 
-先[安装 Linux 命令行工具](installation.zh-CN.md#安装-linux-计算端)，再查阅[命令与参数](usage.zh-CN.md)。只想分析已有结果时，可直接从第四课的离线实例开始，无需生成器或模型。
+先[安装 Linux 命令行工具](installation.zh-CN.md#安装-linux-计算端)，再查阅[命令行指南](usage.zh-CN.md)或[参数参考](cli-parameters.zh-CN.md)。只想分析已有结果时，可直接从第四课的离线实例开始，无需生成器或模型。
 
 1. [准备输入与独立工作目录](../examples/01-prepare-inputs/README.zh-CN.md)
 2. [用五种生成器生成结构](../examples/02-generate/README.zh-CN.md)
@@ -30,6 +33,8 @@
 
 ## 开发与维护
 
-[架构与测试](workbench-maintenance.zh-CN.md) · [离线打包](workbench-maintenance.zh-CN.md#构建离线包) · [试用版验证记录](workbench-validation.zh-CN.md) · [更新记录](../CHANGELOG.md)
+[模型环境与复现条件](maintenance/model-environments.md) · [Slurm 专项验收](validation/workbench-slurm.zh-CN.md)
 
-[设计与接口](design/README.md) · [架构演进](design/architecture-evolution.md) · [故障排查记录](troubleshooting-fixes.md)
+[架构与测试](maintenance/workbench.zh-CN.md) · [离线打包](maintenance/workbench.zh-CN.md#构建离线包) · [试用版验证记录](validation/workbench.zh-CN.md) · [更新记录](../CHANGELOG.md)
+
+[设计与接口](design/README.md) · [架构演进](design/architecture-evolution.md) · [故障排查记录](maintenance/troubleshooting-fixes.md)

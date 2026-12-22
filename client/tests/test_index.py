@@ -304,3 +304,244 @@ def test_priority_page_can_arrive_before_the_worker_checkpoint(tmp_path):
     available = db.entry(uid)["state"]["first_available"]
     assert available["attempt"] == 8 and available["seconds"] == 5.7
     assert available["verified"] == row["verified"]
+
+
+def test_recycle_batch_and_stable_position_survive_local_rebuild(tmp_path):
+    path = tmp_path / "cache.sqlite3"
+    db = Index(path)
+    first, other, running = _entry(), _entry(), _entry()
+    uid = first["id"]
+    for entry in (first, other, running):
+        db.register("a", {**entry, "name": "Identical display name"})
+        status = "RUNNING" if entry == running else "DONE"
+        db.status(entry["id"], {"status": status, "tasks": [{"status": status, "attempted": 1}]})
+    row = _item(1)
+    db.insert(uid, _page(row))
+    position = {
+        "task": "one",
+        "composition": "Si",
+        "tab": "viewer",
+        "offset": 25,
+        "selection": {k: row[k] for k in ("task", "attempt", "checksum")},
+    }
+    db.save_view(uid, position)
+    old = db.view(uid)["candidate_id"]
+    assert old
+    for state in ("RUNNING", "PENDING", "UNKNOWN"):
+        db.status(running["id"], {"status": state, "tasks": []})
+        with pytest.raises(ValueError):
+            db.move("a", [uid, running["id"]], restore=False)
+        assert not db.trash(uid)
+    for details in (
+        {"tasks": [{"status": "UNKNOWN"}]},
+        {"tasks": [{"status": "DONE", "job_id": "42_3", "scheduler_state": "RUNNING"}]},
+        {"tasks": [{"status": "DONE", "job_id": "42_3"}]},
+        {"tasks": [{"status": "DONE"}], "execution_pending": True},
+        {"tasks": [], "scheduler_errors": ["queue offline"]},
+    ):
+        db.status(running["id"], {"status": "DONE", **details})
+        with pytest.raises(ValueError):
+            db.move("a", [uid, running["id"]], restore=False)
+        assert not db.trash(uid)
+    with pytest.raises(ValueError):
+        db.move("b", [uid], restore=False)
+    ids = [uid, other["id"]]
+    db.move("a", ids, restore=False)
+    db = Index(path)
+    db.register("a", first)
+    assert {e["id"] for e in db.list(trashed=True)} == set(ids)
+    assert [e["id"] for e in db.list(trashed=False)] == [running["id"]]
+    db.move("a", ids, restore=True)
+    assert db.view(uid) == {"view": position, "candidate_id": old, "incomplete": False}
+    db.reset(uid)
+    assert db.view(uid) == {"view": position, "candidate_id": None, "incomplete": True}
+    db.insert(uid, _page(row))
+    matched = db.view(uid)["candidate_id"]
+    assert matched and matched != old
+    db.reset(uid)
+    db.insert(uid, _page({**row, "checksum": "changed"}))
+    assert db.view(uid) == {"view": position, "candidate_id": None, "incomplete": False}
+    db.reset(uid, forget=True)
+    db.register("a", first)
+    assert not db.view(uid)["view"]
+
+
+def test_grouped_archive_preserves_identity_and_checks_paths(tmp_path, monkeypatch):
+    import csv
+
+    work = Workbench(tmp_path)
+    entry = _entry()
+    uid = entry["id"]
+    work.index.register("site", entry)
+    rows = [
+        _item(1, task="Fe-O", composition="Fe2O3"),
+        _item(2, task="Fe-O", composition="FeO"),
+        _item(1, task="Si", composition="Si"),
+    ]
+    work.index.insert(uid, _page(*rows))
+
+    def verified(environment, op, data):
+        assert op == "export" and environment == "site"
+        return [{"row": row, "files": {"cell": base64.b64encode(b"verified").decode()}} for row in rows]
+
+    monkeypatch.setattr(work, "call", verified)
+    options = Export(formats=["csv", "cell"], layout="grouped")
+    try:
+        with archive(work, uid, options) as stream, ZipFile(stream) as bundle:
+            assert json.loads(bundle.read("provenance.json"))["layout"] == "grouped"
+            table = list(csv.DictReader(io.StringIO(bundle.read("candidates.csv").decode("utf-8-sig"))))
+            assert [r["file_stem"] for r in table] == [
+                "structures/Fe-O/Fe2O3/000001",
+                "structures/Fe-O/FeO/000002",
+                "structures/Si/000003",
+            ]
+            assert all(bundle.read(r["file_stem"] + ".cell") == b"verified" for r in table)
+        work.index.reset(uid)
+        rows[:] = [_item(1, composition="../shared")]
+        work.index.insert(uid, _page(*rows))
+        with pytest.raises(ValueError, match="Invalid task"):
+            archive(work, uid, options)
+    finally:
+        work.close()
+
+
+def test_recover_lost_permanent_deletion_reply(tmp_path, monkeypatch):
+    work = Workbench(tmp_path)
+    entry = {**_entry(), "experiment_dir": "/example/one", "name": "Experiment"}
+    uid = entry["id"]
+    confirmed = {"name": entry["name"], "request_id": uuid4().hex, "token": "a" * 64}
+    calls = []
+
+    def remote(environment, op, data):
+        calls.append(op)
+        assert environment == "a" and "path" not in data
+        if op == "purge_preview":
+            return {**data, **confirmed, "directory": entry["experiment_dir"]}
+        if op == "purge":
+            raise ConnectionError("Simulated lost reply")
+        assert op == "purge_status" and data["request_id"] == confirmed["request_id"]
+        return {**data, "state": "deleted"}
+
+    try:
+        work.index.register("a", entry)
+        work.index.status(uid, {"status": "DONE", "tasks": []})
+        monkeypatch.setattr(work, "call", remote)
+        with pytest.raises(ValueError, match="recycled"):
+            work.purge(uid, "purge_preview")
+        work.move("a", [uid], restore=False)
+        work.capabilities["a"] = {"features": ["auto_optimize"]}
+        request = {"id": uuid4().hex, "settings": {"replay": uid}}
+        with pytest.raises(ValueError, match="Restore the source"):
+            work.calibration("a", "calibration_start", request)
+        with pytest.raises(ValueError, match="Restore the source"):
+            work.submit("a", "validate", request)
+        with pytest.raises(ValueError, match="upgrade"):
+            work.purge(uid, "purge_preview")
+        work.capabilities["a"] = {"features": ["purge_experiment"]}
+        work.purge(uid, "purge_preview")
+        with pytest.raises(ValueError, match="name"):
+            work.purge(uid, "purge", {**confirmed, "name": "wrong"})
+        with pytest.raises(ConnectionError):
+            work.purge(uid, "purge", confirmed)
+        with pytest.raises(ValueError):
+            work.move("a", [uid], restore=True)
+        with pytest.raises(RuntimeError):
+            work.reset(uid, True)
+        assert work.index.trash(uid)["purge_request"] == confirmed["request_id"]
+    finally:
+        work.close()
+    reconnected = Workbench(tmp_path)
+    try:
+        reconnected.capabilities["a"] = {"features": ["purge_experiment"]}
+        monkeypatch.setattr(reconnected, "call", remote)
+        assert reconnected.purge(uid, "purge_status")["state"] == "deleted"
+        assert not reconnected.index.list()
+        assert calls == ["purge_preview", "purge", "purge_status"]
+    finally:
+        reconnected.close()
+
+
+def test_upgrade_task_failures_from_legacy_index_and_legacy_agent(tmp_path, monkeypatch):
+    """Original SQLite indices and old agents used the task ID as a fallback formula."""
+    work = Workbench(tmp_path)
+    path = work.index.path
+    task = {**_entry(), "task_run": True}
+    ordinary = {**_entry(), "task_run": False}
+    failed = {**_item(1, task="A", composition="A", energy=None, status="GENERATION_FAILED"), "atoms": None}
+    try:
+        for entry in (ordinary, task):
+            work.index.register("site", entry)
+            work.index.insert(entry["id"], _page(failed))
+        uid = task["id"]
+        with work.index.connection() as connection:
+            connection.executescript(
+                """DROP TABLE experiment_view;
+                DROP TABLE experiment_trash;
+                UPDATE candidate SET composition=task;
+                PRAGMA user_version=0;"""
+            )
+        work.index = Index(path)
+        assert len(work.index.list(trashed=False)) == 2
+        assert work.index.summary(ordinary["id"])[0]["composition"] == "A"
+        assert work.index.summary(uid)[0]["composition"] == "unclassified"
+        work.index.insert(uid, _page({**failed, "attempt": 2}))
+        assert work.index.summary(uid)[0]["generation_failed"] == 2
+        monkeypatch.setattr(
+            work, "call", lambda *args: [{"row": {**failed, "attempt": n}, "files": {}} for n in (1, 2)]
+        )
+        with (
+            archive(work, uid, Export(layout="grouped", view="all", formats=["csv"])) as stream,
+            ZipFile(stream) as bundle,
+        ):
+            assert b"structures/A/unclassified/000002" in bundle.read("candidates.csv")
+        work.index.reset(uid)
+        work.index.insert(uid, _page(_item(1, task="Si")))
+        monkeypatch.setattr(work, "call", lambda *args: [{"row": _item(1, task="Si"), "files": {}}])
+        with archive(work, uid, Export(layout="grouped", formats=["csv"])) as stream, ZipFile(stream) as bundle:
+            assert b"structures/Si/Si/000001" in bundle.read("candidates.csv")
+    finally:
+        work.close()
+
+
+def test_live_rank_changes_keep_the_same_candidate_on_the_right_page(tmp_path):
+    db = Index(tmp_path / "cache.sqlite3")
+    entry = _entry()
+    uid = entry["id"]
+    db.register("a", entry)
+    db.insert(uid, _page(_item(2), _item(3), _item(1, task="other", energy=-10)))
+    anchor = db.results(uid, "one", "Si")["rows"][1]["id"]
+    db.insert(uid, _page(_item(1, energy=-6), _item(4, composition="FeO", energy=-20)))
+    for view in ("ranked", "all", "CONVERGED"):
+        page = db.results(uid, "one", "Si", view=view, limit=2, anchor=anchor)
+        assert page["offset"] == 2 and [r["id"] for r in page["rows"]] == [anchor]
+    assert db.results(uid, "one", "Si", limit=2, anchor=anchor, top_n=2)["offset"] == 0
+    assert db.results(uid, "one", "Si", limit=2, anchor=anchor, window=5)["count"] == 1
+    assert db.results(uid, "other", "Si", limit=2, anchor=anchor)["offset"] == 0
+
+
+def test_recycle_and_forget_cannot_hide_a_concurrent_resume(tmp_path, monkeypatch):
+    work = Workbench(tmp_path)
+    entry = _entry()
+    uid = entry["id"]
+
+    def concurrent(environment, op, data):
+        assert environment == "a" and op == "resume"
+        with pytest.raises(RuntimeError, match="control request"):
+            work.move("a", [uid], restore=False)
+        with pytest.raises(RuntimeError, match="control request"):
+            work.reset(uid, forget=True)
+        raise ConnectionError("lost acknowledgement")
+
+    try:
+        work.index.register("a", entry)
+        work.index.status(uid, {"status": "STOPPED", "tasks": []})
+        monkeypatch.setattr(work, "call", concurrent)
+        with pytest.raises(ConnectionError):
+            work.action(uid, "resume", uuid4().hex)
+        assert not work.index.trash(uid)
+        assert uid not in work.controlling
+        assert work.index.entry(uid)["state"]["status"] == "UNKNOWN"
+        with pytest.raises(ValueError, match="Only completed"):
+            work.move("a", [uid], restore=False)
+    finally:
+        work.close()

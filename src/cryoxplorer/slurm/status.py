@@ -63,9 +63,15 @@ def status(root: Path, *, squeue="squeue", sacct="sacct", scheduler_cache=None, 
         if scheduler_cache is not None:
             scheduler_cache.update(ids=ids, queried_at=current, jobs=jobs)
     latest = {}
+    unresolved = False
     for submission in submissions:
         for index in submission["indices"]:
             latest[index] = submission
+            # The displayed task only references the latest submission. Keep the
+            # lifecycle check aware of missing slots in earlier arrays as well.
+            slot = f"{submission['job_id']}_{index - submission['offset']}"
+            if slot not in jobs.states:
+                unresolved = True
     rows = []
     spec = record["spec"]
     formulas = execution_ids(spec)
@@ -81,6 +87,7 @@ def status(root: Path, *, squeue="squeue", sacct="sacct", scheduler_cache=None, 
         cached_status = row["status"]
         # Workers hold exclusive locks. A shared probe works with read-only handles on NFS too.
         held = lock_is_held(lock, shared=True)
+        unresolved |= held
         submission = latest.get(index)
         if submission is not None:
             job_id = f"{submission['job_id']}_{index - submission['offset']}"
@@ -114,6 +121,8 @@ def status(root: Path, *, squeue="squeue", sacct="sacct", scheduler_cache=None, 
             # UI hint only: preserve the scheduler status used to guard against duplicate submission.
             row["display_status"] = cached_status
         rows.append(row)
+    if scheduler_cache is not None:
+        scheduler_cache["unresolved"] = unresolved
     if "optimization" in spec and not per_unit:
         rows = _systems(root, formulas, rows)
     return {"run_id": record["run_id"], "tasks": rows, "scheduler_errors": list(jobs.errors)}

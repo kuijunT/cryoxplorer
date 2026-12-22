@@ -9,7 +9,7 @@ Source and environment inventories are ordinary resources, not a second environm
 Two failing tests demonstrated that missing external Python and unsupported formula input were previously accepted
 by preflight. Registry's default-False `requires_external_python` and existing modes now enforce these requirements
 after the replay short-circuit. Existing descriptors and saved schemas are unchanged.
-See [model environments and validation limits](../model-environments.md).
+See [model environments and validation limits](../maintenance/model-environments.md).
 
 ## 2026-11-19: P4-C1 PyXtal through the existing Candidates path
 
@@ -384,7 +384,7 @@ RelaxationConfig支持Symmetrix的cpu/cuda：CPU明确映射cpu；CUDA延迟调�
 
 ### 2026-11-11：CryoXplorer开发目录切换
 
-新工作树位于/home/taokuijun/cryoxplorer，保留同名Python包和cryox入口，主程序/算法模块不改名、不改逻辑。
+新工作树位于~/cryoxplorer，保留同名Python包和cryox入口，主程序/算法模块不改名、不改逻辑。
 原airss-benchmark实验目录原位保留；只复制当前代码、必要静态模型/离线参考及测试基线，不搬迁运行记录。
 Shell脚本按自身位置定位项目根，L5/L8重放读取原真实候选目录，结果和控制目录使用新根，避免改写历史数据。
 GitHub远程改名必须以实际远端操作结果为准；仓库无法访问时保留原origin，不伪装已完成。

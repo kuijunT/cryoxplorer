@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { Experiment, ResourcePlan } from '../api/types'
 import { t } from '../locales'
-import { candidateId, connected, go } from '../stores/workspace'
+import { openExperiment, connected } from '../stores/workspace'
 import { bytes, duration, stamp, value } from './measurements'
 
 const props = defineProps<{ budget: ResourcePlan; run?: Experiment }>()
@@ -23,9 +23,8 @@ const cache = computed(() => {
   return counts
 })
 function open() {
-  if (!ready.value) return
-  candidateId.value = ready.value.id
-  go('viewer')
+  if (!ready.value || !props.run) return
+  openExperiment(props.run.id, 'viewer', ready.value.id)
 }
 </script>
 

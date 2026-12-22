@@ -1,0 +1,8 @@
+version: 1
+generator: mattergen
+generator_config: ml_bulk_modulus.yaml
+tasks:
+- task_id: sample
+  generation_mode: property
+  conditions:
+    ml_bulk_modulus: 200.0

@@ -21,10 +21,12 @@ def _server(args, token, port, notify, ready=None):
     from uvicorn.config import LOGGING_CONFIG
 
     from cryox_client.api import create_app
+    from cryox_client.connections import windowed
     from cryox_client.settings import data_dir
 
     notify("backend_imported")
     app = create_app(args.data_dir or data_dir(), token, port, args.static)
+    app.state.workbench.desktop_ssh = args.desktop and windowed()
     notify("quick_check_ns", app.state.workbench.index.quick_check_ns)
     notify("app_created")
     # Windows GUI processes have no console streams for Uvicorn's default formatters.
@@ -49,6 +51,10 @@ def _server(args, token, port, notify, ready=None):
             if self.started:
                 notify("server_ready")
                 ready.set()
+
+        async def shutdown(self, sockets=None):
+            app.state.workbench.interrupt_desktop()
+            await super().shutdown(sockets=sockets)
 
     return DesktopServer(config)
 
@@ -107,6 +113,7 @@ def _open_window(url, wait_for_server, on_ready, notify):
         notify("webview_imported")
     webview.settings["ALLOW_DOWNLOADS"] = True
     webview.settings["ALLOW_FILE_URLS"] = False
+    webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = True
     windows = sys.platform == "win32"
     blocked = None
 

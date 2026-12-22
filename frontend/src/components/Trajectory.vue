@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { api } from '../api'
 import { connected, report } from '../stores/workspace'
 import { fixed, t } from '../locales'
@@ -12,7 +12,7 @@ const props = defineProps<{ candidate: string }>()
 const frame = defineModel<number | null>({ required: true })
 const series = shallowRef<Series>()
 const busy = ref(false)
-const metric = ref<keyof Point>('energy')
+const metric = defineModel<keyof Point>('metric', { required: true })
 const labels = computed(() => ({
   energy: t('势能', 'Potential energy') + ' (eV/atom)',
   fmax: t('最大原子受力', 'Max atomic force') + ' (eV/Å)',
@@ -36,21 +36,26 @@ const options = computed(() => ({
 const point = computed(() => frame.value === null ? null : series.value?.points[frame.value])
 const available = (field: keyof Point) => series.value?.points.some(p => p[field] !== null)
 let serial = 0
-watch([() => props.candidate, connected], () => {
+onBeforeUnmount(() => { serial++ })
+watch([() => props.candidate, connected], ([candidate, online], previous) => {
   serial++
   busy.value = false
-  series.value = undefined
-  frame.value = null
-})
-async function start() {
+  if (candidate !== previous[0]) series.value = undefined
+  if (online && frame.value !== null && !series.value) void start(frame.value)
+}, { immediate: true })
+async function start(index = 0) {
   const request = ++serial
   busy.value = true
   try {
     const data = series.value || await api<Series>(`/candidates/${props.candidate}/trajectory`)
     if (request !== serial) return
+    if (!data.points[index]) {
+      frame.value = null
+      throw new Error(t('原轨迹帧已不可用，已返回结构对比。','The saved frame is unavailable. Showing structure comparison.'))
+    }
     series.value = data
     if (!available(metric.value)) metric.value = available('fmax') ? 'fmax' : 'volume'
-    frame.value = 0
+    frame.value = index
   } catch (error) {
     if (request === serial) report(error)
   } finally {
@@ -63,7 +68,7 @@ async function start() {
   <section class="card space">
     <div class="filters">
       <button class="button" :disabled="frame===null" @click="frame=null">{{ t('结构对比','Compare') }}</button>
-      <button class="button" :disabled="busy || !connected || frame!==null" @click="start">{{ t('弛豫轨迹','Trajectory') }}</button>
+      <button class="button" :disabled="busy || !connected || frame!==null" @click="start()">{{ t('弛豫轨迹','Trajectory') }}</button>
       <template v-if="series && frame!==null">
         <button class="button" :disabled="frame===0" @click="frame--">−</button>
         <input type="range" min="0" :max="series.points.length-1" step="1" v-model.number="frame" :aria-label="t('轨迹帧','Frame')">

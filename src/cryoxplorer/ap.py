@@ -196,17 +196,16 @@ def execute(record: dict, work: Path, operation: str, size: int, cancelled, *, t
             environment["CRYOX_CHECKPOINT_SHA256"] = next(iter(record["spec"]["model_hashes"].values()))
             environment["CRYOX_TRIAL"] = "1" if record.get("calibration") else "0"
             argv = [sys.executable, "-P", "-m", "cryoxplorer.optimization.bridge", *argv]
-    from cryoxplorer.records import artifact_path, formula_paths
+    from cryoxplorer.records import artifact_path, formula_paths, read_run
 
     part = record.get("unit", {}).get("part", 0)
-    log_path = (
-        work.parent / "generation.log"
-        if operation in {"prepare", "finalize"} or record["spec"]["mode"] == "generate"
-        else formula_paths(work.parent)[1] / (f"ap-{part}.log" if part else "ap.log")
-    )
-    if record["spec"]["mode"] != "generate" and operation not in {"prepare", "finalize"}:
-        output, _ = formula_paths(work.parent)
-        artifact_path(work.parent, log_path.relative_to(output).as_posix())
+    if generation:
+        log_path = work.parent / "generation.log"
+    else:
+        manifest = record if "unit" in record else read_run(work.parent.parent)
+        output, relaxation = formula_paths(work.parent, manifest=manifest)
+        log_path = relaxation / (f"ap-{part}.log" if part else "ap.log")
+        artifact_path(work.parent, log_path.relative_to(output).as_posix(), manifest=manifest)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     begin = time.monotonic()
     usage_start = resource.getrusage(resource.RUSAGE_CHILDREN)

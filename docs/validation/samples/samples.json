@@ -1,0 +1,3484 @@
+{
+  "format_version": 1,
+  "cell_measurements": {
+    "symmetry_algorithm": "spglib 2.6.0",
+    "symprec_A": 0.01,
+    "angle_tolerance_deg": 5.0,
+    "property_targets_evaluated": false
+  },
+  "counts": {
+    "cli/mattergen": 14,
+    "cli/crystalflow": 10,
+    "cli/pyxtal": 21,
+    "slurm/pyxtal": 2,
+    "slurm/mattergen": 3,
+    "browser/crystalflow": 6,
+    "browser/mattergen": 11,
+    "browser/pyxtal": 1,
+    "custom/mattergen": 1,
+    "custom/crystalflow": 1,
+    "bundle/crystalflow": 1,
+    "bundle/mattergen": 1,
+    "bundle/pyxtal": 1
+  },
+  "runs": [
+    {
+      "suite": "cli",
+      "case": "mattergen_base",
+      "task_id": "sample",
+      "run_id": "38c8a01a827f489f988d34b711de6bf5",
+      "created_at": "2026-12-20T15:46:13.404100+00:00",
+      "generator": "mattergen",
+      "mode": "unconditional",
+      "conditions": {},
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651649",
+      "model": "mattergen_base",
+      "checkpoint_sha256": "81668ee12afc1ee1b037f362420730de3460bfd2d36e547585fdcb911a3dfdef",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 0.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Dy": 4,
+            "Nd": 7,
+            "Pr": 7
+          },
+          "atom_count": 18,
+          "volume_A3": 620.398528,
+          "detected_space_group": 1,
+          "cell_sha256": "a4d9a5feac85cd7910489a7a4dd9dc6b1e4112bf786b5da7e96c82a03abfc989"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "mp_20_base",
+      "task_id": "sample",
+      "run_id": "3a10fdbd8460437c93d50629318a4019",
+      "created_at": "2026-12-20T15:47:07.503409+00:00",
+      "generator": "mattergen",
+      "mode": "unconditional",
+      "conditions": {},
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651649",
+      "model": "mp_20_base",
+      "checkpoint_sha256": "ffb80e4425a6f99f479a67b8cd111885d45117234e8947ff77eb3a55df420b9a",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 0.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "F": 2,
+            "Mn": 6,
+            "O": 10
+          },
+          "atom_count": 18,
+          "volume_A3": 200.200859,
+          "detected_space_group": 1,
+          "cell_sha256": "28482cbc8459c408ab596998636c4a75714d337e6685b74eb4619b5f35edafaf"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "chemical_system",
+      "task_id": "sample",
+      "run_id": "75fc74c2c00f4bd2a0188a95e7cb7bcd",
+      "created_at": "2026-12-20T15:48:01.820983+00:00",
+      "generator": "mattergen",
+      "mode": "chemical_system",
+      "conditions": {
+        "elements": [
+          "Li",
+          "O"
+        ]
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2.0,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "slurm_job": "651649",
+      "model": "chemical_system",
+      "checkpoint_sha256": "4ad21d977c2b776a31c92498c4d1c88d3e1e286deeb941e997af8e082310b80e",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2.0,
+          "n_steps_corrector": 1,
+          "num_samples": 2,
+          "batch_size": 2,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "model_inputs": {
+        "chemical_system": {
+          "raw": [
+            "Li-O",
+            "Li-O",
+            "Li-O",
+            "Li-O"
+          ],
+          "scaled": [
+            "Li-O",
+            "Li-O",
+            "Li-O",
+            "Li-O"
+          ]
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Li": 6,
+            "O": 2
+          },
+          "atom_count": 8,
+          "volume_A3": 74.282262,
+          "detected_space_group": 12,
+          "cell_sha256": "1f5a6aa5ce79aeaf48c4dcbb58d6b1f09eb689e3eb7156423ba66cb62d6d3480"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Li": 8,
+            "O": 4
+          },
+          "atom_count": 12,
+          "volume_A3": 110.418782,
+          "detected_space_group": 1,
+          "cell_sha256": "979b1786b2912f1c4ae3ada8b1ca1895c44d98d657c63611999d471e52555e8d"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "space_group",
+      "task_id": "sample",
+      "run_id": "8f10d06cb162498bae575b3a11079f36",
+      "created_at": "2026-12-20T15:49:01.341867+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "space_group": 225
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2.0,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651649",
+      "model": "space_group",
+      "checkpoint_sha256": "1b6ab06739f4319d75f4a19960840ec3c8d3d32ee842c996876ef9d8b188e4bb",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "model_inputs": {
+        "space_group": {
+          "raw": [
+            225.0,
+            225.0
+          ],
+          "scaled": [
+            225.0,
+            225.0
+          ]
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "C": 2,
+            "N": 2,
+            "O": 6,
+            "Yb": 8
+          },
+          "atom_count": 18,
+          "volume_A3": 249.201469,
+          "detected_space_group": 1,
+          "cell_sha256": "ab9da0cefde30c5fa4114ff72e1e5d4db77cd2ac99fbfa70979430da1e828693"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "dft_band_gap",
+      "task_id": "sample",
+      "run_id": "4835ac2246db49f6a518e33e0ab59bcb",
+      "created_at": "2026-12-20T15:49:58.568235+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "dft_band_gap": 2.0
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2.0,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651649",
+      "model": "dft_band_gap",
+      "checkpoint_sha256": "864ebbfd360e0a8287287d290a552da6b6bd92d67418a6a40be419ed3acd5e7e",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "model_inputs": {
+        "dft_band_gap": {
+          "raw": [
+            2.0,
+            2.0
+          ],
+          "scaled": [
+            0.8538432121276855,
+            0.8538432121276855
+          ],
+          "mean": 0.7978019714355469,
+          "std": 1.4079844951629639,
+          "log10": false
+        }
+      },
+      "example": "dft_band_gap.cell",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "F": 3,
+            "N": 1,
+            "O": 9,
+            "V": 5
+          },
+          "atom_count": 18,
+          "volume_A3": 246.114257,
+          "detected_space_group": 1,
+          "cell_sha256": "1fc91ecf2c5893ef5c06bf70598c6a0f5a1608a1d1bddc0732d9fab0f95f6c9d"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "dft_mag_density",
+      "task_id": "sample",
+      "run_id": "3f8e2691c1aa44abb3f033466e3cd777",
+      "created_at": "2026-12-20T15:50:56.083459+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "dft_mag_density": 0.15
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2.0,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651649",
+      "model": "dft_mag_density",
+      "checkpoint_sha256": "01dd3e86805165412e0810e2a77a4756f8e1020f3ff2707c74af0a3f88a1bb8e",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "model_inputs": {
+        "dft_mag_density": {
+          "raw": [
+            0.15000000596046448,
+            0.15000000596046448
+          ],
+          "scaled": [
+            9.229358673095703,
+            9.229358673095703
+          ],
+          "mean": 0.0041884263046085835,
+          "std": 0.015798667445778847,
+          "log10": false
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "F": 7,
+            "Fe": 6,
+            "O": 5
+          },
+          "atom_count": 18,
+          "volume_A3": 223.661784,
+          "detected_space_group": 1,
+          "cell_sha256": "4d4c8a7768e0e13ee45b0b667a870fe8e13ed962a9f80dce419af3dd01d964af"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "ml_bulk_modulus",
+      "task_id": "sample",
+      "run_id": "ed53bcd2453c4be48021b2f1a11b6ca7",
+      "created_at": "2026-12-20T15:51:53.982417+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "ml_bulk_modulus": 200.0
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2.0,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651649",
+      "model": "ml_bulk_modulus",
+      "checkpoint_sha256": "67f7f5e28695776ed285a293b30160f8b546063cbac4a763a36f6ca3f6242db6",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "model_inputs": {
+        "ml_bulk_modulus": {
+          "raw": [
+            200.0,
+            200.0
+          ],
+          "scaled": [
+            1.6284922361373901,
+            1.6284922361373901
+          ],
+          "mean": 1.7079352140426636,
+          "std": 0.36419880390167236,
+          "log10": true
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "B": 5,
+            "Mg": 2,
+            "Rh": 11
+          },
+          "atom_count": 18,
+          "volume_A3": 227.885154,
+          "detected_space_group": 1,
+          "cell_sha256": "9e224fa633dd74e869a427742aae0577405352366c3541d328ea1da108f7555f"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "chemical_system_energy_above_hull",
+      "task_id": "sample",
+      "run_id": "fd14305fd817491f9ef6ec6de9d40942",
+      "created_at": "2026-12-20T15:52:51.386169+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "elements": [
+          "Li",
+          "O"
+        ],
+        "energy_above_hull": 0.05
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2.0,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "slurm_job": "651649",
+      "model": "chemical_system_energy_above_hull",
+      "checkpoint_sha256": "50d4a51b109b178db98de82849d0ad14397b663526b2387caee3a643f27e326a",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2.0,
+          "n_steps_corrector": 1,
+          "num_samples": 2,
+          "batch_size": 2,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "model_inputs": {
+        "chemical_system": {
+          "raw": [
+            "Li-O",
+            "Li-O",
+            "Li-O",
+            "Li-O"
+          ],
+          "scaled": [
+            "Li-O",
+            "Li-O",
+            "Li-O",
+            "Li-O"
+          ]
+        },
+        "energy_above_hull": {
+          "raw": [
+            0.05000000074505806,
+            0.05000000074505806,
+            0.05000000074505806,
+            0.05000000074505806
+          ],
+          "scaled": [
+            0.14553536474704742,
+            0.14553536474704742,
+            0.14553536474704742,
+            0.14553536474704742
+          ],
+          "mean": 0.04565476253628731,
+          "std": 0.02985692210495472,
+          "log10": false
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Li": 9,
+            "O": 3
+          },
+          "atom_count": 12,
+          "volume_A3": 157.278454,
+          "detected_space_group": 1,
+          "cell_sha256": "b67111acced6a09231e3a688d03fd280c66d4e4ddae1ba82d2cb158967e52b7a"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Li": 4,
+            "O": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 80.310175,
+          "detected_space_group": 6,
+          "cell_sha256": "393e6279b69573048db72f29e60d01c673ba53cb4ae8e64fedb4031a93a03225"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "dft_mag_density_hhi_score",
+      "task_id": "sample",
+      "run_id": "88358b68fbcd4d18af26e1abeed2d363",
+      "created_at": "2026-12-20T15:53:52.039254+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "dft_mag_density": 0.15,
+        "hhi_score": 1000.0
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2.0,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651649",
+      "model": "dft_mag_density_hhi_score",
+      "checkpoint_sha256": "98a4f2f9263b013d7d94a04c08e6928f90933d5f02c75f9b58c12609dddef016",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "model_inputs": {
+        "dft_mag_density": {
+          "raw": [
+            0.15000000596046448,
+            0.15000000596046448
+          ],
+          "scaled": [
+            9.22935962677002,
+            9.22935962677002
+          ],
+          "mean": 0.004188425838947296,
+          "std": 0.015798667445778847,
+          "log10": false
+        },
+        "hhi_score": {
+          "raw": [
+            1000.0,
+            1000.0
+          ],
+          "scaled": [
+            -1.65442955493927,
+            -1.65442955493927
+          ],
+          "mean": 3560.812744140625,
+          "std": 1547.8524169921875,
+          "log10": false
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Fe": 8,
+            "Mg": 3,
+            "O": 7
+          },
+          "atom_count": 18,
+          "volume_A3": 215.531788,
+          "detected_space_group": 1,
+          "cell_sha256": "762b26b0d86766a091486ec614237ac1cfa41191172321af85c040eb8e44cc51"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "mattergen_base-3",
+      "task_id": "sample",
+      "run_id": "cf25af0d075e40f59cd9541750e6bf9f",
+      "created_at": "2026-12-20T15:56:56.382353+00:00",
+      "generator": "mattergen",
+      "mode": "unconditional",
+      "conditions": {},
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": true,
+        "n_steps_corrector": 0,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 3,
+      "native_generated": 3,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 3
+      },
+      "slurm_job": "651649",
+      "model": "mattergen_base",
+      "checkpoint_sha256": "81668ee12afc1ee1b037f362420730de3460bfd2d36e547585fdcb911a3dfdef",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 0.0,
+          "n_steps_corrector": 0,
+          "num_samples": 2,
+          "batch_size": 2,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        },
+        {
+          "N": 1000,
+          "guidance_scale": 0.0,
+          "n_steps_corrector": 0,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Ga": 2,
+            "Se": 4,
+            "Tb": 5,
+            "Y": 1
+          },
+          "atom_count": 12,
+          "volume_A3": 309.694106,
+          "detected_space_group": 1,
+          "cell_sha256": "6d852f7c52c69747fe6b59afa1a60c728de38809ad255367f37afc0ce8f38002"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Fe": 6,
+            "W": 2
+          },
+          "atom_count": 8,
+          "volume_A3": 100.241971,
+          "detected_space_group": 63,
+          "cell_sha256": "07fef32233572eba7021f199b13fe85d5d6de766d5d1f660882fb563c1967909"
+        },
+        {
+          "sample": 3,
+          "composition": {
+            "Au": 4,
+            "I": 2,
+            "O": 12
+          },
+          "atom_count": 18,
+          "volume_A3": 267.242219,
+          "detected_space_group": 1,
+          "cell_sha256": "85636dafbcbfb2fa167e19d7a8b3c2ee00dcdc9ef0587053189a71f1832959a7"
+        }
+      ],
+      "trajectories": [
+        {
+          "file": "sample-000001.extxyz",
+          "frames": 1000,
+          "sha256": "216daf0d64d21b8e102b188a81e32284127cb6933338a15ee80c513f63e79b17"
+        },
+        {
+          "file": "sample-000002.extxyz",
+          "frames": 1000,
+          "sha256": "b76e8211504efeb1001dd937b38c1aaa1c59cee42e395e47befd804473f0fba6"
+        },
+        {
+          "file": "sample-000003.extxyz",
+          "frames": 1000,
+          "sha256": "57bf1e4504d4e0b2a2d7e84041880064dc83eb77797153aa34ed613385413a59"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "CSP-mp-20",
+      "task_id": "sample",
+      "run_id": "98de4652e12d4c2e8ff5aa999e1fbe05",
+      "created_at": "2026-12-20T15:54:51.811802+00:00",
+      "generator": "crystalflow",
+      "mode": "formula",
+      "conditions": {
+        "formula": "Na4Cl4"
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "ode_steps": 100,
+        "anneal_coords": true,
+        "anneal_lattice": false,
+        "anneal_slope": 5.0,
+        "anneal_offset": 0.0
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "slurm_job": "651649",
+      "model": "CSP-mp-20",
+      "checkpoint_sha256": "b08366eb04d47698da7ea09dbccb1c4a1304a4c3f506fdc1d8c294910ade6dc2",
+      "source_commit": "9c25ff0245d787efd87c9d1d797a8968443608cc",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 193.636513,
+          "detected_space_group": 1,
+          "cell_sha256": "6807506f55b990a6bf949a95ab33913379ba7508b9b015e8ee7515c2ef281a3d"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 139.499741,
+          "detected_space_group": 1,
+          "cell_sha256": "ba754d14a0c2f3ed4f879efd20c476a609c92cccacb1161890ce98c653d2bd7c"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "DNG-mp-20",
+      "task_id": "sample",
+      "run_id": "8fd3b3456d414e96b4b6e361b9350a1a",
+      "created_at": "2026-12-20T15:55:22.758032+00:00",
+      "generator": "crystalflow",
+      "mode": "unconditional",
+      "conditions": {},
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "ode_steps": 100,
+        "anneal_coords": false,
+        "anneal_lattice": false,
+        "anneal_slope": 0.0,
+        "anneal_offset": 0.0,
+        "anneal_type": false,
+        "dataset": "mp_20"
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651649",
+      "model": "DNG-mp-20",
+      "checkpoint_sha256": "abd359240252e6b2fe1740f006b6d80ee6df2f4b11a60f7030f4c9a75f617780",
+      "source_commit": "9c25ff0245d787efd87c9d1d797a8968443608cc",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "C": 1,
+            "H": 2,
+            "Nd": 1,
+            "Ni": 3,
+            "Se": 1
+          },
+          "atom_count": 8,
+          "volume_A3": 125.133352,
+          "detected_space_group": 1,
+          "cell_sha256": "89262023ad8a15fa191d78a0a2d432943056ac99dcb9a725f7b533237b7226ce"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "CSP-mp-calypso-60",
+      "task_id": "sample",
+      "run_id": "d6e01a2e5dcb49bc948d59f244868305",
+      "created_at": "2026-12-20T15:55:55.294964+00:00",
+      "generator": "crystalflow",
+      "mode": "property",
+      "conditions": {
+        "formula": "Si3O6",
+        "pressure": 10.0
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": true,
+        "ode_steps": 100,
+        "anneal_coords": true,
+        "anneal_lattice": false,
+        "anneal_slope": 5.0,
+        "anneal_offset": 0.0,
+        "guide_factor": 1.0
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "slurm_job": "651649",
+      "model": "CSP-mp-calypso-60",
+      "checkpoint_sha256": "6371dd8a0e9dbd5d668635a37af26f0660b2375f58b309ee536e8a188776d54b",
+      "source_commit": "9c25ff0245d787efd87c9d1d797a8968443608cc",
+      "model_inputs": {
+        "pressure": {
+          "scaled": [
+            -0.7192580699920654,
+            -0.7192580699920654
+          ]
+        }
+      },
+      "example": "CSP-mp-calypso-60.cell",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "O": 6,
+            "Si": 3
+          },
+          "atom_count": 9,
+          "volume_A3": 73.220751,
+          "detected_space_group": 1,
+          "cell_sha256": "1cc62d0ff36bb33577849394a2ae8e4a8049d82eea8a3a1aa35695d9c33c1e62"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "O": 6,
+            "Si": 3
+          },
+          "atom_count": 9,
+          "volume_A3": 79.324392,
+          "detected_space_group": 1,
+          "cell_sha256": "b91e3059573c83669d7a6bcb10ccf1b7eb0883f390e3a6c1b1080d665aafad5a"
+        }
+      ],
+      "trajectories": [
+        {
+          "file": "sample-000001.extxyz",
+          "frames": 101,
+          "sha256": "7a149462910044eef8b6906012817c22947b9b61c19f361fe1624802bf977761"
+        },
+        {
+          "file": "sample-000002.extxyz",
+          "frames": 101,
+          "sha256": "6a43e75a34290bb25fc756f6bf4ccdffa2e3dc2ca372653801bdd86c308dc9e1"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "DNG-mp-20-Ef",
+      "task_id": "sample",
+      "run_id": "bfae225b69234c34ad69b8c6934a664e",
+      "created_at": "2026-12-20T15:56:25.085068+00:00",
+      "generator": "crystalflow",
+      "mode": "property",
+      "conditions": {
+        "formation_energy_per_atom": -2.0
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "ode_steps": 100,
+        "anneal_coords": false,
+        "anneal_lattice": false,
+        "anneal_slope": 0.0,
+        "anneal_offset": 0.0,
+        "anneal_type": false,
+        "dataset": "mp_20",
+        "guide_factor": 1.0
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "slurm_job": "651649",
+      "model": "DNG-mp-20-Ef",
+      "checkpoint_sha256": "d43fa17b43adeb42a81719b2d3c7463a59f0107044269a5fbfad5c2be7d881a4",
+      "source_commit": "9c25ff0245d787efd87c9d1d797a8968443608cc",
+      "model_inputs": {
+        "formation_energy_per_atom": {
+          "scaled": [
+            -0.765322208404541,
+            -0.765322208404541
+          ]
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "O": 1,
+            "Sc": 3,
+            "Se": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 178.419229,
+          "detected_space_group": 1,
+          "cell_sha256": "de9495d66ea6ac2c58d11ce4ac1edea2e4fbc43ac6b818982f89ace16a793e84"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cr": 1,
+            "Cu": 3,
+            "O": 9,
+            "Ti": 1
+          },
+          "atom_count": 14,
+          "volume_A3": 156.359478,
+          "detected_space_group": 1,
+          "cell_sha256": "807445f2f544a2024ba5ec421c7c3d24ef14ab50a2857c47bbdba40ba87e18f5"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "DNG-mp-20-3",
+      "task_id": "sample",
+      "run_id": "7214fe7a599d4ad98d42f68d460cbff9",
+      "created_at": "2026-12-20T15:57:57.308506+00:00",
+      "generator": "crystalflow",
+      "mode": "unconditional",
+      "conditions": {},
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": true,
+        "ode_steps": 100,
+        "step_lr": 0.01,
+        "anneal_coords": false,
+        "anneal_lattice": false,
+        "anneal_slope": 1.0,
+        "anneal_offset": 0.0,
+        "anneal_type": true,
+        "dataset": "perov_5"
+      },
+      "requested": 3,
+      "native_generated": 3,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 3
+      },
+      "slurm_job": "651649",
+      "model": "DNG-mp-20",
+      "checkpoint_sha256": "abd359240252e6b2fe1740f006b6d80ee6df2f4b11a60f7030f4c9a75f617780",
+      "source_commit": "9c25ff0245d787efd87c9d1d797a8968443608cc",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "La": 1,
+            "N": 2,
+            "Ni": 2
+          },
+          "atom_count": 5,
+          "volume_A3": 78.489566,
+          "detected_space_group": 1,
+          "cell_sha256": "f45fbbcbd49ba3774fac776f9e396b7e4231341aa157aa273ab7062a04409e63"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Al": 1,
+            "Ni": 2,
+            "Sm": 1,
+            "Zn": 1
+          },
+          "atom_count": 5,
+          "volume_A3": 78.868222,
+          "detected_space_group": 1,
+          "cell_sha256": "66a7510621f5ba99876a1f0d13cf6928d45bebf0a677acd0f5a59470519adfab"
+        },
+        {
+          "sample": 3,
+          "composition": {
+            "Ac": 1,
+            "O": 3,
+            "Y": 1
+          },
+          "atom_count": 5,
+          "volume_A3": 75.768588,
+          "detected_space_group": 1,
+          "cell_sha256": "68e89f4b6f3e6bfee6d7142fc841bb9a59f8d06929880ffbafd20c6e5772e985"
+        }
+      ],
+      "trajectories": [
+        {
+          "file": "sample-000001.extxyz",
+          "frames": 101,
+          "sha256": "1c2304974b9dde4404c039a2cd543dc63b3ff33bcb333c8e5dda6206c4a09185"
+        },
+        {
+          "file": "sample-000002.extxyz",
+          "frames": 101,
+          "sha256": "224e3bb059586a7c0935564e05e5d29c88636302c6cfa32215f4c610fafd552e"
+        },
+        {
+          "file": "sample-000003.extxyz",
+          "frames": 101,
+          "sha256": "2fc8173095951e5ff92efcae0e05d111b94c9f8f059e2e2dff148007ea89cd1a"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "NaCl",
+      "task_id": "NaCl",
+      "run_id": "cba97739b4fd4ecabd7d79fa8a059e05",
+      "created_at": "2026-12-20T16:01:51.416154+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "NaCl"
+      },
+      "parameters": {
+        "space_group": 225,
+        "formula_units": 4,
+        "seed": 2718,
+        "max_count": 10,
+        "factor": 1.1,
+        "t_factor": 1.0,
+        "symprec": 0.01,
+        "angle_tolerance": 5.0,
+        "conventional": true,
+        "use_asu": false
+      },
+      "requested": 3,
+      "native_generated": 3,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 3
+      },
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 139.285468,
+          "detected_space_group": 225,
+          "cell_sha256": "b22a97eb331df61dede65457be789435abf6b438dc17f66cf15e60943fe0410f"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 263.909972,
+          "detected_space_group": 225,
+          "cell_sha256": "0292f25fe3d0d5f8aa4b6d49bc37bbcfa038a959b9ea16c502138b2f7597ba1f"
+        },
+        {
+          "sample": 3,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 148.790157,
+          "detected_space_group": 225,
+          "cell_sha256": "4b974b1444c597ce38985d47d1a235e2c8839bb54a5e012cc6a75fd5532ee7d3"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "NaCl-sites",
+      "task_id": "NaCl",
+      "run_id": "aff9f20feb6048c186ae42ca77e4669e",
+      "created_at": "2026-12-20T16:02:18.216254+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "NaCl"
+      },
+      "parameters": {
+        "space_group": 225,
+        "formula_units": 4,
+        "seed": 2718,
+        "max_count": 10,
+        "factor": 1.1,
+        "t_factor": 1.0,
+        "symprec": 0.01,
+        "angle_tolerance": 5.0,
+        "conventional": true,
+        "use_asu": false,
+        "sites": {
+          "Cl": [
+            {
+              "wyckoff": "4b"
+            }
+          ],
+          "Na": [
+            {
+              "wyckoff": "4a"
+            }
+          ]
+        }
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 139.285468,
+          "detected_space_group": 225,
+          "cell_sha256": "39dd5e561a8f79e501fe808f06ca7ace5ff34ab5cdfeab585bfd3d35c479df32"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 263.909972,
+          "detected_space_group": 225,
+          "cell_sha256": "5d90967481942e8785ce1443467de9fee96ff5690496341a9aca9a00f94947db"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "NaCl-partial",
+      "task_id": "NaCl",
+      "run_id": "be17c7b729484c70beb81f27b63b7bd2",
+      "created_at": "2026-12-20T16:02:21.227997+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "NaCl"
+      },
+      "parameters": {
+        "space_group": 225,
+        "formula_units": 4,
+        "seed": 2718,
+        "max_count": 10,
+        "factor": 1.1,
+        "t_factor": 1.0,
+        "symprec": 0.01,
+        "angle_tolerance": 5.0,
+        "conventional": true,
+        "use_asu": false,
+        "sites": {
+          "Na": [
+            {
+              "coords": [
+                0,
+                0,
+                0
+              ],
+              "wyckoff": "4a"
+            }
+          ]
+        }
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 139.285468,
+          "detected_space_group": 225,
+          "cell_sha256": "39dd5e561a8f79e501fe808f06ca7ace5ff34ab5cdfeab585bfd3d35c479df32"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 263.909972,
+          "detected_space_group": 225,
+          "cell_sha256": "5d90967481942e8785ce1443467de9fee96ff5690496341a9aca9a00f94947db"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "NaCl-primitive",
+      "task_id": "NaCl",
+      "run_id": "86a0a90507374c449247f3fdeac852b5",
+      "created_at": "2026-12-20T16:02:24.153421+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "NaCl"
+      },
+      "parameters": {
+        "space_group": 225,
+        "formula_units": 1,
+        "seed": 2718,
+        "max_count": 10,
+        "factor": 1.1,
+        "t_factor": 1.0,
+        "symprec": 0.01,
+        "angle_tolerance": 5.0,
+        "conventional": false,
+        "use_asu": false
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 139.285468,
+          "detected_space_group": 225,
+          "cell_sha256": "b22a97eb331df61dede65457be789435abf6b438dc17f66cf15e60943fe0410f"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 263.909972,
+          "detected_space_group": 225,
+          "cell_sha256": "0292f25fe3d0d5f8aa4b6d49bc37bbcfa038a959b9ea16c502138b2f7597ba1f"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "NaCl-rocksalt",
+      "task_id": "NaCl",
+      "run_id": "41d55491f88544ba9e5bd3a2c6087f59",
+      "created_at": "2026-12-20T16:02:27.080014+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "NaCl"
+      },
+      "parameters": {
+        "space_group": 225,
+        "formula_units": 4,
+        "seed": 2718,
+        "max_count": 10,
+        "t_factor": 1.0,
+        "symprec": 0.01,
+        "angle_tolerance": 5.0,
+        "hall_number": 523,
+        "conventional": true,
+        "use_asu": false,
+        "lattice": {
+          "a": 5.64,
+          "alpha": 90,
+          "b": 5.64,
+          "beta": 90,
+          "c": 5.64,
+          "gamma": 90
+        },
+        "sites": {
+          "Cl": [
+            {
+              "wyckoff": "4b"
+            }
+          ],
+          "Na": [
+            {
+              "coords": [
+                0,
+                0,
+                0
+              ],
+              "wyckoff": "4a"
+            }
+          ]
+        },
+        "element_pairs": [
+          {
+            "distance": 2.4,
+            "elements": [
+              "Na",
+              "Cl"
+            ]
+          }
+        ]
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "pyxtal_version": "1.1.5",
+      "example": "NaCl-rocksalt.cell",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 179.406144,
+          "detected_space_group": 225,
+          "cell_sha256": "ae5a753302582c93cb0ab16730d5206e493f99a7f21363a8c586611351b35a9e",
+          "min_pair_distance_A": 2.82
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 179.406144,
+          "detected_space_group": 225,
+          "cell_sha256": "ae5a753302582c93cb0ab16730d5206e493f99a7f21363a8c586611351b35a9e",
+          "min_pair_distance_A": 2.82
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "Si-diamond",
+      "task_id": "Si",
+      "run_id": "9ce2bad831524a6a97a261956b4e6e52",
+      "created_at": "2026-12-20T16:02:30.021528+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "Si"
+      },
+      "parameters": {
+        "space_group": 227,
+        "formula_units": 8,
+        "seed": 2718,
+        "max_count": 10,
+        "factor": 1.1,
+        "t_factor": 1.0,
+        "symprec": 0.01,
+        "angle_tolerance": 5.0,
+        "conventional": true,
+        "use_asu": false
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Si": 8
+          },
+          "atom_count": 8,
+          "volume_A3": 127.578806,
+          "detected_space_group": 227,
+          "cell_sha256": "676483c2eff8a9be59ecdb5cc9711c75a1928930887a68b788952d6dc694de18"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Si": 8
+          },
+          "atom_count": 8,
+          "volume_A3": 52.627144,
+          "detected_space_group": 227,
+          "cell_sha256": "6ce9749e7bcb19c3cc0fd27a4be78b319ec2cf9cfd67dae4af794bf535ab3300"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "Mg-hexagonal",
+      "task_id": "Mg",
+      "run_id": "652d6d5963194731b8435995608f739f",
+      "created_at": "2026-12-20T16:02:32.966659+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "Mg"
+      },
+      "parameters": {
+        "space_group": 194,
+        "formula_units": 2,
+        "seed": 2718,
+        "max_count": 10,
+        "factor": 1.1,
+        "t_factor": 1.0,
+        "symprec": 0.01,
+        "angle_tolerance": 5.0,
+        "hall_number": 488,
+        "conventional": true,
+        "use_asu": true,
+        "sites": {
+          "Mg": [
+            {
+              "wyckoff": "2c"
+            }
+          ]
+        }
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Mg": 2
+          },
+          "atom_count": 2,
+          "volume_A3": 31.635936,
+          "detected_space_group": 194,
+          "cell_sha256": "5479e125b1588e9ff23b5e34cc46c3eba0bc58de80b092d758960a41237e6914"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Mg": 2
+          },
+          "atom_count": 2,
+          "volume_A3": 28.916844,
+          "detected_space_group": 194,
+          "cell_sha256": "51eeb6a4376ee899577154d10cdf4b99a86db7f2223c7d8576a408abb1ddf969"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "Bi-rhombohedral",
+      "task_id": "Bi",
+      "run_id": "f9e88fe67e674de18fbba03bb0354275",
+      "created_at": "2026-12-20T16:02:35.850968+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "Bi"
+      },
+      "parameters": {
+        "space_group": 166,
+        "formula_units": 2,
+        "seed": 2718,
+        "max_count": 10,
+        "t_factor": 1.0,
+        "symprec": 0.01,
+        "angle_tolerance": 5.0,
+        "hall_number": 459,
+        "conventional": true,
+        "use_asu": false,
+        "lattice": {
+          "a": 4.75,
+          "alpha": 57.23,
+          "b": 4.75,
+          "beta": 57.23,
+          "c": 4.75,
+          "gamma": 57.23
+        },
+        "sites": {
+          "Bi": [
+            {
+              "coords": [
+                0.234,
+                0.234,
+                0.234
+              ],
+              "wyckoff": "2c"
+            }
+          ]
+        }
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Bi": 2
+          },
+          "atom_count": 2,
+          "volume_A3": 70.947339,
+          "detected_space_group": 166,
+          "cell_sha256": "8aaceab66286ac80c333b58a5bddf5cc6425ae9be6237f09f5e2a1d551a6214e"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Bi": 2
+          },
+          "atom_count": 2,
+          "volume_A3": 70.947339,
+          "detected_space_group": 166,
+          "cell_sha256": "8aaceab66286ac80c333b58a5bddf5cc6425ae9be6237f09f5e2a1d551a6214e"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "NaCl-monoclinic",
+      "task_id": "NaCl",
+      "run_id": "2c1ee633852943699f5b6e94320f5f6c",
+      "created_at": "2026-12-20T16:02:38.678500+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "NaCl"
+      },
+      "parameters": {
+        "space_group": 3,
+        "formula_units": 2,
+        "seed": 2718,
+        "max_count": 10,
+        "t_factor": 1.0,
+        "symprec": 0.01,
+        "angle_tolerance": 5.0,
+        "hall_number": 4,
+        "conventional": true,
+        "use_asu": false,
+        "lattice": {
+          "a": 6,
+          "alpha": 90,
+          "b": 7,
+          "beta": 90,
+          "c": 5,
+          "gamma": 103
+        },
+        "sites": {
+          "Na": [
+            {
+              "coords": [
+                0.24,
+                0.36,
+                0.71
+              ],
+              "wyckoff": "2e"
+            }
+          ]
+        }
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 2,
+            "Na": 2
+          },
+          "atom_count": 4,
+          "volume_A3": 204.617714,
+          "detected_space_group": 3,
+          "cell_sha256": "e243d3161e705d5eac7521684dbd35db705167554b4574114d320ba9ecf6baff"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cl": 2,
+            "Na": 2
+          },
+          "atom_count": 4,
+          "volume_A3": 204.617714,
+          "detected_space_group": 3,
+          "cell_sha256": "780ceb2dc0f33cf02bba394d43dc7ce7fad2c240f630890ca3def40416bacdbe"
+        }
+      ]
+    },
+    {
+      "suite": "cli",
+      "case": "NaCl-orthorhombic",
+      "task_id": "NaCl",
+      "run_id": "77286f6f5cac47f88d032fe7c56b1a23",
+      "created_at": "2026-12-20T16:02:41.505295+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "NaCl"
+      },
+      "parameters": {
+        "space_group": 68,
+        "formula_units": 16,
+        "seed": 2718,
+        "max_count": 10,
+        "factor": 1.1,
+        "t_factor": 1.0,
+        "symprec": 0.01,
+        "angle_tolerance": 5.0,
+        "hall_number": 324,
+        "conventional": true,
+        "use_asu": true
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 16,
+            "Na": 16
+          },
+          "atom_count": 32,
+          "volume_A3": 557.141872,
+          "detected_space_group": 68,
+          "cell_sha256": "c463343af92c5f81b9aefe49ed4f5352e9748f16c930628e8ce0c4da34059514"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cl": 16,
+            "Na": 16
+          },
+          "atom_count": 32,
+          "volume_A3": 633.013827,
+          "detected_space_group": 68,
+          "cell_sha256": "7f95190bc655444349b1286ea5250e4b0e6cbc1365ef65a566fc3b089e20f0f0"
+        }
+      ]
+    },
+    {
+      "suite": "slurm",
+      "case": "NaCl-rocksalt",
+      "task_id": "NaCl",
+      "run_id": "20c04c9df20d4ea28cac2622750444c3",
+      "created_at": "2026-12-20T15:50:01.090592+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "NaCl"
+      },
+      "parameters": {
+        "space_group": 225,
+        "formula_units": 4,
+        "seed": 2718,
+        "max_count": 10,
+        "t_factor": 1.0,
+        "symprec": 0.01,
+        "angle_tolerance": 5.0,
+        "hall_number": 523,
+        "conventional": true,
+        "use_asu": false,
+        "lattice": {
+          "a": 5.64,
+          "alpha": 90,
+          "b": 5.64,
+          "beta": 90,
+          "c": 5.64,
+          "gamma": 90
+        },
+        "sites": {
+          "Cl": [
+            {
+              "wyckoff": "4b"
+            }
+          ],
+          "Na": [
+            {
+              "coords": [
+                0,
+                0,
+                0
+              ],
+              "wyckoff": "4a"
+            }
+          ]
+        },
+        "element_pairs": [
+          {
+            "distance": 2.4,
+            "elements": [
+              "Na",
+              "Cl"
+            ]
+          }
+        ]
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "slurm_job": "651663",
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 179.406144,
+          "detected_space_group": 225,
+          "cell_sha256": "ae5a753302582c93cb0ab16730d5206e493f99a7f21363a8c586611351b35a9e",
+          "min_pair_distance_A": 2.82
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 179.406144,
+          "detected_space_group": 225,
+          "cell_sha256": "ae5a753302582c93cb0ab16730d5206e493f99a7f21363a8c586611351b35a9e",
+          "min_pair_distance_A": 2.82
+        }
+      ]
+    },
+    {
+      "suite": "slurm",
+      "case": "band-gaps",
+      "task_id": "gap-01",
+      "run_id": "6f325505619444ce914b16a6458fb47a",
+      "created_at": "2026-12-20T15:59:33.197107+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "dft_band_gap": 1.0
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2.0,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651688",
+      "model": "dft_band_gap",
+      "checkpoint_sha256": "864ebbfd360e0a8287287d290a552da6b6bd92d67418a6a40be419ed3acd5e7e",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "model_inputs": {
+        "dft_band_gap": {
+          "raw": [
+            1.0,
+            1.0
+          ],
+          "scaled": [
+            0.14360813796520233,
+            0.14360813796520233
+          ],
+          "mean": 0.7978019714355469,
+          "std": 1.4079844951629639,
+          "log10": false
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "F": 4,
+            "O": 8,
+            "V": 6
+          },
+          "atom_count": 18,
+          "volume_A3": 232.594691,
+          "detected_space_group": 1,
+          "cell_sha256": "4bdf67515fcb752b92d20cf1bd4e4e7dbd7f77ea6596ab87642d063147510eea"
+        }
+      ]
+    },
+    {
+      "suite": "slurm",
+      "case": "band-gaps",
+      "task_id": "gap-02",
+      "run_id": "6f325505619444ce914b16a6458fb47a",
+      "created_at": "2026-12-20T15:59:33.197107+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "dft_band_gap": 2.0
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2.0,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651688",
+      "model": "dft_band_gap",
+      "checkpoint_sha256": "864ebbfd360e0a8287287d290a552da6b6bd92d67418a6a40be419ed3acd5e7e",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "model_inputs": {
+        "dft_band_gap": {
+          "raw": [
+            2.0,
+            2.0
+          ],
+          "scaled": [
+            0.8538432121276855,
+            0.8538432121276855
+          ],
+          "mean": 0.7978019714355469,
+          "std": 1.4079844951629639,
+          "log10": false
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "F": 1,
+            "Mg": 1,
+            "O": 10,
+            "V": 6
+          },
+          "atom_count": 18,
+          "volume_A3": 206.187756,
+          "detected_space_group": 1,
+          "cell_sha256": "82e65b2dc65bf39bbcf0c740eff35970f34bbc60af601f6ba6a21e90f1d15061"
+        }
+      ]
+    },
+    {
+      "suite": "slurm",
+      "case": "band-gaps",
+      "task_id": "gap-03",
+      "run_id": "6f325505619444ce914b16a6458fb47a",
+      "created_at": "2026-12-20T15:59:33.197107+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "dft_band_gap": 3.0
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2.0,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651688",
+      "model": "dft_band_gap",
+      "checkpoint_sha256": "864ebbfd360e0a8287287d290a552da6b6bd92d67418a6a40be419ed3acd5e7e",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "model_inputs": {
+        "dft_band_gap": {
+          "raw": [
+            3.0,
+            3.0
+          ],
+          "scaled": [
+            1.5640783309936523,
+            1.5640783309936523
+          ],
+          "mean": 0.7978019714355469,
+          "std": 1.4079844951629639,
+          "log10": false
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Ca": 1,
+            "H": 1,
+            "Li": 2,
+            "Na": 3,
+            "O": 9,
+            "P": 2
+          },
+          "atom_count": 18,
+          "volume_A3": 217.145317,
+          "detected_space_group": 1,
+          "cell_sha256": "3be5becb1bcf8756176c6d06098b005ad476318166a45eaad948897304daa6bf"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "CSP-mp-20",
+      "task_id": "probe",
+      "run_id": "9cfc2b8078684860ae8f7dc466587f6a",
+      "created_at": "2026-12-20T16:10:13.637685+00:00",
+      "generator": "crystalflow",
+      "mode": "formula",
+      "conditions": {
+        "formula": "Na4Cl4"
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "ode_steps": 100,
+        "anneal_coords": true,
+        "anneal_lattice": false,
+        "anneal_slope": 5,
+        "anneal_offset": 0
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "slurm_job": "651657",
+      "model": "CSP-mp-20",
+      "checkpoint_sha256": "b08366eb04d47698da7ea09dbccb1c4a1304a4c3f506fdc1d8c294910ade6dc2",
+      "source_commit": "9c25ff0245d787efd87c9d1d797a8968443608cc",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 193.709542,
+          "detected_space_group": 1,
+          "cell_sha256": "51728f5509d6776e1fa56d475deff24480fc62a5abc563b5bf5571955c9b5919"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 139.49349,
+          "detected_space_group": 1,
+          "cell_sha256": "cb87a94d5e9784f7ccae0085f5c0887bbce3cb20faf05a0b86add87592cb77fa"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "CSP-mp-calypso-60",
+      "task_id": "probe",
+      "run_id": "848285c4a27e499783281c4dc1c74957",
+      "created_at": "2026-12-20T16:00:18.191966+00:00",
+      "generator": "crystalflow",
+      "mode": "property",
+      "conditions": {
+        "formula": "Si3O6",
+        "pressure": 10
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": true,
+        "ode_steps": 100,
+        "step_lr": 0.01,
+        "anneal_coords": true,
+        "anneal_lattice": false,
+        "anneal_slope": 5,
+        "anneal_offset": 0,
+        "guide_factor": 1
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651657",
+      "model": "CSP-mp-calypso-60",
+      "checkpoint_sha256": "6371dd8a0e9dbd5d668635a37af26f0660b2375f58b309ee536e8a188776d54b",
+      "source_commit": "9c25ff0245d787efd87c9d1d797a8968443608cc",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "O": 6,
+            "Si": 3
+          },
+          "atom_count": 9,
+          "volume_A3": 73.218874,
+          "detected_space_group": 1,
+          "cell_sha256": "325e89fe3d5563347716d97ff805aee997581b34e6ce5f328877cab419806904"
+        }
+      ],
+      "trajectories": [
+        {
+          "file": "sample-000001.extxyz",
+          "frames": 101,
+          "sha256": "0fb5bee09cc8fa6d1535a14cb521f326683b4bf45a35fe5e56495d88d43ccfec"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "DNG-mp-20",
+      "task_id": "probe",
+      "run_id": "74f1d01d70c74047a361f8bfee559ce9",
+      "created_at": "2026-12-20T16:11:02.632608+00:00",
+      "generator": "crystalflow",
+      "mode": "unconditional",
+      "conditions": {},
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "ode_steps": 100,
+        "anneal_coords": false,
+        "anneal_lattice": false,
+        "anneal_slope": 0,
+        "anneal_offset": 0,
+        "anneal_type": false,
+        "dataset": "mp_20"
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651657",
+      "model": "DNG-mp-20",
+      "checkpoint_sha256": "abd359240252e6b2fe1740f006b6d80ee6df2f4b11a60f7030f4c9a75f617780",
+      "source_commit": "9c25ff0245d787efd87c9d1d797a8968443608cc",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "C": 1,
+            "H": 2,
+            "Nd": 1,
+            "Ni": 3,
+            "Se": 1
+          },
+          "atom_count": 8,
+          "volume_A3": 125.134051,
+          "detected_space_group": 1,
+          "cell_sha256": "cddc381d070ed56b44fe6ce5d2b6f90a41023be75b948b56c8d90f515609b3b0"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "DNG-mp-20-Ef",
+      "task_id": "probe",
+      "run_id": "f26e0a8cead14fa4b08243ae38573351",
+      "created_at": "2026-12-20T16:11:41.756869+00:00",
+      "generator": "crystalflow",
+      "mode": "property",
+      "conditions": {
+        "formation_energy_per_atom": -2
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "ode_steps": 100,
+        "anneal_coords": false,
+        "anneal_lattice": false,
+        "anneal_slope": 1,
+        "anneal_offset": 0,
+        "anneal_type": true,
+        "dataset": "alex_mp_20",
+        "guide_factor": 1.2
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "slurm_job": "651657",
+      "model": "DNG-mp-20-Ef",
+      "checkpoint_sha256": "d43fa17b43adeb42a81719b2d3c7463a59f0107044269a5fbfad5c2be7d881a4",
+      "source_commit": "9c25ff0245d787efd87c9d1d797a8968443608cc",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "O": 1,
+            "Sc": 3,
+            "Se": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 179.425192,
+          "detected_space_group": 1,
+          "cell_sha256": "c7aafca9340ec09518b16623d3a45281fb8841624f12560f3d270096e8eaa509"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Cu": 1,
+            "Li": 5,
+            "O": 6
+          },
+          "atom_count": 12,
+          "volume_A3": 120.426112,
+          "detected_space_group": 1,
+          "cell_sha256": "f5ca12f4886df984a93ce8df6c249707ee3249f9c5623224109a2d29d83097f3"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "chemical_system",
+      "task_id": "probe",
+      "run_id": "5860400c24f74da08ba91545f17247a8",
+      "created_at": "2026-12-20T16:03:16.225188+00:00",
+      "generator": "mattergen",
+      "mode": "chemical_system",
+      "conditions": {
+        "elements": [
+          "Li",
+          "O"
+        ]
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "slurm_job": "651657",
+      "model": "chemical_system",
+      "checkpoint_sha256": "4ad21d977c2b776a31c92498c4d1c88d3e1e286deeb941e997af8e082310b80e",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2,
+          "n_steps_corrector": 1,
+          "num_samples": 2,
+          "batch_size": 2,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Li": 6,
+            "O": 2
+          },
+          "atom_count": 8,
+          "volume_A3": 103.116681,
+          "detected_space_group": 6,
+          "cell_sha256": "3a11c203b6959459c8715b703a4b0b800461046b18b8a57190d9434b92699526"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Li": 8,
+            "O": 4
+          },
+          "atom_count": 12,
+          "volume_A3": 99.478575,
+          "detected_space_group": 225,
+          "cell_sha256": "e9cd26b418abccef01f13955cd60c16dc760129de6fac6d52bf2fc9808c8ce32"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "chemical_system_energy_above_hull",
+      "task_id": "probe",
+      "run_id": "787b56ae5e2c43f2b6307fa0d99e39a3",
+      "created_at": "2026-12-20T16:07:52.221179+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "elements": [
+          "Li",
+          "O"
+        ],
+        "energy_above_hull": 0.05
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 2,
+      "native_generated": 2,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 2
+      },
+      "slurm_job": "651657",
+      "model": "chemical_system_energy_above_hull",
+      "checkpoint_sha256": "50d4a51b109b178db98de82849d0ad14397b663526b2387caee3a643f27e326a",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2,
+          "n_steps_corrector": 1,
+          "num_samples": 2,
+          "batch_size": 2,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Li": 8,
+            "O": 4
+          },
+          "atom_count": 12,
+          "volume_A3": 99.887362,
+          "detected_space_group": 25,
+          "cell_sha256": "1384cf8519be6235074d306855124a1f208ca6b570459833611743ab2f5a7c07"
+        },
+        {
+          "sample": 2,
+          "composition": {
+            "Li": 4,
+            "O": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 80.202982,
+          "detected_space_group": 31,
+          "cell_sha256": "559f4046d26c04c07bf466c98428158fee4429174460c7a152bc14f4cb3b4193"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "dft_band_gap",
+      "task_id": "probe",
+      "run_id": "36af3a69a41540bba307994f09aec0b2",
+      "created_at": "2026-12-20T15:59:03.790922+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "dft_band_gap": 2
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": true,
+        "diffusion_guidance_factor": 2,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651657",
+      "model": "dft_band_gap",
+      "checkpoint_sha256": "864ebbfd360e0a8287287d290a552da6b6bd92d67418a6a40be419ed3acd5e7e",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "F": 1,
+            "Fe": 1,
+            "H": 3,
+            "O": 10,
+            "V": 3
+          },
+          "atom_count": 18,
+          "volume_A3": 291.27327,
+          "detected_space_group": 1,
+          "cell_sha256": "48c7a60273e0615e0a50d0b6ee8a0209f53df16aa0d6ff1ac274ac14db37d4ce"
+        }
+      ],
+      "trajectories": [
+        {
+          "file": "sample-000001.extxyz",
+          "frames": 2000,
+          "sha256": "e14ed27543a470de3a087485f89dca4f966fe206fc858b0b18a184206b0b09f2"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "dft_mag_density",
+      "task_id": "probe",
+      "run_id": "02e9edb36d33417a901f51c9e2426ada",
+      "created_at": "2026-12-20T16:05:33.921650+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "dft_mag_density": 0.15
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651657",
+      "model": "dft_mag_density",
+      "checkpoint_sha256": "01dd3e86805165412e0810e2a77a4756f8e1020f3ff2707c74af0a3f88a1bb8e",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "F": 3,
+            "Fe": 8,
+            "O": 7
+          },
+          "atom_count": 18,
+          "volume_A3": 219.241485,
+          "detected_space_group": 1,
+          "cell_sha256": "5d051605d1097ccf5f4127c97f2a5c3058a967fe24118397a8b0cb7b241813c9"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "dft_mag_density_hhi_score",
+      "task_id": "probe",
+      "run_id": "4936e470464c4206b07c20f017cbbe9c",
+      "created_at": "2026-12-20T16:09:05.915855+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "dft_mag_density": 0.15,
+        "hhi_score": 1000
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651657",
+      "model": "dft_mag_density_hhi_score",
+      "checkpoint_sha256": "98a4f2f9263b013d7d94a04c08e6928f90933d5f02c75f9b58c12609dddef016",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "F": 1,
+            "Fe": 7,
+            "Mg": 1,
+            "O": 9
+          },
+          "atom_count": 18,
+          "volume_A3": 204.862333,
+          "detected_space_group": 1,
+          "cell_sha256": "ccbb39b758b2a073bde1495ef68a2adbf2af3b69c930307d66cd60b8150e02b9"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "mattergen_base",
+      "task_id": "probe",
+      "run_id": "2e7f393301644e41bc4999bc5c055c53",
+      "created_at": "2026-12-20T16:01:07.746405+00:00",
+      "generator": "mattergen",
+      "mode": "unconditional",
+      "conditions": {},
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651657",
+      "model": "mattergen_base",
+      "checkpoint_sha256": "81668ee12afc1ee1b037f362420730de3460bfd2d36e547585fdcb911a3dfdef",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 0.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "In": 1,
+            "Nd": 13,
+            "Pt": 4
+          },
+          "atom_count": 18,
+          "volume_A3": 531.784312,
+          "detected_space_group": 1,
+          "cell_sha256": "c6fa8af1903bfed40f27d1ba56345ba6c33cd44c01246cf0a099498d3a13ea3d"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "ml_bulk_modulus",
+      "task_id": "probe",
+      "run_id": "84aff32f91264ad1a0fb3936e66ee786",
+      "created_at": "2026-12-20T16:06:43.015027+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "ml_bulk_modulus": 200
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651657",
+      "model": "ml_bulk_modulus",
+      "checkpoint_sha256": "67f7f5e28695776ed285a293b30160f8b546063cbac4a763a36f6ca3f6242db6",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Mn": 2,
+            "O": 12,
+            "Pt": 2,
+            "Rh": 2
+          },
+          "atom_count": 18,
+          "volume_A3": 191.653453,
+          "detected_space_group": 102,
+          "cell_sha256": "12cdaddbe11f63d213c04cfb4c81b52bfa14290b79a89d77bd40923075f3a54a"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "mp_20_base",
+      "task_id": "probe",
+      "run_id": "cfb7ad8d4d0548b79b18a4326fa60a22",
+      "created_at": "2026-12-20T16:02:12.174401+00:00",
+      "generator": "mattergen",
+      "mode": "unconditional",
+      "conditions": {},
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000,
+        "cell_max_step_size": 5000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651657",
+      "model": "mp_20_base",
+      "checkpoint_sha256": "ffb80e4425a6f99f479a67b8cd111885d45117234e8947ff77eb3a55df420b9a",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 0.0,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 5000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Li": 5,
+            "Mn": 5,
+            "O": 8
+          },
+          "atom_count": 18,
+          "volume_A3": 184.692598,
+          "detected_space_group": 1,
+          "cell_sha256": "84bf77acad5ec2abfb59aac193477beee2ccc865f2422e2277b51883bc73ec0e"
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "rocksalt",
+      "task_id": "NaCl",
+      "run_id": "e2719d9881ea4825899d68bec2deebcb",
+      "created_at": "2026-12-20T15:58:47.874493+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "NaCl"
+      },
+      "parameters": {
+        "space_group": 225,
+        "formula_units": 4,
+        "seed": 2718,
+        "max_count": 10,
+        "t_factor": 1,
+        "symprec": 0.01,
+        "angle_tolerance": 5,
+        "hall_number": 523,
+        "conventional": true,
+        "use_asu": false,
+        "lattice": {
+          "a": 5.64,
+          "alpha": 90.0,
+          "b": 5.64,
+          "beta": 90.0,
+          "c": 5.64,
+          "gamma": 90.0
+        },
+        "sites": {
+          "Cl": [
+            {
+              "wyckoff": "4b"
+            }
+          ],
+          "Na": [
+            {
+              "coords": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "wyckoff": "4a"
+            }
+          ]
+        },
+        "element_pairs": [
+          {
+            "distance": 2.4,
+            "elements": [
+              "Na",
+              "Cl"
+            ]
+          }
+        ]
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651657",
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 179.406144,
+          "detected_space_group": 225,
+          "cell_sha256": "ae5a753302582c93cb0ab16730d5206e493f99a7f21363a8c586611351b35a9e",
+          "min_pair_distance_A": 2.82
+        }
+      ]
+    },
+    {
+      "suite": "browser",
+      "case": "space_group",
+      "task_id": "probe",
+      "run_id": "de14aba4754142aea8c57ceeafacd7d7",
+      "created_at": "2026-12-20T16:04:24.850967+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "space_group": 225
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": false,
+        "diffusion_guidance_factor": 2,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651657",
+      "model": "space_group",
+      "checkpoint_sha256": "1b6ab06739f4319d75f4a19960840ec3c8d3d32ee842c996876ef9d8b188e4bb",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "B": 4,
+            "Ba": 2,
+            "Rh": 12
+          },
+          "atom_count": 18,
+          "volume_A3": 313.080291,
+          "detected_space_group": 166,
+          "cell_sha256": "63e2f4586a8c51c3b2257f48c42aa19b5ceb8a1fc7977604e79bd5bf54af1bf1"
+        }
+      ]
+    },
+    {
+      "suite": "custom",
+      "case": "dft_band_gap",
+      "task_id": "sample",
+      "run_id": "26e0b2bd77904f049f24925380c47c49",
+      "created_at": "2026-12-20T16:20:47.124686+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "dft_band_gap": 2.0
+      },
+      "parameters": {
+        "seed": 1234,
+        "sampling_batch_size": 1,
+        "record_trajectories": true,
+        "diffusion_guidance_factor": 1.8,
+        "n_steps_corrector": 2,
+        "position_snr": 0.33,
+        "cell_snr": 0.11,
+        "position_max_step_size": 500.0,
+        "cell_max_step_size": 900.5
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651723",
+      "model": "dft_band_gap",
+      "checkpoint_sha256": "864ebbfd360e0a8287287d290a552da6b6bd92d67418a6a40be419ed3acd5e7e",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 1.8,
+          "n_steps_corrector": 2,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.33,
+            "max_step_size": 500.0
+          },
+          "cell": {
+            "snr": 0.11,
+            "max_step_size": 900.5
+          }
+        }
+      ],
+      "model_inputs": {
+        "dft_band_gap": {
+          "raw": [
+            2.0,
+            2.0
+          ],
+          "scaled": [
+            0.8538432121276855,
+            0.8538432121276855
+          ],
+          "mean": 0.7978019714355469,
+          "std": 1.4079844951629639,
+          "log10": false
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Be": 2,
+            "O": 2,
+            "S": 1
+          },
+          "atom_count": 5,
+          "volume_A3": 59.085248,
+          "detected_space_group": 1,
+          "cell_sha256": "9deb42f573490df4e0b2a0070a4c16b9fb66b8f0b33912eebdad0754c9ead498"
+        }
+      ],
+      "trajectories": [
+        {
+          "file": "sample-000001.extxyz",
+          "frames": 3000,
+          "sha256": "8f4dce38c1834c2659f766922ea62a4d62dc960a37239a2816b8d3ce8c1924d0"
+        }
+      ]
+    },
+    {
+      "suite": "custom",
+      "case": "DNG-mp-20-Ef",
+      "task_id": "sample",
+      "run_id": "842234a41e5e4825866bbdf53c589924",
+      "created_at": "2026-12-20T16:22:07.542158+00:00",
+      "generator": "crystalflow",
+      "mode": "property",
+      "conditions": {
+        "formation_energy_per_atom": -2.0
+      },
+      "parameters": {
+        "seed": 1234,
+        "sampling_batch_size": 1,
+        "record_trajectories": true,
+        "ode_steps": 50,
+        "step_lr": 0.02,
+        "anneal_coords": true,
+        "anneal_lattice": true,
+        "anneal_slope": 1.2,
+        "anneal_offset": 0.25,
+        "anneal_type": true,
+        "dataset": "alex_20",
+        "guide_factor": 1.3
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651723",
+      "model": "DNG-mp-20-Ef",
+      "checkpoint_sha256": "d43fa17b43adeb42a81719b2d3c7463a59f0107044269a5fbfad5c2be7d881a4",
+      "source_commit": "9c25ff0245d787efd87c9d1d797a8968443608cc",
+      "model_inputs": {
+        "formation_energy_per_atom": {
+          "scaled": [
+            -0.765322208404541
+          ]
+        }
+      },
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "K": 1,
+            "O": 2,
+            "Tl": 1
+          },
+          "atom_count": 4,
+          "volume_A3": 117.305449,
+          "detected_space_group": 1,
+          "cell_sha256": "5eef2751596369867ed9a5e10fe834a466a03959caf64cb4b9057b2d45f12a07"
+        }
+      ],
+      "trajectories": [
+        {
+          "file": "sample-000001.extxyz",
+          "frames": 51,
+          "sha256": "9b97d6d9abdabdd67fa24e3c76ee4cd0e6979d8a85c8658b8f48214548316608"
+        }
+      ]
+    },
+    {
+      "suite": "bundle",
+      "case": "CSP-mp-calypso-60",
+      "task_id": "probe",
+      "run_id": "567703ff269b40949ce97296a13d9030",
+      "created_at": "2026-12-20T16:19:19.932586+00:00",
+      "generator": "crystalflow",
+      "mode": "property",
+      "conditions": {
+        "formula": "Si3O6",
+        "pressure": 10
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": true,
+        "ode_steps": 100,
+        "step_lr": 0.01,
+        "anneal_coords": true,
+        "anneal_lattice": false,
+        "anneal_slope": 5,
+        "anneal_offset": 0,
+        "guide_factor": 1
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651719",
+      "model": "CSP-mp-calypso-60",
+      "checkpoint_sha256": "6371dd8a0e9dbd5d668635a37af26f0660b2375f58b309ee536e8a188776d54b",
+      "source_commit": "9c25ff0245d787efd87c9d1d797a8968443608cc",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "O": 6,
+            "Si": 3
+          },
+          "atom_count": 9,
+          "volume_A3": 73.218727,
+          "detected_space_group": 1,
+          "cell_sha256": "c58a597604d24567ef6410a322287f638848f47e659de698c9909473f0a9be7e"
+        }
+      ],
+      "trajectories": [
+        {
+          "file": "sample-000001.extxyz",
+          "frames": 101,
+          "sha256": "c51b9695a231b6887916dae963331a8d0f8c025ff3a488a8187cc3fd9379e170"
+        }
+      ]
+    },
+    {
+      "suite": "bundle",
+      "case": "dft_band_gap",
+      "task_id": "probe",
+      "run_id": "8d7f6903c3904fa4b1b839caf64eacba",
+      "created_at": "2026-12-20T16:18:06.031756+00:00",
+      "generator": "mattergen",
+      "mode": "property",
+      "conditions": {
+        "dft_band_gap": 2
+      },
+      "parameters": {
+        "seed": 2718,
+        "sampling_batch_size": 2,
+        "record_trajectories": true,
+        "diffusion_guidance_factor": 2,
+        "n_steps_corrector": 1,
+        "position_snr": 0.4,
+        "cell_snr": 0.2,
+        "position_max_step_size": 1000000,
+        "cell_max_step_size": 1000000
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651719",
+      "model": "dft_band_gap",
+      "checkpoint_sha256": "864ebbfd360e0a8287287d290a552da6b6bd92d67418a6a40be419ed3acd5e7e",
+      "source_commit": "92423660a8bd70e83679086e88f88596d484dc16",
+      "native_sampler": [
+        {
+          "N": 1000,
+          "guidance_scale": 2,
+          "n_steps_corrector": 1,
+          "num_samples": 1,
+          "batch_size": 1,
+          "pos": {
+            "snr": 0.4,
+            "max_step_size": 1000000.0
+          },
+          "cell": {
+            "snr": 0.2,
+            "max_step_size": 1000000.0
+          }
+        }
+      ],
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Bi": 1,
+            "Li": 2,
+            "O": 11,
+            "V": 4
+          },
+          "atom_count": 18,
+          "volume_A3": 254.465991,
+          "detected_space_group": 1,
+          "cell_sha256": "1f0bb6d2410e5cbc1bf0db325f02e977abc2ab051887de20269848870dbb63c6"
+        }
+      ],
+      "trajectories": [
+        {
+          "file": "sample-000001.extxyz",
+          "frames": 2000,
+          "sha256": "6ff7ce944b075c8f2cd798927ac7242e814401c951714b10c51f142f182a8f3e"
+        }
+      ]
+    },
+    {
+      "suite": "bundle",
+      "case": "rocksalt",
+      "task_id": "NaCl",
+      "run_id": "21057aa03a8b47f883cdb3a661b9879e",
+      "created_at": "2026-12-20T16:17:50.422679+00:00",
+      "generator": "pyxtal",
+      "mode": "formula",
+      "conditions": {
+        "formula": "NaCl"
+      },
+      "parameters": {
+        "space_group": 225,
+        "formula_units": 4,
+        "seed": 2718,
+        "max_count": 10,
+        "t_factor": 1,
+        "symprec": 0.01,
+        "angle_tolerance": 5,
+        "hall_number": 523,
+        "conventional": true,
+        "use_asu": false,
+        "lattice": {
+          "a": 5.64,
+          "alpha": 90.0,
+          "b": 5.64,
+          "beta": 90.0,
+          "c": 5.64,
+          "gamma": 90.0
+        },
+        "sites": {
+          "Cl": [
+            {
+              "wyckoff": "4b"
+            }
+          ],
+          "Na": [
+            {
+              "coords": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "wyckoff": "4a"
+            }
+          ]
+        },
+        "element_pairs": [
+          {
+            "distance": 2.4,
+            "elements": [
+              "Na",
+              "Cl"
+            ]
+          }
+        ]
+      },
+      "requested": 1,
+      "native_generated": 1,
+      "status": "DONE",
+      "statuses": {
+        "GENERATED": 1
+      },
+      "slurm_job": "651719",
+      "pyxtal_version": "1.1.5",
+      "cells": [
+        {
+          "sample": 1,
+          "composition": {
+            "Cl": 4,
+            "Na": 4
+          },
+          "atom_count": 8,
+          "volume_A3": 179.406144,
+          "detected_space_group": 225,
+          "cell_sha256": "ae5a753302582c93cb0ab16730d5206e493f99a7f21363a8c586611351b35a9e",
+          "min_pair_distance_A": 2.82
+        }
+      ]
+    }
+  ]
+}

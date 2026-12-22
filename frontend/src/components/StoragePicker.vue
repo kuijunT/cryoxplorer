@@ -86,7 +86,7 @@ function up() {
   <div class="storage-field">
     <label for="storage-parent">{{t('保存位置（选填）','Save location (optional)')}}</label>
     <div class="row">
-      <input id="storage-parent" data-test="storage-path" maxlength="4096" v-model="path" :placeholder="capabilities?.workspace" spellcheck="false">
+      <input id="storage-parent" name="storage" data-test="storage-path" maxlength="4096" v-model="path" :placeholder="capabilities?.workspace" spellcheck="false">
       <button type="button" class="button" @click="open"><Icon name="folder" :size="16"/>{{t('浏览','Browse')}}</button>
     </div>
     <small>{{host?.kind==='ssh'?t('远程服务器','Remote host')+' · '+host.host:t('本机 Linux','Local Linux')}} ·

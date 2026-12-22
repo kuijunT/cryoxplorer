@@ -1,6 +1,7 @@
 """End-to-end trial isolation, deadline, cancellation and numerical validation."""
 
 import json
+import os
 import time
 from dataclasses import replace
 from uuid import uuid4
@@ -245,6 +246,22 @@ def test_matching_malformed_endpoint_tensors_are_not_controls(bad):
         endpoints={"initial": point, "final": point, "dtype": "float64"},
     )
     assert not _compare(row, row)
+
+
+def test_progress_writes_do_not_wait_for_durable_storage_but_final_state_does(tmp_path, monkeypatch):
+    """A slow heartbeat flush must not stall the supervisor's deadline checks."""
+    from cryoxplorer.optimization import trial_worker
+
+    writes = []
+    monkeypatch.setattr(os, "fsync", lambda fd: writes.append(json.loads(os.pread(fd, 4096, 0))))
+    begin = time.monotonic()
+    state = dict(cpus=1, gpus=0, status="RUNNING")
+    trial_worker._save(tmp_path, state, begin, None)
+    assert trials.read(tmp_path / "state.json") == state
+    assert writes == []
+    state["status"] = "BUDGET"
+    trial_worker._save(tmp_path, state, begin, None, time.monotonic())
+    assert writes == [state] and trials.read(tmp_path / "state.json") == state
 
 
 def test_trial_terminates_uncooperative_ap_inside_budget(tmp_path, request_si, fake_ap):

@@ -1,14 +1,71 @@
 # 工作台试用版验证记录
 
-[中文教程](workbench.zh-CN.md) · [English](workbench.md) · [开发与维护](workbench-maintenance.zh-CN.md) · [版本记录](../CHANGELOG.md)
+[中文教程](../workbench.zh-CN.md) · [English](../workbench.md) · [开发与维护](../maintenance/workbench.zh-CN.md) · [版本记录](../../CHANGELOG.md)
+
+各节记录当时实际验证的版本和平台。新版功能请查阅[更新记录](../../CHANGELOG.md)，旧版测试结论仅适用于对应构建。
+
+## 2026-12-21 · 工作台 0.1.10 和计算端 0.2.0+workbench.8
+
+配套外部适配器 `0.1.0+workbench.3`。详见[生成参数、模型和批量示例](../generation-controls.zh-CN.md)及[真实生成结果与测试边界](generator.zh-CN.md)。
+
+## 2026-12-20 · 工作台 0.1.9 和计算端 0.2.0+workbench.7
+
+本版支持 Slurm 资源选择、按 CPU 和 GPU 分开记忆、计算节点检查反馈和配置路径核对。见[使用说明](../workbench.zh-CN.md#选择-slurm-资源)及[验证记录与交付清单](workbench-slurm.zh-CN.md)。
+
+## 2026-12-20 · 工作台 0.1.8 和计算端 0.2.0+workbench.6
+
+本次把资源核对、生成器安装、路径填写和七种模式的参数界面合入同一套试用包。Linux 计算端随附扩展的 AIRSS 能力说明。协议仍为 1，外部适配器仍为 `0.1.0+workbench.2`。当前交付目录为 `dist/workbench-0.1.8/`，安装包和本次专用的校验清单不进 Git。
+
+| 检查 | 通过 | 跳过 | 失败 | 覆盖范围 |
+|---|---:|---:|---:|---|
+| 计算端 pytest | 859 | 5 | 0 | 语句覆盖率 83%，包含隔离的本地 SSH 与 PyXtal CPU 生成 |
+| 客户端 pytest | 154 | 1 | 0 | 语句覆盖率 91%，含 9 项打包测试 |
+| 前端单元测试 | 30 | 0 | 0 | 参数、模板、历史兼容与资源估算 |
+| Playwright | 60 | 6 | 0 | Linux 打包程序和 Chromium，中英文、深浅主题、七种模式、窄屏、安装流程、文件和资源核对 |
+
+- 三份 wheel 在临时目录安装并导入。新计算端返回 5 种生成器、7 种模式、13 个 AIRSS 指令和元素对规则。默认模板未写死 `MINSEP` 或 `VARVOL`。
+- 10 万条模拟记录按 100 个体系建立索引。使用 1 个 Playwright 测试进程时，模拟、索引及界面更新共 20.916 秒，十次体系切换为 65–70 毫秒，翻页 67 毫秒，筛选 19 毫秒。此处只测模拟数据上的界面操作。
+- Linux 版完成新安装及 0.1.7 → 0.1.8 → 0.1.7 的升级回退测试，偏好、模板、5 个演示实验和候选缓存可继续读取。修复了离线更新记录链接指向仓库目录的问题，重新打包后复测通过。
+- 核对两份 Windows ZIP 的 CRC、x64 启动文件、桌面入口、SSH 助手、依赖、离线教程和网页资源。Windows 桌面 ZIP 另含 Linux 计算端、外部适配器及 15 张本版界面截图。6 份软件包的 SHA-256 校验通过。
+- Windows 桌面包未签名，未在原生 Windows 上验证启动、WebView2 和 SSH 交互登录。跳过的检查包括 Win32 图形接口、实际 AP 弛豫、TCSP 模型及基线和需私有数据的浏览器场景。未提交 Slurm 作业或执行真实 GPU 搜索。
+
+## 2026-12-20 · 工作台 0.1.7 和计算端 0.2.0+workbench.5
+
+本次验证覆盖实验管理、分组目录与回收站。永久删除仅使用临时创建的测试实验。历史目录只读校验。
+
+### 零外压与晶胞自由度
+
+2026-12-20 在本机 Linux 单核 CPU 上核对了[计算端环境](../installation.zh-CN.md#airsspy-与零压弛豫)。从上游默认分支的固定提交导出独立源码副本，核对 `ml_runners.py` 和 `cmd_run.py` 的 Git 对象。按进程选择源码副本或原安装包，检查实际导入路径和 `ap run search/relax` 的帮助。未替换已安装的软件。
+
+| AIRSSpy 来源 | 标识 | `airsspy/jf/ml_runners.py` 的 SHA-256 |
+|---|---|---|
+| 计算环境本地补丁版 | 0.1.4 | `51adbdbbdc5f702081974e54dec4af63789116bf6dae4dbee23952483d4f8fdf` |
+| [上游 develop](https://github.com/zhubonan/airsspy/blob/a5bacd9a3c7089a8fb44b8d2fa96dc70bbb13a90/src/airsspy/jf/ml_runners.py#L512-L521) | 0.1.4，提交 `a5bacd9a3c7089a8fb44b8d2fa96dc70bbb13a90` | `90783be80b5e9f32c921ca46eb4f4c894fb646531d03b62fd1178b5c05ed0cc1` |
+
+另核对了 [PyPI 0.1.3](https://pypi.org/project/airsspy/0.1.3/#files) 的 wheel 摘要和文件清单。它没有 `ap` 入口，也不含上述模块，未纳入弛豫对照。[上游命令行](https://github.com/zhubonan/airsspy/blob/a5bacd9a3c7089a8fb44b8d2fa96dc70bbb13a90/src/airsspy/cli/cmd_run.py#L975-L1000)的 `--eddp-fixed-cell` 属于 EDDP，不能切换 Symmetrix 的晶胞自由度。
+
+用2026-12-17 性能测试固定候选库的首个 16 原子 Si 结构重放。两版均使用同一份 MACE-128-L1 模型、Symmetrix CPU、FIRE、`fmax=0.1 eV/Å`、最多 200 步并保留轨迹。CryoXplorer 显式传入 `--pressure`，默认值 0.001 GPa。直接使用 `ap run relax` 时，该选项在这两版的默认值均为 0。
+
+| 两个构建各运行一次 | 优化步数 | 初始体积 (Å³) | 最终体积 (Å³) | 最终平均内压 (GPa) | 轨迹检查 |
+|---|---:|---:|---:|---:|---|
+| 0 GPa | 12 | 317.4252 | 317.4252 | 1.7716 | 每帧晶格矩阵与初始值完全一致，原子位置改变 |
+| 0.001 GPa | 53 | 317.4252 | 324.5573 | 0.0235 | 原子位置、晶格长度和夹角均改变 |
+
+4 次运行均产生经校验的 `CONVERGED` 记录。内压按 ASE 应力张量的 `−tr(σ)/3` 换算为 GPa。只有启用变胞时，外压才参与晶胞优化。两个构建在相同外压下逐帧比较，晶格和位置（Å）、能量（eV）、力（eV/Å）及应力（eV/Å³）各分量的绝对差均不超过各自单位下的 `1e-10`。单个样本用于检查优化自由度，不能据此推断其他体系的平衡压力。此次未实测 GPU、ASE/MACE 或 torch_sim。
+
+**环境核对。** 本机有 `symmetrix 0.0.1` 和 `symmetrix-xl 0.1.1` 两份发行包元数据。实际导入模块的版本为 0.1.1，计算器、模型转换和 JIT 文件均与 `symmetrix-xl` 的安装清单一致。计算环境的 `python -m pip check` 还发现旧 `cryox-client 0.1.1` 缺少 FastAPI、Uvicorn，且 AnyIO、idna 版本偏低。加入已有的客户端测试依赖后检查通过。两次检查均未修改已安装的包。工作台和计算端建议使用独立环境。
+
+## 2026-12-20 · Windows 桌面试用版 0.1.6
+
+Linux 私有 OpenSSH、界面回归和打包检查已执行。Windows 实机窗口和图形认证联动待验。
 
 ## 2026-12-18 · 工作台 0.1.5 与计算端 0.2.0+workbench.4
 
-本版覆盖四步新建实验、七种生成方法、星标偏好、模板差异预览及科学参数扩展。详见[操作说明](workbench.zh-CN.md#选择结构生成方法)和[计算端字段表](workbench-maintenance.zh-CN.md#结构生成草稿与模板)。下方早期版本的原生运行记录仅说明当时验证过的构建。
+本版覆盖四步新建实验、七种生成方法、星标偏好、模板差异预览及科学参数扩展。详见[操作说明](../workbench.zh-CN.md#选择结构生成方法)和[计算端字段表](../maintenance/workbench.zh-CN.md#结构生成草稿与模板)。下方早期版本的原生运行记录仅说明当时验证过的构建。
 
 ## 2026-12-17 · 工作台 0.1.4 与计算端 0.2.0+workbench.3
 
-[实验文件操作](workbench.zh-CN.md#在哪里找实验和文件) · [English](workbench.md#find-an-experiment-and-its-files) · [存储接口和恢复](workbench-maintenance.zh-CN.md#实验位置与文件访问)
+[实验文件操作](../workbench.zh-CN.md#在哪里找实验和文件) · [English](../workbench.md#find-an-experiment-and-its-files) · [存储接口和恢复](../maintenance/workbench.zh-CN.md#实验位置与文件访问)
 
 ### 实验位置与文件管理
 
@@ -39,12 +96,12 @@
 - 客户端检查了 `client/src/cryox_client/api/{__init__,models,download}.py`、`workbench.py` 和 `client/tests/test_api.py`，追踪了连接、登记、缓存和浏览器鉴权。新增路由只使用计算环境或实验 ID、文件分区及相对路径。保存位置独立于模板和科研参数。
 - 前端检查了 `frontend/src/api/{index,types}.ts`、`components/{StorageLocations,StoragePicker,ExperimentFiles,FileBrowser,Icon}.vue`、`views/{Environments,NewExperiment,Experiments}.vue`、`main.ts`、`locales/index.ts`、`styles/files.css` 和 `frontend/tests/{session,storage.spec}.ts`。同时核对两份 pyproject、前端包版本与锁文件、中英文教程、维护手册、Windows 说明和更新记录。
 
-下列命令在项目环境中运行，构建和测试依赖使用预先准备的独立目录。`core-deps.txt` 为按本机已安装版本锁定的计算端直接依赖及可选依赖清单，`current` 与 `previous` 分别指向两版已解压客户端。浏览器用例按[维护手册](workbench-maintenance.zh-CN.md)配置私有历史样本和测试工作区。带原生计算开关的用例在已分配的计算节点运行。
+下列命令在项目环境中运行，构建和测试依赖使用预先准备的独立目录。`core-deps.txt` 为按本机已安装版本锁定的计算端直接依赖及可选依赖清单，`current` 与 `previous` 分别指向两版已解压客户端。浏览器用例按[维护手册](../maintenance/workbench.zh-CN.md)配置私有历史样本和测试工作区。带原生计算开关的用例在已分配的计算节点运行。
 
 打包命令节选中，`base` 指工作区，`stage` 是独立源码目录，`pack` 是临时构建环境，`tmp` 指 `dist/cryox-storage-0.1.4/` 的绝对路径。使用已有离线依赖和新装的工作台 wheel 运行打包脚本。常规构建可按维护手册使用 `scripts/build_workbench.sh`，该脚本每次自行创建独立构建目录。
 
 ```bash
-source /home/taokuijun/.Structure-search/bin/activate
+source ~/.Structure-search/bin/activate
 scripts=(scripts/{benchmark_workbench,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py)
 files=(src tests/unit tests/integration client/src client/tests desktop "${scripts[@]}")
 ruff check "${files[@]}"
@@ -76,13 +133,13 @@ git diff --check
 
 ## 2026-12-17 · 工作台 0.1.3 与计算端 0.2.0+workbench.2
 
-[资源监控示例](images/workbench-resources-zh.png) · [英文界面](images/workbench-resources-en.png) · [Windows 启动说明](../desktop/README.md)
+[资源监控示例](../images/workbench-resources-zh.png) · [英文界面](../images/workbench-resources-en.png) · [Windows 启动说明](../../desktop/README.md)
 
 复核了 `src/cryoxplorer/agent/` 的节点发现、采集、身份与记账，`workflow/loop.py` 的体系锁与采集器生命周期，`slurm/{scheduler,status}.py` 的数组状态，`client/src/cryox_client/` 的连接、配置、API、SQLite、统计与导出，以及 `frontend/src/` 的启动、向导、环境、实验和曲线页面。另检查了桌面启动脚本、打包、版本、相关测试、文档和 Git 差异。API 仍为 `/api/v1`，Agent 协议仍为 1。新增功能由 `check.features` 声明，未引入新的运行时依赖。
 
 ### 检查与实测
 
-Linux x86-64，Python 3.12.9。项目命令在同一终端先运行 `source /home/taokuijun/.Structure-search/bin/activate`。客户端依赖、Chromium、Windows 运行时和包均来自已准备的独立构建目录。详细命令见[开发与维护](workbench-maintenance.zh-CN.md)。
+Linux x86-64，Python 3.12.9。项目命令在同一终端先运行 `source ~/.Structure-search/bin/activate`。客户端依赖、Chromium、Windows 运行时和包均来自已准备的独立构建目录。详细命令见[开发与维护](../maintenance/workbench.zh-CN.md)。
 
 | 检查 | 结果与范围 |
 |---|---|
@@ -127,13 +184,13 @@ Linux x86-64，Python 3.12.9。项目命令在同一终端先运行 `source /hom
 
 ## 2026-12-17 · 工作台与桌面客户端 0.1.2
 
-[浅色工作台](images/workbench-zh.png) · [深色工作台](images/workbench-dark-zh.png) · [English preview](images/workbench-en.png) · [Windows 启动说明](../desktop/README.md)
+[浅色工作台](../images/workbench-zh.png) · [深色工作台](../images/workbench-dark-zh.png) · [English preview](../images/workbench-en.png) · [Windows 启动说明](../../desktop/README.md)
 
 本轮复核了 Vue 页面、导航与搜索、表格、ECharts 和 3Dmol 组件、图标、主题样式、客户端偏好 API、测试、打包脚本和中英文离线教程。与 0.1.1 相比，客户端只在偏好设置里增加可选的 `theme` 字段。旧格式仍然有效。计算内核、Agent、科学参数、排名规则和实验数据格式没有改动，也没有新增依赖。
 
 ### 检查与结果
 
-以下项目命令在 Linux x86-64 的项目环境中运行，使用 Python 3.12.9、Node 24.22.3 和已有的隔离客户端依赖目录。每个新终端均先执行 `source /home/taokuijun/.Structure-search/bin/activate`。
+以下项目命令在 Linux x86-64 的项目环境中运行，使用 Python 3.12.9、Node 24.22.3 和已有的隔离客户端依赖目录。每个新终端均先执行 `source ~/.Structure-search/bin/activate`。
 
 | 范围和执行命令 | 本轮结果 |
 |---|---|
@@ -163,7 +220,7 @@ Linux x86-64，Python 3.12.9。项目命令在同一终端先运行 `source /hom
 
 ## 2026-12-16 · Windows 桌面试用版 0.1.1
 
-[桌面版使用与自测](../desktop/README.md) · [Windows 快速说明](../desktop/README-Windows.txt)
+[桌面版使用与自测](../../desktop/README.md) · [Windows 快速说明](../../desktop/README-Windows.txt)
 
 复核范围包括 `desktop/`、客户端启动和 SSH 连接、应用图标、用户提示、Windows 桌面依赖锁、发布脚本和 CI。客户端与前端更新到 0.1.1，Core、Agent、协议和数据目录保持原版本。没有向外部渠道上传或发布，也没有为桌面改动重新提交科研计算。
 
@@ -175,7 +232,7 @@ Linux x86-64，Python 3.12.9。项目命令在同一终端先运行 `source /hom
 | `npm run e2e -- tests/history.spec.ts tests/scale.spec.ts tests/workbench.spec.ts` | 用解压后的 Linux 0.1.1 客户端和 Playwright Chromium 测试。8 通过，0 失败，0 跳过。包括真实历史文件只读检查、配置预检、演示任务、结构和导出。10 万模拟候选创建、索引并显示共约 21.6 秒，后续体系切换 218 至 252 毫秒，分页 233 毫秒，过滤 34 毫秒 |
 | `ruff check`、`ruff format --check`、`pyright` 及 `pyright --pythonplatform Windows` | Ruff 对 `desktop`、客户端源码与测试、打包和验证脚本共 20 个文件通过。Pyright 检查上述生产代码，两个平台目标均为 0 错误、0 警告 |
 | `bandit -r desktop client/src/cryox_client scripts/{bundle_workbench,verify_workbench}.py` | 0 高危，0 中危。7 个低危提示包括 B404 三处、B603 四处。复核 SSH、curl 和本机验证进程参数，均不通过 shell 拼接命令。`-ll` 通过 |
-| `pip-audit --disable-pip --no-deps -r client/locks/windows-desktop-cp314-amd64.txt` 和 `npm --prefix frontend audit --audit-level=high` | 本轮未报告已知漏洞。核对桌面锁的 8 个归档、Python 兼容性、许可及微软 WebView2 SDK 随附 DLL。旧版 proxy_tools 的维护与许可差异见[维护手册](workbench-maintenance.zh-CN.md#依赖和版本评审) |
+| `pip-audit --disable-pip --no-deps -r client/locks/windows-desktop-cp314-amd64.txt` 和 `npm --prefix frontend audit --audit-level=high` | 本轮未报告已知漏洞。核对桌面锁的 8 个归档、Python 兼容性、许可及微软 WebView2 SDK 随附 DLL。旧版 proxy_tools 的维护与许可差异见[维护手册](../maintenance/workbench.zh-CN.md#依赖和版本评审) |
 | `python desktop/fetch.py`、`python scripts/bundle_workbench.py` 的三个目标、`(cd dist && sha256sum --check SHA256SUMS)` | 交付目录 9 个归档和 wheel 的校验均通过。旧版本独立保留。两份新版 Windows ZIP 的全部条目 CRC、大小写冲突、路径、包依赖、图标和前端资源核对通过 |
 | `python scripts/verify_workbench.py 当前目录 --previous 旧版目录` | Linux 真实解压包按 0.1.0 → 0.1.1 → 0.1.0 启动，使用临时数据目录，偏好、模板、5 条演示实验和候选索引均保留 |
 | `bash -n scripts/build_workbench.sh`、CI YAML 解析、Git 差异和空白检查 | 通过。Windows CI 包含原生 EXE 自测，未触发远程工作流。当前环境没有 SonarQube 扫描器 |
@@ -201,7 +258,7 @@ Linux x86-64，Python 3.12.9。项目命令在同一终端先运行 `source /hom
 
 ### 自动化检查
 
-在仓库根目录按[开发环境说明](workbench-maintenance.zh-CN.md)准备隔离的客户端依赖。每次本地 Python 和检查命令均先执行 `source /home/taokuijun/.Structure-search/bin/activate`。临时构建包与客户端扩展放在独立目录。没有升级共享的科学环境。
+在仓库根目录按[开发环境说明](../maintenance/workbench.zh-CN.md)准备隔离的客户端依赖。每次本地 Python 和检查命令均先执行 `source ~/.Structure-search/bin/activate`。临时构建包与客户端扩展放在独立目录。没有升级共享的科学环境。
 
 | 检查 | 实测结果 |
 |---|---|
@@ -233,7 +290,7 @@ Linux x86-64，Python 3.12.9。项目命令在同一终端先运行 `source /hom
 | 外部生成器 | 648312 检出旧适配器不匹配。在独立测试目录使用与发行版逐文件相同的适配器源码。648313 通过安装版 Agent 在 RTX 4090 各采样一次，CrystalFlow 固定组成与无条件任务得到 NaCl、NdNi3H2CSe，MatterGen 条件与无条件任务得到 Li13O5、Mn6SbO11。逐项核对生成状态、三维读取和 ZIP。该次分配最后的独立 Si 弛豫失败，整组作业退出码为 1。四个生成任务各自成功。随后增加预检，并用匹配和过期适配器验证。旧版在申请 GPU 或创建运行前被拒绝 |
 | Symmetrix CUDA | 648313 的 Si 弛豫无优化证据，未进入排名。648316 以相同计算器对 Si 求力，定位为无法加载 `libcudart.so`。仅在测试进程的 `LD_LIBRARY_PATH` 使用站点提供的 CUDA 13.2 库目录，未改系统、未新建库链接。648317 得到 −5.181479 eV/atom，648321 再次通过。新检查在加载工具包前返回 false，加载后为 true。AP 在两次成功作业退出时仍打印 `Kokkos::Cuda ERROR: Failed to call Kokkos::Cuda::finalize()`。退出码为 0，收敛标记、原文件和数值均通过核验。上游清理报错仍需跟踪 |
 | 多阶段输入 | 从 648297 的已收敛 Si 候选冻结 CELL，原始 RES 摘要保持不变。648299 使用 ASE/MACE，得到 −5.106215 eV/atom，保留轨迹。浏览器还对历史未收敛轨迹切换了属性、帧和并排对比 |
-| torch_sim 实际输出 | 原版 AP 的 648298 没有写出明确的收敛标记。记录保留 INVALID，前端显示原始原因。按[独立副本说明](workbench-maintenance.zh-CN.md)在单独目录保留优化器真实判断后，648300 的新运行写出 True，结果 −5.107767 eV/atom，和先前 RES 里的数值一致。未修改原安装和旧记录 |
+| torch_sim 实际输出 | 原版 AP 的 648298 没有写出明确的收敛标记。记录保留 INVALID，前端显示原始原因。按[独立副本说明](../maintenance/workbench.zh-CN.md)在单独目录保留优化器真实判断后，648300 的新运行写出 True，结果 −5.107767 eV/atom，和先前 RES 里的数值一致。未修改原安装和旧记录 |
 | 混合批次 | 用两个不同 Si 输入，FIRE、1 步、0.1 eV/Å。648301 逐一弛豫，648302 单批同时弛豫。均为一份 CONVERGED 和一份 NONCONVERGED，分别为 −5.107817 和 −4.333855 eV/atom。复核 extxyz 中最大力约 0 和 1.98947 eV/Å，最大绝对应力分量约 0.538 和 12.770 GPa，符合该 AP 的 force_stress 判断。默认 Top 10 只显示一条并提示不足。浏览器导出得到一组 CELL、RES、CIF、CSV 和来源清单，确认匹配与冻结新输入不会提交作业 |
 
 648319 使用相同两个冻结 Si 输入和独立适配的 AP 在 GPU 上批量重放。状态仍是一份收敛、一份未收敛，记录值分别为 −5.107816 和 −4.333855 eV/atom。相对 648302 的最大差为 0.000001 eV/atom。各次 AIRSS 搜索使用独立随机结构。数值仅用于同一条记录在不同读取路径之间的核对，不应将不同随机运行的数值作为一致性标准。
@@ -270,6 +327,6 @@ Linux x86-64，Python 3.12.9。项目命令在同一终端先运行 `source /hom
 
 真实科学集成测试在分配的 Linux 计算节点使用现有 AP、buildcell 和模型。启用 `CRYOX_RUN_AP_INTEGRATION`、`CRYOX_RUN_PYXTAL_INTEGRATION`、`CRYOX_RUN_TCSP_EXPORT_INTEGRATION`、`CRYOX_RUN_TCSP_WORKFLOW_INTEGRATION` 后分别执行 `tests/integration/` 下的 `test_native_workflow.py`、`test_pyxtal_workflow.py`、`test_tcsp_export.py`、`test_tcsp_workflow.py`。本次首次超时的单例为 `test_native_pyxtal_generation_and_ap_relaxation`。
 
-浏览器用例由 `frontend/tests/` 提供。历史用例用获准的独立测试工作区，`CRYOX_TRAJECTORY_RUN` 指向有轨迹的 Si 运行，`CRYOX_INVALID_RUN` 指向缺少收敛标记的运行，`CRYOX_MIXED_RUN` 指向上述先收敛后未收敛的两条 Si 记录。`CRYOX_GPU_PROFILE=mg-chemical` 验证已登记的 GPU 配置，不实际提交。`CRYOX_UI_SCALE=1` 运行规模测试，`CRYOX_REAL_GUI=1` 才启动新的本机 Si 作业，加设 `CRYOX_REAL_CUDA=1` 在已分配的 GPU 上运行。具体操作见[维护手册](workbench-maintenance.zh-CN.md)。
+浏览器用例由 `frontend/tests/` 提供。历史用例用获准的独立测试工作区，`CRYOX_TRAJECTORY_RUN` 指向有轨迹的 Si 运行，`CRYOX_INVALID_RUN` 指向缺少收敛标记的运行，`CRYOX_MIXED_RUN` 指向上述先收敛后未收敛的两条 Si 记录。`CRYOX_GPU_PROFILE=mg-chemical` 验证已登记的 GPU 配置，不实际提交。`CRYOX_UI_SCALE=1` 运行规模测试，`CRYOX_REAL_GUI=1` 才启动新的本机 Si 作业，加设 `CRYOX_REAL_CUDA=1` 在已分配的 GPU 上运行。具体操作见[维护手册](../maintenance/workbench.zh-CN.md)。
 
 未在真实外部 SSH 服务器上输入密码、动态验证码，未验证站点注销回收和用户级 systemd 策略。MatterGen 和 CrystalFlow 使用本地已准备的依赖、模型和受信任 YAML，验证范围为小样生成与历史结果，不含大规模训练或吞吐评估。未对本项目做公开发布、平台签名或外部安全认证。

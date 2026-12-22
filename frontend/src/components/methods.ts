@@ -15,7 +15,7 @@ export type Method = {
   mode: string
   title: Title
   description: Title
-  input: 'formula' | 'cell' | 'elements' | 'none'
+  input: 'formula' | 'cell' | 'elements' | 'none' | 'property'
   resource: 'optional' | 'database' | 'model'
   pins: string[]
 }
@@ -24,7 +24,7 @@ export const methods: Method[] = [
   {
     group: 'random', name: 'airss', mode: 'formula', title: ['通用随机搜索', 'General random search'],
     description: ['按组成、原子间距和对称性等条件随机构造晶体。', 'Build random crystals with composition, separation and symmetry constraints.'],
-    input: 'formula', resource: 'optional', pins: ['NFORM', 'SYMMETRY', 'MINSEP'],
+    input: 'formula', resource: 'optional', pins: ['NFORM', 'SYMMOPS', 'MINSEP', 'VARVOL'],
   },
   {
     group: 'random', name: 'pyxtal', mode: 'formula', title: ['按对称位点生成', 'Symmetry site generation'],
@@ -42,9 +42,19 @@ export const methods: Method[] = [
     input: 'elements', resource: 'model', pins: ['diffusion_guidance_factor'],
   },
   {
+    group: 'conditioned', name: 'mattergen', mode: 'property', title: ['按材料性质生成 · MatterGen', 'Property targets · MatterGen'],
+    description: ['按目标性质引导扩散采样。目标值尚未实测。', 'Guide diffusion toward a target. Property values have not been evaluated.'],
+    input: 'property', resource: 'model', pins: ['diffusion_guidance_factor'],
+  },
+  {
     group: 'conditioned', name: 'crystalflow', mode: 'formula', title: ['固定晶胞组成', 'Fixed cell composition'],
     description: ['填写完整晶胞计量。Na4Cl4 表示各 4 个原子，不会约简。', 'Use full cell counts. Na4Cl4 requires four atoms of each element.'],
     input: 'cell', resource: 'model', pins: ['ode_steps'],
+  },
+  {
+    group: 'conditioned', name: 'crystalflow', mode: 'property', title: ['按材料性质生成 · CrystalFlow', 'Property targets · CrystalFlow'],
+    description: ['指定组成与生成压力，或按目标形成能引导采样。目标值尚未实测。', 'Specify cell counts and pressure or guide sampling by formation energy. Target values have not been evaluated.'],
+    input: 'property', resource: 'model', pins: ['ode_steps', 'guide_factor'],
   },
   {
     group: 'free', name: 'mattergen', mode: 'unconditional', title: ['扩散生成', 'Diffusion sampling'],
@@ -71,11 +81,11 @@ export function methodKey(name?: string, mode?: string) {
   return matching.length === 1 ? keyOf(matching[0]) : 'unknown'
 }
 
-type ProfileRef = { name: string; generator: string; mode?: string }
+type ProfileRef = { name: string; generator: string; mode?: string; aliases?: string[] }
 export function templateMethod(settings: Settings, profiles: ProfileRef[] = []) {
   if (settings.stage) return 'stage'
   if (settings.replay) return 'replay'
-  const profile = profiles.find(p => p.name === settings.profile)
+  const profile = profiles.find(p => p.name === settings.profile || (settings.profile && p.aliases?.includes(settings.profile)))
   if (settings.generation) {
     const { name, mode, tasks } = settings.generation
     const modes = new Set(tasks?.map(row => row.generation_mode))
@@ -94,13 +104,13 @@ export function runMethod(row: Experiment) {
 }
 
 // Old agents expose only examples. Keep their supported keys and validation bounds.
-export function controls(info: GeneratorInfo | undefined, mode: string): Record<string, ParameterRule> {
-  const fields = info?.fields?.[mode]
+export function controls(info: GeneratorInfo | undefined, mode: string, model?: string): Record<string, ParameterRule> {
+  const fields = (model && info?.models?.[model]?.fields) || info?.fields?.[mode]
   if (fields) return fields
   const rules: Record<string, ParameterRule> = {}
   for (const [key, value] of Object.entries(info?.parameters ?? {})) {
-    if (value === null) continue
-    if (key === 'diffusion_guidance_factor' && mode !== 'chemical_system') continue
+    if (typeof value !== 'number' && typeof value !== 'boolean') continue
+    if (key === 'diffusion_guidance_factor' && mode === 'unconditional') continue
     if (typeof value === 'boolean') rules[key] = { type: 'boolean', default: value }
     else if (key === 'diffusion_guidance_factor') rules[key] = { type: 'number', default: value, exclusiveMin: 0 }
     else rules[key] = { type: 'integer', default: value, min: key === 'seed' ? 0 : 1,
@@ -111,6 +121,21 @@ export function controls(info: GeneratorInfo | undefined, mode: string): Record<
 
 export function parameterDefaults(rules: Record<string, ParameterRule>): Generation['parameters'] {
   return Object.fromEntries(Object.entries(rules).flatMap(([k, v]) => v.default == null && !v.optional ? [] : [[k, v.default]]))
+}
+
+/** An inactive alternative can stay editable in memory but must never shadow the active one. */
+export function effectiveParameters(parameters: Generation['parameters']) {
+  const values = { ...parameters }
+  if (values.step_lr != null) delete values.ode_steps
+  if (values.lattice != null) delete values.factor
+  return values
+}
+
+export function integrationSteps(step: number) {
+  const inverse = 1 / step
+  // Python round uses the even integer at ties.
+  const low = Math.floor(inverse)
+  return inverse - low === 0.5 && low % 2 === 0 ? low : Math.round(inverse)
 }
 
 /** Older symmetry-site inputs defaulted to one unit when the YAML omitted this field. */
@@ -124,15 +149,22 @@ export function restoredParameters(method: string, rules: Record<string, Paramet
 /** Stable order even when a JSON transport sorts keys alphabetically. */
 export function orderedFields(method: string, keys: string[]) {
   const priorities: Record<string, string[]> = {
-    'airss.formula': ['NFORM', 'SYMMNO', 'SYMMOPS', 'MINSEP', 'VARVOL', 'SLACK', 'COMPACT', 'SYSTEM'],
+    'airss.formula': ['NFORM', 'SYMMOPS', 'MINSEP', 'VARVOL', 'PACKING', 'SLACK', 'AUTOSLACK',
+      'CONS', 'ACONS', 'COMPACT', 'SYSTEM', 'SYMMNO', 'BREAKAMP'],
     'pyxtal.formula': ['space_group', 'formula_units', 'seed', 'max_count', 'factor', 't_factor', 'symprec', 'angle_tolerance'],
     'tcsp.formula': ['topn', 'target_space_group', 'allow_oxidation_fallback', 'save_metadata'],
+    'mattergen.chemical_system': ['diffusion_guidance_factor', 'seed', 'sampling_batch_size', 'n_steps_corrector', 'position_snr', 'cell_snr'],
+    'mattergen.unconditional': ['seed', 'sampling_batch_size', 'n_steps_corrector', 'position_snr', 'cell_snr'],
+    'crystalflow.formula': ['ode_steps', 'seed', 'sampling_batch_size', 'anneal_coords', 'anneal_lattice', 'anneal_slope', 'anneal_offset'],
+    'crystalflow.unconditional': ['ode_steps', 'seed', 'sampling_batch_size', 'anneal_coords', 'anneal_lattice', 'anneal_slope', 'anneal_offset'],
   }
-  const order = priorities[method] ?? [
-    ...(methodByKey(method)?.pins ?? []), 'sampling_batch_size', 'seed', 'n_steps_corrector', 'position_snr', 'cell_snr',
-    'anneal_coords', 'anneal_lattice', 'anneal_slope', 'anneal_offset',
-  ]
-  return [...new Set([...order.filter(key => keys.includes(key)), ...keys])]
+  const order = priorities[method] ?? (method === 'mattergen.property'
+    ? priorities['mattergen.chemical_system'] : ['guide_factor', 'ode_steps', 'step_lr', 'dataset', 'seed', 'sampling_batch_size'])
+  const secondary = ['seed', 'sampling_batch_size', 'n_steps_corrector', 'position_snr', 'cell_snr',
+    'position_max_step_size', 'cell_max_step_size', 'anneal_coords', 'anneal_lattice', 'anneal_slope',
+    'anneal_offset', 'step_lr', 'dataset', 'anneal_type', 'record_trajectories',
+    'hall_number', 'conventional', 'use_asu', 'lattice', 'sites', 'element_pairs']
+  return [...new Set([...order, ...secondary, ...keys].filter(key => keys.includes(key)))]
 }
 
 export function restoreStep(form?: { step: number; flowVersion?: number }) {

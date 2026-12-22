@@ -808,7 +808,7 @@ schema 错误，可以只读调用 `validate_dataset()`，但这不是第一阶�
 
 - `architecture-evolution.md`：Input Data Layer 边界、数据流、schema 和目录；
 - `module-change-history.md`：新增 API、CLI、默认值和兼容性影响；
-- `troubleshooting-fixes.md`：仅记录实施或运行中实际复现并验证的问题。
+- `maintenance/troubleshooting-fixes.md`：仅记录实施或运行中实际复现并验证的问题。
 
 ## 18. 低风险结构复核结论
 

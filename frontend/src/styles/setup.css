@@ -1,18 +1,20 @@
 /* Environment readiness, shared by the dashboard and setup dialogs */
-.setup-panel { --setup: #087970; gap: 16px; min-width: 0 }
-[data-theme=dark] .setup-panel { --setup: #6ed8c9 }
-.setup-panel .link { color: var(--setup) }
-.setup-panel .button.primary { background: var(--setup); border-color: var(--setup) }
+.setup-panel { gap: 18px; min-width: 0 }
+.setup-panel > section.card { border: 0; border-radius: 0; background: transparent; padding-inline: 0 }
+.setup-panel > section.card > .card-head { padding-inline: 0 }
 .setup-header { border-bottom: 1px solid var(--rule); padding-bottom: 16px; overflow-wrap: anywhere }
 .setup-header > span { color: var(--muted); font-size: 13px }
 .setup-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--edge) }
 .setup-tabs button { padding: 0 0 12px; color: var(--muted); border-bottom: 2px solid transparent; font-weight: 550 }
-.setup-tabs button[aria-pressed=true] { color: var(--setup); border-color: currentColor }
+.setup-tabs button[aria-pressed=true] { color: var(--ink); border-color: currentColor }
 .task-target label { flex: 1 1 140px; max-width: 280px }
 .category-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px }
-.category-grid button { flex-direction: column; min-height: 114px; padding: 14px 8px; color: var(--ink); gap: 8px; overflow-wrap: anywhere }
+.category-grid button {
+  flex-direction: column; padding: 14px 8px; gap: 7px; overflow-wrap: anywhere;
+  border: 0; background: transparent; color: var(--muted);
+}
 .category-grid button:hover { background: var(--tint) }
-.category-grid button[aria-pressed=true] { color: var(--setup); border-color: currentColor; box-shadow: inset 0 0 0 1px; background: color-mix(in srgb,var(--setup) 5%,var(--surface)) }
+.category-grid button[aria-pressed=true] { color: var(--ink); background: var(--tint) }
 .category-grid span { font-size: 13px; color: var(--orange) }
 .category-grid .blocked { color: var(--red) }
 .category-grid .ready { color: var(--green) }
@@ -25,14 +27,69 @@
 .setup-state.missing { background: var(--warning); color: var(--orange) }
 .setup-state.unknown { background: var(--soft); color: var(--accent) }
 .checks-table { padding: 4px var(--pad) 12px }
-.checks-table > .row { padding-block: 10px }
+.generator-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,275px),1fr)); gap: 12px; padding-block: 12px }
+.generator-actions button { padding: 12px; border-radius: 9px; text-align: left; align-items: flex-start; justify-content: flex-start; gap: 10px; color: var(--ink); background: var(--tint) }
+.generator-actions button:hover { background: var(--hover) }
+.generator-actions small { display: block; margin-top: 4px; line-height: 1.5 }
 .check-row { display: grid; grid-template-columns: 1fr 2fr 1fr minmax(100px,auto); align-items: center; gap: 10px; padding: 11px 0; font-size: 13px; overflow-wrap: anywhere }
 .check-row + .check-row { border-top: 1px solid var(--rule) }
 .check-row small { display: block; margin-top: 4px }
 .check-row .link { justify-self: end; white-space: normal }
+.node-allocation { border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 16px }
+.node-allocation .notice .grow, .notice.row .grow { flex: 1 1 270px; min-width: 0 }
+.node-allocation .missing { color: var(--red) }
 .feature-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(125px,1fr)); gap: 12px }
 .setup-dialog { overflow-wrap:anywhere }
 .setup-dialog fieldset { padding:0; margin:0; border:0; min-width:0 }
+.setup-dialog .full-field { grid-column: 1 / -1 }
+.setup-field { display: flex; flex-direction: column; min-width: 0; gap: 6px }
+.field-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.field-tag { flex-shrink: 0; border-radius: 5px; padding: 2px 7px; font-size: 11.5px; color: var(--muted); background: var(--segment) }
+.field-tag.required { color: var(--accent); background: var(--soft) }
+.field-tag.prepare { color: var(--orange); background: var(--warning) }
+.field-tag.create { color: var(--green); background: var(--success) }
+.setup-field input[aria-invalid=true] { border-color: var(--red) }
+.field-problem { color: var(--red); font-size: 13px; user-select: text }
+.field-details summary { color: var(--accent); font-size: 12.5px }
+.field-details summary::marker { color: currentColor }
+.field-checklist { margin-top: 6px; background: var(--tint); padding: 10px 14px; border-radius: 8px; font-size: 13px; user-select: text }
+.field-checklist code { display:block; font-size:13px; color:var(--accent); margin:4px 0 8px; overflow-wrap:anywhere }
+.field-checklist p + b { display:block; margin-top:10px; color:var(--muted); font-weight:500 }
+.field-checklist ol { padding-left:1.5em; line-height:1.65; margin:8px 0 }
+.field-checklist pre { color: var(--code); white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; font: 12.5px/1.65 var(--mono) }
+.setup-overrides { border-top: 1px solid var(--rule); padding-top: 14px }
+.setup-overrides > .stack { margin-top: 8px; gap: 14px }
+.setup-dialog .inline { white-space: normal }
+.setup-dialog .inline input { flex-shrink: 0 }
+.setup-dialog .setup-review { display: block }
+.setup-review dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 18px; margin: 10px 0; font-size: 13px }
+.setup-review dd { margin: 0; font-family: monospace; overflow-wrap:anywhere }
+.install-prep { border-top: 1px solid var(--rule); padding-top: 15px; color: var(--muted); font-size: 13px }
+.setup-dialog .install-heading.notice { background: transparent; color: var(--muted); padding: 0 0 12px; border-radius: 0; border-bottom: 1px solid var(--edge) }
+.setup-dialog .install-heading > svg { flex-shrink: 0 }
+.setup-dialog .feature-list { gap: 10px 14px; margin-top: -4px }
+.setup-dialog .install-options h3 { font-size: 15px }
+.setup-dialog .feature-list label { min-height: 28px }
+.install-prep details { margin-top: 8px }
+.install-prep summary { color: var(--accent); cursor: pointer }
+.install-prep ol, .install-finish { margin: 5px 0 0; padding-inline-start: 1.45em }
+.install-prep li + li, .install-finish li + li { margin-top: 5px }
+.install-options { border-top: 1px solid var(--rule); padding-top: 14px; display: grid; gap: 12px }
+.install-heading:focus { outline: none }
+.install-guide { gap: 14px }
+.install-guide > *, .install-options > * { min-width: 0 }
+.install-guide .step-picker { max-width: 100% }
+.install-guide .code { margin: 10px 0 0; max-height: min(30vh, 245px); overflow: auto; user-select: text }
+.install-guide .install-heading small { color: var(--accent); font-weight: 600 }
+.install-progress { display: flex; gap: 4px }
+.install-progress i { height: 4px; flex: 1; border-radius: 3px; background: var(--rule) }
+.install-progress i.confirmed { background: var(--green) }
+.install-progress i.current { background: var(--ink) }
+.step-result { border-radius: 8px; background: var(--tint); padding: 12px 15px }
+.step-result code { font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--ink) }
+.step-help { font-size: 13px }
+.step-help b { color: var(--orange) }
+.step-help p { margin-top: 2px; color: var(--muted) }
 .task-edit { display:grid; grid-template-columns: 1fr 1.4fr auto; gap:10px; align-items: end }
 .setup-summary > *, .check-row > *, .setup-dialog > *, .task-edit > * { min-width: 0 }
 @media (max-width: 880px) {
@@ -44,6 +101,9 @@
   .setup-header .grow { display:none }
 }
 @media (max-width: 520px) {
+  .setup-review dl { grid-template-columns: 1fr }
+  .setup-review dd { margin-bottom: 7px }
+  .setup-dialog .button { white-space: normal }
   .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .setup-tabs { gap:14px; font-size:13px }
   .task-edit { grid-template-columns:minmax(0,1fr) }

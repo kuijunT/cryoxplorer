@@ -48,3 +48,18 @@ compatibility, and overhead. Do not upgrade or replace dependencies to fix unrel
   outcome, and coverage if measured. Distinguish passed, failed, skipped, and unavailable checks. Explain omissions.
 - Report static analysis and review findings by severity, including existing failures and unresolved risks.
   Limit conclusions to the behavior verified. High coverage alone cannot establish correctness.
+
+### Development artifacts
+
+- Keep the validation requirements above. For routine development, fixes and reviews, give the results
+  in the final reply. Update existing documentation for lasting changes. Skip per-task report folders.
+- Create a standalone report only on explicit request, for research reproducibility, to document a major
+  architecture decision, or for required release or acceptance evidence. Organize local research records
+  under `reports/` by experiment. Preserve inputs, settings, software versions, results, raw measurements
+  and any paths needed for reproduction.
+- Use normal verbosity by default. Enable detailed logs for diagnosis as needed. Work in a unique temporary
+  directory and remove your own disposable outputs when finished. Preserve material needed for unresolved
+  failures. Leave shared resources, active work and files of uncertain ownership alone.
+- When a task produces reports or substantial temporary output, run
+  `python -B scripts/check_report_artifacts.py` from the project root after activating the environment.
+  Review the terminal summary for unexpected files before handoff. The check is read-only and advisory.

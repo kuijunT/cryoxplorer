@@ -1,0 +1,8 @@
+version: 1
+generator: crystalflow
+generator_config: CSP-mp-20.yaml
+tasks:
+- task_id: sample
+  generation_mode: formula
+  conditions:
+    formula: Na4Cl4

@@ -2,7 +2,7 @@
 const makeBlob = (s: string) => new Blob([s], { type: "application/json" })
 import { ref, watch } from 'vue'
 import { api, download, query } from '../api'
-import { config, experiments, report, savePreferences, setTheme, theme } from '../stores/workspace'
+import { config, experiments, report, savePreferences, setRemotePreference, setTheme, theme } from '../stores/workspace'
 import { language, t } from '../locales'
 import Icon from '../components/Icon.vue'
 const level = ref('')
@@ -19,7 +19,7 @@ async function read() {
 watch([level, since, experiment], read, { immediate: true })
 </script>
 <template>
-  <div class="card padded">
+  <section class="card padded">
     <h2>{{ t('界面偏好','Appearance') }}</h2>
     <div class="preference">
       <div>{{ t('主题','Theme') }}</div>
@@ -33,18 +33,33 @@ watch([level, since, experiment], read, { immediate: true })
           <option value="zh">简体中文</option><option value="en">English</option>
         </select>
     </label>
-  </div>
+  </section>
+  <section v-if="config?.desktop_ssh" class="card padded space">
+    <h2>{{t('远程连接','Remote connections')}}</h2>
+    <label class="preference">
+      {{t('启动时连接上次使用的服务器','Connect to the last server at startup')}}
+      <input type="checkbox" :checked="config.settings.auto_connect!==false" @change="setRemotePreference('auto_connect', ($event.target as HTMLInputElement).checked)">
+    </label>
+    <label class="preference">
+      {{t('网络中断后自动重新连接','Reconnect after network interruptions')}}
+      <input type="checkbox" :checked="config.settings.auto_reconnect!==false" @change="setRemotePreference('auto_reconnect', ($event.target as HTMLInputElement).checked)">
+    </label>
+    <p class="muted">{{t('仅静默连接已信任的服务器。断线后分别等待 3、10、30 秒重试，不会重新提交实验。','Only trusted hosts reconnect silently. Retries wait 3, 10 and 30 seconds. Experiments are never resubmitted.')}}</p>
+  </section>
   <section class="card padded space">
     <h2>{{t('客户端诊断','Client diagnostics')}}</h2>
     <p class="muted space">{{t('保留 30 天，最多约 10 MB。导出内容与下方预览一致，不含原始日志。','Retained for 30 days, up to about 10 MB. Export includes only the preview below, without raw logs.')}}</p>
     <div class="filters inset">
-      <select v-model="experiment"><option value="">{{t('全部实验','All experiments')}}</option><option v-for="e in experiments" :key="e.id" :value="e.id">{{e.name}}</option></select>
-      <select v-model="level"><option value="">{{ t('全部级别','All levels') }}</option><option>ERROR</option><option>INFO</option></select>
-      <input type="datetime-local" v-model="since">
+      <select v-model="experiment" :aria-label="t('筛选实验','Filter by experiment')"><option value="">{{t('全部实验','All experiments')}}</option><option v-for="e in experiments" :key="e.id" :value="e.id">{{e.name}}</option></select>
+      <select v-model="level" :aria-label="t('诊断级别','Diagnostic level')"><option value="">{{ t('全部级别','All levels') }}</option><option>ERROR</option><option>INFO</option></select>
+      <input type="datetime-local" v-model="since" :aria-label="t('起始时间','Start time')">
       <button class="icon" @click="read" :title="t('刷新','Refresh')"><Icon name="refresh"/></button>
       <button class="button" @click="download(makeBlob(preview),'cryox-diagnostics.json')"><Icon name="download"/>{{ t('导出诊断','Export diagnostics') }}</button>
     </div>
-    <pre class="code">{{preview}}</pre>
+    <details>
+      <summary>{{t('预览诊断内容','Preview diagnostics')}}</summary>
+      <pre class="code">{{preview}}</pre>
+    </details>
   </section>
   <section class="card padded space">
     <div class="row wrap">

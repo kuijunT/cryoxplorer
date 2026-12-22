@@ -34,7 +34,7 @@ GENERATORS = {
     "mattergen": GeneratorSpec(
         "candidates",
         "cryoxplorer.generation.mattergen",
-        ("unconditional", "chemical_system"),
+        ("unconditional", "chemical_system", "property"),
         "cryox_mattergen",
         ("cuda",),
         True,
@@ -42,7 +42,7 @@ GENERATORS = {
     "crystalflow": GeneratorSpec(
         "candidates",
         "cryoxplorer.generation.crystalflow",
-        ("formula", "unconditional"),
+        ("formula", "unconditional", "property"),
         "cryox_crystalflow",
         ("cuda",),
         True,

@@ -10,7 +10,7 @@ const token = sessionStorage.getItem('cryox-session') ?? ''
 export const newId = () => crypto.randomUUID().replaceAll('-', '')
 
 export class ApiError extends Error {
-  constructor(message: string, readonly status: number) { super(message) }
+  constructor(message: string, readonly status: number, readonly sshError?: string) { super(message) }
 }
 
 async function request(path: string, body?: unknown, method?: string) {
@@ -19,10 +19,11 @@ async function request(path: string, body?: unknown, method?: string) {
     headers: { 'X-Cryox-Session': token, 'X-Cryox-CSRF': '1', 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
     redirect: 'error',
+    keepalive: body !== undefined && path.endsWith('/view'),
   })
   if (!response.ok) {
     const data = await response.json().catch(() => ({}))
-    throw new ApiError(data.detail || `HTTP ${response.status}`, response.status)
+    throw new ApiError(data.detail || `HTTP ${response.status}`, response.status, data.ssh_error)
   }
   return response
 }

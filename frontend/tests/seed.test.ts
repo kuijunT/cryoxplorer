@@ -35,7 +35,7 @@ test('group numbers and operation counts never shadow each other', () => {
   assert.equal(validValue('SYMMNO', '225'), true)
   assert.equal(validValue('SYMMNO', '231'), false)
   assert.equal(validValue('SYMMOPS', '225'), false)
-  for (const text of ['#SYMMNO=3\n#SYMMOPS=1-4', '#SYMM=P1', '#SYMMNO=1,3', '#SYMMOPS = 2']) {
+  for (const text of ['#SYMMNO=3\n#SYMMOPS=1-4', '#SYMM=P1', '#SYMMNO=1,,3', '#SYMMOPS = 2']) {
     const result = parseSeed(text)
     assert.ok(result.blocked.has('SYMMOPS') && result.blocked.has('SYMMNO'))
   }
@@ -46,9 +46,35 @@ test('only validated pairs are editable and duplicate reversed rules are preserv
   const valid = parseSeed('#MINSEP=1.0 Na-Cl=2 Cl-Cl=1.5')
   assert.deepEqual(valid.pairs[0], { first:'Na', second:'Cl', distance:'2' })
   assert.equal(valid.values.MINSEP, '1.0')
-  for (const raw of ['1 Na-Cl=2 Cl-Na=2.2', '1 C-Xx=2', '1 Si-Si=2-4', '1-3 AUTO']) {
+  for (const raw of ['1 Na-Cl=2 Cl-Na=2.2', '1 C-Xx=2', '1 Si-Si=4-2', '1-3 AUTO']) {
     assert.ok(parseSeed('#MINSEP='+raw).blocked.has('MINSEP'))
   }
+})
+
+test('supports buildcell lists, separation ranges and optional generation controls', () => {
+  const text = '#SYMMNO=62,139,194,221-230\r\n#MINSEP=1.2-1.5 Na-Cl=2-2.4\r\n#AUTOSLACK=0.2\r\n' +
+    '#PACKING=0.3401\r\n#CONS=0.4\r\n#ACONS=0.5\r\n#BREAKAMP=0.01\r\n'
+  const parsed = parseSeed(text)
+  assert.equal(parsed.blocked.size, 0)
+  assert.deepEqual(parsed.unknown, [])
+  assert.equal(parsed.values.SYMMNO, '62,139,194,221-230')
+  assert.equal(parsed.values.MINSEP, '1.2-1.5')
+  assert.equal(parsed.pairs[0].distance, '2-2.4')
+  assert.equal(changeSeed(text, 'CONS', '0.6'), text.replace('CONS=0.4', 'CONS=0.6'))
+  for (const bad of ['0', '230-231', '220-1', '1,', '1,0', '2.1', '2--3', '1-230,1'])
+    assert.equal(validValue('SYMMNO', bad), false)
+  for (const bad of ['0', '0-3', '-1', '2-1', '1-2-3', '1e-3', '1-NaN'])
+    assert.equal(validValue('MINSEP', bad), false)
+  for (const bad of ['PACKING=0', 'CONS=1.2', 'ACONS=1', 'SLACK=1', 'AUTOSLACK=-1', 'BREAKAMP=-0.1'])
+    assert.equal(parseSeed('#'+bad).blocked.size > 0, true)
+})
+
+test('conflicting and unsupported controls remain untouched when applying a different template', async () => {
+  const { mergeSeed } = await import('../src/components/seed.ts')
+  const conflicts = '#SLACK=0.1\n#AUTOSLACK=0.2\n#PACKING=abc\n'
+  assert.equal(mergeSeed(conflicts, '#SLACK=0.3\n#PACKING=0.4', ['Si']).text, conflicts)
+  assert.equal(mergeSeed('#SLACK=0.1', '#AUTOSLACK=0.2', ['Si']).text, '#AUTOSLACK=0.2')
+  assert.equal(mergeSeed('#SLACK=0.1', '#AUTOSLACK=0.2\n#ACONS=0.5', ['Si'], false).text, '#SLACK=0.1')
 })
 
 test('template application cannot inject structures, composition, or rules for other elements', async () => {
@@ -67,6 +93,8 @@ test('blocks stay opaque and unrelated line endings survive a scalar edit', () =
   assert.ok(parseSeed(original).blocked.has('MINSEP'))
   assert.equal(changeSeed(original,'NFORM','2'), original.replace('NFORM=1','NFORM=2'))
   assert.equal(validValue('SYMMOPS','5-5'),false)
+  assert.equal(validValue('SYMMOPS','1-5'),false)
+  assert.equal(validValue('SYMMOPS','5-6'),false)
   assert.equal(validValue('SYMMOPS','3-6'),true)
   assert.equal(validValue('SYMMOPS','48-99'),false)
 })

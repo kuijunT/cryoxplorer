@@ -44,6 +44,9 @@ cryox run --generator tcsp --formula SrTiO3 --generator-config "$WORK/inputs/tcs
 
 ### MatterGen and CrystalFlow · allocated GPU
 
+For all 13 checkpoints, including property targets, see the [generation guide](../../docs/generation-controls.md).
+Try the [three-row band gap task](../generators/mattergen/band-gaps.yaml) after setting the paths in its companion model YAML.
+
 Choose one line at a time in the loop below by changing the list, or run all four if all model resources are ready. The model YAML uses batch size 2; three samples exercise a final batch of one.
 
 ```bash

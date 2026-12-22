@@ -1,0 +1,8 @@
+version: 1
+generator: mattergen
+generator_config: dft_band_gap.yaml
+tasks:
+- task_id: sample
+  generation_mode: property
+  conditions:
+    dft_band_gap: 2.0

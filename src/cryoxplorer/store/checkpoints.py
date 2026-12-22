@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
 
 from cryoxplorer.identity import identity_field
-from cryoxplorer.store.commits import candidate_records
-from cryoxplorer.store.common import atomic_bytes, now, write_json
+from cryoxplorer.store.commits import candidate_records, iter_candidates
+from cryoxplorer.store.common import atomic_chunks, now, write_json
 from cryoxplorer.store.manifest import artifact_path, formula_paths, read_run
 
 
@@ -29,6 +30,17 @@ def progress(formula_dir: Path, *, verify: bool = True) -> dict:
     }
 
 
+def _converged_results(formula_dir: Path, manifest: dict):
+    """Pack one result at a time. Reject modified automatic outputs before replacing packed.res."""
+    for row in iter_candidates(formula_dir, verify=False):
+        if row["status"] != "CONVERGED":
+            continue
+        result = artifact_path(formula_dir, row["result_path"], manifest=manifest).read_bytes()
+        if "optimization" in manifest["spec"] and hashlib.sha256(result).hexdigest() != row["result_sha256"]:
+            raise ValueError(f"Committed artifact hash mismatch for {row['candidate_id']}")
+        yield result
+
+
 def checkpoint(
     formula_dir: Path,
     counters: dict,
@@ -37,16 +49,17 @@ def checkpoint(
     *,
     activity: dict | None = None,
     cache_only: bool = False,
+    manifest: dict | None = None,
 ) -> dict:
     record = {**counters, "status": status, "reason": reason, "updated_at": now()}
     # Optional activity is UI-only: never copy it into result summaries or authoritative records.
     write_json(formula_dir / "progress.json", {**record, **({"activity": activity} if activity else {})})
     if cache_only:
         return record
-    manifest = read_run(formula_dir.parent)
+    manifest = read_run(formula_dir.parent) if manifest is None else manifest
     if manifest["spec"].get("mode") != "generate":
-        output, relaxation = formula_paths(formula_dir)
-        artifact_path(formula_dir, (relaxation / "summary.json").relative_to(output).as_posix())
+        output, relaxation = formula_paths(formula_dir, manifest=manifest)
+        artifact_path(formula_dir, (relaxation / "summary.json").relative_to(output).as_posix(), manifest=manifest)
         summary = {
             **record,
             identity_field(manifest["spec"]): formula_dir.name,
@@ -59,21 +72,15 @@ def checkpoint(
             "target_successes": manifest["spec"].get("target_successes"),
             "goal_reached": reason == "target_reached",
         }
+        if status != "RUNNING" and not ("optimization" in manifest["spec"] and status == "FAILED"):
+            packed = artifact_path(
+                formula_dir, (relaxation / "packed.res").relative_to(output).as_posix(), manifest=manifest
+            )
+            atomic_chunks(packed, _converged_results(formula_dir, manifest))
         write_json(
             relaxation / "run.json", {**summary, "config": manifest["spec"], "control_run": str(formula_dir.parent)}
         )
         write_json(relaxation / "summary.json", summary)
-        if status != "RUNNING":
-            artifact_path(formula_dir, (relaxation / "packed.res").relative_to(output).as_posix())
-            rows = candidate_records(formula_dir, verify=False)
-            atomic_bytes(
-                relaxation / "packed.res",
-                b"".join(
-                    artifact_path(formula_dir, row["result_path"]).read_bytes()
-                    for row in rows
-                    if row["status"] == "CONVERGED"
-                ),
-            )
     return record
 
 

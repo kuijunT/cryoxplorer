@@ -5,6 +5,7 @@ import re
 from importlib.metadata import distribution
 from pathlib import Path
 
+from cryoxplorer.generation.crystal_controls import crystal_options, verify_constraints
 from cryoxplorer.generation.parameters import CRYSTAL, validate_parameters
 
 
@@ -18,8 +19,12 @@ def normalize_config(data, path, runtime_options):
         if name not in data:
             raise ValueError(f"PyXtal requires {name}")
     validate_parameters(data, CRYSTAL)
+    if "lattice" in data and "factor" in data:
+        raise ValueError("Fixed lattice and random volume factor cannot be combined")
     # A new form shows NaCl x 4 as an example. Existing YAML defaults to one formula unit.
-    defaults = {key: rule["default"] for key, rule in CRYSTAL.items()}
+    defaults = {key: rule["default"] for key, rule in CRYSTAL.items() if not rule.get("optional")}
+    if "lattice" in data:
+        defaults.pop("factor")
     return {**defaults, "formula_units": 1, **data, "pyxtal_version": distribution("pyxtal").version}
 
 
@@ -44,7 +49,7 @@ def resource_files(config):
         )
         or (item.name in {"METADATA", "RECORD"} and item.parts[0].startswith("pyxtal-"))
     ]
-    return sorted({Path(__file__).resolve(), *files})
+    return sorted({Path(__file__).resolve(), Path(__file__).with_name("crystal_controls.py").resolve(), *files})
 
 
 def _counts(formula, units):
@@ -67,7 +72,8 @@ def _counts(formula, units):
 def normalize_conditions(mode, conditions, config):
     if mode != "formula" or set(conditions) != {"formula"}:
         raise ValueError("PyXtal supports only a formula condition")
-    _counts(conditions["formula"], config["formula_units"])
+    counts = _counts(conditions["formula"], config["formula_units"])
+    crystal_options(config, counts, config["seed"])
     return {"formula": conditions["formula"].strip()}
 
 
@@ -92,21 +98,20 @@ def prepare(formula, template, workdir, config, num_structures=None):
         raise ValueError("Imported PyXtal differs from the declared installed package")
     hashes = hash_resource_files(resources)
     rng = np.random.default_rng(config["seed"])
+    expected, options, basis = crystal_options(config, counts, rng)
     candidates, errors, generated = [], [], 0
     for index in range(1, count + 1):
         crystal = upstream.pyxtal()
         try:
             crystal.from_random(
                 dim=3,
-                group=config["space_group"],
                 species=list(counts),
-                numIons=list(counts.values()),
                 factor=config.get("factor", 1.1),
                 t_factor=config.get("t_factor", 1.0),
-                conventional=True,
                 force_pass=False,
                 random_state=rng,
                 max_count=config["max_count"],
+                **options,
             )
         except Comp_CompatibilityError as error:
             raise ValueError(
@@ -122,8 +127,10 @@ def prepare(formula, template, workdir, config, num_structures=None):
         generated += 1
         try:
             structure = crystal.to_pymatgen(resort=False)
-            if structure.composition.get_el_amt_dict() != counts:
-                raise ValueError(f"Expected {counts}, got {structure.composition.get_el_amt_dict()}")
+            if basis is not None:
+                structure = basis.transform(structure)
+            if structure.composition.get_el_amt_dict() != expected:
+                raise ValueError(f"Expected {expected}, got {structure.composition.get_el_amt_dict()}")
             if (
                 not structure.is_ordered
                 or not len(structure)
@@ -133,6 +140,7 @@ def prepare(formula, template, workdir, config, num_structures=None):
                 or not np.isfinite(structure.frac_coords).all()
             ):
                 raise ValueError("Invalid periodic structure")
+            verify_constraints(crystal, structure, config, basis, options.get("tm"))
         except (ValueError, RuntimeError, TypeError) as error:
             errors.append({"sample_index": index, "reason": "invalid_structure", "error": str(error)})
             continue

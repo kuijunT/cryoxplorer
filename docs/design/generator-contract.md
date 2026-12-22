@@ -36,7 +36,10 @@ MatterGen/CrystalFlow use external Candidates Adapters following native GPU veri
 `runtime.python` using `requires_external_python=True` (default False for existing Adapters). Preflight skips replay,
 then rejects unsupported formula input or a missing required interpreter before publishing a new run.
 Local model assets are checked in `deep_resources.py`; the small `external/generators` package samples and writes
-CELL without importing Core. Declared asset/environment hashes and installed Adapter source bytes are verified.
+CELL and optional EXTXYZ trajectories without importing Core. Core verifies the model manifest, declared resource hashes
+and installed Adapter source bytes. The [model catalog](../../src/cryoxplorer/generation/models.py) maps each official
+checkpoint to one mode and one ordered tuple of conditions. The [parameter schema](../../src/cryoxplorer/generation/parameters.py)
+also drives the Workbench. PyXtal resolves structured lattice, site and distance inputs against the selected Hall setting.
 
 Each Adapter provides these module-level functions:
 

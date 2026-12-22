@@ -56,6 +56,16 @@ def _permitted(section: str, parts: tuple[str, ...], entry: dict, systems: set[s
         return False
     if len(parts) == 1:
         return True
+    if entry.get("output_layout") == "composition" and parts[1] != "relax":
+        if len(parts) == 2 and parts[1] == f"{parts[0]}.cell":
+            return True
+        if not re.fullmatch(r"[A-Z][A-Za-z0-9()]*|unclassified", parts[1]):
+            return False
+        if len(parts) == 2:
+            return True
+        parts = parts[1:]
+        if parts[1] not in {"generation", "relax"}:
+            return False
     if parts[1] == "relax":
         return (len(parts) < 3 or parts[2] == entry["backend"]) and (len(parts) < 4 or parts[3] == entry["run_id"])
     return parts[1] in {"generation", "candidates", f"{parts[0]}.cell"}
@@ -180,6 +190,7 @@ def access(control: Path, entry: dict, root: Path, run: dict, op: str, data: dic
         }
     if section not in sections:
         raise ValueError("Unknown experiment file section")
+    entry = {**entry, "output_layout": run["spec"].get("output_layout")}
     parts = _parts(data.get("path", ""))
     systems = set(entry["systems"])
     if not _permitted(section, parts, entry, systems):

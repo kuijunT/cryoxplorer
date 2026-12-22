@@ -6,9 +6,9 @@ import {
   orderedFields, parameterDefaults, restoredParameters, restoreStep, runMethod, templateMethod,
 } from '../src/components/methods.ts'
 
-test('all seven methods resolve uniquely across templates, history and both locales', () => {
+test('all nine methods resolve uniquely across templates, history and both locales', () => {
   assert.equal(Object.keys(categories).length, 4)
-  assert.equal(new Set(methods.map(keyOf)).size, 7)
+  assert.equal(new Set(methods.map(keyOf)).size, 9)
   for (const method of methods) {
     const key = keyOf(method)
     const generation = { name: method.name, mode: method.mode, parameters: {} }
@@ -16,8 +16,12 @@ test('all seven methods resolve uniquely across templates, history and both loca
     assert.equal(templateMethod({ generation } as Settings), key)
     assert.equal(runMethod({ generator: method.name, generation_mode: method.mode } as Experiment), key)
     assert.equal(runMethod({ generator: method.name, settings: { generation } } as Experiment), key)
-    assert.ok(method.pins.length <= 3)
-    for (const title of methodTitle(key)) assert.doesNotMatch(title, /airss|pyxtal|tcsp|mattergen|crystalflow/i)
+    if (key === 'airss.formula') assert.deepEqual(method.pins, ['NFORM', 'SYMMOPS', 'MINSEP', 'VARVOL'])
+    else assert.ok(method.pins.length <= 3)
+    for (const title of methodTitle(key)) {
+      if (method.mode === 'property') assert.match(title, new RegExp(method.name, 'i'))
+      else assert.doesNotMatch(title, /airss|pyxtal|tcsp|mattergen|crystalflow/i)
+    }
   }
 })
 

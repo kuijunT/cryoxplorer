@@ -12,9 +12,11 @@ from pathlib import Path
 import yaml
 
 from cryoxplorer.agent.generators import EXTERNAL, PARAMETERS, profile_data, trusted_python
+from cryoxplorer.agent.model_discovery import validate_shared_paths
 from cryoxplorer.agent.node import _gpus
 from cryoxplorer.agent.resources import Resources, _package
 from cryoxplorer.config.generators import normalize_generator_config
+from cryoxplorer.generation.models import CHECKPOINTS, profile_model, verify_model_files
 from cryoxplorer.generation.registry import GENERATORS, generator_assets
 from cryoxplorer.generation.tcsp.config import tcsp_resource_paths
 from cryoxplorer.relaxation.config import PRESETS
@@ -37,13 +39,6 @@ PACKAGES = {
     "torch_sim": {"torch-sim-atomistic": "", "mace-torch": "", "torch": ""},
 }
 SLURM_TOOLS = ("sbatch", "squeue", "sacct", "scancel")
-# Validated release artifacts recorded in docs/model-environments.md.
-CHECKPOINTS = {
-    ("mattergen", "chemical_system"): "4ad21d977c2b776a31c92498c4d1c88d3e1e286deeb941e997af8e082310b80e",
-    ("mattergen", "unconditional"): "81668ee12afc1ee1b037f362420730de3460bfd2d36e547585fdcb911a3dfdef",
-    ("crystalflow", "formula"): "b08366eb04d47698da7ea09dbccb1c4a1304a4c3f506fdc1d8c294910ade6dc2",
-    ("crystalflow", "unconditional"): "abd359240252e6b2fe1740f006b6d80ee6df2f4b11a60f7030f4c9a75f617780",
-}
 
 
 def _version(value, requirement):
@@ -179,12 +174,8 @@ def verify_external(config, name, mode):
     if mismatched:
         raise ValueError("Dependency mismatch: " + ", ".join(mismatched[:12]))
     _check_adapters({"mode": "generate", "generator_config": config})
-    if name == "crystalflow" and config["predict_types"] != (mode == "unconditional"):
-        raise ValueError("CrystalFlow checkpoint and mode do not match")
-    if name == "mattergen" and Path(config["model_dir"]).name != (
-        "mattergen_base" if mode == "unconditional" else mode
-    ):
-        raise ValueError("MatterGen checkpoint and mode do not match")
+    if config["model_id"] != profile_model(name, mode, config["model_dir"]):
+        raise ValueError("Model configuration and selected checkpoint disagree")
     return version, installed["torch"]
 
 
@@ -246,6 +237,8 @@ def _profile_checks(add, name, profile, mode, deep):
     """Keep a bad or incomplete profile local to its own generator."""
     try:
         data, rows, options = profile_data(profile)
+        if deep and (profile.get("shared_name") or profile.get("alias_for")):
+            validate_shared_paths(data, name)
         actual = profile.get("mode") or (rows[0]["generation_mode"] if rows else "formula")
         add("mode", not mode or actual == mode, actual, mode)
         mode = mode or actual
@@ -273,6 +266,10 @@ def _profile_checks(add, name, profile, mode, deep):
                 add("adapter", None)
             return
         values = PARAMETERS[name] | data
+        if name == "mattergen" and mode == "unconditional":
+            values.pop("diffusion_guidance_factor", None)
+        if name == "crystalflow" and "step_lr" in data and "ode_steps" not in data:
+            values.pop("ode_steps", None)
         if name == "tcsp":
             options = {"topn": values.pop("topn")} | options
         config = normalize_generator_config(name, values, Path("generator.yaml"), runtime_options=options)
@@ -285,10 +282,12 @@ def _profile_checks(add, name, profile, mode, deep):
             cuda = _torch_cuda(config["runtime"]["python"])
             add("torch.cuda", cuda != "cpu", cuda, "CUDA")
         hashes = generator_assets(name, config)
-        expected = CHECKPOINTS.get((name, mode))
+        expected = CHECKPOINTS.get(config.get("model_id"))
         if expected:
             actual_hash = checkpoint_digest(name, config, hashes)
             add("SHA-256", actual_hash == expected, actual_hash, expected)
+            if actual_hash == expected:
+                verify_model_files(config, hashes)
         else:
             add("SHA-256", True, str(len(hashes)))
     except subprocess.TimeoutExpired:
@@ -383,6 +382,8 @@ def _generators(add, resources, tools, gen, mode, profile, *, deep, task_only):
             add("generators", name, "profile", False, True, selected, action="register")
         for key, preset in profiles.items():
             chosen = active and key == selected
+            if preset.get("alias_for") and not chosen:
+                continue
             if task_only and not chosen:
                 continue
 

@@ -45,9 +45,17 @@ def test_inline_pyxtal_no_yaml(tmp_path):
 
 
 def test_method_catalog_scopes_controls_by_mode(tmp_path):
-    catalog = Agent(Resources(tmp_path / "work")).handle("generators", {})["generators"]
-    assert sum(len(item["fields"]) for item in catalog.values()) == 7
-    assert "SYMMNO" in catalog["airss"]["fields"]["formula"]
+    response = Agent(Resources(tmp_path / "work")).handle("generators", {})
+    assert isinstance(response, dict)
+    catalog = response["generators"]
+    assert isinstance(catalog, dict)
+    assert sum(len(item["fields"]) for item in catalog.values()) == 9
+    seed = catalog["airss"]["fields"]["formula"]
+    assert seed["SYMMNO"]["multiple"] and seed["SYMMNO"]["max"] == 230
+    assert seed["MINSEP"]["type"] == "range" and seed["MINSEP"]["exclusiveMin"] == 0
+    for key in ("PACKING", "CONS", "ACONS", "AUTOSLACK", "BREAKAMP"):
+        assert seed[key]["optional"] and seed[key]["default"] is None
+        assert key not in catalog["airss"]["parameters"]
     assert catalog["pyxtal"]["fields"]["formula"]["symprec"]["default"] == 0.01
     assert catalog["tcsp"]["fields"]["formula"]["target_space_group"]["optional"] is True
     diffusion = catalog["mattergen"]["fields"]
@@ -142,7 +150,8 @@ def test_tcsp_register_and_detect_partial_dataset(tmp_path):
     assert any(r["key"] == "database" and r["state"] == "missing" and r["required"] for r in rows)
 
 
-def test_gui_and_cli_task_snapshots_match_and_expire(tmp_path):
+@pytest.mark.parametrize("structured", [False, True])
+def test_gui_and_cli_task_snapshots_match_and_expire(tmp_path, structured):
     from dataclasses import replace
 
     import yaml
@@ -154,6 +163,11 @@ def test_gui_and_cli_task_snapshots_match_and_expire(tmp_path):
     pytest.importorskip("pyxtal")
     task = {"task_id": "na1", "generation_mode": "formula", "conditions": {"formula": "NaCl"}}
     parameters = {"space_group": 225, "seed": 777, "max_count": 13, "formula_units": 4}
+    if structured:
+        from pathlib import Path
+
+        example = Path(__file__).resolve().parents[2] / "examples/generators/pyxtal-rocksalt.yaml"
+        parameters = yaml.safe_load(example.read_text())
     form = {"name": "pyxtal", "mode": "formula", "parameters": parameters, "tasks": [task]}
     settings = {"name": "crystal", "generation": form, "options": {"num_structures": 1}}
     run = request(Resources(tmp_path / "runs"), uuid4().hex, settings)
@@ -171,6 +185,8 @@ def test_gui_and_cli_task_snapshots_match_and_expire(tmp_path):
     spec = plan_run(replace(cli, destination=tmp_path / "other"))[1]["spec"]
     assert spec["generator_assets"] == manifest["spec"]["generator_assets"]
     assert spec["tasks"] == manifest["spec"]["tasks"]
+    assert spec["generator_config"] == manifest["spec"]["generator_config"]
+    assert spec["num_structures"] == manifest["spec"]["num_structures"] == 1
 
 
 @pytest.mark.parametrize("backend", ["ase", "symmetrix", "torch_sim"])
@@ -363,3 +379,26 @@ def test_historical_method_uses_frozen_single_mode_only():
     assert _generation_method({"generator": "mattergen"}) == {}
     old_csp = {"generator": "crystalflow", "generator_config": {"predict_types": False}}
     assert _generation_method(old_csp) == {"generation_mode": "formula"}
+
+
+def test_hall_lookup_and_registered_alternatives(tmp_path):
+    pytest.importorskip("pyxtal")
+    from cryoxplorer.agent.generators import structured
+
+    site = {"generator": "pyxtal", "config": {"factor": 1.3, "seed": 37, "space_group": 225, "hall_number": 523}}
+    resources = Resources(tmp_path / "runs", profiles={"saved": site})
+    agent = Agent(resources)
+    info = agent.handle("pyxtal_symmetry", {"space_group": 166, "hall_number": 459})
+    assert info["sites"][-1]["label"] == "1a"
+    assert info["default_hall"] == 458 and info["hall_number"] == 459
+    with pytest.raises(ValueError, match="does not belong"):
+        agent.handle("pyxtal_symmetry", {"space_group": 166, "hall_number": 523})
+    assert not resources.workspace.exists()
+    lattice = dict(a=5.64, b=5.64, c=5.64, alpha=90, beta=90, gamma=90)
+    form = {"name": "pyxtal", "mode": "formula", "parameters": {"lattice": lattice, "hall_number": None}}
+    settings = {"generation": form, "profile": "saved"}
+    _, cfg, _, _ = structured(resources, settings)
+    assert cfg == {"space_group": 225, "seed": 37, "lattice": lattice}
+    assert site["config"]["factor"] == 1.3 and "lattice" not in site["config"]
+    form["parameters"] = {"lattice": None}
+    assert structured(resources, settings)[1] == site["config"]

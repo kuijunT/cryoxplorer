@@ -85,6 +85,31 @@ def alive(control: Path) -> bool:
     return lock_is_held(control / "alive.lock", shared=True)
 
 
+def finished(process: dict) -> bool:
+    """Require a final receipt and reject a still-live instance on this Linux boot.
+
+    The caller must also hold the supervisor's exclusive lifetime lock. It
+    covers a supervisor on a different host sharing the same workspace.
+    """
+    if (
+        process.get("status") not in {"DONE", "FAILED", "STOPPED"}
+        or not process.get("ended")
+        or process.get("uid") != os.getuid()
+        or type(process.get("pid")) is not int
+        or not process.get("boot")
+        or not process.get("started")
+    ):
+        return False
+    proc = _proc(process["pid"])
+    if process["boot"] != _boot():
+        return True
+    try:
+        fields = (proc / "stat").read_text().rsplit(")", 1)[1].split()
+    except FileNotFoundError:
+        return True
+    return fields[19] != process["started"] or fields[0] in {"Z", "X"}
+
+
 def launch(control: Path, root: Path, settings: dict, systemd: bool):
     """Start a fresh session or submit Slurm arrays under the operation lock."""
     if alive(control):

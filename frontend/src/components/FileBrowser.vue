@@ -10,7 +10,7 @@ import Icon from './Icon.vue'
 import Crystal from './Crystal.vue'
 
 const props = defineProps<{ run: Experiment; paths: FilePaths; initial?: FileLocation }>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; folder: [FileLocation | null] }>()
 const url = '/experiments/' + props.run.id + '/files'
 const open = ref(true)
 const busy = ref(false)
@@ -37,12 +37,13 @@ function clearPreview() {
 async function browse(target?: FileLocation, pages = ['']) {
   if (busy.value) return
   clearPreview()
-  if (!target) { listing.value = location.value = undefined; return }
+  if (!target) { listing.value = location.value = undefined; emit('folder', null); return }
   busy.value = true
   try {
     const result = await api<FilePage>(url, { ...target, after: pages.at(-1) })
     listing.value = result
     location.value = target
+    emit('folder', target)
     cursors.value = pages
   } catch (e) { error.value = String(e) }
   finally { busy.value = false }

@@ -46,6 +46,8 @@ class ExperimentFiles(ExperimentFile):
 
 
 class PreferencesRequest(Request):
+    auto_connect: bool | None = None
+    auto_reconnect: bool | None = None
     environment: str
     language: Literal["zh", "en"]
     theme: Literal["light", "dark"] | None = None
@@ -61,7 +63,18 @@ class Host(Request):
     temporary: bool = False
 
 
-class Selection(Request):
+class Discovery(Request):
+    attempt: Identifier | None = None
+    language: Literal["zh", "en"] | None = None
+    theme: Literal["light", "dark"] | None = None
+
+
+class ConnectionAttempt(Request):
+    attempt: Identifier
+
+
+class Selection(Discovery):
+    silent: bool = False
     directory: str | None = Field(default=None, max_length=512)
     direct_agent: bool = False
 
@@ -99,12 +112,30 @@ class Slurm(TypedDict, total=False):
 class Defaults(Request):
     execution: Literal["direct", "slurm"]
     slurm: Slurm
+    gpu_slurm: Slurm | None = None
+    saved_mode: Literal["cpu", "gpu"] | None = None
+
+
+class WyckoffSite(TypedDict):
+    wyckoff: str
+    coords: NotRequired[list[float]]
+
+
+class PairDistance(TypedDict):
+    elements: list[str]
+    distance: float
+
+
+GeneratorParameter = (
+    int | float | bool | str | dict[str, float] | dict[str, list[WyckoffSite]] | list[PairDistance] | None
+)
 
 
 class Generation(Request):
     name: Literal["pyxtal", "tcsp", "mattergen", "crystalflow"]
-    mode: Literal["formula", "unconditional", "chemical_system"]
-    parameters: dict[str, int | float | bool | None]
+    mode: Literal["formula", "unconditional", "chemical_system", "property"]
+    model_id: ParameterKey | None = None
+    parameters: dict[str, GeneratorParameter]
     tasks: list[dict] | None = Field(default=None, min_length=1, max_length=10000)
 
 
@@ -164,7 +195,57 @@ class Operation(Request):
     confirmed: bool
 
 
+class ExperimentBatch(Request):
+    environment: str
+    ids: list[Identifier] = Field(min_length=1, max_length=10000)
+
+
+class CandidateLocation(Request):
+    task: str = Field(min_length=1, max_length=512)
+    attempt: int = Field(ge=1)
+    checksum: str = Field(min_length=1, max_length=128)
+
+
+class ExperimentView(Request):
+    """Only local navigation data, never scientific inputs or transient row IDs."""
+
+    tab: Literal["overview", "analysis", "viewer", "usage", "logs", "files"] = "overview"
+    task: str = Field(default="", max_length=512)
+    composition: str = Field(default="", max_length=1024)
+    selection: CandidateLocation | None = None
+    search: str = Field(default="", max_length=512)
+    task_search: str = Field(default="", max_length=512)
+    order: Literal["count", "formula"] = "formula"
+    group_page: int = Field(default=0, ge=0)
+    view: Literal["ranked", "all", "GENERATED", "CONVERGED", "NONCONVERGED", "INVALID", "GENERATION_FAILED"] = "ranked"
+    failure_view: Literal["all", "INVALID", "GENERATION_FAILED"] = "all"
+    top_n: int = Field(default=10, ge=0, le=100000)
+    window: float | None = Field(default=None, ge=0)
+    offset: int = Field(default=0, ge=0)
+    table_scroll: int = Field(default=0, ge=0, le=1000000)
+    chart: Literal["points", "distribution", "trend", "table"] = "table"
+    viewer_repeat: Literal[1, 2, 3, 4] = 1
+    viewer_box: bool = True
+    viewer_frame: int | None = Field(default=None, ge=0, lt=5000)
+    viewer_metric: Literal["energy", "fmax", "volume"] = "energy"
+    resource_task: str = Field(default="", max_length=512)
+    resource_period: Literal[0, 300, 1800, 3600] | None = None
+    log_search: str = Field(default="", max_length=512)
+    log_level: str = Field(default="", max_length=40)
+    log_date: str = Field(default="", max_length=40)
+    log_kind: str = Field(default="events", max_length=40)
+    log_part: int = Field(default=0, ge=0)
+    file: ExperimentFile | None = None
+
+
+class PurgeConfirmation(Request):
+    request_id: Identifier
+    token: str = Field(pattern=r"^[0-9a-f]{64}$")
+    name: str = Field(min_length=1, max_length=150)
+
+
 class Export(Request):
+    layout: Literal["flat", "grouped"] = "flat"
     formats: list[Literal["csv", "cell", "res", "cif"]] = Field(min_length=1, max_length=4)
     ids: list[Identifier] = Field(default_factory=list, max_length=10000)
     top_n: int = Field(default=10, ge=1, le=100000)
@@ -213,6 +294,17 @@ class ResourceEntry(Request):
     kind: Literal["model", "tcsp", "mattergen", "crystalflow"]
     mode: str
     paths: dict[str, Directory]
+    model_dirs: dict[str, Directory] | None = Field(default=None, max_length=9)
+
+
+class GeneratorProject(Request):
+    """Read-only paths for a single, user-selected project on the connected host."""
+
+    kind: Literal["mattergen", "crystalflow"]
+    source_root: Directory
+    environment: Directory | None = None
+    model_root: Directory | None = None
+    environment_file: Directory | None = None
 
 
 class RegistrationPreview(Request):
@@ -244,13 +336,21 @@ class InstallPlan(Request):
     package: Directory
     offline: bool = False
     existing: bool = False
+    purpose: Literal["install", "weights", "inventory", "adapter", "source"] = "install"
+    projects: dict[Literal["mattergen", "crystalflow"], Directory] = Field(default_factory=dict)
+    model_dirs: dict[str, Directory] = Field(default_factory=dict, max_length=13)
+    mattergen_models: list[str] | None = None
+    crystalflow_models: list[str] | None = None
+    mattergen_download: Literal["lfs", "direct"] = "lfs"
+    verify_only: bool = False
     reuse: list[Literal["mattergen", "crystalflow"]] = Field(default_factory=list)
     ap_wheel: Directory = ""
     calculators: dict[Literal["ase", "symmetrix", "torch_sim"], Directory] = Field(default_factory=dict)
     wheelhouse: Directory = "~/cryox/wheels"
     sources: Directory = "~/packages"
     weights: Directory = "~/models"
-    adapter: Directory = "~/cryox/cryoxplorer_generators-0.1.0+workbench.2-py3-none-any.whl"
+    model_roots: dict[Literal["mattergen", "crystalflow"], Directory] = Field(default_factory=dict)
+    adapter: Directory = "~/cryox/cryoxplorer_generators-0.1.0+workbench.3-py3-none-any.whl"
     mattergen: Directory = "~/cryox-envs/mattergen"
     crystalflow: Directory = "~/cryox-envs/crystalflow"
 

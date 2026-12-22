@@ -7,6 +7,7 @@ import json
 import os
 import re
 import tempfile
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -34,22 +35,46 @@ def component(value: str) -> str:
     return value
 
 
-def atomic_bytes(path: Path, data: bytes) -> None:
+def atomic_bytes(path: Path, data: bytes, *, exclusive: bool = False) -> None:
+    """Publish complete bytes. Exclusive publication also rejects stale negative NFS lookups."""
+    atomic_chunks(path, (data,), exclusive=exclusive)
+
+
+def atomic_chunks(path: Path, chunks: Iterable[bytes], *, exclusive: bool = False) -> None:
+    """Stream a potentially large aggregate into one durable, atomically published file."""
+    _publish_chunks(path, chunks, exclusive=exclusive, durable=True)
+
+
+def write_live_json(path: Path, value: Any) -> None:
+    """Publish a replaceable progress snapshot without blocking on a disk flush.
+
+    A crash can lose the latest snapshot. Always use write_json for scientific
+    files, control records, per-worker results and terminal states.
+    """
+    _publish_chunks(path, ((canonical(value) + "\n").encode(),), exclusive=False, durable=False)
+
+
+def _publish_chunks(path: Path, chunks: Iterable[bytes], *, exclusive: bool, durable: bool) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".commit-", delete=False) as handle:
         temporary = Path(handle.name)
         try:
-            handle.write(data)
+            for chunk in chunks:
+                handle.write(chunk)
             handle.flush()
-            os.fsync(handle.fileno())
+            if durable:
+                os.fsync(handle.fileno())
         except BaseException:
             temporary.unlink(missing_ok=True)
             raise
     try:
-        temporary.replace(path)
+        if exclusive:
+            os.link(temporary, path, follow_symlinks=False)
+        else:
+            temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)
 
 
-def write_json(path: Path, value: Any) -> None:
-    atomic_bytes(path, (canonical(value) + "\n").encode())
+def write_json(path: Path, value: Any, *, exclusive: bool = False) -> None:
+    atomic_bytes(path, (canonical(value) + "\n").encode(), exclusive=exclusive)

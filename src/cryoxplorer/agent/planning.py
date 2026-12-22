@@ -8,12 +8,10 @@ from pathlib import Path
 
 from cryoxplorer.agent import node
 from cryoxplorer.agent.diagnostics import (
-    CHECKPOINTS,
     SLURM_TOOLS,
     _check_adapters,
     _gpu_count,
     _torch_cuda,
-    checkpoint_digest,
     inspect_environment,
     verify_external,
 )
@@ -199,6 +197,7 @@ def request(resources: Resources, uid: str, settings: dict, replay_dir: Path | N
         task_rows=task_rows,
         topn=topn,
         task_config=task_config,
+        group_task_outputs=task_config is not None or task_rows is not None,
         seed_text=seed,
         input_candidates=replay_dir,
         generate_only=not relax.get("backend"),
@@ -276,8 +275,6 @@ def preview(resources: Resources, run: RunRequest, settings: dict, *, cpu_budget
         verify_external(spec["generator_config"], name, mode)
         if _torch_cuda(spec["generator_config"]["runtime"]["python"]) == "cpu":
             raise ValueError("External generator requires a CUDA-enabled PyTorch build")
-        if checkpoint_digest(name, spec["generator_config"], spec["generator_assets"]) != CHECKPOINTS[name, mode]:
-            raise ValueError("Checkpoint SHA-256 does not match the selected model mode")
     else:
         _check_adapters(spec)
     ids = execution_ids(spec)
@@ -349,6 +346,7 @@ def preview(resources: Resources, run: RunRequest, settings: dict, *, cpu_budget
         "seed": next((render_seed(ids[0], data) for key, data in snapshots if key == "seed.cell"), None),
         "run_dir": str(destination),
         "output_dir": spec["output_dir"],
+        "output_layout": spec.get("output_layout", "formula"),
         "config_hash": manifest["config_hash"],
         "preview": fingerprint(signature),
     }

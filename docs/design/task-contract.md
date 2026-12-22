@@ -2,8 +2,9 @@
 
 CryoXplorer keeps the existing formula/CSV interface and adds an explicit `run --task-config FILE` interface.
 A task has an independent ID and Generator-defined conditions; each candidate has its own actual composition.
-**The shipped AIRSS and TCSP Adapters still support formula mode only.** Chemical-system, unconditional and
-property modes are Core capabilities exercised by a test Adapter; no MatterGen/Flow Matching model is integrated.
+AIRSS, PyXtal and TCSP accept formula mode. MatterGen accepts chemical-system, unconditional and property modes.
+CrystalFlow accepts formula, unconditional and property modes. Each checkpoint declares its exact
+[condition keys](../generation-controls.md), including the complete cell composition for pressure-guided CSP.
 
 ## Input and execution
 

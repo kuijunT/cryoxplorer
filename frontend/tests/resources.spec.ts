@@ -33,7 +33,8 @@ test('monitor pauses display, switches systems, exports the report and opens log
   })
   await page.goto(launch)
   await page.locator('[data-test=welcome-demo]').click()
-  await page.locator('nav button').nth(1).click()
+  await page.locator('#sidebar [data-nav=experiments]').click()
+  await page.locator('.run-title').first().click()
   await page.getByRole('tab', { name:'资源监控' }).click()
   await expect(page.locator('.resource-plot canvas')).toHaveCount(4)
   await expect(page.locator('.sample-tag')).toHaveText('模拟数据')
@@ -53,7 +54,11 @@ test('monitor pauses display, switches systems, exports the report and opens log
   await page.locator('.toolbar .language').click()
   await page.locator('.theme-toggle').click()
   await expect(page.locator('.report-stats')).toContainText('CPU efficiency')
-  await page.locator('.run-table tbody tr').filter({hasText:'NaCl'}).click()
+  const switcher = page.getByLabel('Switch experiment')
+  const salt = await switcher.locator('option').filter({hasText:'NaCl'}).getAttribute('value')
+  await switcher.selectOption(salt!)
+  await expect(page.getByRole('tab',{name:'Experiment overview'})).toHaveAttribute('aria-selected','true')
+  await page.getByRole('tab',{name:'Resources'}).click()
   await expect(page.locator('.resource-tasks tbody tr')).toHaveCount(4)
   await expect(page.locator('.reading-grid')).toContainText('Peak memory')
   const download = page.waitForEvent('download')
@@ -73,7 +78,7 @@ test('monitor pauses display, switches systems, exports the report and opens log
 test('SSH discovery shows the login node before activation and saves cluster defaults', async ({ page, launch }) => {
   const node = {host:'login-01',python:'3.12',timestamp:Date.now()/1000,os:'Linux',cpu:'CPU sample',cores:16,
     busy:23,memory:64*2**30,available:43*2**30,disk_free:301*2**30,disk_path:'/home',gpus:[],slurm:true}
-  const caps = { core:'0.2.0+workbench.2',features:['node_resources','usage'],workspace:'/home/site',seed:'#NFORM=1\n#SYMMOPS=1\n#SLACK=0.25\n',tools:{sbatch:true,squeue:true},
+  const caps = { core:'0.2.0+workbench.2',features:['node_resources','usage'],workspace:'~/workspace',seed:'#NFORM=1\n#SYMMOPS=1\n#SLACK=0.25\n',tools:{sbatch:true,squeue:true},
     packages:{symmetrix:'1.0'},models:{MACE:true},profiles:[],python:'3.12',slurm_only:true,cpus:16,relaxation:{},backends:['symmetrix'] }
   let activations = 0
   await page.route('**/ssh/aliases', route=>route.fulfill({json:['lab']}))
@@ -102,7 +107,10 @@ test('SSH discovery shows the login node before activation and saves cluster def
   await expect(page.getByLabel('Default execution').locator('option[value=direct]')).toBeDisabled()
   await page.getByLabel('Partition').fill('queues')
   await page.getByLabel('CPUs per task').fill('8')
-  await page.getByLabel('GPU resources').fill('gpu:2')
+  await expect(page.getByText(/Upgrade the Linux core and reconnect/)).toBeVisible()
+  await page.getByRole('button',{name:'GPU tasks'}).click()
+  await page.getByLabel('GPU model and count').fill('gpu:2')
+  await page.getByRole('button',{name:'CPU tasks'}).click()
   await page.getByRole('button',{name:'Save and open workspace'}).click()
   await expect(page.locator('.toolbar .environment')).toHaveText('Test cluster')
   expect(activations).toBe(1)
@@ -111,17 +119,20 @@ test('SSH discovery shows the login node before activation and saves cluster def
   await expect(page.locator('.toolbar .environment')).toHaveText('Test cluster')
   expect(activations).toBe(1)
   await page.getByRole('button',{name:'Reconnect',exact:true}).click()
-  await expect(page.locator('.screen-head .primary')).toBeEnabled()
+  await expect(page.locator('#sidebar [data-nav=new]')).toBeEnabled()
   expect(activations).toBe(2)
-  await page.locator('.screen-head .primary').click()
+  await page.locator('#sidebar [data-nav=new]').click()
+  await page.locator('[data-test=open-resources]').click()
   await expect(page.getByRole('combobox', {name:'Execution', exact:true})).toHaveValue('true')
   await page.locator('[data-test=name]').fill('Saved preferences')
-  await page.locator('[data-test=next]').click()
   await page.locator('[data-test=formulas]').fill('Si')
-  await page.locator('[data-test=next]').click()
   await expect(page.getByLabel('Partition')).toHaveValue('queues')
   await expect(page.getByLabel('CPUs per task')).toHaveValue('8')
-  await expect(page.getByLabel('GPU resources')).toHaveValue('gpu:2')
+  await expect(page.getByLabel('GPU model and count')).toHaveCount(0)
+  const profiles = await page.evaluate(async () => (await fetch('/api/v1/environments', { headers: {
+    'X-Cryox-Session': sessionStorage.getItem('cryox-session')!, 'X-Cryox-CSRF': '1',
+  } })).json())
+  expect(profiles.environments.find((env:{name:string})=>env.name==='Test cluster').defaults.gpu_slurm.gres).toBe('gpu:2')
 })
 
 test('missing remote software leaves the node panel and manual path available', async ({ page, launch }) => {

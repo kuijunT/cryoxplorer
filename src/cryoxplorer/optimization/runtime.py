@@ -6,7 +6,6 @@ import json
 import math
 import os
 import stat
-import tempfile
 import time
 from collections import Counter
 from datetime import datetime
@@ -15,7 +14,8 @@ from pathlib import Path
 from cryoxplorer.locking import file_lock, lock_is_held
 from cryoxplorer.optimization.planning import CHUNKS, assigned_gpu, unit_lock
 from cryoxplorer.paths import contains_symlink
-from cryoxplorer.store import cached_progress, canonical, checkpoint, commit_path, now, validate_commit, write_json
+from cryoxplorer.store import cached_progress, checkpoint, commit_path, now, validate_commit, write_json
+from cryoxplorer.store.manifest import RunSnapshot
 
 
 def intervals_union(intervals):
@@ -54,18 +54,14 @@ def _publish_once(path: Path, proposed: dict) -> dict:
     A hard link tests the name and publishes the prepared inode in one server
     operation. On a lost race we read the winner directly, without a stat probe.
     """
-    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".elect-") as source:
-        source.write((canonical(proposed) + "\n").encode())
-        source.flush()
-        os.fsync(source.fileno())
-        try:
-            os.link(source.name, path, follow_symlinks=False)
-        except FileExistsError:
-            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-            with os.fdopen(fd, "rb") as handle:
-                if not stat.S_ISREG(os.fstat(fd).st_mode):
-                    raise ValueError("Expected a regular election record")
-                return json.load(handle)
+    try:
+        write_json(path, proposed, exclusive=True)
+    except FileExistsError:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as handle:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise ValueError("Expected a regular election record")
+            return json.load(handle)
     return proposed
 
 
@@ -159,8 +155,9 @@ def _combine(parts, total, first):
 class Shard:
     """Track one disjoint attempt interval while publishing a single formula summary."""
 
-    def __init__(self, directory: Path, record: dict, unit: dict):
+    def __init__(self, directory: Path, record: dict, unit: dict, *, snapshot: RunSnapshot | None = None):
         self.directory, self.root = directory, directory.parent
+        self.snapshot = snapshot
         self.unit = unit
         self.changed = record.get("hardware_changed", False)
         self.plan = record["spec"]["optimization"]
@@ -237,7 +234,8 @@ class Shard:
             self.atom_counts[row["attempt"]] = row["atom_count"]
         if row["status"] != "CONVERGED" or self.first_record:
             return
-        validate_commit(self.directory, row)
+        manifest = self.snapshot.read(self.root) if self.snapshot else None
+        validate_commit(self.directory, row, manifest=manifest)
         with file_lock(self.guard):
             self.first_record = _get(self.first)
             if not self.first_record:
@@ -404,8 +402,18 @@ class Shard:
             parts = self._parts(self.started + elapsed)
             self.first_record = self.first_record or _get(self.first)
             merged, state, detail = _combine(parts, self.system["count"], self.first_record)
+            cache_only = state in {"RUNNING", "PENDING"}
+            manifest = None
+            if self.snapshot is not None and not cache_only:
+                try:
+                    manifest = self.snapshot.read(self.root)
+                except (ValueError, OSError):
+                    if status != "FAILED":
+                        raise
+                    # Report the failure without following a changed output directory.
+                    cache_only = True
             checkpoint(
-                self.directory, merged, state, detail, activity=activity, cache_only=state in {"RUNNING", "PENDING"}
+                self.directory, merged, state, detail, activity=activity, cache_only=cache_only, manifest=manifest
             )
         return progress
 

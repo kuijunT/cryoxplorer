@@ -9,6 +9,7 @@ from cryoxplorer.candidates import inspect_input
 from cryoxplorer.generation.registry import prepare_generator
 from cryoxplorer.identity import fixed_formula, generation_formula
 from cryoxplorer.store import atomic_bytes, commit_candidate, commit_path, component, digest, parse_res, write_json
+from cryoxplorer.store.commits import check_replay_input
 
 
 def _map_outputs(work: Path, batch: dict) -> list[dict]:
@@ -53,6 +54,14 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
     from pymatgen.core import Composition
 
     entries = _map_outputs(work, batch)
+    snapshot = counters["_shard"].snapshot if "_shard" in counters else None
+    if "optimization" in record["spec"] and record["spec"]["mode"] == "replay":
+        if batch["operation"] != "relax" or len(entries) != batch["size"]:
+            raise ValueError("Incomplete frozen replay batch")
+        for entry in entries:
+            check_replay_input(
+                record["spec"], work.parent.name, entry["attempt"], entry["native"], entry["input_sha256"]
+            )
     final = (
         outcome is not None
         and not outcome["interrupted"]
@@ -129,6 +138,7 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
             metadata=metadata,
             keep_trajectory=record["spec"]["relaxation"]["keep"],
             failed_result=result if status == "INVALID" else None,
+            snapshot=snapshot,
         )
         _add_counter(counters, new)
     if outcome is None or not final:
@@ -143,6 +153,7 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
                     work.parent,
                     attempt,
                     "GENERATION_FAILED",
+                    snapshot=snapshot,
                     metadata={
                         "reason": "AP produced no candidate",
                         "elapsed_seconds": outcome["elapsed_seconds"] / batch["size"],
@@ -158,6 +169,7 @@ def _ingest(work: Path, batch: dict, outcome: dict | None, record: dict, counter
                 work.parent,
                 attempt,
                 "GENERATION_FAILED",
+                snapshot=snapshot,
                 metadata={
                     "reason": outcome["reason"],
                     "elapsed_seconds": outcome["elapsed_seconds"],

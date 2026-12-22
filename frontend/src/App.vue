@@ -151,8 +151,8 @@ onBeforeUnmount(() => {
   <div v-else class="workspace" :class="{collapsed}">
     <aside id="sidebar" ref="sidebar" class="rail" :inert="(mobile && collapsed) || screen?.overlay">
       <div class="rail-head">
-        <button class="brand" @click="navigate('overview')" aria-label="CryoXplorer">
-          <img src="/crystal.svg" alt=""><strong>CryoXplorer</strong>
+        <button class="brand" @click="navigate('overview')" aria-label="MATCSG">
+          <img src="/crystal.svg" alt=""><strong>MATCSG</strong>
         </button>
         <button v-if="mobile" class="icon close-menu" :aria-label="t('关闭菜单','Close menu')" @click="toggleMenu"><Icon name="close"/></button>
       </div>

@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from cryoxplorer.generation import crystalflow, deep_resources, frozen, mattergen, registry
-from cryoxplorer.generation.models import CHECKPOINTS, MODEL_FILES, MODELS, profile_model, verify_model_files
-from cryoxplorer.generation.parameters import TARGETS, method_fields, model_catalog, validate_parameters
+from matcsg.generation import crystalflow, deep_resources, frozen, mattergen, registry
+from matcsg.generation.models import CHECKPOINTS, MODEL_FILES, MODELS, profile_model, verify_model_files
+from matcsg.generation.parameters import TARGETS, method_fields, model_catalog, validate_parameters
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples/generators"
 

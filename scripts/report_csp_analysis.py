@@ -20,8 +20,8 @@ import pandas as pd
 from analyze_csp import CONFIGS, LEVELS, evaluate, read_candidate, write_csv, write_json
 from scipy.stats import spearmanr
 
-from cryoxplorer.evaluation.matching import StructureMatchConfig, load_structure
-from cryoxplorer.records import digest
+from matcsg.evaluation.matching import StructureMatchConfig, load_structure
+from matcsg.records import digest
 
 COLORS = {"generated": "#537cba", "relaxed": "#db7954"}
 

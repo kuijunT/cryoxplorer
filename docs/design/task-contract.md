@@ -1,6 +1,6 @@
 # Generation tasks and candidate contract (P2)
 
-CryoXplorer keeps the existing formula/CSV interface and adds an explicit `run --task-config FILE` interface.
+MATCSG keeps the existing formula/CSV interface and adds an explicit `run --task-config FILE` interface.
 A task has an independent ID and Generator-defined conditions; each candidate has its own actual composition.
 AIRSS, PyXtal and TCSP accept formula mode. MatterGen accepts chemical-system, unconditional and property modes.
 CrystalFlow accepts formula, unconditional and property modes. Each checkpoint declares its exact
@@ -31,10 +31,10 @@ before run creation. IDs must be safe single path components, at most 128 charac
 With AIRSS/AP already installed and a valid seed prepared:
 
 ```bash
-cryox run --task-config tasks.yaml --num-structures 1 \
+matcsg run --task-config tasks.yaml --num-structures 1 \
   --run-dir runs/task-demo --output-dir outputs/task-demo
-cryox status runs/task-demo --json
-cryox resume runs/task-demo
+matcsg status runs/task-demo --json
+matcsg resume runs/task-demo
 ```
 
 Without `--backend`, only generation is requested. Add the same backend/model options used by formula runs
@@ -48,7 +48,7 @@ retain exact-path semantics. Saved absolute paths and modes govern resume.
 
 | Field | Meaning |
 | --- | --- |
-| `run_id` | One immutable CryoXplorer run; multiple task requests may share it. |
+| `run_id` | One immutable MATCSG run; multiple task requests may share it. |
 | `task_id` | Execution/lock/storage identity, independent of chemistry. |
 | `generator` | Algorithm selected by the same P1 registry; one per task-config run. |
 | `generation_mode` | `formula`, `chemical_system`, `unconditional` or `property`, only if declared by the Adapter. |
@@ -162,9 +162,9 @@ preparation subprocesses and a fake AP, not with a real scientific model.
 ## Composition-scoped evaluation
 
 ```bash
-cryox match --run runs/task-demo --stage both --output reports/task-demo/matches.csv
+matcsg match --run runs/task-demo --stage both --output reports/task-demo/matches.csv
 # Optionally add --csv references.csv (formula,reference_cif) and/or --task-id silicon-search-001.
-cryox select --run runs/task-demo --task-id silicon-search-001 --composition Si \
+matcsg select --run runs/task-demo --task-id silicon-search-001 --composition Si \
   --top-n 1 --output reports/task-demo/selected.csv
 ```
 

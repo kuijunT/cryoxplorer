@@ -8,17 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer.execution import execute_local
-from cryoxplorer.records import artifact_path, candidate_records, formula_paths
-from cryoxplorer.relaxation.config import DEFAULT_MODEL_PATH, get_relaxation_config
-from cryoxplorer.workflow import RunOptions, prepare_run
+from matcsg.execution import execute_local
+from matcsg.records import artifact_path, candidate_records, formula_paths
+from matcsg.relaxation.config import DEFAULT_MODEL_PATH, get_relaxation_config
+from matcsg.workflow import RunOptions, prepare_run
 
 
-@pytest.mark.skipif(os.environ.get("CRYOX_RUN_AP_INTEGRATION") != "1", reason="Requires explicit native opt-in")
+@pytest.mark.skipif(os.environ.get("MATCSG_RUN_AP_INTEGRATION") != "1", reason="Requires explicit native opt-in")
 def test_native_search_preserves_initial_candidate_and_convergence_metadata(tmp_path):
     if not shutil.which("buildcell") or not DEFAULT_MODEL_PATH.is_file():
         pytest.skip("Requires buildcell and the local model checkpoint")
-    executable = os.environ.get("CRYOX_AP", "ap")
+    executable = os.environ.get("MATCSG_AP", "ap")
     if shutil.which(executable) is None:
         pytest.skip("Requires AP")
     seed = tmp_path / "seed.cell"

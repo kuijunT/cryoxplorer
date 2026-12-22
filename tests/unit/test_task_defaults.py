@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer import cli
-from cryoxplorer.records import read_run
+from matcsg import cli
+from matcsg.records import read_run
 
 
 def arguments(fake_ap):
@@ -125,7 +125,7 @@ def test_resume_keeps_mode_and_paths(tmp_path, monkeypatch, fake_ap):
 
 
 def test_csv_local_execution_order(tmp_path, monkeypatch, fake_ap):
-    from cryoxplorer import execution
+    from matcsg import execution
 
     monkeypatch.chdir(tmp_path)
     csvs = [tmp_path / name for name in ("one.csv", "two.csv")]
@@ -143,7 +143,7 @@ def test_csv_local_execution_order(tmp_path, monkeypatch, fake_ap):
 
 
 def test_slurm_submits_each_csv_independently(tmp_path, monkeypatch, fake_ap, capsys):
-    from cryoxplorer.slurm import execution
+    from matcsg.slurm import execution
 
     monkeypatch.chdir(tmp_path)
     seen = []

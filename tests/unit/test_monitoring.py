@@ -11,11 +11,11 @@ from uuid import uuid4
 
 import pytest
 
-from cryoxplorer.agent import accounting, monitor, node, sampler, usage
-from cryoxplorer.agent.resources import Resources
-from cryoxplorer.agent.service import Agent
-from cryoxplorer.slurm import scheduler
-from cryoxplorer.store import write_json
+from matcsg.agent import accounting, monitor, node, sampler, usage
+from matcsg.agent.resources import Resources
+from matcsg.agent.service import Agent
+from matcsg.slurm import scheduler
+from matcsg.store import write_json
 
 
 def test_discovery_only_reads_known_locations(tmp_path, monkeypatch):
@@ -23,7 +23,7 @@ def test_discovery_only_reads_known_locations(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", "/usr/bin")
     monkeypatch.setattr(node, "snapshot", lambda: {"host": "login"})
     for name in (".Structure-search", "miniconda3/envs/b", "other/project", "custom env"):
-        entry = tmp_path / name / "bin/cryox"
+        entry = tmp_path / name / "bin/matcsg"
         entry.parent.mkdir(parents=True)
         entry.write_text("#!/bin/sh\nexit 1\n")
         entry.chmod(0o700)
@@ -32,7 +32,7 @@ def test_discovery_only_reads_known_locations(tmp_path, monkeypatch):
     assert set(data["environments"]) == {"~/.Structure-search", "~/miniconda3/envs/b"}
     monkeypatch.setenv("PATH", str(tmp_path / ".Structure-search/bin"))
     assert node.discover()["environments"][:2] == ["", "~/.Structure-search"]
-    assert node._entry("~/custom env") == str(tmp_path / "custom env/bin/cryox")
+    assert node._entry("~/custom env") == str(tmp_path / "custom env/bin/matcsg")
     (tmp_path / "custom env/bin").chmod(0o777)
     with pytest.raises(PermissionError):
         node._entry("~/custom env")
@@ -247,7 +247,7 @@ def test_reject_symlinks_and_mismatched_identity(tmp_path):
 
 def test_monitor_failure_never_replaces_scientific_exception(tmp_path, monkeypatch):
     root = tmp_path / "runs" / uuid4().hex
-    write_json(tmp_path / ".cryoxplorer" / root.name / "entry.json", {})
+    write_json(tmp_path / ".matcsg" / root.name / "entry.json", {})
 
     def fail(*args):
         raise OSError("disk full")
@@ -328,14 +328,14 @@ def test_real_sidecar_short_task_and_exit(tmp_path):
 
 def test_slurm_owner_array_offsets_and_no_double_accounting(tmp_path):
     uid = "a" * 32
-    command = ["sbatch", "--job-name=cryox-aaaaaaaa", str(tmp_path / "worker.sbatch"), str(tmp_path), "1000"]
+    command = ["sbatch", "--job-name=matcsg-aaaaaaaa", str(tmp_path / "worker.sbatch"), str(tmp_path), "1000"]
     path = tmp_path / "submissions/first.json"
     save = {"job_id": "324", "indices": [1000, 1002], "offset": 1000, "command": command}
     write_json(path, save)
     jobs = accounting.submissions(tmp_path, uid)
     assert jobs == {"324_0": 1000, "324_2": 1002}
     sample = (
-        "324_2|COMPLETED|cryox-aaaaaaaa|research|200|1-00:02:30.5|cpu=6,gres/gpu=2,mem=10G|"
+        "324_2|COMPLETED|matcsg-aaaaaaaa|research|200|1-00:02:30.5|cpu=6,gres/gpu=2,mem=10G|"
         "2026-12-17T10:00:00|2026-12-17T10:02:00|2026-12-17T10:05:20|gpu-1|00:00:00|"
     )
     lines = [
@@ -347,15 +347,15 @@ def test_slurm_owner_array_offsets_and_no_double_accounting(tmp_path):
         sample,
         "incomplete",
     ]
-    result = accounting.parse("\n".join(lines), jobs, "cryox-aaaaaaaa", "research")
+    result = accounting.parse("\n".join(lines), jobs, "matcsg-aaaaaaaa", "research")
     assert len(result) == 1
     row = result[0]
     assert row["index"] == 1002 and row["cpu_seconds"] == 86550.5 and row["max_rss"] == 3 * 2**20
     assert row["cpus"] == 6 and row["gpus"] == 2 and row["start"] - row["submit"] == 120
     missing = sample.replace("gres/gpu=2,", "")
-    assert accounting.parse(missing, jobs, "cryox-aaaaaaaa", "research")[0]["gpus"] is None
+    assert accounting.parse(missing, jobs, "matcsg-aaaaaaaa", "research")[0]["gpus"] is None
     zero = sample.replace("gres/gpu=2", "gres/gpu=0")
-    assert accounting.parse(zero, jobs, "cryox-aaaaaaaa", "research")[0]["gpus"] == 0
+    assert accounting.parse(zero, jobs, "matcsg-aaaaaaaa", "research")[0]["gpus"] == 0
     assert accounting.accounting(tmp_path, uid, {})[2] == "accounting_unavailable"
     write_json(path, {**save, "offset": 0})
     with pytest.raises(ValueError, match="identity"):
@@ -363,13 +363,13 @@ def test_slurm_owner_array_offsets_and_no_double_accounting(tmp_path):
 
 
 def test_agent_shares_status_and_accounting_poll(tmp_path, monkeypatch):
-    from cryoxplorer.slurm import status as status_module
+    from matcsg.slurm import status as status_module
 
     uid = "1" * 32
     agent = Agent(Resources(tmp_path))
     root = tmp_path / "runs" / uid
     entry = {"id": uid, "settings": {"slurm": {}}, "systems": ["C"], "imported": False, "config_hash": "hash"}
-    command = ["sbatch", "--job-name=cryox-11111111", str(root / "worker.sbatch"), str(root), "0"]
+    command = ["sbatch", "--job-name=matcsg-11111111", str(root / "worker.sbatch"), str(root), "0"]
     write_json(root / "submissions/job.json", dict(job_id="812", sequence=0, indices=[0], offset=0, command=command))
     monkeypatch.setattr(agent, "_run", lambda x: (tmp_path, entry, root, {}))
     monkeypatch.setattr(status_module, "read_run", lambda path: dict(spec={"formulas": ["C"]}, run_id=uid))
@@ -391,8 +391,8 @@ def test_agent_shares_status_and_accounting_poll(tmp_path, monkeypatch):
 
 
 def test_slurm_cancel_before_worker_start_expands_the_array(tmp_path, monkeypatch):
-    from cryoxplorer.slurm import scheduler
-    from cryoxplorer.slurm import status as status_module
+    from matcsg.slurm import scheduler
+    from matcsg.slurm import status as status_module
 
     uid = "1" * 32
     write_json(tmp_path / "submissions/zero.json", dict(job_id="812", sequence=0, indices=[0], offset=0))
@@ -413,7 +413,7 @@ def test_slurm_cancel_before_worker_start_expands_the_array(tmp_path, monkeypatc
 
 @pytest.mark.parametrize("state", ["SUSPENDED", "REQUEUED", "REQUEUE_HOLD"])
 def test_live_scheduler_state_cannot_be_resumed_during_accounting_timeout(tmp_path, monkeypatch, state):
-    from cryoxplorer.slurm import status as status_module
+    from matcsg.slurm import status as status_module
 
     uid = "1" * 32
     write_json(tmp_path / "submissions/array.json", dict(job_id="812", sequence=0, indices=[0], offset=0))

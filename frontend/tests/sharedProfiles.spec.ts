@@ -7,7 +7,7 @@ import { chooseMethod } from './editor'
 import { generatorPaths, installationDefaults, officialModels } from '../src/components/installation'
 import type { ResourceEntry } from '../src/api/types'
 
-test.skip(process.platform !== 'linux' || process.env.CRYOX_STORAGE_GUI !== '1', 'Needs a local workbench agent')
+test.skip(process.platform !== 'linux' || process.env.MATCSG_STORAGE_GUI !== '1', 'Needs a local workbench agent')
 
 async function environments(page: Page, launch: string) {
   await page.goto(launch)
@@ -130,12 +130,12 @@ test('shared profiles match all targets, respect defaults and block an unavailab
 })
 
 test('register two installed model families in a disposable workspace without submitting jobs', async ({page, launch, serverEnv}, info) => {
-  const input = process.env.CRYOX_SHARED_TEST_PROFILES
+  const input = process.env.MATCSG_SHARED_TEST_PROFILES
   test.skip(!input, 'Requires the two verified profile path sets')
   test.setTimeout(240_000)
   const entries: Record<string,ResourceEntry> = JSON.parse(await readFile(input!, 'utf8'))
   // Mirror one old per-mode entry each so the nonstandard inventory can be discovered.
-  const store = join(serverEnv.TEST_ROOT!, 'work', '.cryoxplorer')
+  const store = join(serverEnv.TEST_ROOT!, 'work', '.matcsg')
   await mkdir(store, { recursive: true, mode: 0o700 })
   const legacy = Object.values(entries).map(({kind,paths}) => {
     const mode = kind === 'mattergen' ? 'chemical_system' : 'formula'

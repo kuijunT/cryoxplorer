@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from cryoxplorer.records import commit_candidate, parse_res, progress, validate_commit
+from matcsg.records import commit_candidate, parse_res, progress, validate_commit
 
 
 def write_res(path, *, converged=True, energy="-1", atoms=1):
@@ -74,7 +74,7 @@ def test_store_symlink_cannot_publish_outside_formula(tmp_path, result_store):
 
 @pytest.mark.parametrize("mutation", ["old_schema", "missing_input", "missing_hash"])
 def test_single_input_contract_rejects_invalid_records(tmp_path, result_store, mutation):
-    from cryoxplorer.records import artifact_path
+    from matcsg.records import artifact_path
 
     raw = tmp_path / "native.cell"
     raw.write_bytes(b"initial candidate")

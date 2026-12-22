@@ -56,8 +56,8 @@ def validate_candidate(mode, conditions, info):
 def prepare_task(request, template, workdir, config, num_structures=None):
     from pymatgen.core import Composition, Lattice, Structure
 
-    from cryoxplorer.generation.export import export_candidates
-    from cryoxplorer.generation.registry import hash_resource_files
+    from matcsg.generation.export import export_candidates
+    from matcsg.generation.registry import hash_resource_files
 
     with Path(os.environ["P2_FAKE_CALLS"]).open("a") as stream:
         stream.write(request["task_id"] + "\n")

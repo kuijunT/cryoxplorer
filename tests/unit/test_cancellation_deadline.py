@@ -5,14 +5,14 @@ import subprocess
 
 import pytest
 
-from cryoxplorer.execution import execute_local
+from matcsg.execution import execute_local
 
 
 @pytest.mark.parametrize("cleanup_finishes", [True, False])
 def test_cancel_during_running_wait_honors_full_deadline(make_run, monkeypatch, cleanup_finishes):
     import time
 
-    from cryoxplorer.progress import ProgressDisplay
+    from matcsg.progress import ProgressDisplay
 
     root = make_run(target=1)
     handlers, signals, waits = {}, [], []
@@ -74,7 +74,7 @@ def test_cancel_allows_ap_supervisor_to_escalate_and_save_stop(tmp_path, fake_ap
     import sys
     import time
 
-    from cryoxplorer.records import cached_progress
+    from matcsg.records import cached_progress
 
     executable, calls = fake_ap
     script = executable.read_text().replace("import json, os, sys, time", "import json, os, sys, time, signal")
@@ -88,7 +88,7 @@ def test_cancel_allows_ap_supervisor_to_escalate_and_save_stop(tmp_path, fake_ap
     monkeypatch.setenv("FAKE_MODE", "interrupt")
     monkeypatch.setenv("FAKE_MARKER", str(marker))
     process = subprocess.Popen(
-        [sys.executable, "-m", "cryoxplorer", "resume", str(root)],
+        [sys.executable, "-m", "matcsg", "resume", str(root)],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,

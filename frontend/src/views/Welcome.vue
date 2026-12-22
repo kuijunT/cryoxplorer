@@ -12,7 +12,7 @@ const remote = ref(false)
 <template>
   <div class="welcome-page">
     <header class="toolbar">
-      <div class="brand"><img src="/crystal.svg" alt=""><strong>CryoXplorer</strong></div>
+      <div class="brand"><img src="/crystal.svg" alt=""><strong>MATCSG</strong></div>
       <span class="grow"></span>
       <button class="icon theme-toggle" @click="setTheme(theme==='dark'?'light':'dark')"
         :title="theme==='dark' ? t('切换到浅色','Switch to light mode') : t('切换到深色','Switch to dark mode')">
@@ -32,7 +32,7 @@ const remote = ref(false)
         </button>
         <button v-if="config?.environments.some(e=>e.kind==='local')" class="welcome-option" data-test="welcome-local" :disabled="connecting" @click="connect('local')">
           <Icon name="desktop" :size="23"/><span><strong>{{t('使用本机计算','Compute locally')}}</strong>
-            <small>{{t('使用本机安装的 CryoXplorer 计算端','Use the CryoXplorer core installed on this Linux computer')}}</small></span>
+            <small>{{t('使用本机安装的 MATCSG 计算端','Use the MATCSG core installed on this Linux computer')}}</small></span>
           <Icon name="arrow"/>
         </button>
         <button v-if="config?.environments.some(e=>e.kind==='local')" class="link" @click="local=true">{{t('本机环境选择与安装助手','Select or install a local environment')}}</button>
@@ -44,6 +44,6 @@ const remote = ref(false)
         </div>
       </div>
     </div>
-    <footer> CryoXplorer {{config?.version}}</footer>
+    <footer> MATCSG {{config?.version}}</footer>
   </div>
 </template>

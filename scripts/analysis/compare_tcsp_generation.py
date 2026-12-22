@@ -17,8 +17,8 @@ import numpy as np
 from pymatgen.core import Structure
 from pymatgen.io.cif import CifWriter
 
-from cryoxplorer.generation.tcsp import TCSPGenerator, TCSPResources
-from cryoxplorer.records import digest
+from matcsg.generation.tcsp import TCSPGenerator, TCSPResources
+from matcsg.records import digest
 
 
 def write_json(path, value):
@@ -169,7 +169,7 @@ def compare(args):
             "hf-xet",
         )
     }
-    sources = [Path(__file__).resolve(), *sorted((project / "src/cryoxplorer/generation/tcsp").glob("*.py"))]
+    sources = [Path(__file__).resolve(), *sorted((project / "src/matcsg/generation/tcsp").glob("*.py"))]
     summary = {
         "all_passed": all(checks.values()),
         "checks": checks,

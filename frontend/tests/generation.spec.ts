@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { test, expect } from './localAgent'
 import { chooseMethod, openDrawer, closeDrawer } from './editor'
 
-test.skip(process.platform !== 'linux' || process.env.CRYOX_STORAGE_GUI !== '1', 'Uses the local Core method catalog')
+test.skip(process.platform !== 'linux' || process.env.MATCSG_STORAGE_GUI !== '1', 'Uses the local Core method catalog')
 
 const methods = [
   ['airss.formula', '通用随机搜索', '盐类随机搜索'],

@@ -3,10 +3,10 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cryoxplorer-generators"
+name = "matcsg-generators"
 version = "1.0.0"
 requires-python = ">=3.10"
 dependencies = []
 
 [tool.setuptools]
-py-modules = ["cryox_cells", "cryox_mattergen", "cryox_crystalflow"]
+py-modules = ["matcsg_cells", "matcsg_mattergen", "matcsg_crystalflow"]

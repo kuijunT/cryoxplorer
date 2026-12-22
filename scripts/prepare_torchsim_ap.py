@@ -12,7 +12,7 @@ RUNNERS = {
     "airsspy/jf/ml_runners.py": "51adbdbbdc5f702081974e54dec4af63789116bf6dae4dbee23952483d4f8fdf",
     "torch_sim/runners.py": "fe1a364518ccbc3c5dc37ec8f026ac52ebc2d00966be546eb2581bffe0d9bb88",
 }
-CHECK = """        # CryoXplorer 2026-12-16: preserve the optimizer's per-system verdict.
+CHECK = """        # MATCSG 2026-12-16: preserve the optimizer's per-system verdict.
         # Reaching max_steps also returns a state, including for unfinished systems.
         final_flags = None
         if convergence_mode in {"force", "force_stress"}:

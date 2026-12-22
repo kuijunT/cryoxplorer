@@ -8,7 +8,7 @@ import pytest
 from pymatgen.core import Lattice, Structure
 from pymatgen.io.cif import CifWriter
 
-from cryoxplorer.datasets import build_dataset, get_mp_references_structure, load_dataset
+from matcsg.datasets import build_dataset, get_mp_references_structure, load_dataset
 
 
 def write_cif(path: Path, species: str = "Si") -> None:

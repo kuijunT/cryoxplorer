@@ -71,18 +71,18 @@ def _windows(folder: Path, dist: Path, runtime: Path, wheelhouse: Path, *, deskt
         if checksum not in wheels:
             raise ValueError(f"Missing or changed locked Windows wheel {name}")
         _unpack(wheels[checksum], packages)
-    _unpack(dist / f"cryox_client-{CLIENT_VERSION}-py3-none-any.whl", packages)
+    _unpack(dist / f"matcsg_client-{CLIENT_VERSION}-py3-none-any.whl", packages)
     (folder / "python314._pth").write_bytes(b"python314.zip\r\n.\r\nLib\\site-packages\r\n")
     if not desktop:
-        (folder / "CryoXplorer.cmd").write_bytes(
-            b'@echo off\r\n"%~dp0python.exe" -m cryox_client.launcher %*\r\nif errorlevel 1 pause\r\n'
+        (folder / "MATCSG.cmd").write_bytes(
+            b'@echo off\r\n"%~dp0python.exe" -m matcsg_client.launcher %*\r\nif errorlevel 1 pause\r\n'
         )
     if not (packages / "pydantic_core/_pydantic_core.cp314-win_amd64.pyd").is_file():
         raise ValueError("Missing the Windows x64 validation extension")
     for file in ("python.exe", "python314.dll", "_sqlite3.pyd", "sqlite3.dll", "LICENSE.txt"):
         if not (folder / file).is_file():
             raise ValueError(f"Missing runtime component {file}")
-    return packages / "cryox_client/static"
+    return packages / "matcsg_client/static"
 
 
 def _gui_launcher(wheel: Path, folder: Path):
@@ -91,11 +91,11 @@ def _gui_launcher(wheel: Path, folder: Path):
         binary = archive.read("distlib/w64.exe")
         license_name = next(name for name in archive.namelist() if name.endswith(".dist-info/LICENSE.txt"))
         (folder / "_runtime/distlib-LICENSE.txt").write_bytes(archive.read(license_name))
-    shutil.copyfile(ROOT / "desktop/_cryox_splash.py", folder / "_runtime/_cryox_splash.py")
+    shutil.copyfile(ROOT / "desktop/_matcsg_splash.py", folder / "_runtime/_matcsg_splash.py")
     # Both windowed executables resolve pythonw relative to their own directory.
     for filename, name, interpreter in (
-        ("CryoXplorer.exe", "windows_entry.py", "_runtime\\pythonw.exe"),
-        ("_runtime/CryoXplorer-Askpass.exe", "windows_askpass.py", "pythonw.exe"),
+        ("MATCSG.exe", "windows_entry.py", "_runtime\\pythonw.exe"),
+        ("_runtime/MATCSG-Askpass.exe", "windows_askpass.py", "pythonw.exe"),
     ):
         entry = (ROOT / "desktop" / name).read_bytes()
         compile(entry, "__main__.py", "exec")
@@ -115,9 +115,9 @@ def _precompile(runtime: Path):
     if sys.platform == "win32":
         compiler = str(runtime / "python.exe")
     else:
-        compiler = os.environ.get("CRYOX_PYTHON314") or shutil.which("python3.14")
+        compiler = os.environ.get("MATCSG_PYTHON314") or shutil.which("python3.14")
         if not compiler:
-            print("Source-only desktop build. Set CRYOX_PYTHON314 to precompile the Windows package.", file=sys.stderr)
+            print("Source-only desktop build. Set MATCSG_PYTHON314 to precompile the Windows package.", file=sys.stderr)
             return
 
     # ZIP extraction changes source timestamps. The verified, immutable distribution
@@ -199,13 +199,13 @@ def _desktop(folder: Path, source: Path):
     ):
         if not (packages / name).is_file():
             raise ValueError(f"Missing Windows desktop resource: {name}")
-    if not (folder / "_runtime/pythonw.exe").is_file() or not (folder / "CryoXplorer.exe").is_file():
+    if not (folder / "_runtime/pythonw.exe").is_file() or not (folder / "MATCSG.exe").is_file():
         raise ValueError("Missing Windows GUI executable")
     for mode, flag in (("Browser", ""), ("SSH", " --desktop")):
         script = (
-            f'@echo off\r\n"%~dp0_runtime\\python.exe" -B -m cryox_client.launcher{flag}\r\nif errorlevel 1 pause\r\n'
+            f'@echo off\r\n"%~dp0_runtime\\python.exe" -B -m matcsg_client.launcher{flag}\r\nif errorlevel 1 pause\r\n'
         )
-        (folder / f"CryoXplorer-{mode}.cmd").write_bytes(script.encode("ascii"))
+        (folder / f"MATCSG-{mode}.cmd").write_bytes(script.encode("ascii"))
     shutil.copyfile(ROOT / "desktop/NOTICE.txt", folder / "_runtime/NOTICE.txt")
     shutil.copyfile(ROOT / "scripts/verify_workbench.py", folder / "_runtime/verify_workbench.py")
 
@@ -216,7 +216,7 @@ def _linux(folder: Path, work: Path):
 
     if sys.platform != "linux" or platform.machine() != "x86_64" or sys.version_info[:2] != (3, 12):
         raise RuntimeError("The Linux lock requires CPython 3.12 on Linux x86-64")
-    if metadata.version("cryox-client") != CLIENT_VERSION:
+    if metadata.version("matcsg-client") != CLIENT_VERSION:
         raise RuntimeError("Install the current client wheel into the isolated build directory")
     licenses = folder / "licenses"
     licenses.mkdir(parents=True)
@@ -236,9 +236,9 @@ def _linux(folder: Path, work: Path):
         [
             "--onedir",
             "--noupx",
-            "--name=CryoXplorer",
-            "--collect-data=cryox_client",
-            "--copy-metadata=cryox-client",
+            "--name=MATCSG",
+            "--collect-data=matcsg_client",
+            "--copy-metadata=matcsg-client",
             "--hidden-import=uvicorn.lifespan.on",
             "--hidden-import=uvicorn.protocols.http.h11_impl",
             "--hidden-import=uvicorn.loops.asyncio",
@@ -251,8 +251,8 @@ def _linux(folder: Path, work: Path):
             str(ROOT / "scripts/client_entry.py"),
         ]
     )
-    shutil.copytree(work / "dist/CryoXplorer", folder, dirs_exist_ok=True, symlinks=True)
-    return folder / "_internal/cryox_client/static"
+    shutil.copytree(work / "dist/MATCSG", folder, dirs_exist_ok=True, symlinks=True)
+    return folder / "_internal/matcsg_client/static"
 
 
 def _check_assets(static):
@@ -264,7 +264,7 @@ def _check_assets(static):
         or not (static / "THIRD_PARTY_NOTICES.txt").is_file()
     ):
         raise ValueError("Missing frontend assets. Build the UI and client wheel first.")
-    expected = ROOT / "client/src/cryox_client/static"
+    expected = ROOT / "client/src/matcsg_client/static"
     sources = {file.relative_to(expected) for file in expected.rglob("*") if file.is_file()}
     bundled = {file.relative_to(static) for file in static.rglob("*") if file.is_file()}
     if sources != bundled:
@@ -277,7 +277,7 @@ def _check_assets(static):
 def _check_client(static: Path) -> None:
     """Require a fresh frontend and SSH probe, even when reusing previously built archives."""
     _check_assets(static)
-    if sha256(static.parent / "remote_node.txt") != sha256(ROOT / "src/cryoxplorer/agent/node.py"):
+    if sha256(static.parent / "remote_node.txt") != sha256(ROOT / "src/matcsg/agent/node.py"):
         raise ValueError("Rebuild the client assets and wheel with the current SSH probe")
 
 
@@ -339,8 +339,8 @@ def _documentation(folder: Path):
     ):
         shutil.copyfile(ROOT / "docs/images" / image, folder / "images" / image)
     (folder / "README.txt").write_text(
-        f"CryoXplorer {CLIENT_VERSION}  |  API v1\n\n"
-        "Windows: CryoXplorer.cmd\nLinux: ./CryoXplorer\n\n"
+        f"MATCSG {CLIENT_VERSION}  |  API v1\n\n"
+        "Windows: MATCSG.cmd\nLinux: ./MATCSG\n\n"
         "Keep this terminal open. Do not share the private launch URL.\n"
         "First steps and offline upgrades: workbench.md\n"
         "首次使用和离线升级请阅读 workbench.zh-CN.md。请保留启动终端，不要分享私密启动链接。\n",
@@ -355,8 +355,16 @@ def _portable_member(member: tarfile.TarInfo) -> tarfile.TarInfo:
     return member
 
 
-def _checksums(dist: Path):
-    files = sorted(p for p in dist.iterdir() if p.is_file() and p.name.endswith((".whl", ".zip", ".tar.gz")))
+def _checksums(dist: Path, *, release: bool = False) -> None:
+    """Limit the top-level manifest to this release, even in a manually supplied output directory."""
+    if release:
+        files = [_wheel(dist, project) for project in (ROOT, ROOT / "client", ROOT / "external/generators")]
+        for target in ("linux", "windows", "windows-desktop", "complete"):
+            suffix = "tar.gz" if target == "linux" else "zip"
+            files.append(dist / f"MATCSG-{CLIENT_VERSION}-{target}-x86_64.{suffix}")
+    else:
+        files = [p for p in dist.iterdir() if p.name.endswith((".whl", ".zip", ".tar.gz"))]
+    files = sorted(p for p in files if p.is_file() and not p.is_symlink())
     (dist / "SHA256SUMS").write_text("".join(f"{sha256(file)}  {file.name}\n" for file in files), encoding="utf-8")
 
 
@@ -380,9 +388,9 @@ def _companion_wheels(folder: Path, dist: Path) -> None:
 
 def _verify_connectors(core: Path, connectors: Path) -> None:
     """Enforce the same byte-for-byte agreement as the compute agent before packaging."""
-    prefix = core.name.removesuffix("-py3-none-any.whl") + ".data/data/share/cryoxplorer/generators/"
+    prefix = core.name.removesuffix("-py3-none-any.whl") + ".data/data/share/matcsg/generators/"
     with ZipFile(core) as agent, ZipFile(connectors) as adapters:
-        for name in ("cryox_cells.py", "cryox_mattergen.py", "cryox_crystalflow.py"):
+        for name in ("matcsg_cells.py", "matcsg_mattergen.py", "matcsg_crystalflow.py"):
             expected = (ROOT / "external/generators" / name).read_bytes()
             if agent.read(prefix + name) != expected or adapters.read(name) != expected:
                 raise ValueError(f"Rebuild the Core and generator wheels together. Different file: {name}")
@@ -392,14 +400,14 @@ def _check_linux_client(archive: Path, packages: Path) -> None:
     """Check that the Linux client carries the same UI, probe and version as the desktop."""
     root = archive.name.removesuffix(".tar.gz") + "/"
     internal = root + "_internal/"
-    metadata_dir = f"cryox_client-{CLIENT_VERSION}.dist-info/"
-    static = "cryox_client/static/"
+    metadata_dir = f"matcsg_client-{CLIENT_VERSION}.dist-info/"
+    static = "matcsg_client/static/"
     expected = {p.relative_to(packages).as_posix() for p in (packages / static).rglob("*") if p.is_file()}
-    expected.update({metadata_dir + "METADATA", "cryox_client/remote_node.txt"})
+    expected.update({metadata_dir + "METADATA", "matcsg_client/remote_node.txt"})
     executable = False
     with tarfile.open(archive, "r:gz") as tar:
         for member in tar:
-            if member.name == root + "CryoXplorer":
+            if member.name == root + "MATCSG":
                 executable = member.isfile() and bool(member.mode & 0o100)
             if not member.isfile() or not member.name.startswith(internal):
                 continue
@@ -451,22 +459,22 @@ def _samples(folder: Path, samples: Path) -> None:
 def _check_desktop_client(folder: Path, client: Path) -> Path:
     """Validate the extracted desktop and return its packages for the Linux comparison."""
     for name in (
-        "CryoXplorer.exe",
-        "CryoXplorer-Browser.cmd",
-        "CryoXplorer-SSH.cmd",
-        "_runtime/CryoXplorer-Askpass.exe",
+        "MATCSG.exe",
+        "MATCSG-Browser.cmd",
+        "MATCSG-SSH.cmd",
+        "_runtime/MATCSG-Askpass.exe",
     ):
         if not (folder / name).is_file():
             raise ValueError(f"Missing Windows entry point: {name}")
     packages = folder / "_runtime/Lib/site-packages"
-    _check_client(packages / "cryox_client/static")
+    _check_client(packages / "matcsg_client/static")
     with ZipFile(client) as wheel:
         installed = {
             p.relative_to(packages).as_posix()
-            for p in (packages / "cryox_client").rglob("*")
+            for p in (packages / "matcsg_client").rglob("*")
             if p.is_file() and p.suffix != ".pyc"
         }
-        if installed != {name for name in wheel.namelist() if name.startswith("cryox_client/")}:
+        if installed != {name for name in wheel.namelist() if name.startswith("matcsg_client/")}:
             raise ValueError("Desktop client and wheel have different file lists")
         for name in installed:
             if (packages / name).read_bytes() != wheel.read(name):
@@ -476,8 +484,8 @@ def _check_desktop_client(folder: Path, client: Path) -> Path:
 
 def _complete(folder: Path, dist: Path, samples: Path | None) -> None:
     """Assemble a single portable release, preserving Linux permissions inside its tarball."""
-    desktop = f"CryoXplorer-{CLIENT_VERSION}-windows-desktop-x86_64"
-    linux = dist / f"CryoXplorer-{CLIENT_VERSION}-linux-x86_64.tar.gz"
+    desktop = f"MATCSG-{CLIENT_VERSION}-windows-desktop-x86_64"
+    linux = dist / f"MATCSG-{CLIENT_VERSION}-linux-x86_64.tar.gz"
     core = _wheel(dist, ROOT)
     connectors = _wheel(dist, ROOT / "external/generators")
     client = _wheel(dist, ROOT / "client")
@@ -546,7 +554,7 @@ def main():
         parser.error("The desktop build needs --desktop-packages")
     with tempfile.TemporaryDirectory(prefix="bundle-", dir=dist) as temp:
         work = Path(temp)
-        folder = work / f"CryoXplorer-{CLIENT_VERSION}-{args.target}-x86_64"
+        folder = work / f"MATCSG-{CLIENT_VERSION}-{args.target}-x86_64"
         if complete:
             _complete(folder, dist, args.samples)
         else:
@@ -577,7 +585,7 @@ def main():
             with tarfile.open(output, "w:gz") as tar:
                 tar.add(folder, arcname=folder.name, filter=_portable_member)
         final = output.replace(dist / output.name)
-    _checksums(dist)
+    _checksums(dist, release=True)
     print(json.dumps({"file": str(final), "size": final.stat().st_size, "sha256": sha256(final)}))
 
 

@@ -19,7 +19,7 @@
 
 | 输入框 | MatterGen 示例 | CrystalFlow 示例 | 怎样核对 |
 |---|---|---|---|
-| Python 环境目录 | `~/cryox-envs/mattergen` | `~/cryox-envs/crystalflow` | 打开所填目录能找到 `bin/python`，输入框里省略 `/bin/python` |
+| Python 环境目录 | `~/matcsg-envs/mattergen` | `~/matcsg-envs/crystalflow` | 打开所填目录能找到 `bin/python`，输入框里省略 `/bin/python` |
 | 项目目录 | `~/packages/mattergen` | `~/packages/crystalflow` | 第一层有隐藏的 `.git` 和 `mattergen/` 或 `diffcsp/`，请填整个项目文件夹 |
 
 1. 确认配置名称，可以改成便于记忆的新名称。只匹配到一个环境时，核对自动选中的路径。若有多个，从下拉框选安装了对应生成器的独立环境。
@@ -39,7 +39,7 @@
 
 ## 首次安装
 
-在 Windows 解压客户端，打开 `Linux-Core`。把 `cryoxplorer_generators-1.0.0-py3-none-any.whl` 和 `SHA256SUMS` 上传到服务器的 `~/cryox` 文件夹。还没配置主环境时，先按[工作台使用指南](workbench.zh-CN.md#准备真实-linux-计算环境)连接计算端。保留运行中任务的环境。
+在 Windows 解压客户端，打开 `Linux-Core`。把 `matcsg_generators-1.0.0-py3-none-any.whl` 和 `SHA256SUMS` 上传到服务器的 `~/matcsg` 文件夹。还没配置主环境时，先按[工作台使用指南](workbench.zh-CN.md#准备真实-linux-计算环境)连接计算端。保留运行中任务的环境。
 
 1. 打开 Linux 终端。远程服务器可从 Windows PowerShell 用 `ssh 用户名@服务器地址` 登录，将两项换成管理员提供的信息。后续所有命令都在允许安装软件的 Linux 主机上用 Bash 执行。
 2. 在[安装助手](images/workbench-project-install-zh.png)选「全新安装」，核对项目目录、独立环境目录和连接组件安装包。新建请选尚不存在的目录。勾选「在已有环境中安装」会向该环境写入依赖，只选择专用、空闲的环境。

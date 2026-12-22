@@ -11,10 +11,10 @@ from uuid import uuid4
 
 import pytest
 
-from cryoxplorer.agent import MAX_MESSAGE, artifacts, manager, planning, serve
-from cryoxplorer.agent.resources import Resources, identifier
-from cryoxplorer.agent.service import Agent
-from cryoxplorer.store import artifact_path, commit_candidate, commit_path, read_run, write_json
+from matcsg.agent import MAX_MESSAGE, artifacts, manager, planning, serve
+from matcsg.agent.resources import Resources, identifier
+from matcsg.agent.service import Agent
+from matcsg.store import artifact_path, commit_candidate, commit_path, read_run, write_json
 
 
 @pytest.fixture
@@ -95,7 +95,7 @@ def test_trajectory_uses_only_recorded_values(site, result_store, monkeypatch, s
 
 @pytest.mark.parametrize("result", [0, 1, None])
 def test_node_checks_unversioned_runtime_without_loading_a_model(site, monkeypatch, result):
-    from cryoxplorer.agent import probe, resources
+    from matcsg.agent import probe, resources
 
     def run(args, **kwargs):
         assert args[:5] == [sys.executable, "-I", "-S", "-B", "-c"]
@@ -114,12 +114,12 @@ def test_node_checks_unversioned_runtime_without_loading_a_model(site, monkeypat
 
 
 def test_probe_uses_fixed_short_allocation(site, monkeypatch):
-    from cryoxplorer.agent import probe
+    from matcsg.agent import probe
 
     def run(args, **kwargs):
         assert args[0] == "/bin/srun"
         assert {"--account=staff", "--time=00:01:00", "--cpus-per-task=1"} <= set(args)
-        assert args[-2:] == ["-m", "cryoxplorer.agent.probe"]
+        assert args[-2:] == ["-m", "matcsg.agent.probe"]
         assert kwargs["timeout"] == 90
         return SimpleNamespace(returncode=0, stdout='{"node":"c01"}')
 
@@ -238,8 +238,8 @@ def test_external_preflight_rejects_mismatched_adapter_before_allocation(tmp_pat
     reference.write_text("# changed")
     with pytest.raises(ValueError, match="mismatched external adapter"):
         planning._check_adapters(spec)
-    config["external_files"] = {"cryox_test_module_absent.py": str(reference)}
-    with pytest.raises(ValueError, match="matching cryoxplorer-generators wheel"):
+    config["external_files"] = {"matcsg_test_module_absent.py": str(reference)}
+    with pytest.raises(ValueError, match="matching matcsg-generators wheel"):
         planning._check_adapters(spec)
     planning._check_adapters({**spec, "mode": "replay"})
 
@@ -349,7 +349,7 @@ def test_incremental_sparse_commits_and_paging(site, result_store, monkeypatch):
 def test_partial_submission_reports_missing_jobs_as_failed(site, tmp_path, monkeypatch):
     agent = Agent(site)
     rows = [{"status": "DONE", "job_id": "123_0"}, {"status": "PENDING"}]
-    monkeypatch.setattr("cryoxplorer.agent.service.status", lambda *a, **kw: {"tasks": rows})
+    monkeypatch.setattr("matcsg.agent.service.status", lambda *a, **kw: {"tasks": rows})
     entry = {"settings": {"slurm": {}}, "imported": False, "systems": ["Si", "Ge"]}
     uid = uuid4().hex
     assert agent._status(uid, tmp_path, entry, tmp_path)["status"] == "FAILED"
@@ -405,7 +405,7 @@ def test_log_tail_truncation_and_path_escape(site, result_store):
 
 def test_slurm_cancellation_requires_owner_name_script_and_stored_id(result_store, monkeypatch):
     root = result_store()
-    name = "cryox-fixture"
+    name = "matcsg-fixture"
     command = ["sbatch", f"--job-name={name}", str(root / "worker.sbatch"), str(root), "0"]
     write_json(root / "submissions/job.json", {"job_id": "42", "command": command})
     calls = []
@@ -487,7 +487,7 @@ def test_detached_stop_resume_and_idempotence(site, fake_ap, monkeypatch):
 
 
 def test_checked_resource_budget_is_separate_from_the_run(site, monkeypatch):
-    from cryoxplorer.agent import node
+    from matcsg.agent import node
 
     agent = Agent(site)
     data = _data()
@@ -587,7 +587,7 @@ def test_preview_binds_both_cpu_budget_and_checked_dependencies(site, monkeypatc
 
 
 def test_automatic_agent_preflight_and_independent_trials(site, fake_ap, monkeypatch):
-    monkeypatch.setenv("CRYOX_CACHE_DIR", str(site.workspace.parent / "isolated-models"))
+    monkeypatch.setenv("MATCSG_CACHE_DIR", str(site.workspace.parent / "isolated-models"))
     agent = Agent(site)
     data = _data()
     data["settings"]["optimization"] = {"cpu_budget": 2}
@@ -643,3 +643,35 @@ def test_automatic_agent_preflight_and_independent_trials(site, fake_ap, monkeyp
     assert agent.handle("logs", {"id": uid, "task": "Si", "kind": "performance-1"})["text"]
     with pytest.raises(ValueError):
         agent.handle("logs", {"id": uid, "task": "Si", "kind": "performance-2"})
+
+
+def test_prior_release_is_read_only_in_cli_agent_and_workers(site, result_store):
+    """A legacy run must never gain a new lock, submission or modified provenance."""
+    from matcsg import cli
+    from matcsg.execution import execute_local
+    from matcsg.slurm.execution import submit
+    from matcsg.workflow import run_formula, run_task
+
+    root = result_store()
+    manifest = root / "run.json"
+    original = read_run(root)
+    original["software"] = {"cryoxplorer_source": "0.2.0+workbench.10"}
+    write_json(manifest, original)
+    before = manifest.read_bytes()
+    assert read_run(root)["software"] == original["software"]
+    agent = Agent(site)
+    uid = _import(agent, root)
+    assert agent.handle("list", {})[0]["id"] == uid
+    with pytest.raises(PermissionError, match="read-only"):
+        agent.handle("resume", {"id": uid, "request_id": uuid4().hex})
+    assert cli.main(["resume", str(root), "--dry-run"]) != 0
+    for operation in (
+        lambda: run_formula(root, "Si"),
+        lambda: run_task(root, "Si"),
+        lambda: execute_local(root),
+        lambda: submit(root, dry_run=True),
+    ):
+        with pytest.raises(ValueError, match="read-only"):
+            operation()
+    assert list(root.iterdir()) == [manifest]
+    assert manifest.read_bytes() == before

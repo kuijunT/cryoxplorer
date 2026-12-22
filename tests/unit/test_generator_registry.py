@@ -7,18 +7,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from cryoxplorer.config.generators import load_generator_config
-from cryoxplorer.generation import registry
-from cryoxplorer.records import digest
+from matcsg.config.generators import load_generator_config
+from matcsg.generation import registry
+from matcsg.records import digest
 
 
 def test_registry_is_lazy_and_protocols_are_explicit():
     script = """
 import sys
-from cryoxplorer.generation.registry import generator_kind
+from matcsg.generation.registry import generator_kind
 assert generator_kind('airss') == 'seed'
 assert generator_kind('tcsp') == 'candidates'
-assert not any(m.startswith(('torch', 'transformers', 'cryoxplorer.generation.tcsp')) for m in sys.modules)
+assert not any(m.startswith(('torch', 'transformers', 'matcsg.generation.tcsp')) for m in sys.modules)
 """
     subprocess.run([sys.executable, "-B", "-c", script], check=True, env=os.environ.copy())
 
@@ -75,7 +75,7 @@ def test_resource_declaration_uses_existing_digest(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("topn", [0, -1, True, 1.5, "3"])
 def test_tcsp_owns_runtime_topn_validation(topn):
-    from cryoxplorer.generation.tcsp.preparation import normalize_config
+    from matcsg.generation.tcsp.preparation import normalize_config
 
     with pytest.raises(ValueError, match="topn"):
         normalize_config({}, None, {"topn": topn})
@@ -87,7 +87,7 @@ def test_airss_rejects_unrelated_runtime_options():
 
 
 def test_non_tcsp_candidate_progress_uses_registered_name():
-    from cryoxplorer.progress import ProgressDisplay
+    from matcsg.progress import ProgressDisplay
 
     spec = {
         "mode": "generate",

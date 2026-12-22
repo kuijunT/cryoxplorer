@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from ase import Atoms
 
-from cryoxplorer.candidates import candidate_info, inspect_input
+from matcsg.candidates import candidate_info, inspect_input
 
 
 @pytest.mark.parametrize(

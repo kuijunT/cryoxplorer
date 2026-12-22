@@ -1,7 +1,7 @@
 import pytest
 
-from cryoxplorer.evaluation import copy_selected_structures, select_lowest_energy_structures
-from cryoxplorer.records import commit_candidate
+from matcsg.evaluation import copy_selected_structures, select_lowest_energy_structures
+from matcsg.records import commit_candidate
 
 
 def add_result(root, attempt, energy, atoms=1, converged=True):

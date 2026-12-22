@@ -10,7 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NUMBER = r"(?:0|[1-9][0-9]*)"
 VERSION = rf"{NUMBER}\.{NUMBER}\.{NUMBER}"
-DOCUMENT_VERSION = re.compile(rf"(CryoXplorer[ -]|cryoxplorer(?:_generators)?-|cryoxplorer==){VERSION}(?![0-9+])")
+DOCUMENT_VERSION = re.compile(
+    rf"(MATCSG[ -]|matcsg(?:[_-](?:client|generators))?(?:-|==)){VERSION}(?:\+workbench\.\d+)?(?![0-9+])"
+)
 
 
 def _metadata(path: Path, text: str, version: str) -> str:

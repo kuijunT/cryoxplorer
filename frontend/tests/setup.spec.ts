@@ -56,7 +56,7 @@ test('installation guidance distinguishes uploads from new folders and preserves
   await dialog.locator('[data-test=install-plan]').click()
   expect((await plan).postDataJSON()).toMatchObject({ adapter: '', model_roots: { crystalflow: '' }, sources: '~/lab/sources', crystalflow: '~/lab/env' })
   await expect(adapter).toBeFocused()
-  await adapter.fill('~/cryox/adapter.whl')
+  await adapter.fill('~/matcsg/adapter.whl')
   await dialog.locator('[data-test=install-plan]').click()
   await expect(weights).toBeFocused()
   await expect(weights).toHaveAttribute('aria-invalid', 'true')
@@ -121,7 +121,7 @@ async function connect(page: Page, launch: string) {
 }
 
 test.describe('Linux agent setup', () => {
-  test.skip(process.env.CRYOX_STORAGE_GUI !== '1', 'Uses the local Core with PyXtal')
+  test.skip(process.env.MATCSG_STORAGE_GUI !== '1', 'Uses the local Core with PyXtal')
   test('one configuration entry and a separate installation guide for each generator', async ({ page, launch }, info) => {
     await page.setViewportSize({ width: 1440, height: 1180 })
     const writes: string[] = []
@@ -308,7 +308,7 @@ test.describe('Linux agent setup', () => {
       await expect(dialog.getByText('以下内容仅供核对，无需填入输入框')).toHaveCount(3)
       await expect(dialog.getByText('应填写的文件路径示例')).toHaveCount(1)
       await expect(dialog.locator('.field-checklist ol li')).toHaveCount(4)
-      await expect(dialog.locator('.field-checklist code').first()).toHaveText('~/cryox-envs/' + kind)
+      await expect(dialog.locator('.field-checklist code').first()).toHaveText('~/matcsg-envs/' + kind)
       await expect(dialog.locator('.field-checklist')).not.toHaveCount(0)
       await expect(dialog).not.toContainText('/home/')
       for (const file of kind === 'mattergen' ? ['config.yaml','checkpoints/','last.ckpt']
@@ -346,7 +346,7 @@ test.describe('Linux agent setup', () => {
     await dialog.getByLabel('配置名称').fill('flow-test')
     await dialog.getByLabel('生成器独立 Python 环境目录').fill(root)
     await dialog.getByLabel('CrystalFlow 源码目录').fill(root)
-    await expect(dialog.getByLabel('环境依赖清单文件')).toHaveAttribute('placeholder', '例如 ~/cryox-envs/crystalflow/inventory.json')
+    await expect(dialog.getByLabel('环境依赖清单文件')).toHaveAttribute('placeholder', '例如 ~/matcsg-envs/crystalflow/inventory.json')
     await expect(dialog.locator('.field-checklist').last()).not.toContainText(root)
     await dialog.getByLabel('环境依赖清单文件').fill(join(root, 'inventory.json'))
     await weights.fill(root)

@@ -227,15 +227,15 @@ function configure(kind: string) {
           <b>{{t('开始前请准备好','Before you start')}}</b>
           <ol>
             <li>{{t('在 Linux 上打开终端。使用远程机器时，请先通过 SSH 登录上方机器。下方路径都指向这台机器，~/ 表示你的主目录。','Open a Linux terminal. For a remote machine, sign in to the host above over SSH first. All paths refer to that host. ~/ means your home directory.')}}</li>
-            <li v-if="installsCore || needsAdapter">{{t('把发行包 Linux-Core 中所需的 .whl 文件上传到 ~/cryox。安装前请用发行包内的 SHA256SUMS 核对文件。','Upload the required .whl files from Linux-Core to ~/cryox. Check them against the release SHA256SUMS before installation.')}}</li>
+            <li v-if="installsCore || needsAdapter">{{t('把发行包 Linux-Core 中所需的 .whl 文件上传到 ~/matcsg。安装前请用发行包内的 SHA256SUMS 核对文件。','Upload the required .whl files from Linux-Core to ~/matcsg. Check them against the release SHA256SUMS before installation.')}}</li>
             <li v-if="full && form.features.some(k=>generatorModes[k])">{{t('安装后，在「配置结构生成器」里保存路径。已有完整安装时，可直接关闭助手并配置。','After installation, save the paths in Configure structure generator. Already installed? Close this guide and go straight to configuration.')}}</li>
             <li v-if="selected('gpu') || selected('slurm')">{{t('Slurm 和 GPU 由站点提供，助手只生成检查命令。','Your site provides Slurm and GPUs. The guide only checks their availability.')}}</li>
           </ol>
           <details v-if="installsCore || needsAdapter">
             <summary>{{t('第一次使用？查看文件准备和登录方法','First time? See file transfer and sign-in instructions')}}</summary>
             <ol>
-              <li>{{t('向维护者获取与当前工作台配套的计算端发行文件。独立生成器需要以 cryoxplorer_generators- 开头的安装包，主环境安装包以 cryoxplorer- 开头。无需解压 .whl 文件。','Obtain the matching computing release from the maintainer. Use cryoxplorer_generators- for independent generators and cryoxplorer- for Core. Leave the .whl files intact.')}}</li>
-              <li>{{t('本机可在文件管理器打开主目录，新建 cryox 文件夹并复制文件。远程机器请用 SFTP 工具登录同一账号，在远端主目录新建 cryox 文件夹，把文件拖进去。','Locally, open your home folder, create cryox and copy the files. For a remote host, sign in with the same account in an SFTP client, create cryox in the remote home directory and drag the files there.')}}</li>
+              <li>{{t('向维护者获取与当前工作台配套的计算端发行文件。独立生成器需要以 matcsg_generators- 开头的安装包，主环境安装包以 matcsg- 开头。无需解压 .whl 文件。','Obtain the matching computing release from the maintainer. Use matcsg_generators- for independent generators and matcsg- for Core. Leave the .whl files intact.')}}</li>
+              <li>{{t('本机可在文件管理器打开主目录，新建 matcsg 文件夹并复制文件。远程机器请用 SFTP 工具登录同一账号，在远端主目录新建 matcsg 文件夹，把文件拖进去。','Locally, open your home folder, create matcsg and copy the files. For a remote host, sign in with the same account in an SFTP client, create matcsg in the remote home directory and drag the files there.')}}</li>
               <li>{{t('远程登录时，打开终端或 Windows PowerShell，输入 ssh 用户名@服务器地址，替换为管理员提供的账号和地址。登录成功后，再粘贴本向导的命令。','For SSH, open a terminal or Windows PowerShell. Enter ssh user@host with your account and server address. Sign in before pasting the commands from this guide.')}}</li>
               <li>{{t('确认下面的文件名与上传的一致。若文件放在其他目录，填写它在 Linux 上的实际路径。','Check that each file name below matches the uploaded file. For custom locations, enter the actual Linux paths.')}}</li>
             </ol>
@@ -253,7 +253,7 @@ function configure(kind: string) {
           <SetupField v-if="needsAdapter" wide name="adapter" v-model="form.adapter" :guide="guides.adapter" :issue="issue"/>
         </div>
         <section v-if="needsCore" class="install-options">
-          <h3>{{t('CryoXplorer 主环境','CryoXplorer Core environment')}}</h3>
+          <h3>{{t('MATCSG 主环境','MATCSG Core environment')}}</h3>
           <div class="fields">
             <label>{{t('主环境安装方式','Core setup')}}<select v-model="form.existing">
               <option :value="false">{{t('新建主环境','Create a Core environment')}}</option><option :value="true">{{t('使用已有主环境（venv 或 Conda）','Use an existing venv or Conda environment')}}</option>

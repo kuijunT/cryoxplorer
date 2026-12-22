@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import pytest
 from pymatgen.core import Structure
 
-from cryoxplorer.generation import export
-from cryoxplorer.generation.tcsp.export import export_candidates as legacy_export
+from matcsg.generation import export
+from matcsg.generation.tcsp.export import export_candidates as legacy_export
 
 
 @pytest.mark.parametrize("legacy", [False, True])

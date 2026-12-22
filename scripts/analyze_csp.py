@@ -30,9 +30,9 @@ from pymatgen.core import Composition
 from pymatgen.io.ase import AseAtomsAdaptor
 from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 
-from cryoxplorer.datasets.schema import normalize_formula
-from cryoxplorer.evaluation.matching import StructureMatchConfig, load_structure, match_structures
-from cryoxplorer.records import SCHEMA, candidate_records, digest, parse_res, read_run
+from matcsg.datasets.schema import normalize_formula
+from matcsg.evaluation.matching import StructureMatchConfig, load_structure, match_structures
+from matcsg.records import SCHEMA, candidate_records, digest, parse_res, read_run
 
 LEVELS = ("L1", "L3", "L5", "L8")
 CONFIGS = {

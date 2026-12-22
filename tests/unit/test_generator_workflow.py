@@ -18,10 +18,10 @@ import yaml
 from pymatgen.core import Composition, Lattice, Structure
 from pymatgen.io.cif import CifWriter
 
-from cryoxplorer import cli
-from cryoxplorer.config import generators
-from cryoxplorer.generation.registry import prepare_generator
-from cryoxplorer.records import (
+from matcsg import cli
+from matcsg.config import generators
+from matcsg.generation.registry import prepare_generator
+from matcsg.records import (
     artifact_path,
     cached_progress,
     candidate_records,
@@ -30,8 +30,8 @@ from cryoxplorer.records import (
     read_run,
     write_json,
 )
-from cryoxplorer.relaxation.config import RelaxationConfig
-from cryoxplorer.workflow import RunOptions, prepare_run, run_formula
+from matcsg.relaxation.config import RelaxationConfig
+from matcsg.workflow import RunOptions, prepare_run, run_formula
 
 
 @pytest.fixture
@@ -58,8 +58,8 @@ def tcsp_setup(tmp_path, monkeypatch, fake_ap):
     (hooks / "sitecustomize.py").write_text("""import json, os, time
 from pathlib import Path
 from pymatgen.core import Composition
-from cryoxplorer.generation.tcsp.bertos import BertosPredictor
-from cryoxplorer.generation.tcsp.core import TCSPGenerator
+from matcsg.generation.tcsp.bertos import BertosPredictor
+from matcsg.generation.tcsp.core import TCSPGenerator
 formula_states = json.loads(os.environ.get("PREP_FORMULA_STATES", "{}"))
 BertosPredictor.__call__ = lambda self, formula: (formula_states[formula] if formula in formula_states else
     {s: {"Sr": 2, "Ba": 2, "Ti": 4, "O": -2}[s] for s in Composition(formula).as_dict()})
@@ -125,10 +125,10 @@ def test_registry_seed_and_candidates_are_lazy(tmp_path):
     result = prepare_generator("airss", "Si", b"#VARVOL=20\n", tmp_path)
     assert result["kind"] == "seed" and result["seed"].read_text().startswith("#FORMULA=Si\n")
     code = """import sys
-from cryoxplorer.cli import _workflow_args
+from matcsg.cli import _workflow_args
 args = _workflow_args('run', ['--formula', 'Si'])
 assert args.generator == 'airss'
-assert not any(m in sys.modules for m in ('torch', 'transformers', 'cryoxplorer.generation.tcsp'))
+assert not any(m in sys.modules for m in ('torch', 'transformers', 'matcsg.generation.tcsp'))
 """
     subprocess.run([sys.executable, "-B", "-c", code], check=True)
 
@@ -242,7 +242,7 @@ def test_generate_only_then_existing_replay(tcsp_setup, fake_ap):
 def test_failed_real_templates_generate_export_commit_and_resume(
     tcsp_setup, fake_ap, monkeypatch, limit, expected, formula, template_id, template_formula, states, mapping
 ):
-    from cryoxplorer.evaluation.matching import load_structure
+    from matcsg.evaluation.matching import load_structure
 
     create, calls, _, resources = tcsp_setup
     fixtures = Path(__file__).resolve().parents[1] / "fixtures/tcsp"
@@ -328,7 +328,7 @@ def test_preparation_timeout_is_bounded(tcsp_setup, monkeypatch):
     result = run_formula(root, "SrTiO3")
     assert result["status"] == "FAILED" and result["reason"] == "generation_candidate_timeout"
     assert result["attempted"] == 0 and time.monotonic() - started < 10
-    from cryoxplorer import ap
+    from matcsg import ap
 
     assert not ap.active_process(root / "SrTiO3/.preparing")
 
@@ -338,7 +338,7 @@ def test_sigterm_during_preparation_and_resume(tcsp_setup, monkeypatch):
     root = create()
     monkeypatch.setenv("PREP_MODE", "slow")
     process = subprocess.Popen(
-        [sys.executable, "-m", "cryoxplorer.worker", str(root), "--index", "0"],
+        [sys.executable, "-m", "matcsg.worker", str(root), "--index", "0"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -438,7 +438,7 @@ def test_prepared_checkpoint_survives_parent_interruption(tcsp_setup, monkeypatc
 
 
 def test_legacy_frozen_names_and_partial_commits_resume_unchanged(tcsp_setup, monkeypatch):
-    from cryoxplorer import ap
+    from matcsg import ap
 
     create, calls, _, _ = tcsp_setup
     root = create(attempts=8)
@@ -502,10 +502,10 @@ def test_committed_preparation_cannot_be_lost_and_regenerated(tcsp_setup):
 
 
 def test_tcsp_slurm_script_uses_shared_worker(tcsp_setup, monkeypatch):
-    import cryoxplorer.slurm.execution as execution
-    import cryoxplorer.slurm.status as status_module
-    from cryoxplorer.slurm.execution import submit
-    from cryoxplorer.slurm.scheduler import SchedulerQuery
+    import matcsg.slurm.execution as execution
+    import matcsg.slurm.status as status_module
+    from matcsg.slurm.execution import submit
+    from matcsg.slurm.scheduler import SchedulerQuery
 
     create, calls, _, _ = tcsp_setup
     root = create(attempts=1)
@@ -539,7 +539,7 @@ def test_cancel_after_freeze_reuses_candidates_on_resume(tcsp_setup, fake_ap, mo
     monkeypatch.setenv("FAKE_MODE", "interrupt")
     monkeypatch.setenv("FAKE_MARKER", str(marker))
     process = subprocess.Popen(
-        [sys.executable, "-m", "cryoxplorer.worker", str(root), "--index", "0"],
+        [sys.executable, "-m", "matcsg.worker", str(root), "--index", "0"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -649,10 +649,10 @@ def test_native_generation_then_ordered_retention_without_ap(tcsp_setup, fake_ap
 
 @pytest.mark.parametrize("limit", [None, 20, 3])
 def test_completed_finite_generator_is_not_resubmitted(tcsp_setup, monkeypatch, limit):
-    import cryoxplorer.slurm.execution as execution
-    import cryoxplorer.slurm.status as status_module
-    from cryoxplorer.slurm.execution import submit
-    from cryoxplorer.slurm.scheduler import SchedulerQuery
+    import matcsg.slurm.execution as execution
+    import matcsg.slurm.status as status_module
+    from matcsg.slurm.execution import submit
+    from matcsg.slurm.scheduler import SchedulerQuery
 
     root = tcsp_setup[0](attempts=limit, generate_only=True)
     assert run_formula(root, "SrTiO3")["status"] == "DONE"
@@ -734,7 +734,7 @@ def test_legacy_root_only_run_keeps_frozen_config_and_full_pool(tcsp_setup, monk
 
 
 def test_progress_activity_tracks_preparation_commit_and_frozen_resume_only(tcsp_setup, monkeypatch):
-    import cryoxplorer.workflow as workflow
+    import matcsg.workflow as workflow
 
     create, calls, _, _ = tcsp_setup
     root = create(attempts=3, generate_only=True)
@@ -796,7 +796,7 @@ def test_tcsp_task_entry_preserves_native_pool_and_formula(tcsp_setup, tmp_path,
         generate_only=True,
         output_dir=tmp_path / "task-output",
     )
-    from cryoxplorer.workflow import run_task
+    from matcsg.workflow import run_task
 
     result = run_task(root, "independent-template-task")
     assert result["status"] == "DONE" and result["generated"] == result["produced_count"] == 2

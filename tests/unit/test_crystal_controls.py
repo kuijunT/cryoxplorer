@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from cryoxplorer.generation import crystal_controls as crystal
-from cryoxplorer.generation import pyxtal
-from cryoxplorer.generation.parameters import CRYSTAL, validate_parameters
+from matcsg.generation import crystal_controls as crystal
+from matcsg.generation import pyxtal
+from matcsg.generation.parameters import CRYSTAL, validate_parameters
 
 EXAMPLE = Path(__file__).resolve().parents[2] / "examples/generators/pyxtal-rocksalt.yaml"
 ROCKSALT = yaml.safe_load(EXAMPLE.read_text())

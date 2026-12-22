@@ -43,9 +43,9 @@ onMounted(scan)
 <template>
   <ElDialog v-if="!show" :model-value="true" :title="t('选择本机计算端','Select local Core')" @close="emit('close')" width="min(540px,94vw)" append-to-body>
     <div class="stack">
-      <p class="muted">{{t('选择本人信任的 Linux 环境，目录内须有 bin/cryox。','Choose a trusted Linux installation containing bin/cryox.')}}</p>
+      <p class="muted">{{t('选择本人信任的 Linux 环境，目录内须有 bin/matcsg。','Choose a trusted Linux installation containing bin/matcsg.')}}</p>
       <select v-if="found.length" v-model="directory"><option v-for="p in found" :key="p" :value="p">{{p||'PATH'}}</option><option v-if="!found.includes(directory)" :value="directory">{{directory}}</option></select>
-      <label>{{t('主环境目录','Core directory')}}<input v-model.trim="directory" placeholder="~/cryox-envs/workbench"></label>
+      <label>{{t('主环境目录','Core directory')}}<input v-model.trim="directory" placeholder="~/matcsg-envs/workbench"></label>
       <p v-if="problem" class="notice error">{{problem}}</p>
       <div class="row wrap">
         <button class="button primary" :disabled="busy" @click="useDirectory">{{t('使用此环境','Use environment')}}</button>

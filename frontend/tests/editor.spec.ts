@@ -128,7 +128,7 @@ test('an incomplete AIRSS edit invalidates in-flight validation even before the 
 })
 
 localTest('protect a draft on navigation, retry a failed save and recover it from the correct environment', async ({page, launch}) => {
-  localTest.skip(process.platform !== 'linux' || process.env.CRYOX_STORAGE_GUI !== '1', 'Requires an isolated local agent')
+  localTest.skip(process.platform !== 'linux' || process.env.MATCSG_STORAGE_GUI !== '1', 'Requires an isolated local agent')
   await begin(page, launch, 'local')
   await chooseMethod(page, 'pyxtal.formula')
   await openDrawer(page, 'generation')
@@ -150,7 +150,7 @@ localTest('protect a draft on navigation, retry a failed save and recover it fro
 })
 
 localTest('a single parameter drawer fits every supported screen, theme and language', async ({page, launch}, info) => {
-  localTest.skip(process.platform !== 'linux' || process.env.CRYOX_STORAGE_GUI !== '1', 'Requires an isolated local agent')
+  localTest.skip(process.platform !== 'linux' || process.env.MATCSG_STORAGE_GUI !== '1', 'Requires an isolated local agent')
   localTest.setTimeout(120_000)
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))

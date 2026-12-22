@@ -18,14 +18,14 @@ Add rows individually, paste `1.0`, `2.0` and `3.0` on separate lines, or import
 
 Use the same release for the client, Linux core and adapters in both model environments. The installer provides online and offline commands. Prepare model weights separately.
 
-Start at the source or extracted Workbench root. Edit `source_root`, `model_dir`, `environment_file` and `runtime.python` in the [model YAML](../examples/generators/mattergen/dft_band_gap.yaml) to match the computing host. In the workbench, select the [dedicated environment and project folder](generator-installation.md). The CLI field `model_dir` includes the checkpoint folder, e.g. `~/packages/mattergen/checkpoints/dft_band_gap`. The example Python environments are under `~/cryox-envs`. The task file resolves `generator_config` relative to its own directory. Use new paths for each new run and run the deep models within a GPU allocation.
+Start at the source or extracted Workbench root. Edit `source_root`, `model_dir`, `environment_file` and `runtime.python` in the [model YAML](../examples/generators/mattergen/dft_band_gap.yaml) to match the computing host. In the workbench, select the [dedicated environment and project folder](generator-installation.md). The CLI field `model_dir` includes the checkpoint folder, e.g. `~/packages/mattergen/checkpoints/dft_band_gap`. The example Python environments are under `~/matcsg-envs`. The task file resolves `generator_config` relative to its own directory. Use new paths for each new run and run the deep models within a GPU allocation.
 
 ```bash
-cryox run --task-config examples/generators/mattergen/band-gaps.yaml \
+matcsg run --task-config examples/generators/mattergen/band-gaps.yaml \
   --num-structures 10 --workers 1 --omp-threads 2 --candidate-timeout 1200 \
   --run-dir runs/gaps --output-dir outputs/gaps
-cryox status runs/gaps --json
-cryox resume runs/gaps
+matcsg status runs/gaps --json
+matcsg resume runs/gaps
 ```
 
 The [task YAML](../examples/generators/mattergen/band-gaps.yaml) stores row-specific inputs under `tasks[].conditions`. The generator YAML contains the shared controls. `resume` reuses frozen candidates and checks recorded resource identities for the model, source, environment and adapter. Independent GPU runs with identical seeds can differ.
@@ -58,7 +58,7 @@ Define `sample` once, then run the commands of interest. Each model has a `model
 
 ```bash
 sample() {
-  cryox run --task-config "examples/generators/$1/$2-tasks.yaml" \
+  matcsg run --task-config "examples/generators/$1/$2-tasks.yaml" \
     --num-structures "$3" --workers 1 --omp-threads 2 --candidate-timeout 1200 \
     --run-dir "runs/$2" --output-dir "outputs/$2"
 }
@@ -115,7 +115,7 @@ The prior only sets the distribution of sampled cell sizes. See the [pinned Crys
 With PyXtal available on CPU, try [fixed rocksalt](../examples/generators/pyxtal-rocksalt.yaml) or substitute the [random lattice example](../examples/generators/pyxtal.yaml).
 
 ```bash
-cryox run --generator pyxtal --generator-config examples/generators/pyxtal-rocksalt.yaml \
+matcsg run --generator pyxtal --generator-config examples/generators/pyxtal-rocksalt.yaml \
   --formula NaCl --num-structures 2 --workers 1 \
   --run-dir runs/rocksalt --output-dir outputs/rocksalt
 ```

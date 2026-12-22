@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer.slurm.scheduler import query_jobs, submit_job
+from matcsg.slurm.scheduler import query_jobs, submit_job
 
 
 def write_executable(path: Path, body: str) -> None:

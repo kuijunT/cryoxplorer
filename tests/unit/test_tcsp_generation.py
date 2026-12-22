@@ -11,8 +11,8 @@ import pytest
 from pymatgen.core import Composition, Lattice, Structure
 from pymatgen.io.cif import CifWriter
 
-from cryoxplorer.generation.tcsp import TCSPGenerator, TCSPResources
-from cryoxplorer.generation.tcsp.core import (
+from matcsg.generation.tcsp import TCSPGenerator, TCSPResources
+from matcsg.generation.tcsp.core import (
     element_replace,
     formula_euclidean_distance,
     generate_full_anonymized_formula,
@@ -94,7 +94,7 @@ def test_no_compatible_states_preserves_filter_fallback_but_refuses_broken_mappi
 
 
 def test_space_group_filter_preserves_candidate_order_and_records_exclusions(resources, monkeypatch):
-    from cryoxplorer.generation.tcsp import core
+    from matcsg.generation.tcsp import core
 
     groups = iter([221, 1, 221, 1, 1])
     monkeypatch.setattr(core.SpacegroupAnalyzer, "get_space_group_number", lambda self: next(groups))
@@ -252,7 +252,7 @@ def test_bad_template_is_logged_and_later_templates_continue(resources, caplog, 
 
 
 def test_failed_mapping_does_not_abort_other_mappings(resources, monkeypatch, caplog):
-    from cryoxplorer.generation.tcsp import core
+    from matcsg.generation.tcsp import core
 
     original = core.element_replace
     calls = []
@@ -282,15 +282,15 @@ def test_all_invalid_templates_raise_with_each_reason(resources, caplog):
 
 def test_import_and_constructor_do_not_import_torch_transformers_or_chgnet(tmp_path):
     default = """import sys
-from cryoxplorer.generation.registry import GENERATORS
+from matcsg.generation.registry import GENERATORS
 assert 'airss' in GENERATORS
-assert not any(name.startswith('cryoxplorer.generation.tcsp') for name in sys.modules)
+assert not any(name.startswith('matcsg.generation.tcsp') for name in sys.modules)
 assert not any(name in sys.modules for name in ('torch', 'transformers', 'chgnet'))
 """
     subprocess.run([sys.executable, "-B", "-c", default], check=True)
     code = f"""import sys
 from pathlib import Path
-from cryoxplorer.generation.tcsp import TCSPGenerator, TCSPResources
+from matcsg.generation.tcsp import TCSPGenerator, TCSPResources
 r = TCSPResources(*([Path({str(tmp_path)!r})] * 5))
 generator = TCSPGenerator(r)
 assert not any(name in sys.modules for name in ('torch', 'transformers', 'chgnet'))
@@ -303,7 +303,7 @@ def test_local_predictor_loads_once_last_token_wins_and_position_limit(tmp_path,
     import torch
     from transformers import BertConfig, BertForTokenClassification
 
-    from cryoxplorer.generation.tcsp.bertos import BertosPredictor
+    from matcsg.generation.tcsp.bertos import BertosPredictor
 
     model_dir, tokenizer_dir = tmp_path / "model", tmp_path / "tokenizer"
     tokenizer_dir.mkdir()
@@ -381,7 +381,7 @@ def test_predictor_refuses_incomplete_loading_report(tmp_path, monkeypatch, fiel
 
     from transformers import AutoModelForTokenClassification
 
-    from cryoxplorer.generation.tcsp.bertos import BertosPredictor
+    from matcsg.generation.tcsp.bertos import BertosPredictor
 
     model_dir, tokenizer_dir = tmp_path / "model", tmp_path / "tokenizer"
     model_dir.mkdir()
@@ -402,8 +402,8 @@ def test_predictor_refuses_incomplete_loading_report(tmp_path, monkeypatch, fiel
 def test_preparation_filters_before_truncation_and_freezes_counts(resources, monkeypatch, tmp_path):
     from dataclasses import asdict
 
-    from cryoxplorer.generation import tcsp, worker
-    from cryoxplorer.generation.tcsp import core, preparation
+    from matcsg.generation import tcsp, worker
+    from matcsg.generation.tcsp import core, preparation
 
     groups = iter([1, 221, 221])
     monkeypatch.setattr(core.SpacegroupAnalyzer, "get_space_group_number", lambda self: next(groups))

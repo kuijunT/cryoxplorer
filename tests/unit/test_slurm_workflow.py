@@ -3,11 +3,11 @@ import subprocess
 
 import pytest
 
-import cryoxplorer.slurm.execution as execution
-import cryoxplorer.slurm.status as status_module
-from cryoxplorer.records import progress
-from cryoxplorer.slurm.execution import SlurmOptions, submit
-from cryoxplorer.slurm.scheduler import SchedulerQuery
+import matcsg.slurm.execution as execution
+import matcsg.slurm.status as status_module
+from matcsg.records import progress
+from matcsg.slurm.execution import SlurmOptions, submit
+from matcsg.slurm.scheduler import SchedulerQuery
 
 
 def test_array_batches_share_worker_and_bound_total_concurrency(make_run, monkeypatch):
@@ -19,7 +19,7 @@ def test_array_batches_share_worker_and_bound_total_concurrency(make_run, monkey
     assert len(commands) == 2
     assert "--array=0%2" in commands[0] and "--exclude=cn07" in commands[0]
     assert "--dependency=afterany:101" in commands[1]
-    assert "cryoxplorer.worker" in (root / "worker.sbatch").read_text()
+    assert "matcsg.worker" in (root / "worker.sbatch").read_text()
     assert "--phase" not in (root / "worker.sbatch").read_text()
     assert len(list((root / "submissions").glob("*.json"))) == 2
 

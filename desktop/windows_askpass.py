@@ -4,7 +4,7 @@ import sys
 
 if __name__ == "__main__":
     try:
-        from cryox_client.connections.askpass import main
+        from matcsg_client.connections.askpass import main
 
         code = main()
     except Exception:

@@ -1,16 +1,16 @@
-# Using the CryoXplorer workbench
+# Using the MATCSG workbench
 
 [中文教程](workbench.zh-CN.md) · [Agent configuration example](agent.example.json)
 
 ## Open the offline client
 
 1. Obtain the archive for your platform and the SHA256SUMS file from a trusted channel. Compare its digest using `sha256sum filename` on Linux or `Get-FileHash filename -Algorithm SHA256` in Windows PowerShell.
-2. Extract the entire archive. In the extracted Windows x64 desktop folder (`windows-desktop`), double-click **CryoXplorer.exe**. Keep the adjacent `_runtime` directory in place. Create a shortcut to launch it from your desktop. The window requires the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and the .NET Framework. Version 4.8 or later is recommended.
-3. For browser mode, run `./CryoXplorer` on Linux x86-64 or double-click `CryoXplorer.cmd` on Windows. The desktop package also provides `CryoXplorer-Browser.cmd`. Keep the terminal open. If needed, copy the complete private URL printed in the terminal into a browser on this computer. Never share this URL.
+2. Extract the entire archive. In the extracted Windows x64 desktop folder (`windows-desktop`), double-click **MATCSG.exe**. Keep the adjacent `_runtime` directory in place. Create a shortcut to launch it from your desktop. The window requires the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and the .NET Framework. Version 4.8 or later is recommended.
+3. For browser mode, run `./MATCSG` on Linux x86-64 or double-click `MATCSG.cmd` on Windows. The desktop package also provides `MATCSG-Browser.cmd`. Keep the terminal open. If needed, copy the complete private URL printed in the terminal into a browser on this computer. Never share this URL.
 4. Select **EN** in the top right. Choose **Connect to a server** or, on Linux, **Compute locally**. The client remembers your selection. **Explore demo mode** uses offline synthetic experiments, structures, energies and resource charts for training. It never submits real jobs.
 5. Close the desktop window to exit. In browser mode use Ctrl+C in the launcher terminal. The two modes share your user data, so exit one before starting the other. Submitted Slurm jobs continue running. Remote sites can have their own logout policies for direct jobs.
 
-On Windows desktop, sign in through the native SSH dialog. If your OpenSSH installation needs a terminal, exit and double-click `CryoXplorer-SSH.cmd`.
+On Windows desktop, sign in through the native SSH dialog. If your OpenSSH installation needs a terminal, exit and double-click `MATCSG-SSH.cmd`.
 
 ![Demo workbench with recent experiments, a structure preview and linked plots](images/workbench-en.png)
 
@@ -142,8 +142,8 @@ On Linux, open **Select or install a local environment**. For SSH, open **Instal
 
 1. Select only the features you need. For a small CPU example choose Core and PyXtal. Core defaults to Python 3.12 with venv and pip. MatterGen and CrystalFlow each use a separate uv environment by default. To reuse a venv or Conda environment, select the directory containing `bin/python`.
 2. Choose online or offline preparation. Verify the Core and adapter wheels from the maintainer or supply a Core source tree. For offline use, stage a compatible wheelhouse including build dependencies, pinned source checkouts, checksums and weights. The CrystalFlow wheel recipe targets Linux x86_64 with Python 3.11 and CUDA 12.1. Check with the site for patched AIRSSpy commands, relaxation packages, models, Slurm and driver modules. A full clean-machine install remains unverified.
-3. Click **Generate step-by-step guide**. Review each command and run it on the target machine. Preserve environments used by active jobs. Verify each success marker in the terminal. Stop on any errors. Click **Return and recheck environment**, choose the Core directory containing `bin/cryox` and reconnect after upgrading Core.
-4. Save each generator environment under a name you recognize. Shared profiles live in `.cryoxplorer/generator_profiles.json` under the computing workspace. TCSP, relaxation models and legacy profiles remain in `.cryoxplorer/resources.json`. Site settings in `agent.json` and existing YAML files remain usable. **Copy an existing configuration** copies its paths for a new name. Select the relaxation checkpoint separately under **Relaxation → Configure relaxation model**.
+3. Click **Generate step-by-step guide**. Review each command and run it on the target machine. Preserve environments used by active jobs. Verify each success marker in the terminal. Stop on any errors. Click **Return and recheck environment**, choose the Core directory containing `bin/matcsg` and reconnect after upgrading Core.
+4. Save each generator environment under a name you recognize. Shared profiles live in `.matcsg/generator_profiles.json` under the computing workspace. TCSP, relaxation models and legacy profiles remain in `.matcsg/resources.json`. Site settings in `agent.json` and existing YAML files remain usable. **Copy an existing configuration** copies its paths for a new name. Select the relaxation checkpoint separately under **Relaxation → Configure relaxation model**.
 5. A count of 2/5 means two generators passed at the current check level. Expand entries for files, observed versions and requirements. **Check by task** shows only requirements for your selection. Red items prevent submission. Slurm GPU visibility can remain unverified on a login host.
 
 | Method | Configuration and experiment input | Key settings |
@@ -209,10 +209,10 @@ The client contains the browser assets. Remote connections use system OpenSSH. W
 In a prepared, version-specific Python 3.12+ environment with the Core dependencies already installed, install the trial wheel and check the tools. Preserve environments used by running and queued jobs.
 
 ```bash
-python -m pip install --no-index --no-deps ./cryoxplorer-1.0.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./matcsg-1.0.0-py3-none-any.whl
 python -m pip check
-cryox --version
-cryox agent --check
+matcsg --version
+matcsg agent --check
 command -v buildcell
 ap run search --help
 ap run relax --help
@@ -222,39 +222,39 @@ For a fresh offline environment, first prepare compatible wheels on a connected 
 
 ```bash
 # Connected host
-python -m pip download --only-binary=:all: -d wheelhouse ./cryoxplorer-1.0.0-py3-none-any.whl
+python -m pip download --only-binary=:all: -d wheelhouse ./matcsg-1.0.0-py3-none-any.whl
 # Offline host
-python -m venv "$HOME/cryox-envs/workbench-3"
-source "$HOME/cryox-envs/workbench-3/bin/activate"
-python -m pip install --no-index --find-links=wheelhouse 'cryoxplorer==1.0.0'
-cryox agent --check
+python -m venv "$HOME/matcsg-envs/workbench-3"
+source "$HOME/matcsg-envs/workbench-3/bin/activate"
+python -m pip install --no-index --find-links=wheelhouse 'matcsg==1.0.0'
+matcsg agent --check
 ```
 
 ### Register resources on the computing host
 
-Copy [agent.example.json](agent.example.json) to `~/.config/cryoxplorer/agent.json`. Adjust the paths and remove unused registrations. This small example enables direct computation on a personal Linux machine.
+Copy [agent.example.json](agent.example.json) to `~/.config/matcsg/agent.json`. Adjust the paths and remove unused registrations. This small example enables direct computation on a personal Linux machine.
 
 ```json
 {
-  "workspace": "~/CryoXplorerProjects",
+  "workspace": "~/MATCSGProjects",
   "models": {"MACE": "~/models/mace.model"},
   "supervisor": "auto",
   "slurm_only": false
 }
 ```
 
-- Run `chmod 600 ~/.config/cryoxplorer/agent.json`. Use a private workspace owned by your account and absolute or home-relative paths without symlinks. A host-side `CRYOX_AGENT_CONFIG` may select another trusted configuration.
+- Run `chmod 600 ~/.config/matcsg/agent.json`. Use a private workspace owned by your account and absolute or home-relative paths without symlinks. A host-side `MATCSG_AGENT_CONFIG` may select another trusted configuration.
 - On a cluster login host set `slurm_only` to `true`. The automatic supervisor checks user systemd and lingering. The session supervisor starts a detached process. Test a short job across a real logout before relying on it. Use Slurm at sites that terminate processes on logout.
 - Register trusted historical roots in `history`. Both control and output directories must be inside allowed roots. Register local reference CIFs under `references`.
 - A `formula` profile points to a generator YAML. A `task` profile points to task YAML. Use these for PyXtal, TCSP, CrystalFlow and MatterGen in their supported modes. Choose **Recheck** to launch a fresh agent after editing configuration. SSH may request authentication again. Blueprints and scientific assets remain on the computing host.
-- Check the version, tools and available models with `cryox agent --check`. Check element coverage and run a small example before submitting a large search.
+- Check the version, tools and available models with `matcsg agent --check`. Check element coverage and run a small example before submitting a large search.
 
 ### Optional MatterGen and CrystalFlow integration
 
 AIRSS users can skip this step. Use one dedicated environment per generator. Preserve earlier environments for jobs already submitted. Install the small adapter wheel in each new **generator environment**. Model weights, upstream code, CUDA and the complete scientific dependencies are supplied separately.
 
 ```bash
-python -m pip install --no-index --no-deps ./cryoxplorer_generators-1.0.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./matcsg_generators-1.0.0-py3-none-any.whl
 python -m pip check
 ```
 
@@ -262,12 +262,12 @@ For site-managed profiles, set `runtime.python` in the model YAML to that enviro
 
 ### Connect
 
-On **local Linux**, check `command -v cryox` in the launcher terminal, or set `CRYOX_PROGRAM` to an absolute path before starting the client. Choose **Compute locally**.
+On **local Linux**, check `command -v matcsg` in the launcher terminal, or set `MATCSG_PROGRAM` to an absolute path before starting the client. Choose **Compute locally**.
 
 For **SSH or Slurm**, choose **Connect to a server** on the welcome screen, or add a connection in **Environments**.
 
 1. **Sign in** with an existing SSH alias, or enter the server address, username and port. An empty port uses the OpenSSH settings, usually port 22. Click **Test connection**. On first contact, copy the complete fingerprint and verify it with your administrator. A changed host key blocks the connection. Enter key passphrases, passwords and verification codes only in the native Windows SSH dialog or the launch terminal.
-2. **Choose environment**. Check the hostname and resources of the connected node. Select PATH, `~/.Structure-search` or a discovered virtual environment. Alternatively, specify an existing directory such as `~/miniconda3/envs/cryox` containing `bin/cryox`. Use only trusted environments. **Use environment** starts the agent over the same connection and checks the tools, models and workspace. If the list is empty you can still inspect the node. Prepare the Linux core as described above, then scan again. Discovery neither installs software nor runs activation scripts.
+2. **Choose environment**. Check the hostname and resources of the connected node. Select PATH, `~/.Structure-search` or a discovered virtual environment. Alternatively, specify an existing directory such as `~/miniconda3/envs/matcsg` containing `bin/matcsg`. Use only trusted environments. **Use environment** starts the agent over the same connection and checks the tools, models and workspace. If the list is empty you can still inspect the node. Prepare the Linux core as described above, then scan again. Discovery neither installs software nor runs activation scripts.
 3. **Execution**. Slurm is recommended where available and required if the host enforces `slurm_only`. Save separate CPU and GPU defaults. See [Choose Slurm resources](#choose-slurm-resources).
 
 **Windows desktop** connects silently to the last trusted server. A green dot indicates a live connection. Choose **Sign in** when authentication is required. Under **Settings → Remote connections** you can disable startup sign-in and automatic recovery independently.
@@ -276,7 +276,7 @@ After a network interruption, the client waits 3, 10 and 30 seconds before succe
 
 For the **browser or terminal launcher**, use **Reconnect** on the next launch. The settings icon beside a connection reopens its setup. Literal aliases are read from `~/.ssh/config` or `%USERPROFILE%\.ssh\config`. You can enter other aliases directly. OpenSSH reads your jump-host and identity settings.
 
-Discovery uses a noninteractive Linux shell with `python3` version 3.8 or newer. If only `ssh lab-cluster 'cryox agent --check'` works, use **Connect to existing agent**. The core itself needs Python 3.12 or newer. Keep standard output free of banners. Configure any required CUDA libraries on the host.
+Discovery uses a noninteractive Linux shell with `python3` version 3.8 or newer. If only `ssh lab-cluster 'matcsg agent --check'` works, use **Connect to existing agent**. The core itself needs Python 3.12 or newer. Keep standard output free of banners. Configure any required CUDA libraries on the host.
 
 ## Read the resource report
 
@@ -299,7 +299,7 @@ Choose an experiment in **All experiments** and open its resource tab. Select **
 
 Select a run in **All experiments → experiment name → Data & files**. The copy buttons give you absolute paths. SSH and Slurm paths belong to the Linux computing host. **Download** saves a copy on your client computer. Demo data has no calculation folder.
 
-1. In **New experiment**, name your experiment. Leave **Save location** blank to use the current workspace, usually `~/CryoXplorerProjects/`. Enter an existing absolute path, a path starting with `~/`, or a path relative to the workspace. **Browse** lets you select or create a project folder.
+1. In **New experiment**, name your experiment. Leave **Save location** blank to use the current workspace, usually `~/MATCSGProjects/`. Enter an existing absolute path, a path starting with `~/`, or a path relative to the workspace. **Browse** lets you select or create a project folder.
 2. To use another drive, open **Environments → Shared settings → Storage locations → Add storage location**. Enter an existing directory such as `~/projects` on the computing host. Choose **Check and authorize** and verify the host and path once. Use a directory you own with no write access for other users. Symbolic links are rejected. History roots stay read-only.
 3. Choosing `~/projects/Project A` and naming an experiment `Si search` creates a folder like `~/projects/Project A/Si search-a83f2c19/`. Repeated names get different IDs. Review the final path, permissions and free space. Personal quotas can be lower than filesystem free space. Preflight creates no experiment folder. Project folders explicitly created in the browser remain on disk.
 4. For Slurm, **Request and check compute node** in **Compute resources** requests a short allocation. The check verifies that the node can read a temporary marker from the login host and has access to the selected directory. The agent removes the marker afterwards. Without this check, only the login host has been verified. Retry later if the cluster is busy.
@@ -315,7 +315,7 @@ The read-only browser shows 100 items per page and previews the first 128 KiB of
 
 After reinstalling or clearing the cache, reconnect and choose **Environments → Shared settings → Restore experiment registrations** to recover workbench experiments, including those on custom storage. Use **Register a run** for read-only imports of command-line runs. Both the run and output directories must be in the default workspace or registered history roots.
 
-Existing experiments keep their paths. Resume retains the original folder. Copying an experiment or loading a template lets you select a fresh destination. Keep both the default workspace's `.cryoxplorer/` index and the experiment folders in place. Retain the newer agent for these directories if rolling back.
+Existing experiments keep their paths. Resume retains the original folder. Copying an experiment or loading a template lets you select a fresh destination. Keep both the default workspace's `.matcsg/` index and the experiment folders in place. Retain the newer agent for these directories if rolling back.
 
 ## Run and recover an experiment
 
@@ -363,7 +363,7 @@ Choose a selection or per-group low-enthalpy results for ZIP export. Each archiv
 
 ### Compare server folders and ZIP layouts
 
-CryoXplorer 1.0.0 reads Slurm resources, provides extended AIRSS controls and retains composition folders, replaying a selection and permanent deletion. The agent advertises each feature when it connects. Preflight and submission bind the layout to `runs/<experiment-id>/run.json`. Resume reads the original manifest. Existing data stays in place without rewriting or recomputing results.
+MATCSG 1.0.0 reads Slurm resources, provides extended AIRSS controls and retains composition folders, replaying a selection and permanent deletion. The agent advertises each feature when it connects. Preflight and submission bind the layout to `runs/<experiment-id>/run.json`. Resume reads the original manifest. Existing data stays in place without rewriting or recomputing results.
 
 | Input and schema | Under `outputs/<experiment-id>/` on the host | Example grouped ZIP entry |
 |---|---|---|
@@ -379,6 +379,32 @@ Next to `generation/`, the `relax/<backend>/<run-id>/` directory contains relaxe
 
 ## Logs, upgrades and rollback
 
-In each new experiment folder on Linux, `runs/` holds control records, `outputs/` holds scientific results and `.cryoxplorer/` holds registrations and operation logs. The browser downloads exports. **Calculation logs** reads the most recent 64 KiB per source, then appends new bytes. Filter operation events by UTC date and level, or search raw logs by text. Inspect raw logs for sensitive text before sharing them. **Settings** previews a diagnostic report filtered by experiment, severity and date. Client diagnostics rotate at approximately 10 MB and expire after 30 days.
+In each new experiment folder on Linux, `runs/` holds control records, `outputs/` holds scientific results and `.matcsg/` holds registrations and operation logs. The browser downloads exports. **Calculation logs** reads the most recent 64 KiB per source, then appends new bytes. Filter operation events by UTC date and level, or search raw logs by text. Inspect raw logs for sensitive text before sharing them. **Settings** previews a diagnostic report filtered by experiment, severity and date. Client diagnostics rotate at approximately 10 MB and expire after 30 days.
 
-User data lives in `$XDG_DATA_HOME/cryoxplorer` or `~/.local/share/cryoxplorer` on Linux, and `%LOCALAPPDATA%\CryoXplorer` on Windows. Exit the client and back up this folder before upgrading. Extract the new client separately. Keep the old client, verify restored templates and run a small case. Install the new Core in its own environment and keep old environments until previous jobs finish. To roll back, stop the new client, restore the backup, launch the previous client and choose a compatible Core. If the protocol differs, use offline cached results until versions match. Preserve the original scientific directories.
+User data lives in `$XDG_DATA_HOME/matcsg` or `~/.local/share/matcsg` on Linux, and `%LOCALAPPDATA%\MATCSG` on Windows. Exit the client and back up this folder before upgrading. Extract the new client separately. Keep the old client, verify restored templates and run a small case. Install the new Core in its own environment and keep old environments until previous jobs finish. To roll back, stop the new client, restore the backup, launch the previous client and choose a compatible Core. If the protocol differs, use offline cached results until versions match. Preserve the original scientific directories.
+
+<a id="migration"></a>
+
+## Migrating from CryoXplorer
+
+Install matching client, core and adapter releases in separate environments. Use `matcsg run`, `matcsg status` and the other `matcsg` subcommands. Python modules are now `matcsg` and `matcsg_client`. Environment variables use the `MATCSG_` prefix. Keep the old checkout, commands and imports in their original environment until queued and running jobs finish.
+
+Close both clients and back up the old data folder. With the standalone client installed, preview the Linux migration before applying it.
+
+```bash
+old="${XDG_DATA_HOME:-$HOME/.local/share}/cryoxplorer"
+matcsg-client --migrate-from "$old"
+matcsg-client --migrate-from "$old" --apply
+```
+
+For the Windows desktop package, run PowerShell from the extracted directory.
+
+```powershell
+$old = Join-Path $env:LOCALAPPDATA CryoXplorer
+& .\_runtime\python.exe -B -m matcsg_client.launcher --migrate-from $old
+& .\_runtime\python.exe -B -m matcsg_client.launcher --migrate-from $old --apply
+```
+
+Only validated preferences, templates, SSH hosts and scheduling defaults are copied. Select and verify the computing environment again. Migration opens no connection and omits credentials, session state, executable directories, experiment caches, drafts and trash. Conflicting files, links and unsafe permissions stop the import. Use `--data-dir` to select a separate fresh destination. Original files stay intact.
+
+The Linux agent reads `~/.config/matcsg/agent.json` by default. Add trusted parents of the old run and output directories to `history` in the new configuration. Verify with `matcsg agent --check`, then use the workbench history import to select the directory containing `run.json`. Historical experiments allow viewing and export only. Resume them in the original environment or create a new MATCSG experiment in a fresh directory.

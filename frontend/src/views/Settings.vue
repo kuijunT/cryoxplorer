@@ -54,7 +54,7 @@ watch([level, since, experiment], read, { immediate: true })
       <select v-model="level" :aria-label="t('诊断级别','Diagnostic level')"><option value="">{{ t('全部级别','All levels') }}</option><option>ERROR</option><option>INFO</option></select>
       <input type="datetime-local" v-model="since" :aria-label="t('起始时间','Start time')">
       <button class="icon" @click="read" :title="t('刷新','Refresh')"><Icon name="refresh"/></button>
-      <button class="button" @click="download(makeBlob(preview),'cryox-diagnostics.json')"><Icon name="download"/>{{ t('导出诊断','Export diagnostics') }}</button>
+      <button class="button" @click="download(makeBlob(preview),'matcsg-diagnostics.json')"><Icon name="download"/>{{ t('导出诊断','Export diagnostics') }}</button>
     </div>
     <details>
       <summary>{{t('预览诊断内容','Preview diagnostics')}}</summary>
@@ -63,7 +63,7 @@ watch([level, since, experiment], read, { immediate: true })
   </section>
   <section class="card padded space">
     <div class="row wrap">
-      <h2>CryoXplorer {{config?.version}}</h2>
+      <h2>MATCSG {{config?.version}}</h2>
       <small>API v{{config?.protocol}} · {{t('离线安装，手动升级','Offline installation, manual updates')}}</small>
     </div>
     <p class="muted space">{{t('升级前保留旧版本和用户数据目录。请勿升级仍有作业运行或排队的计算环境。','Keep the previous client and data directory. Do not replace a core environment with pending or running jobs.')}}</p>

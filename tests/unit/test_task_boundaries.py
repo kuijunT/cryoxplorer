@@ -3,10 +3,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from cryoxplorer import records, workflow
-from cryoxplorer.generation import worker as preparation_worker
-from cryoxplorer.generation.frozen import freeze_candidates
-from cryoxplorer.relaxation.config import RelaxationConfig
+from matcsg import records, workflow
+from matcsg.generation import worker as preparation_worker
+from matcsg.generation.frozen import freeze_candidates
+from matcsg.relaxation.config import RelaxationConfig
 
 
 def test_duplicate_prepared_identity_is_rejected(task_setup, monkeypatch):
@@ -56,8 +56,8 @@ def test_reserved_metadata_cannot_forge_composition(task_setup):
 
 
 def test_new_cli_evaluation_outputs_task_and_composition_groups(task_setup, tmp_path):
-    from cryoxplorer.evaluation.matching_cli import main as match
-    from cryoxplorer.evaluation.selection_cli import main as select
+    from matcsg.evaluation.matching_cli import main as match
+    from matcsg.evaluation.selection_cli import main as select
 
     create, _, _, _ = task_setup
     root = create(generate_only=False)

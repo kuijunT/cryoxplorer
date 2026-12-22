@@ -9,7 +9,7 @@ Complete lesson 01 first. Choose any one block; **PyXtal** is the shortest offli
 ### PyXtal · fixed symmetry
 
 ```bash
-cryox run --generator pyxtal --formula NaCl --generator-config "$EX/generators/pyxtal.yaml" \
+matcsg run --generator pyxtal --formula NaCl --generator-config "$EX/generators/pyxtal.yaml" \
   --num-structures 1 --workers 1 --omp-threads 1 --mkl-threads 1 \
   --output-dir "$WORK/outputs/pyxtal" --run-dir "$WORK/runs/pyxtal"
 ```
@@ -19,13 +19,13 @@ Look for one CELL under `outputs/pyxtal/NaCl/generation/`. The configuration req
 ### AIRSS · one formula or a CSV batch
 
 ```bash
-cryox run --generator airss --formula Si --seed-cell "$WORK/inputs/si.cell" \
+matcsg run --generator airss --formula Si --seed-cell "$WORK/inputs/si.cell" \
   --num-structures 1 --workers 1 --omp-threads 1 --mkl-threads 1 \
   --output-dir "$WORK/outputs/airss-single" --run-dir "$WORK/runs/airss-single"
 ```
 
 ```bash
-cryox run --generator airss --csv "$WORK/inputs/formulas.csv" --seed-cell "$WORK/inputs/si.cell" \
+matcsg run --generator airss --csv "$WORK/inputs/formulas.csv" --seed-cell "$WORK/inputs/si.cell" \
   --num-structures 1 --workers 1 --omp-threads 1 --mkl-threads 1 \
   --output-dir "$WORK/outputs/airss-csv" --run-dir "$WORK/runs/airss-csv"
 ```
@@ -35,7 +35,7 @@ The CSV requests one attempt **per formula**. The seed sets geometric constraint
 ### TCSP · template substitution
 
 ```bash
-cryox run --generator tcsp --formula SrTiO3 --generator-config "$WORK/inputs/tcsp.yaml" --topn 1 \
+matcsg run --generator tcsp --formula SrTiO3 --generator-config "$WORK/inputs/tcsp.yaml" --topn 1 \
   --num-structures 1 --workers 1 --omp-threads 1 --mkl-threads 1 \
   --output-dir "$WORK/outputs/tcsp" --run-dir "$WORK/runs/tcsp"
 ```
@@ -51,7 +51,7 @@ Choose one line at a time in the loop below by changing the list, or run all fou
 
 ```bash
 for mode in mg-base mg-chemical cf-csp cf-dng; do
-  cryox run --task-config "$WORK/inputs/$mode-task.yaml" \
+  matcsg run --task-config "$WORK/inputs/$mode-task.yaml" \
     --num-structures 3 --workers 1 --omp-threads 2 --mkl-threads 1 \
     --output-dir "$WORK/outputs/$mode" --run-dir "$WORK/runs/$mode" || break
 done
@@ -60,6 +60,6 @@ done
 `mg-base` and `cf-dng` sample unconditional structures. `mg-chemical` requests Li and O, with a variable ratio. `cf-csp` requests exactly Na4Cl4 in the cell. The task output is `outputs/<mode>/tasks/<task_id>/generation/`. Check the actual composition in candidate records. Fixed seeds do not guarantee identical independent GPU runs.
 
 ```bash
-cryox status "$WORK/runs/pyxtal" --json
+matcsg status "$WORK/runs/pyxtal" --json
 find "$WORK/outputs/pyxtal" -name "*.cell"
 ```

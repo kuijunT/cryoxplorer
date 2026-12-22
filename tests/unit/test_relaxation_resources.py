@@ -3,7 +3,7 @@ import shutil
 
 import pytest
 
-from cryoxplorer.execution import LocalCpuSlots
+from matcsg.execution import LocalCpuSlots
 
 
 @pytest.fixture

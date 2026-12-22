@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer import records, workflow
+from matcsg import records, workflow
 
 
 @pytest.mark.parametrize("generate_only", [True, False])

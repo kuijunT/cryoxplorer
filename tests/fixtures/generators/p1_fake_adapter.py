@@ -27,8 +27,8 @@ def resource_files(config):
 def prepare(formula, template, workdir, config, num_structures=None):
     from pymatgen.core import Composition, Lattice, Structure
 
-    from cryoxplorer.generation.export import export_candidates
-    from cryoxplorer.generation.registry import hash_resource_files
+    from matcsg.generation.export import export_candidates
+    from matcsg.generation.registry import hash_resource_files
 
     assert template is None and "topn" not in config
     with Path(os.environ["P1_FAKE_CALLS"]).open("a") as stream:

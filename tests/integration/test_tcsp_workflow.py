@@ -11,9 +11,9 @@ import pytest
 import yaml
 from pymatgen.core import Structure
 
-from cryoxplorer import cli
-from cryoxplorer.config.generators import load_generator_config
-from cryoxplorer.records import artifact_path, candidate_records, digest, read_run
+from matcsg import cli
+from matcsg.config.generators import load_generator_config
+from matcsg.records import artifact_path, candidate_records, digest, read_run
 
 
 def test_default_tcsp_layout_uses_current_home(tmp_path, monkeypatch):
@@ -30,7 +30,7 @@ def test_default_tcsp_layout_uses_current_home(tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(
-    os.environ.get("CRYOX_RUN_TCSP_WORKFLOW_INTEGRATION") != "1",
+    os.environ.get("MATCSG_RUN_TCSP_WORKFLOW_INTEGRATION") != "1",
     reason="Requires explicit opt-in for local TCSP model/database inference",
 )
 def test_real_tcsp_cli_baseline_mock_workflow(tmp_path, monkeypatch):

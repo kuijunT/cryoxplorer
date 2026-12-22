@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer import records, workflow
-from cryoxplorer.agent import artifacts, files
-from cryoxplorer.evaluation.selection import select_task_structures
-from cryoxplorer.store import commits
+from matcsg import records, workflow
+from matcsg.agent import artifacts, files
+from matcsg.evaluation.selection import select_task_structures
+from matcsg.store import commits
 
 
 @pytest.mark.parametrize("generate_only", [True, False])
@@ -91,8 +91,8 @@ def test_grouped_interrupted_commit_and_legacy_cli(task_setup, monkeypatch):
 @pytest.mark.parametrize("grouped", [True, False])
 @pytest.mark.parametrize("generate_only", [True, False])
 def test_task_outputs_export_and_freeze_a_single_composition(task_setup, tmp_path, grouped, generate_only):
-    from cryoxplorer.agent import stages
-    from cryoxplorer.relaxation.config import RelaxationConfig
+    from matcsg.agent import stages
+    from matcsg.relaxation.config import RelaxationConfig
 
     create, _, _, _ = task_setup
     root = create(
@@ -134,9 +134,9 @@ def test_task_outputs_export_and_freeze_a_single_composition(task_setup, tmp_pat
 def test_grouped_agent_preview_is_frozen_and_cannot_be_downgraded(task_setup, tmp_path, monkeypatch):
     from uuid import uuid4
 
-    from cryoxplorer.agent import manager
-    from cryoxplorer.agent.resources import Resources
-    from cryoxplorer.agent.service import Agent
+    from matcsg.agent import manager
+    from matcsg.agent.resources import Resources
+    from matcsg.agent.service import Agent
 
     create, _, _, config = task_setup
     create(mode="formula", conditions={"formula": "NaCl"}, ids=("fixed-1",), compositions=["NaCl", "Na2Cl2"])
@@ -177,7 +177,7 @@ def test_grouped_ase_trajectory_and_frame(task_setup, monkeypatch):
     from ase import Atoms
     from ase.io import write
 
-    from cryoxplorer.relaxation.config import RelaxationConfig
+    from matcsg.relaxation.config import RelaxationConfig
 
     create, _, _, _ = task_setup
     root = create(
@@ -210,7 +210,7 @@ def test_grouped_ase_trajectory_and_frame(task_setup, monkeypatch):
 
 
 def test_grouped_array_workers_are_independent_and_resumable(task_setup):
-    from cryoxplorer.slurm.execution import submit
+    from matcsg.slurm.execution import submit
 
     create, calls, _, _ = task_setup
     root = create(ids=("first", "second"), group_task_outputs=True, compositions=["Li2O"])
@@ -219,7 +219,7 @@ def test_grouped_array_workers_are_independent_and_resumable(task_setup):
     assert "--array=0-1%1" in command
     for index in (1, 0, 1):
         subprocess.run(
-            [sys.executable, "-m", "cryoxplorer.worker", str(root), "--index", str(index)],
+            [sys.executable, "-m", "matcsg.worker", str(root), "--index", str(index)],
             timeout=45,
             check=True,
         )

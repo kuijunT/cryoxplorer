@@ -19,7 +19,7 @@ Connect to the host where you will run experiments. Under **Environments → Str
 
 | Field | MatterGen example | CrystalFlow example | How to check |
 |---|---|---|---|
-| Python environment | `~/cryox-envs/mattergen` | `~/cryox-envs/crystalflow` | The folder contains `bin/python`. Leave that suffix out of the field |
+| Python environment | `~/matcsg-envs/mattergen` | `~/matcsg-envs/crystalflow` | The folder contains `bin/python`. Leave that suffix out of the field |
 | Project folder | `~/packages/mattergen` | `~/packages/crystalflow` | The folder contains a hidden `.git` and either `mattergen/` or `diffcsp/` |
 
 1. Keep the suggested profile name or give it a memorable new name. Check the automatically selected environment. If several match, choose the dedicated one containing this generator.
@@ -39,7 +39,7 @@ Expand **Advanced settings** to inspect the chosen folder for each model. Workbe
 
 ## First installation
 
-Extract the Windows client and open `Linux-Core`. Upload `cryoxplorer_generators-1.0.0-py3-none-any.whl` and `SHA256SUMS` to `~/cryox` on the server. If you still need the main environment, see [Prepare Linux for real calculations](workbench.md#prepare-linux-for-real-calculations). Leave environments used by running jobs alone.
+Extract the Windows client and open `Linux-Core`. Upload `matcsg_generators-1.0.0-py3-none-any.whl` and `SHA256SUMS` to `~/matcsg` on the server. If you still need the main environment, see [Prepare Linux for real calculations](workbench.md#prepare-linux-for-real-calculations). Leave environments used by running jobs alone.
 
 1. Open Bash on a Linux machine where you may install software. For a remote host, open PowerShell and enter `ssh user@host` with the login and host supplied by your site. Run the remaining steps on the Linux host.
 2. In the installation assistant, start a fresh installation. Check the project path, dedicated Python environment and connector package. Choose a path that does not exist for a new environment. Reusing an environment installs dependencies in it. Choose an idle, dedicated one.

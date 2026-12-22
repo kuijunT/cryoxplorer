@@ -19,6 +19,6 @@ for (const [folder, meta] of Object.entries(lock.packages)) {
   }
   notices.push(lines.join('\n\n'))
 }
-writeFileSync('../client/src/cryox_client/static/THIRD_PARTY_NOTICES.txt', notices.join('\n\n' + '='.repeat(74) + '\n\n'))
+writeFileSync('../client/src/matcsg_client/static/THIRD_PARTY_NOTICES.txt', notices.join('\n\n' + '='.repeat(74) + '\n\n'))
 // Ship the same standard-library probe as the Linux core, outside the served web root.
-copyFileSync('../src/cryoxplorer/agent/node.py', '../client/src/cryox_client/remote_node.txt')
+copyFileSync('../src/matcsg/agent/node.py', '../client/src/matcsg_client/remote_node.txt')

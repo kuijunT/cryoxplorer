@@ -1,6 +1,6 @@
 import { test, expect } from './session'
 
-test.skip(process.env.CRYOX_UI_SCALE !== '1', 'Opt in to generating 100,000 offline sample records')
+test.skip(process.env.MATCSG_UI_SCALE !== '1', 'Opt in to generating 100,000 offline sample records')
 
 test('create 100 systems, switch groups, filter enthalpy and page 100,000 demo records', async ({ page, launch }) => {
   test.setTimeout(240_000)

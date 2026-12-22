@@ -20,7 +20,7 @@ def _tar(path, files):
     with tarfile.open(path, "w:gz") as archive:
         for name, data in files.items():
             entry = tarfile.TarInfo(f"{path.name.removesuffix('.tar.gz')}/{name}")
-            entry.mode = 0o755 if name == "CryoXplorer" else 0o644
+            entry.mode = 0o755 if name == "MATCSG" else 0o644
             entry.size = len(data)
             archive.addfile(entry, io.BytesIO(data))
 
@@ -30,31 +30,31 @@ def _release(tmp_path, monkeypatch, *, changed=None):
     guide = bundle.ROOT / "desktop/START-HERE.html"
     monkeypatch.setattr(bundle, "ROOT", tmp_path)
     version = bundle.CLIENT_VERSION
-    name = f"CryoXplorer-{version}"
+    name = f"MATCSG-{version}"
     dist = tmp_path / "dist"
     dist.mkdir()
     (tmp_path / "desktop").mkdir()
     (tmp_path / "desktop/START-HERE.html").write_bytes(guide.read_bytes())
     projects = (tmp_path, tmp_path / "external/generators", tmp_path / "client")
-    for project, component in zip(projects, ("cryoxplorer", "cryoxplorer-generators", "cryox-client"), strict=True):
+    for project, component in zip(projects, ("matcsg", "matcsg-generators", "matcsg-client"), strict=True):
         project.mkdir(parents=True, exist_ok=True)
         (project / "pyproject.toml").write_text(f'[project]\nname="{component}"\nversion="{version}"\n')
     core, connectors, client = (bundle._wheel(dist, project) for project in projects)
-    adapters = {f"cryox_{key}.py": key.encode() for key in ("cells", "crystalflow", "mattergen")}
+    adapters = {f"matcsg_{key}.py": key.encode() for key in ("cells", "crystalflow", "mattergen")}
     for filename, data in adapters.items():
         (projects[1] / filename).write_bytes(data)
-    prefix = f"cryoxplorer-{version}.data/data/share/cryoxplorer/generators/"
+    prefix = f"matcsg-{version}.data/data/share/matcsg/generators/"
     _zip(core, {prefix + key: value for key, value in adapters.items()})
     if changed == "adapter":
-        adapters["cryox_mattergen.py"] = b"stale adapter"
+        adapters["matcsg_mattergen.py"] = b"stale adapter"
     _zip(connectors, adapters)
-    probe = tmp_path / "src/cryoxplorer/agent/node.py"
+    probe = tmp_path / "src/matcsg/agent/node.py"
     probe.parent.mkdir(parents=True)
     probe.write_bytes(b"new probe" if changed == "probe" else b"probe")
-    packages = {"cryox_client/remote_node.txt": b"probe", f"cryox_client-{version}.dist-info/METADATA": b"metadata"}
+    packages = {"matcsg_client/remote_node.txt": b"probe", f"matcsg_client-{version}.dist-info/METADATA": b"metadata"}
     assets = ("index.html", "crystal.svg", "crystal.ico", "THIRD_PARTY_NOTICES.txt")
     for asset in assets:
-        relative = f"cryox_client/static/{asset}"
+        relative = f"matcsg_client/static/{asset}"
         target = tmp_path / "client/src" / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         packages[relative] = asset.encode()
@@ -63,10 +63,10 @@ def _release(tmp_path, monkeypatch, *, changed=None):
     desktop = f"{name}-windows-desktop-x86_64"
     files = {f"_runtime/Lib/site-packages/{k}": v for k, v in packages.items()}
     for file in (
-        "CryoXplorer.exe",
-        "CryoXplorer-SSH.cmd",
-        "CryoXplorer-Browser.cmd",
-        "_runtime/CryoXplorer-Askpass.exe",
+        "MATCSG.exe",
+        "MATCSG-SSH.cmd",
+        "MATCSG-Browser.cmd",
+        "_runtime/MATCSG-Askpass.exe",
     ):
         files[file] = b"launcher"
     files[f"Linux-Core/{core.name}"] = core.read_bytes()
@@ -76,11 +76,11 @@ def _release(tmp_path, monkeypatch, *, changed=None):
     _zip(dist / f"{desktop}.zip", {f"{desktop}/{k}": v for k, v in files.items()})
     linux = {f"_internal/{k}": v for k, v in packages.items()}
     if changed == "url":
-        linux[f"_internal/cryox_client-{version}.dist-info/direct_url.json"] = b"local path"
+        linux[f"_internal/matcsg_client-{version}.dist-info/direct_url.json"] = b"local path"
     if changed == "asset":
-        linux["_internal/cryox_client/static/index.html"] = b"different"
+        linux["_internal/matcsg_client/static/index.html"] = b"different"
     if changed != "binary":
-        linux["CryoXplorer"] = b"Linux launcher"
+        linux["MATCSG"] = b"Linux launcher"
     _tar(dist / f"{name}-linux-x86_64.tar.gz", linux)
     return dist
 
@@ -92,11 +92,11 @@ def test_complete_release_preserves_launchers_and_verifiable_companions(tmp_path
     result = next(dist.glob("*-complete-*.zip"))
     root = result.stem + "/"
     with ZipFile(result) as archive:
-        assert archive.read(root + "CryoXplorer.exe") == b"launcher"
+        assert archive.read(root + "MATCSG.exe") == b"launcher"
         guide = archive.read(root + "START-HERE.html").decode()
         assert "{{" not in guide and "structure-samples.zip" not in guide
         for file in dist.glob("*.whl"):
-            target = "Linux-Client" if file.name.startswith("cryox_client") else "Linux-Core"
+            target = "Linux-Client" if file.name.startswith("matcsg_client") else "Linux-Core"
             assert archive.read(root + target + "/" + file.name) == file.read_bytes()
         sums = archive.read(root + "SHA256SUMS").decode().splitlines()
         assert len(sums) + 1 == len(archive.namelist())
@@ -108,7 +108,7 @@ def test_complete_release_preserves_launchers_and_verifiable_companions(tmp_path
 @pytest.mark.parametrize(
     "changed,problem",
     [
-        ("adapter", "cryox_mattergen.py"),
+        ("adapter", "matcsg_mattergen.py"),
         ("companion", "Stale desktop companion"),
         ("asset", "client files differ"),
         ("url", "local installation path"),

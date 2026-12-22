@@ -146,8 +146,8 @@ export function sshMessage(reason: string) {
     case 'host_changed': return t('服务器身份已变化，已阻止连接。请联系管理员核对主机密钥。', 'Server identity changed. Connection blocked. Check the host key with your administrator.')
     case 'host_unknown': return t('主机尚未受信任。请在计算环境中重新发现服务器并核对指纹。', 'Use discovery in Environments to verify the server fingerprint.')
     case 'cancelled': return t('已取消连接。','Connection cancelled.')
-    case 'helper': return t('请检查桌面安装包和 OpenSSH 版本，或通过 CryoXplorer-SSH.cmd 登录。','Check the desktop installation and OpenSSH version, or use CryoXplorer-SSH.cmd.')
-    case 'agent': return t('请检查系统 OpenSSH、远程计算环境和 cryox 命令。','Check OpenSSH, the remote environment and the cryox command.')
+    case 'helper': return t('请检查桌面安装包和 OpenSSH 版本，或通过 MATCSG-SSH.cmd 登录。','Check the desktop installation and OpenSSH version, or use MATCSG-SSH.cmd.')
+    case 'agent': return t('请检查系统 OpenSSH、远程计算环境和 matcsg 命令。','Check OpenSSH, the remote environment and the matcsg command.')
     default: return t('连接中断，正在显示本地缓存。','Disconnected. Showing cached results.')
   }
 }

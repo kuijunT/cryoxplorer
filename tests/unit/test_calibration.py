@@ -8,17 +8,17 @@ from uuid import uuid4
 
 import pytest
 
-from cryoxplorer.optimization import trials
-from cryoxplorer.optimization.calibration import recommend
-from cryoxplorer.optimization.planning import Automatic
-from cryoxplorer.relaxation.config import get_relaxation_config
-from cryoxplorer.workflow import RunOptions, RunRequest
-from cryoxplorer.workflow.request import plan_run
+from matcsg.optimization import trials
+from matcsg.optimization.calibration import recommend
+from matcsg.optimization.planning import Automatic
+from matcsg.relaxation.config import get_relaxation_config
+from matcsg.workflow import RunOptions, RunRequest
+from matcsg.workflow.request import plan_run
 
 
 @pytest.fixture
 def request_si(tmp_path, fake_ap, monkeypatch):
-    monkeypatch.setenv("CRYOX_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("MATCSG_CACHE_DIR", str(tmp_path / "cache"))
     model = tmp_path / "model"
     model.write_text("weights")
     # Mimic the endpoint sidecar exposed by the instrumented production calculator.
@@ -145,7 +145,7 @@ def test_select_fastest_and_steady_state_independently():
 def test_calibration_vram_sampler_can_verify_its_own_process(monkeypatch):
     import os
 
-    from cryoxplorer.agent import sampler
+    from matcsg.agent import sampler
 
     parent = os.getpid()
     start = sampler._stat(parent)[1]
@@ -159,7 +159,7 @@ def test_reject_unsafe_scheduler_cancel(request_si, tmp_path, monkeypatch):
     import os
     from types import SimpleNamespace
 
-    from cryoxplorer.slurm.execution import SlurmOptions
+    from matcsg.slurm.execution import SlurmOptions
 
     uid = uuid4().hex
     request = replace(request_si, optimization=Automatic(2, slurm=True))
@@ -177,7 +177,7 @@ def test_reject_unsafe_scheduler_cancel(request_si, tmp_path, monkeypatch):
     assert seen == ["squeue"]
     folder = trials.location(tmp_path, uid)
     assert not (folder / "cancel.json").exists()
-    expected = f"12345|{os.getuid()}|cryox-trial-{uid[:12]}|{folder}/trial.sbatch"
+    expected = f"12345|{os.getuid()}|matcsg-trial-{uid[:12]}|{folder}/trial.sbatch"
     monkeypatch.setattr(trials, "_run", lambda command: seen.append(command[0]) or SimpleNamespace(stdout=expected))
     assert trials.cancel(tmp_path, uid)["status"] == "CANCELLED"
     assert seen == ["squeue", "squeue", "scancel"]
@@ -186,7 +186,7 @@ def test_reject_unsafe_scheduler_cancel(request_si, tmp_path, monkeypatch):
 
 
 def test_profile_cannot_cross_budgets_or_sizes(request_si):
-    from cryoxplorer.optimization.calibration import _profile_key
+    from matcsg.optimization.calibration import _profile_key
 
     spec = plan_run(request_si)[1]
     hardware = dict(cpu="A", gpu=None)
@@ -220,8 +220,8 @@ def test_actual_charge_updates_only_the_report(monkeypatch, tmp_path):
 
 
 def test_trial_rejects_a_different_gpu_model(monkeypatch):
-    from cryoxplorer.agent import node
-    from cryoxplorer.optimization.calibration import machine
+    from matcsg.agent import node
+    from matcsg.optimization.calibration import machine
 
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "2")
     monkeypatch.setattr(node, "_gpus", lambda: ([dict(name="NVIDIA GeForce RTX 4090")], None))
@@ -235,7 +235,7 @@ def test_trial_rejects_a_different_gpu_model(monkeypatch):
 
 @pytest.mark.parametrize("bad", [{"forces": [[0.0, 0.0]]}, {"energy": [1.0]}, {"stress": [0.0]}])
 def test_matching_malformed_endpoint_tensors_are_not_controls(bad):
-    from cryoxplorer.optimization.calibration import _compare
+    from matcsg.optimization.calibration import _compare
 
     point = dict(energy=-1.0, forces=[[0.0, 0.0, 0.0]], stress=[0.0] * 6) | bad
     row = dict(
@@ -250,7 +250,7 @@ def test_matching_malformed_endpoint_tensors_are_not_controls(bad):
 
 def test_progress_writes_do_not_wait_for_durable_storage_but_final_state_does(tmp_path, monkeypatch):
     """A slow heartbeat flush must not stall the supervisor's deadline checks."""
-    from cryoxplorer.optimization import trial_worker
+    from matcsg.optimization import trial_worker
 
     writes = []
     monkeypatch.setattr(os, "fsync", lambda fd: writes.append(json.loads(os.pread(fd, 4096, 0))))
@@ -277,7 +277,7 @@ def test_trial_terminates_uncooperative_ap_inside_budget(tmp_path, request_si, f
 
 
 def test_calibration_cli_reconnect_and_cancel_do_not_create_an_experiment(request_si, tmp_path, monkeypatch, capsys):
-    from cryoxplorer.cli import main
+    from matcsg.cli import main
 
     uid = uuid4().hex
     monkeypatch.setenv("FAKE_MODE", "slow_generation")

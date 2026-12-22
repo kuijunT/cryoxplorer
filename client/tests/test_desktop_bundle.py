@@ -23,14 +23,16 @@ def test_relocatable_windowed_launcher(tmp_path):
     root = tmp_path / "桌面 GUI"
     (root / "_runtime").mkdir(parents=True)
     bundle._gui_launcher(wheel, root)
-    helper = root / "_runtime/CryoXplorer-Askpass.exe"
+    helper = root / "_runtime/MATCSG-Askpass.exe"
     assert helper.read_bytes().startswith(b"gui-stub#!<launcher_dir>\\pythonw.exe -I -B\r\nPK")
     with ZipFile(helper) as contents:
         assert contents.read("__main__.py") == (bundle.ROOT / "desktop/windows_askpass.py").read_bytes()
-    exe = root / "CryoXplorer.exe"
+    exe = root / "MATCSG.exe"
     assert exe.read_bytes().startswith(b"gui-stub#!<launcher_dir>\\_runtime\\pythonw.exe -I -B\r\nPK")
     assert (root / "_runtime/distlib-LICENSE.txt").read_bytes() == b"license"
-    assert (root / "_runtime/_cryox_splash.py").read_bytes() == (bundle.ROOT / "desktop/_cryox_splash.py").read_bytes()
+    assert (root / "_runtime/_matcsg_splash.py").read_bytes() == (
+        bundle.ROOT / "desktop/_matcsg_splash.py"
+    ).read_bytes()
     with ZipFile(exe) as contents:
         assert contents.namelist() == ["__main__.py"]
         assert contents.read("__main__.py") == (bundle.ROOT / "desktop/windows_entry.py").read_bytes()
@@ -39,7 +41,7 @@ def test_relocatable_windowed_launcher(tmp_path):
 def test_precompile_rejects_another_interpreter(tmp_path, monkeypatch):
     """Never distribute a cache produced by the Linux build environment's incompatible Python."""
     monkeypatch.setattr(bundle, "sys", SimpleNamespace(platform="linux"))
-    monkeypatch.setenv("CRYOX_PYTHON314", sys.executable)
+    monkeypatch.setenv("MATCSG_PYTHON314", sys.executable)
     (tmp_path / "sample.py").write_text("value = 5\n")
     with ZipFile(tmp_path / "python314.zip", "w") as stdlib:
         stdlib.writestr("os.pyc", b"wrong magic")
@@ -64,7 +66,7 @@ def test_wheel_only_omits_named_console_script(tmp_path):
 
 def test_assets_reject_previous_build(tmp_path, monkeypatch):
     monkeypatch.setattr(bundle, "ROOT", tmp_path)
-    source = tmp_path / "client/src/cryox_client/static"
+    source = tmp_path / "client/src/matcsg_client/static"
     source.mkdir(parents=True)
     for name in ("index.html", "crystal.svg", "crystal.ico", "THIRD_PARTY_NOTICES.txt"):
         (source / name).write_text(name)
@@ -172,11 +174,11 @@ def test_companion_wheels_and_build_identity(tmp_path, monkeypatch):
     target = tmp_path / "desktop"
     target.mkdir()
     (tmp_path / "other.whl").write_bytes(b"other")
-    for path, name in ((tmp_path, "cryoxplorer"), (project, "cryoxplorer-generators")):
+    for path, name in ((tmp_path, "matcsg"), (project, "matcsg-generators")):
         (path / "pyproject.toml").write_text(f'[project]\nname="{name}"\nversion="1.0"\n')
     bundle._companion_wheels(target, tmp_path)
     assert not (target / "Linux-Core").exists()
-    for name in ("cryoxplorer", "cryoxplorer_generators"):
+    for name in ("matcsg", "matcsg_generators"):
         (tmp_path / f"{name}-1.0-py3-none-any.whl").write_bytes(name.encode())
     bundle._companion_wheels(target, tmp_path)
     core = target / "Linux-Core"
@@ -184,7 +186,7 @@ def test_companion_wheels_and_build_identity(tmp_path, monkeypatch):
     assert (core / "SHA256SUMS").read_text().splitlines() == [
         f"{bundle.sha256(file)}  {file.name}" for file in sorted(core.glob("*.whl"))
     ]
-    member = tarfile.TarInfo("CryoXplorer")
+    member = tarfile.TarInfo("MATCSG")
     member.uid = member.gid = 123
     member.uname = member.gname = "builder"
     entry = bundle._portable_member(member)
@@ -229,3 +231,21 @@ def test_invalid_download_never_replaces_a_cache_entry(tmp_path, monkeypatch):
     item["yanked"] = True
     with pytest.raises(ValueError, match="withdrawn"):
         fetch.fetch(tmp_path)
+
+
+def test_release_manifest_excludes_unrelated_archives(tmp_path):
+    """A previous build, an unrelated download and a foreign wheel stay outside the new release."""
+    wheel = bundle._wheel(tmp_path, bundle.ROOT / "client")
+    linux = tmp_path / f"MATCSG-{bundle.CLIENT_VERSION}-linux-x86_64.tar.gz"
+    for file in (
+        wheel,
+        linux,
+        tmp_path / "MATCSG-0.0.1-linux-x86_64.tar.gz",
+        tmp_path / "old.whl",
+        tmp_path / "dl.zip",
+    ):
+        file.write_bytes(b"test")
+    bundle._checksums(tmp_path, release=True)
+    assert (tmp_path / "SHA256SUMS").read_text().splitlines() == [
+        f"{bundle.sha256(file)}  {file.name}" for file in (linux, wheel)
+    ]

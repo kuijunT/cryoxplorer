@@ -12,7 +12,7 @@ from unittest.mock import Mock
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from cryox_client import launcher
+from matcsg_client import launcher
 
 
 class _Initialization:
@@ -29,8 +29,8 @@ def test_launcher_import_does_not_start_backend():
         [
             sys.executable,
             "-c",
-            "import sys; import cryox_client.launcher; "
-            "assert not {'fastapi', 'uvicorn', 'cryox_client.api', 'cryox_client.settings', 'webview'} & sys.modules.keys()",
+            "import sys; import matcsg_client.launcher; "
+            "assert not {'fastapi', 'uvicorn', 'matcsg_client.api', 'matcsg_client.settings', 'webview'} & sys.modules.keys()",
         ],
         check=True,
     )
@@ -40,7 +40,7 @@ def test_launcher_import_does_not_start_backend():
 def test_native_window_api_and_shutdown(monkeypatch, tmp_path, renderer):
     static = tmp_path / "assets"
     static.mkdir()
-    (static / "index.html").write_text("<title>CryoXplorer</title>")
+    (static / "index.html").write_text("<title>MATCSG</title>")
     root = tmp_path / "用户 data"
     view = SimpleNamespace(settings={}, renderer=renderer)
     window = SimpleNamespace(
@@ -67,7 +67,7 @@ def test_native_window_api_and_shutdown(monkeypatch, tmp_path, renderer):
         stages[name] = value
 
     def create_window(title, url, **options):
-        assert title == "CryoXplorer" and options["maximized"]
+        assert title == "MATCSG" and options["maximized"]
         window.url = urlsplit(url)
         return window
 
@@ -97,12 +97,12 @@ def test_native_window_api_and_shutdown(monkeypatch, tmp_path, renderer):
             return response.status, response.read()
 
         try:
-            assert request("GET", "/") == (200, b"<title>CryoXplorer</title>")
+            assert request("GET", "/") == (200, b"<title>MATCSG</title>")
             assert request("GET", "/api/v1/experiments")[0] == 401
             headers = {
                 "Origin": f"http://{window.url.netloc}",
-                "X-Cryox-Session": token,
-                "X-Cryox-CSRF": "1",
+                "X-Matcsg-Session": token,
+                "X-Matcsg-CSRF": "1",
                 "Content-Type": "application/json",
             }
             status, body = request("POST", "/api/v1/environments/demo/check", body="{}", headers=headers)
@@ -132,7 +132,7 @@ def test_native_window_api_and_shutdown(monkeypatch, tmp_path, renderer):
             launcher.main(args, desktop_ready=check_api, desktop_event=observe)
         assert not visited
         assert "shown" not in stages
-    assert not any(thread.name == "cryox-api" for thread in threading.enumerate())
+    assert not any(thread.name == "matcsg-api" for thread in threading.enumerate())
     with socket.socket() as sock:
         sock.settimeout(2)
         assert sock.connect_ex(("127.0.0.1", window.url.port)) != 0
@@ -193,4 +193,4 @@ def test_api_failure_vetoes_windows_navigation(monkeypatch, mode):
     else:
         assert server.should_exit
         work.close.assert_called_once()
-    assert not any(thread.name == "cryox-api" for thread in threading.enumerate())
+    assert not any(thread.name == "matcsg-api" for thread in threading.enumerate())

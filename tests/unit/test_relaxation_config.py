@@ -1,6 +1,6 @@
 import pytest
 
-from cryoxplorer.relaxation import RelaxationConfig, get_relaxation_config
+from matcsg.relaxation import RelaxationConfig, get_relaxation_config
 
 
 @pytest.mark.parametrize(
@@ -131,9 +131,9 @@ def test_symmetrix_cuda_backend_resolution_errors_are_not_ignored(monkeypatch):
 def test_symmetrix_cuda_reuses_gpu_execution_guards(make_run):
     import hashlib
 
-    from cryoxplorer.execution import execute_local
-    from cryoxplorer.records import canonical, read_run, write_json
-    from cryoxplorer.slurm.execution import submit
+    from matcsg.execution import execute_local
+    from matcsg.records import canonical, read_run, write_json
+    from matcsg.slurm.execution import submit
 
     root = make_run(target=None, max_attempts=1)
     record = read_run(root)

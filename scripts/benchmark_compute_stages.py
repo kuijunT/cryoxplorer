@@ -158,9 +158,9 @@ def worker(path):
     root = path.parents[1]
     inputs = read(root / "inputs.json")
     with trace.span("configure"):
-        from cryoxplorer.relaxation.config import get_relaxation_config
-        from cryoxplorer.workflow import loop
-        from cryoxplorer.workflow.request import RunOptions, RunRequest, create_run
+        from matcsg.relaxation.config import get_relaxation_config
+        from matcsg.workflow import loop
+        from matcsg.workflow.request import RunOptions, RunRequest, create_run
 
         config = get_relaxation_config(
             "symmetrix",
@@ -221,7 +221,7 @@ def probe(command):
 def environment():
     """Record only relevant hardware, toolchain, and package versions."""
     versions = {}
-    for name in ("ase", "airsspy", "symmetrix", "symmetrix-xl", "torch", "numpy", "mace-torch", "cryoxplorer"):
+    for name in ("ase", "airsspy", "symmetrix", "symmetrix-xl", "torch", "numpy", "mace-torch", "matcsg"):
         try:
             versions[name] = metadata.version(name)
         except metadata.PackageNotFoundError:
@@ -446,7 +446,7 @@ def main():
         env = environment()
         print(env, flush=True)
         save(job / "environment.json", env)
-        with tempfile.TemporaryDirectory(prefix="cryox-bench-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="matcsg-bench-") as tmp:
             job_end = float(os.environ["SLURM_JOB_END_TIME"])
             deadline = min(time.time() + 110 * 60, job_end - REPLAY_BUFFER_S) - 30
             try:

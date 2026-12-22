@@ -1,12 +1,12 @@
-# CryoXplorer 工作台使用教程
+# MATCSG 工作台使用教程
 
 [English](workbench.md) · [计算端示例配置](agent.example.json) · [版本说明](../CHANGELOG.md)
 
 ## 第一次打开
 
 1. 取得适合自己系统的压缩包和维护者提供的 SHA256SUMS。在 Linux 上对照 `sha256sum 压缩包文件名`，在 Windows PowerShell 中对照 `Get-FileHash 压缩包文件名 -Algorithm SHA256`。请通过可信渠道核对摘要。
-2. 完整解压到个人目录，保留整个文件夹。Windows x64 桌面包解压后的目录名称含 `windows-desktop`，双击 **CryoXplorer.exe** 打开独立窗口。保留旁边的 `_runtime` 目录。需要桌面图标时，请创建快捷方式。运行需要 Microsoft Edge WebView2 Runtime 和 .NET Framework，建议使用 4.8 或以上。可从[微软网站](https://developer.microsoft.com/microsoft-edge/webview2/)取得离线安装程序。
-3. 使用浏览器版时，Windows 双击 `CryoXplorer.cmd`，Linux x86-64 运行 `./CryoXplorer`。桌面包内的 `CryoXplorer-Browser.cmd` 也可以打开浏览器版。请保持终端打开。如浏览器未打开，请复制终端内的完整私密链接到本机浏览器。链接只供本次启动使用，请勿转发或截图分享。
+2. 完整解压到个人目录，保留整个文件夹。Windows x64 桌面包解压后的目录名称含 `windows-desktop`，双击 **MATCSG.exe** 打开独立窗口。保留旁边的 `_runtime` 目录。需要桌面图标时，请创建快捷方式。运行需要 Microsoft Edge WebView2 Runtime 和 .NET Framework，建议使用 4.8 或以上。可从[微软网站](https://developer.microsoft.com/microsoft-edge/webview2/)取得离线安装程序。
+3. 使用浏览器版时，Windows 双击 `MATCSG.cmd`，Linux x86-64 运行 `./MATCSG`。桌面包内的 `MATCSG-Browser.cmd` 也可以打开浏览器版。请保持终端打开。如浏览器未打开，请复制终端内的完整私密链接到本机浏览器。链接只供本次启动使用，请勿转发或截图分享。
 4. 第一次打开时选择**连接远程服务器**，Linux 用户也可选**使用本机计算**。右上角可切换中英文。工作台会记住上次选择。**体验演示环境**提供离线模拟的实验、结构、焓值和资源曲线，供学习使用。演示不会向计算机器提交任务。
 5. 桌面版关闭主窗口即可退出。浏览器版关闭标签页后客户端仍在运行，在启动终端按 Ctrl+C 才会退出。两种方式共用个人配置和实验缓存，切换前先退出原客户端。退出不会取消已提交的 Slurm 任务。直接计算的存活还取决于计算机器的注销策略。
 
@@ -142,8 +142,8 @@
 
 1. **先选择要做的任务。** 例如首次可勾选 Core 和 PyXtal。主环境默认使用 Python 3.12 的 venv 和 pip。已有环境填包含 `bin/python` 的目录。MatterGen 和 CrystalFlow 分别建独立环境，默认使用 uv，也可以逐个接入已有 venv 或 Conda。
 2. **选择软件来源。** 核对来自维护者的 Core 和适配器 wheel，或填入 Core 源码目录。离线时先在相同系统和 Python 版本上备齐 wheelhouse、构建依赖、固定提交的源码、校验清单与模型。CrystalFlow 示例针对 Linux x86_64、Python 3.11 和 CUDA 12.1。AIRSSpy 的 AP 接口可能有站点补丁，普通上游包未必适用。站点提供的调度器、驱动、CUDA 模块、弛豫软件和模型需要分别核对。
-3. **在目标机器逐步执行。** 点「生成分步安装指南」。检查命令中的目录，保留运行中实验使用的旧环境。逐步复制、执行并核对终端末行的通过标记。完成后点「返回并重新检查环境」，选择含 `bin/cryox` 的主环境。更换 Core 后请重新连接。安装组合未在全新机器上完整验证。
-4. **保存配置。** 每套生成器环境取一个名称。新的共享配置保存在计算端工作区的 `.cryoxplorer/generator_profiles.json`。TCSP、弛豫模型和旧配置仍保存在 `.cryoxplorer/resources.json`。原有 `agent.json` 和 YAML 继续生效。「复制已有配置」会带入路径，另存时请取新名称。弛豫模型在「结构弛豫 → 配置弛豫模型」单独选择。
+3. **在目标机器逐步执行。** 点「生成分步安装指南」。检查命令中的目录，保留运行中实验使用的旧环境。逐步复制、执行并核对终端末行的通过标记。完成后点「返回并重新检查环境」，选择含 `bin/matcsg` 的主环境。更换 Core 后请重新连接。安装组合未在全新机器上完整验证。
+4. **保存配置。** 每套生成器环境取一个名称。新的共享配置保存在计算端工作区的 `.matcsg/generator_profiles.json`。TCSP、弛豫模型和旧配置仍保存在 `.matcsg/resources.json`。原有 `agent.json` 和 YAML 继续生效。「复制已有配置」会带入路径，另存时请取新名称。弛豫模型在「结构弛豫 → 配置弛豫模型」单独选择。
 5. **核对当前任务。** 「分类总览」的 2/5 表示五种生成器中有两种在当前检查层级可用。点击条目可查看文件、实际版本、版本要求及处理入口。「按任务检查」只列出选中流程需要的组件。红色缺项会阻止提交，其他可选项无需全部安装。选 Slurm 时，登录节点无法确认的 GPU 条件显示「GPU 需要在计算节点验证」。
 
 | 功能 | 所需资源和实验输入 | 设置与使用范围 |
@@ -208,13 +208,13 @@
 
 只有计算机器需要科学环境。Windows 客户端通过 SSH 使用 Linux。Linux 客户端也可使用本机安装的计算端。浏览器资源随客户端分发，SSH 需要系统 OpenSSH。客户端没有内置模型权重、AP、AIRSS、Slurm 或 CUDA。
 
-**已有科研环境**可以在独立的新版本目录中安装本次提供的 `cryoxplorer-1.0.0-py3-none-any.whl`。使用该目录的 Python 3.12 或更高版本，先确认已有依赖和计算程序。保留排队中和运行中任务使用的旧目录。
+**已有科研环境**可以在独立的新版本目录中安装本次提供的 `matcsg-1.0.0-py3-none-any.whl`。使用该目录的 Python 3.12 或更高版本，先确认已有依赖和计算程序。保留排队中和运行中任务使用的旧目录。
 
 ```bash
-python -m pip install --no-index --no-deps ./cryoxplorer-1.0.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./matcsg-1.0.0-py3-none-any.whl
 python -m pip check
-cryox --version
-cryox agent --check
+matcsg --version
+matcsg agent --check
 command -v buildcell
 ap run search --help
 ap run relax --help
@@ -224,41 +224,41 @@ ap run relax --help
 
 ```bash
 # 联网机器
-python -m pip download --only-binary=:all: -d wheelhouse ./cryoxplorer-1.0.0-py3-none-any.whl
+python -m pip download --only-binary=:all: -d wheelhouse ./matcsg-1.0.0-py3-none-any.whl
 # 离线机器
-python -m venv "$HOME/cryox-envs/workbench-3"
-source "$HOME/cryox-envs/workbench-3/bin/activate"
-python -m pip install --no-index --find-links=wheelhouse 'cryoxplorer==1.0.0'
-cryox agent --check
+python -m venv "$HOME/matcsg-envs/workbench-3"
+source "$HOME/matcsg-envs/workbench-3/bin/activate"
+python -m pip install --no-index --find-links=wheelhouse 'matcsg==1.0.0'
+matcsg agent --check
 ```
 
 ### 指定工作区和模型
 
-在计算机器上建立 `~/.config/cryoxplorer/agent.json`，可从 [agent.example.json](agent.example.json) 复制。删除没有准备的可选条目，替换为自己的路径。以下是允许直接计算的个人机器最小示例。
+在计算机器上建立 `~/.config/matcsg/agent.json`，可从 [agent.example.json](agent.example.json) 复制。删除没有准备的可选条目，替换为自己的路径。以下是允许直接计算的个人机器最小示例。
 
 ```json
 {
-  "workspace": "~/CryoXplorerProjects",
+  "workspace": "~/MATCSGProjects",
   "models": {"MACE": "~/models/mace.model"},
   "supervisor": "auto",
   "slurm_only": false
 }
 ```
 
-- 配置应归本人所有。运行 `chmod 600 ~/.config/cryoxplorer/agent.json`。项目目录建议 `chmod 700`。使用绝对路径或 `~/` 开头的路径，避免软链接。也可在计算端进程环境中设置 `CRYOX_AGENT_CONFIG`。
+- 配置应归本人所有。运行 `chmod 600 ~/.config/matcsg/agent.json`。项目目录建议 `chmod 700`。使用绝对路径或 `~/` 开头的路径，避免软链接。也可在计算端进程环境中设置 `MATCSG_AGENT_CONFIG`。
 - 集群登录节点建议保留 `slurm_only: true`，防止误在登录节点直接运行。`supervisor` 为 `auto` 时检查用户级 systemd 和 Linger。`session` 使用独立会话，站点可能在注销时回收进程。请先提交小任务，在重新登录后确认仍能运行。受限集群使用 Slurm。
 - `history` 是允许只读登记的已有目录根列表。控制目录和输出目录均应位于工作区或已登记的历史根中。仅登记本人信任的科研目录。
 - `profiles` 中的 `formula` 模式登记生成器配置 YAML，`task` 模式登记任务 YAML。可分别用于 PyXtal、TCSP、CrystalFlow 等固定组成任务或 MatterGen、CrystalFlow 等独立任务。模型环境、生成器、资源和运行方式由计算核心校验。参考 CIF 通过 `references` 登记。配置更新后，在计算环境页点**重新检查**启动新的 Agent 会话。SSH 可能要求再次认证。
-- 检查 `cryox agent --check` 的版本、工具、资源和可用模型。识别到程序并不保证模型覆盖所选元素。正式批量计算前先做一条小规模搜索。
+- 检查 `matcsg agent --check` 的版本、工具、资源和可用模型。识别到程序并不保证模型覆盖所选元素。正式批量计算前先做一条小规模搜索。
 
 ### 使用 MatterGen 或 CrystalFlow
 
 默认的 AIRSS 工作流无需安装本节的可选包。MatterGen 和 CrystalFlow 各自在已有的独立模型环境中运行。请先在新版本目录准备与权重和模型源码匹配的环境，并保留旧目录。为这些模型准备的 Python 必须能看到其 GPU、模型、依赖和外部适配器。不要向共享的 Core 环境安装两套模型依赖。
 
-在每个新建的**生成器环境**里安装对应发行包中的轻量适配器。它只提供 CryoXplorer 与模型之间的接口。模型、权重、CUDA 和上游依赖需要单独准备。
+在每个新建的**生成器环境**里安装对应发行包中的轻量适配器。它只提供 MATCSG 与模型之间的接口。模型、权重、CUDA 和上游依赖需要单独准备。
 
 ```bash
-python -m pip install --no-index --no-deps ./cryoxplorer_generators-1.0.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./matcsg_generators-1.0.0-py3-none-any.whl
 python -m pip check
 ```
 
@@ -270,12 +270,12 @@ python -m pip check
 
 ## 连接机器
 
-**本机 Linux** 可以在首次启动时选择「使用本机计算」。在启动终端用 `command -v cryox` 确认入口。如果有多个版本，在启动客户端前设置 `CRYOX_PROGRAM` 为所需 `cryox` 的绝对路径。
+**本机 Linux** 可以在首次启动时选择「使用本机计算」。在启动终端用 `command -v matcsg` 确认入口。如果有多个版本，在启动客户端前设置 `MATCSG_PROGRAM` 为所需 `matcsg` 的绝对路径。
 
 **远程 Linux 或 Slurm** 选择「连接远程服务器」。已经进入工作区时，打开「计算环境 → 公共配置 → 添加 SSH 连接」。
 
-1. **登录服务器**。从现有 SSH 配置选择别名，或填写服务器地址、用户名和端口。留空的端口沿用 OpenSSH 配置，通常是 22。第一次点「测试连接」时，请先向管理员独立核实主机指纹。Windows 桌面版在原生 SSH 弹窗显示完整指纹，可复制核对。主机密钥变化时工作台会阻止连接，请联系管理员。密码、私钥口令或动态验证码只在原生 SSH 弹窗或启动终端输入。若系统 OpenSSH 不支持图形认证，请退出软件，双击 `CryoXplorer-SSH.cmd` 使用备用终端。
-2. **选择环境**。先看「当前连接节点」的主机名和资源，再选择系统默认环境、`~/.Structure-search` 或列表中的 Conda 环境。也可手动输入已有环境目录，如 `~/miniconda3/envs/cryox`，目录内应有 `bin/cryox`。只选本人信任的目录。点击「使用此环境」会在同一条连接上启动计算端并检查软件、模型和工作区。环境列表为空时，仍可查看该节点资源。参照本教程的 Linux 准备步骤安装计算端后重新检测。向导不会安装远端软件或执行环境中的激活脚本。
+1. **登录服务器**。从现有 SSH 配置选择别名，或填写服务器地址、用户名和端口。留空的端口沿用 OpenSSH 配置，通常是 22。第一次点「测试连接」时，请先向管理员独立核实主机指纹。Windows 桌面版在原生 SSH 弹窗显示完整指纹，可复制核对。主机密钥变化时工作台会阻止连接，请联系管理员。密码、私钥口令或动态验证码只在原生 SSH 弹窗或启动终端输入。若系统 OpenSSH 不支持图形认证，请退出软件，双击 `MATCSG-SSH.cmd` 使用备用终端。
+2. **选择环境**。先看「当前连接节点」的主机名和资源，再选择系统默认环境、`~/.Structure-search` 或列表中的 Conda 环境。也可手动输入已有环境目录，如 `~/miniconda3/envs/matcsg`，目录内应有 `bin/matcsg`。只选本人信任的目录。点击「使用此环境」会在同一条连接上启动计算端并检查软件、模型和工作区。环境列表为空时，仍可查看该节点资源。参照本教程的 Linux 准备步骤安装计算端后重新检测。向导不会安装远端软件或执行环境中的激活脚本。
 3. **运行方式**。检测到 Slurm 时优先推荐调度。若管理员启用 `slurm_only`，只能通过 Slurm 提交。可分别设置 CPU 和 GPU 默认值，点击「保存并进入工作区」。详见[选择 Slurm 资源](#选择-slurm-资源)。
 
 **Windows 桌面版**默认在启动时静默连接上次使用的已信任服务器。绿点表示连接成功。需要认证时，点顶部「登录」。遇到异常可点「查看原因」。可在「设置 → 远程连接」分别关闭启动连接和断线恢复。
@@ -284,7 +284,7 @@ python -m pip check
 
 **浏览器版和备用终端入口**启动后，点「重新连接」即可使用上次选择的远端入口。要换环境，点连接旁边的设置图标。要修改默认资源，展开「默认执行方式与 Slurm 配额」。普通别名来自 `~/.ssh/config`，Windows 下为 `%USERPROFILE%\.ssh\config`。不在下拉框中的跳板机或别名也可以直接键入，跳板和密钥配置交由 OpenSSH 读取。
 
-自动发现需要远端非交互环境能运行 `python3`，版本至少为 3.8。若缺少系统 Python，且 `ssh 你的别名 'cryox agent --check'` 已能成功，可选「直接连接已有 Agent」。计算端本身仍需 Python 3.12 或更高版本。请保持登录脚本的标准输出为空。加载 CUDA 工具包等额外站点设置，请在计算端准备，并在启动任务前核对。
+自动发现需要远端非交互环境能运行 `python3`，版本至少为 3.8。若缺少系统 Python，且 `ssh 你的别名 'matcsg agent --check'` 已能成功，可选「直接连接已有 Agent」。计算端本身仍需 Python 3.12 或更高版本。请保持登录脚本的标准输出为空。加载 CUDA 工具包等额外站点设置，请在计算端准备，并在启动任务前核对。
 
 ## 读懂资源用量
 
@@ -307,7 +307,7 @@ python -m pip check
 
 在**全部实验**中选中实验，打开**数据与文件**页签。第一行是实验所在的完整目录。点路径旁的复制图标可复制对应的绝对路径。通过 SSH 或 Slurm 计算时，这些路径属于远程 Linux 机器。**下载**会把选中的文件保存到操作工作台的电脑。演示环境只有模拟数据。
 
-1. 在**新建实验**顶部填写实验名称。**保存位置**留空使用当前计算环境的默认工作区，通常为 `~/CryoXplorerProjects/`。也可以输入已有目录的绝对路径、以 `~/` 开头的路径或工作区下的相对路径。点**浏览**可以选择或新建项目文件夹。
+1. 在**新建实验**顶部填写实验名称。**保存位置**留空使用当前计算环境的默认工作区，通常为 `~/MATCSGProjects/`。也可以输入已有目录的绝对路径、以 `~/` 开头的路径或工作区下的相对路径。点**浏览**可以选择或新建项目文件夹。
 2. 首次使用其他数据盘时，到**计算环境 → 公共配置 → 存储位置 → 添加存储位置**，填写计算端已有的个人目录，例如 `~/projects`。点**检查并授权**，核对主机与目录后确认一次。目录须归本人所有且其他用户不能写入。系统不跟随软链接，历史登记目录保持只读。无法访问时先检查挂载与权限。
 3. 例如，选择 `~/projects/项目A` 并命名为 `硅搜索`，会得到类似 `~/projects/项目A/硅搜索-a83f2c19/` 的目录。同名实验用不同短编号区分。检查实际目录、读写权限和空间后再提交。显示的是文件系统可用空间，个人配额可能更小。预检不创建实验目录。显式新建的项目文件夹会保留。
 4. 对 Slurm，**计算资源**中的**申请并检查计算节点**会申请短时资源，核对计算节点能否读取登录节点写入的临时标记，并检查目录权限。检查后自动移除标记。未检查时只确认登录节点的可用性。节点繁忙时可稍后重试。
@@ -323,7 +323,7 @@ python -m pip check
 
 重装或清理缓存后，连接原环境，在**计算环境 → 公共配置**中点**恢复计算端实验登记**，可找回工作台创建的实验，包括自选数据盘上的实验。**全部实验 → 登记已有运行**用于只读导入命令行运行，其记录和输出都须位于默认工作区或已登记的历史目录中。
 
-旧实验留在原处，按实际登记显示目录。续跑沿用原位置，复制或套用模板时重新选择位置。请保留默认工作区的 `.cryoxplorer/` 位置索引和各实验文件夹，避免手动移动或更名。回滚时请保留新版计算端以访问新目录。
+旧实验留在原处，按实际登记显示目录。续跑沿用原位置，复制或套用模板时重新选择位置。请保留默认工作区的 `.matcsg/` 位置索引和各实验文件夹，避免手动移动或更名。回滚时请保留新版计算端以访问新目录。
 
 ## 提交、观察和恢复
 
@@ -374,7 +374,7 @@ AIRSS 直接搜索逐个弛豫。要让 torch_sim 同时弛豫多个结构，可
 
 ### 新旧目录和 ZIP 对照
 
-CryoXplorer 1.0.0 可自动读取 Slurm 资源，提供扩展的 AIRSS 生成参数，并保留按组成分目录、重放所选候选和永久删除的功能。功能以连接时的能力声明为准。预检与提交将目录协议固定在 `runs/<实验ID>/run.json`。续跑读取原清单，旧实验无需搬迁、改写或重算。
+MATCSG 1.0.0 可自动读取 Slurm 资源，提供扩展的 AIRSS 生成参数，并保留按组成分目录、重放所选候选和永久删除的功能。功能以连接时的能力声明为准。预检与提交将目录协议固定在 `runs/<实验ID>/run.json`。续跑读取原清单，旧实验无需搬迁、改写或重算。
 
 | 输入和清单版本 | 服务器上 `outputs/<实验ID>/` 下的示例 | 工作台分组 ZIP 中的示例 |
 |---|---|---|
@@ -390,6 +390,32 @@ CryoXplorer 1.0.0 可自动读取 Slurm 资源，提供扩展的 AIRSS 生成参
 
 ## 日志与升级
 
-新实验目录内的 `runs/` 保存运行记录，`outputs/` 保存结构，`.cryoxplorer/` 保存登记、操作历史和管理日志。导出 ZIP 由浏览器下载。实验详情的**计算日志**按任务和来源读取最新 64 KiB，可继续增量跟随。操作记录可按 UTC 日期和级别筛选，原始日志可按文字查找。分享前检查路径和原始错误内容。设置页的诊断仅包含允许字段，可按级别、实验和时间预览后导出，保留约 30 天、最多约 10 MB。
+新实验目录内的 `runs/` 保存运行记录，`outputs/` 保存结构，`.matcsg/` 保存登记、操作历史和管理日志。导出 ZIP 由浏览器下载。实验详情的**计算日志**按任务和来源读取最新 64 KiB，可继续增量跟随。操作记录可按 UTC 日期和级别筛选，原始日志可按文字查找。分享前检查路径和原始错误内容。设置页的诊断仅包含允许字段，可按级别、实验和时间预览后导出，保留约 30 天、最多约 10 MB。
 
-Linux 用户数据在 `$XDG_DATA_HOME/cryoxplorer` 或 `~/.local/share/cryoxplorer`，Windows 在 `%LOCALAPPDATA%\CryoXplorer`。升级前退出客户端并备份此目录。解压新版到新目录，保留旧版，验证模板、登记和一个小任务后再切换。计算端保持独立版本环境，等待旧任务结束后再切换入口。回滚时退出新客户端，恢复旧版数据备份，启动旧客户端并选择匹配的计算端。协议不匹配时停止写入，仍可离线查看已缓存数值。不要移除原始科研目录。
+Linux 用户数据在 `$XDG_DATA_HOME/matcsg` 或 `~/.local/share/matcsg`，Windows 在 `%LOCALAPPDATA%\MATCSG`。升级前退出客户端并备份此目录。解压新版到新目录，保留旧版，验证模板、登记和一个小任务后再切换。计算端保持独立版本环境，等待旧任务结束后再切换入口。回滚时退出新客户端，恢复旧版数据备份，启动旧客户端并选择匹配的计算端。协议不匹配时停止写入，仍可离线查看已缓存数值。不要移除原始科研目录。
+
+<a id="migration"></a>
+
+## 从 CryoXplorer 升级
+
+请在独立环境中安装同一发行版的客户端、计算端和生成器适配器。新的计算命令是 `matcsg run`、`matcsg status` 等。Python 模块使用 `matcsg` 和 `matcsg_client`，环境变量前缀改为 `MATCSG_`。旧命令和旧导入路径仅在原环境中可用。旧作业完成前请保留旧源码和原安装目录。
+
+先退出两个客户端，备份原用户目录。以下 Linux 命令先预览，再复制。安装独立客户端后即可运行。
+
+```bash
+old="${XDG_DATA_HOME:-$HOME/.local/share}/cryoxplorer"
+matcsg-client --migrate-from "$old"
+matcsg-client --migrate-from "$old" --apply
+```
+
+Windows 桌面包在解压目录中使用 PowerShell。
+
+```powershell
+$old = Join-Path $env:LOCALAPPDATA CryoXplorer
+& .\_runtime\python.exe -B -m matcsg_client.launcher --migrate-from $old
+& .\_runtime\python.exe -B -m matcsg_client.launcher --migrate-from $old --apply
+```
+
+只复制通过校验的偏好、模板、SSH 主机信息和调度默认值。请重新选择计算环境并确认连接。迁移不会打开 SSH、复制凭据或会话、执行器路径、实验缓存、草稿和回收站。遇到同名文件、符号链接或不安全的权限时会停止。可用 `--data-dir` 指定独立的新目录。原文件保持不变。
+
+Linux 计算端默认读取 `~/.config/matcsg/agent.json`。在新配置的 `history` 中显式列出可信的旧运行目录和输出目录的上级路径。用 `matcsg agent --check` 核对后，通过工作台的历史导入功能选择包含 `run.json` 的目录。旧实验只能读取和导出。需要继续运行时请在原环境中操作，或在 MATCSG 中使用新目录创建实验。

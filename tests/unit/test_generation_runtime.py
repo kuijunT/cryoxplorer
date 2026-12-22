@@ -2,9 +2,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from cryoxplorer.generation import runtime
-from cryoxplorer.records import read_run
-from cryoxplorer.relaxation.config import RelaxationConfig
+from matcsg.generation import runtime
+from matcsg.records import read_run
+from matcsg.relaxation.config import RelaxationConfig
 
 
 def spec(*, generation=None, device="cpu", mode="search"):
@@ -80,8 +80,8 @@ def test_missing_gpu_is_a_clear_error(monkeypatch):
 
 
 def test_slurm_checks_union_resources_without_gpu_probe(task_setup, monkeypatch):
-    from cryoxplorer.generation.registry import GENERATORS, GeneratorSpec
-    from cryoxplorer.slurm.execution import SlurmOptions, submit
+    from matcsg.generation.registry import GENERATORS, GeneratorSpec
+    from matcsg.slurm.execution import SlurmOptions, submit
 
     monkeypatch.setitem(
         GENERATORS,
@@ -107,8 +107,8 @@ def test_slurm_checks_union_resources_without_gpu_probe(task_setup, monkeypatch)
 
 
 def test_local_rejects_gpu_parallelism(task_setup, monkeypatch):
-    from cryoxplorer.execution import execute_local
-    from cryoxplorer.generation.registry import GENERATORS, GeneratorSpec
+    from matcsg.execution import execute_local
+    from matcsg.generation.registry import GENERATORS, GeneratorSpec
 
     monkeypatch.setitem(
         GENERATORS,
@@ -127,7 +127,7 @@ def test_local_rejects_gpu_parallelism(task_setup, monkeypatch):
 
 
 def test_runtime_loader_keeps_adapter_settings_separate(tmp_path):
-    from cryoxplorer.config.generators import load_generator_config
+    from matcsg.config.generators import load_generator_config
 
     config = tmp_path / "airss.yaml"
     config.write_text("seed_cell: seed.cell\nruntime:\n  omp_threads: 2\n  env: {MY_OPTION: value}\n")
@@ -145,7 +145,7 @@ def test_cpu_only_generator_cannot_claim_gpu(task_setup):
 
 
 def test_local_cpu_budget_rejects_oversubscription(task_setup, monkeypatch):
-    from cryoxplorer.execution import execute_local
+    from matcsg.execution import execute_local
 
     create, _, _, _ = task_setup
     root = create(runtime={"omp_threads": 2})
@@ -171,7 +171,7 @@ def test_pure_cpu_generation_auto_threads_ignore_relaxation_cuda(task_setup):
 
 
 def test_gpu_only_adapter_requires_explicit_device(task_setup, monkeypatch):
-    from cryoxplorer.generation.registry import GENERATORS, GeneratorSpec
+    from matcsg.generation.registry import GENERATORS, GeneratorSpec
 
     create, _, _, _ = task_setup
     monkeypatch.setitem(

@@ -5,9 +5,9 @@ import time
 
 import pytest
 
-from cryoxplorer import ap
-from cryoxplorer.store import candidate_records, read_run
-from cryoxplorer.workflow import run_formula
+from matcsg import ap
+from matcsg.store import candidate_records, read_run
+from matcsg.workflow import run_formula
 
 
 def test_allocation_end_is_not_a_candidate_failure(make_run, fake_ap, monkeypatch):
@@ -49,7 +49,7 @@ def test_short_allocation_preserves_uncommitted_inputs(make_run, monkeypatch, fa
 
 
 def auto(cpu=1, **kwargs):
-    from cryoxplorer.optimization.planning import Automatic
+    from matcsg.optimization.planning import Automatic
 
     return Automatic(cpu, **kwargs)
 
@@ -57,9 +57,9 @@ def auto(cpu=1, **kwargs):
 def test_first_worker_and_gap_recovery(make_run, fake_ap, monkeypatch):
     from threading import Event
 
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.workflow.loop import run_unit
 
-    monkeypatch.setattr("cryoxplorer.optimization.planning.local_limits", lambda: (3, 12 << 30))
+    monkeypatch.setattr("matcsg.optimization.planning.local_limits", lambda: (3, 12 << 30))
     root = make_run(target=None, max_attempts=10, optimization=auto(3))
     plan = read_run(root)["spec"]["optimization"]
     assert [u["end"] - u["start"] + 1 for u in plan["units"]] == [4, 3, 3]
@@ -80,7 +80,7 @@ def test_first_worker_and_gap_recovery(make_run, fake_ap, monkeypatch):
 def test_no_convergence_does_not_lock_small_batches(make_run, fake_ap, monkeypatch):
     from threading import Event
 
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.workflow.loop import run_unit
 
     monkeypatch.setenv("FAKE_MODE", "never")
     root = make_run(target=None, max_attempts=9, optimization=auto())
@@ -91,9 +91,9 @@ def test_no_convergence_does_not_lock_small_batches(make_run, fake_ap, monkeypat
 
 
 def test_validated_cached_model_and_corruption(tmp_path, monkeypatch):
-    from cryoxplorer.optimization.cache import model_snapshot
+    from matcsg.optimization.cache import model_snapshot
 
-    monkeypatch.setenv("CRYOX_CACHE_DIR", str(tmp_path / "shared"))
+    monkeypatch.setenv("MATCSG_CACHE_DIR", str(tmp_path / "shared"))
     calls = []
 
     def convert(target):
@@ -117,8 +117,8 @@ def test_validated_cached_model_and_corruption(tmp_path, monkeypatch):
 
 
 def test_simultaneous_workers_share_one_formula(make_run, fake_ap):
-    from cryoxplorer.execution import execute_local
-    from cryoxplorer.store import cached_progress
+    from matcsg.execution import execute_local
+    from matcsg.store import cached_progress
 
     root = make_run(target=None, max_attempts=14, optimization=auto(2))
     assert execute_local(root, no_progress=True)
@@ -138,10 +138,10 @@ def test_slurm_array_aggregation_and_targeted_recovery(make_run, monkeypatch):
     import os
     import subprocess
 
-    import cryoxplorer.slurm.execution as scheduler
-    import cryoxplorer.slurm.status as query
-    from cryoxplorer.agent.accounting import submissions
-    from cryoxplorer.slurm.scheduler import SchedulerQuery
+    import matcsg.slurm.execution as scheduler
+    import matcsg.slurm.status as query
+    from matcsg.agent.accounting import submissions
+    from matcsg.slurm.scheduler import SchedulerQuery
 
     root = make_run(target=None, max_attempts=5, optimization=auto(2, slurm=True))
     monkeypatch.setattr(scheduler, "submit_job", lambda command: "101")
@@ -175,7 +175,7 @@ def test_slurm_array_aggregation_and_targeted_recovery(make_run, monkeypatch):
 def test_variable_slurm_memory_and_thread_caps(make_run, monkeypatch):
     from types import SimpleNamespace
 
-    import cryoxplorer.slurm.execution as scheduler
+    import matcsg.slurm.execution as scheduler
 
     monkeypatch.setattr(scheduler.shutil, "which", lambda cmd: cmd)
     monkeypatch.setattr(
@@ -200,14 +200,14 @@ def test_variable_slurm_memory_and_thread_caps(make_run, monkeypatch):
 
 
 def test_typed_gpu_array_has_one_card_per_shard(tmp_path, fake_ap, monkeypatch):
-    monkeypatch.setattr("cryoxplorer.slurm.execution.allocation_floor", lambda *args: 1)
-    from cryoxplorer.relaxation.config import get_relaxation_config
-    from cryoxplorer.slurm.execution import SlurmOptions, submit
-    from cryoxplorer.workflow import RunOptions, prepare_run
+    monkeypatch.setattr("matcsg.slurm.execution.allocation_floor", lambda *args: 1)
+    from matcsg.relaxation.config import get_relaxation_config
+    from matcsg.slurm.execution import SlurmOptions, submit
+    from matcsg.workflow import RunOptions, prepare_run
 
     model = tmp_path / "model"
     model.write_bytes(b"model")
-    monkeypatch.delenv("CRYOX_EXPERIMENTAL_MULTI_GPU", raising=False)
+    monkeypatch.delenv("MATCSG_EXPERIMENTAL_MULTI_GPU", raising=False)
     with pytest.raises(ValueError, match="awaiting verification"):
         prepare_run(
             tmp_path / "blocked",
@@ -219,7 +219,7 @@ def test_typed_gpu_array_has_one_card_per_shard(tmp_path, fake_ap, monkeypatch):
             optimization=auto(4, slurm=True, gpu_budget=2, gpu_type="5090"),
         )
     assert not (tmp_path / "blocked").exists()
-    monkeypatch.setenv("CRYOX_EXPERIMENTAL_MULTI_GPU", "1")
+    monkeypatch.setenv("MATCSG_EXPERIMENTAL_MULTI_GPU", "1")
     root = prepare_run(
         tmp_path / "gpu",
         get_relaxation_config("symmetrix", model=model, device="cuda"),
@@ -240,9 +240,9 @@ def test_concurrent_conversions_and_disk_full(tmp_path, monkeypatch):
     import errno
     from concurrent.futures import ThreadPoolExecutor
 
-    from cryoxplorer.optimization import cache
+    from matcsg.optimization import cache
 
-    monkeypatch.setenv("CRYOX_CACHE_DIR", str(tmp_path / "user"))
+    monkeypatch.setenv("MATCSG_CACHE_DIR", str(tmp_path / "user"))
     calls = []
     identity = dict(species=[14], checkpoint="sha")
 
@@ -270,7 +270,7 @@ def test_concurrent_conversions_and_disk_full(tmp_path, monkeypatch):
 
 
 def test_replay_timeout_only_consumes_started_candidate(make_run, monkeypatch):
-    from cryoxplorer.store import write_json
+    from matcsg.store import write_json
 
     generated = make_run(target=None, max_attempts=4, generate_only=True)
     run_formula(generated, "Si")
@@ -297,10 +297,10 @@ def test_replay_timeout_only_consumes_started_candidate(make_run, monkeypatch):
 def test_untrusted_recovery_paths_and_duplicate_manager(make_run):
     from threading import Event
 
-    from cryoxplorer.execution import execute_local
-    from cryoxplorer.locking import file_lock
-    from cryoxplorer.store import write_json
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.execution import execute_local
+    from matcsg.locking import file_lock
+    from matcsg.store import write_json
+    from matcsg.workflow.loop import run_unit
 
     root = make_run(target=None, max_attempts=4, optimization=auto(1))
     with file_lock(root / ".locks/automatic-manager.lock"), pytest.raises(RuntimeError, match="任务锁"):
@@ -316,8 +316,8 @@ def test_untrusted_recovery_paths_and_duplicate_manager(make_run):
 def test_true_holes_are_reconciled_and_verified(make_run, fake_ap):
     from threading import Event
 
-    from cryoxplorer.store import artifact_path, commit_path
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.store import artifact_path, commit_path
+    from matcsg.workflow.loop import run_unit
 
     root = make_run(target=None, max_attempts=7, optimization=auto(1))
     assert run_unit(root, 0, Event())["status"] == "DONE"
@@ -337,8 +337,8 @@ def test_true_holes_are_reconciled_and_verified(make_run, fake_ap):
 
 
 def test_conservative_gpu_lease_and_model_match(tmp_path, monkeypatch):
-    from cryoxplorer.agent import node
-    from cryoxplorer.optimization.runtime import verify_allocation
+    from matcsg.agent import node
+    from matcsg.optimization.runtime import verify_allocation
 
     plan = dict(slurm=True, gpu_budget=2, gpu_type="5090", memory_per_worker=1 << 30, min_cpus=1)
     monkeypatch.setattr("os.sched_setaffinity", lambda *args: None)
@@ -360,7 +360,7 @@ def test_conservative_gpu_lease_and_model_match(tmp_path, monkeypatch):
 
 
 def test_shard_elapsed_and_dynamic_batches():
-    from cryoxplorer.optimization.runtime import intervals_union, next_chunk
+    from matcsg.optimization.runtime import intervals_union, next_chunk
 
     assert intervals_union([[3, 9], [1, 5], [12, 15], [4, 6]]) == [[1, 9], [12, 15]]
     assert next_chunk(5, 5, 0, "") == 10
@@ -375,10 +375,10 @@ def test_shard_elapsed_and_dynamic_batches():
 def test_automatic_sparse_page_resume_and_gap(make_run, fake_ap, monkeypatch):
     from threading import Event
 
-    from cryoxplorer.agent import artifacts
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.agent import artifacts
+    from matcsg.workflow.loop import run_unit
 
-    monkeypatch.setattr("cryoxplorer.optimization.planning.local_limits", lambda: (3, 12 << 30))
+    monkeypatch.setattr("matcsg.optimization.planning.local_limits", lambda: (3, 12 << 30))
     root = make_run(target=None, max_attempts=11, optimization=auto(3))
     run = read_run(root)
     monkeypatch.setattr(artifacts, "PAGE_SIZE", 2)
@@ -403,8 +403,8 @@ def test_automatic_sparse_page_resume_and_gap(make_run, fake_ap, monkeypatch):
 def test_orphaned_artifact_must_not_be_overwritten(make_run):
     from threading import Event
 
-    from cryoxplorer.store import artifact_path, commit_path
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.store import artifact_path, commit_path
+    from matcsg.workflow.loop import run_unit
 
     root = make_run(target=None, max_attempts=3, optimization=auto(1))
     run_unit(root, 0, Event())
@@ -418,8 +418,8 @@ def test_orphaned_artifact_must_not_be_overwritten(make_run):
 
 
 def test_first_threads_fit_lease_then_revert(make_run, monkeypatch):
-    from cryoxplorer.execution import execute_local
-    from cryoxplorer.optimization import planning
+    from matcsg.execution import execute_local
+    from matcsg.optimization import planning
 
     monkeypatch.setattr(planning, "local_limits", lambda: (4, 3 << 30))
     options = auto(2, recommendations={"Si": {"threads": 1, "fastest": 2}})
@@ -431,8 +431,8 @@ def test_first_threads_fit_lease_then_revert(make_run, monkeypatch):
 
 
 def test_sparse_interval_validation_and_large_prefix():
-    from cryoxplorer.agent.artifacts import _acknowledged, _expand
-    from cryoxplorer.optimization.planning import split_attempts
+    from matcsg.agent.artifacts import _acknowledged, _expand
+    from matcsg.optimization.planning import split_attempts
 
     spans = split_attempts(100000, 31)
     assert spans[-1][-1] == 100000
@@ -444,7 +444,7 @@ def test_sparse_interval_validation_and_large_prefix():
 
 
 def test_cli_preview_is_free_and_manual_controls_are_exclusive(tmp_path, fake_ap, capsys):
-    from cryoxplorer import cli
+    from matcsg import cli
 
     seed = tmp_path / "seed.cell"
     seed.write_text("#VARVOL=20\n")
@@ -475,7 +475,7 @@ def test_cli_preview_is_free_and_manual_controls_are_exclusive(tmp_path, fake_ap
     controls = [*args, "--auto-optimize"]
     assert cli.main([*controls, "--calibrate", "--calibration-time", "60", "--dry-run"]) == 0
     assert "Preview only" in capsys.readouterr().out
-    assert not (tmp_path / ".cryoxplorer").exists() and not root.exists() and not fake_ap[1].exists()
+    assert not (tmp_path / ".matcsg").exists() and not root.exists() and not fake_ap[1].exists()
     for options in (
         args,
         [*controls, "--chunk-size", "5"],
@@ -495,7 +495,7 @@ def test_cli_preview_is_free_and_manual_controls_are_exclusive(tmp_path, fake_ap
 
 
 def test_steady_throughput_uses_true_overlap():
-    from cryoxplorer.optimization.runtime import _combine
+    from matcsg.optimization.runtime import _combine
 
     def snapshot(end):
         recent = [
@@ -514,7 +514,7 @@ def test_steady_throughput_uses_true_overlap():
 
 
 def test_missed_deadline_starts_no_new_batch_and_rss_reduces_size(make_run):
-    from cryoxplorer.optimization.runtime import Shard
+    from matcsg.optimization.runtime import Shard
 
     root = make_run(target=None, max_attempts=10, optimization=auto(1))
     record = read_run(root)
@@ -539,7 +539,7 @@ def test_concurrent_jit_with_real_cache_validation(tmp_path):
     from threading import Barrier
     from types import SimpleNamespace
 
-    from cryoxplorer.optimization.bridge import _install_jit
+    from matcsg.optimization.bridge import _install_jit
 
     gate = Barrier(4)
     built, events, checked = [], [], []
@@ -572,7 +572,7 @@ def test_concurrent_jit_with_real_cache_validation(tmp_path):
 
 def test_retry_is_not_a_steady_batch_and_sizes_stay_distinct(make_run):
     """Finishing one missing candidate cannot be timed as five fresh attempts."""
-    from cryoxplorer.optimization.runtime import Shard, _combine
+    from matcsg.optimization.runtime import Shard, _combine
 
     root = make_run(target=None, max_attempts=21, optimization=auto())
     record = read_run(root)
@@ -597,7 +597,7 @@ def test_retry_is_not_a_steady_batch_and_sizes_stay_distinct(make_run):
 def test_interruption_is_logged_without_charging_an_unstarted_search(make_run, monkeypatch):
     from threading import Event
 
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.workflow.loop import run_unit
 
     root = make_run(target=None, max_attempts=10, optimization=auto())
     monkeypatch.setenv("FAKE_MODE", "slow_generation")
@@ -614,7 +614,7 @@ def test_interruption_is_logged_without_charging_an_unstarted_search(make_run, m
 def test_automatic_rejects_changed_atom_count_even_for_same_reduced_formula(make_run, fake_ap):
     from threading import Event
 
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.workflow.loop import run_unit
 
     script = fake_ap[0]
     script.write_text(
@@ -633,9 +633,9 @@ def test_automatic_rejects_changed_atom_count_even_for_same_reduced_formula(make
 def test_automatic_priority_retries_first_result_on_delayed_visibility(make_run):
     from threading import Event
 
-    from cryoxplorer.agent.artifacts import records
-    from cryoxplorer.store import artifact_path
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.agent.artifacts import records
+    from matcsg.store import artifact_path
+    from matcsg.workflow.loop import run_unit
 
     root = make_run(target=None, max_attempts=2, optimization=auto())
     run_unit(root, 0, Event())
@@ -655,8 +655,8 @@ def test_cross_node_negative_cache_cannot_overwrite_an_elected_result(make_run, 
     """Simulate a second NFS client still seeing a missing first-result marker."""
     from threading import Event
 
-    from cryoxplorer.optimization import runtime
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.optimization import runtime
+    from matcsg.workflow.loop import run_unit
 
     root = make_run(target=None, max_attempts=2, formulas=["Si", "Ge"], optimization=auto(2))
     run_unit(root, 0, Event())
@@ -678,9 +678,9 @@ def test_unsafe_frozen_shard_rejected_even_with_matching_hash(make_run, monkeypa
     """A valid JSON digest alone does not prove a migrated or imported plan is disjoint."""
     import hashlib
 
-    from cryoxplorer.store import canonical, write_json
+    from matcsg.store import canonical, write_json
 
-    monkeypatch.setattr("cryoxplorer.optimization.planning.local_limits", lambda: (2, 10 << 30))
+    monkeypatch.setattr("matcsg.optimization.planning.local_limits", lambda: (2, 10 << 30))
     root = make_run(target=None, max_attempts=6, optimization=auto(2))
     record = read_run(root)
     record["spec"]["optimization"]["units"][1][field] = value
@@ -694,7 +694,7 @@ def test_stale_negative_lookup_cannot_replace_an_already_published_artifact(make
     """Another node may see stale ENOENT, even after obtaining the publish lock."""
     from pathlib import Path
 
-    from cryoxplorer.store import commit_candidate
+    from matcsg.store import commit_candidate
 
     root = make_run(target=None, max_attempts=1, optimization=auto())
     directory = root / "Si"
@@ -714,8 +714,8 @@ def test_stale_negative_lookup_cannot_replace_an_already_published_artifact(make
 def test_automatic_commit_rejects_out_of_range_or_conflicting_result(make_run):
     from threading import Event
 
-    from cryoxplorer.store import artifact_path, commit_candidate
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.store import artifact_path, commit_candidate
+    from matcsg.workflow.loop import run_unit
 
     root = make_run(target=None, max_attempts=1, optimization=auto())
     directory = root / "Si"
@@ -741,9 +741,9 @@ def _replay(make_run, count):
 def test_replay_recovery_rejects_even_identical_inputs_bound_to_other_attempts(make_run):
     from threading import Event
 
-    from cryoxplorer.store import write_json
-    from cryoxplorer.workflow.ingest import _prepare_batch
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.store import write_json
+    from matcsg.workflow.ingest import _prepare_batch
+    from matcsg.workflow.loop import run_unit
 
     root = _replay(make_run, 2)
     manifest = read_run(root)
@@ -765,8 +765,8 @@ def test_replay_checks_name_and_hash_before_publication_and_on_read(make_run):
     from pathlib import Path
     from threading import Event
 
-    from cryoxplorer.store import commit_candidate, validate_commit
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.store import commit_candidate, validate_commit
+    from matcsg.workflow.loop import run_unit
 
     root = _replay(make_run, 2)
     directory = root / "Si"
@@ -789,8 +789,8 @@ def test_replay_manifest_reads_are_bounded_across_batches_and_final_packing(make
     from pathlib import Path
     from threading import Event
 
-    from cryoxplorer.store import artifact_path, formula_paths
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.store import artifact_path, formula_paths
+    from matcsg.workflow.loop import run_unit
 
     root = _replay(make_run, 15)
     reads = 0
@@ -817,8 +817,8 @@ def test_replay_manifest_reads_are_bounded_across_batches_and_final_packing(make
 def test_replay_rejects_replacement_of_verified_manifest_during_ap(make_run, monkeypatch):
     from threading import Event
 
-    from cryoxplorer.store import write_json
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.store import write_json
+    from matcsg.workflow.loop import run_unit
 
     root = _replay(make_run, 2)
     original = ap.execute
@@ -838,8 +838,8 @@ def test_replay_rejects_replacement_of_verified_manifest_during_ap(make_run, mon
 def test_modified_res_is_never_packed_over_previous_output(make_run):
     from threading import Event
 
-    from cryoxplorer.store import artifact_path, checkpoint, formula_paths
-    from cryoxplorer.workflow.loop import run_unit
+    from matcsg.store import artifact_path, checkpoint, formula_paths
+    from matcsg.workflow.loop import run_unit
 
     root = _replay(make_run, 3)
     assert run_unit(root, 0, Event())["status"] == "DONE"
@@ -856,7 +856,7 @@ def test_modified_res_is_never_packed_over_previous_output(make_run):
 
 @pytest.mark.parametrize("option", ["--chun=1", "--work=1", "--mkl=1", "--omp=1", "--auto-t", "--cpus-p=1"])
 def test_automatic_rejects_manual_cli_aliases_even_at_defaults(option):
-    from cryoxplorer.cli import _workflow_args
+    from matcsg.cli import _workflow_args
 
     common = ["--formula", "Si", "--backend", "symmetrix", option]
     manual = _workflow_args("run", common)

@@ -8,13 +8,13 @@ from pathlib import Path
 import pytest
 import yaml
 
-from cryoxplorer import cli, records
-from cryoxplorer.candidates import candidate_info, check_conditions
-from cryoxplorer.generation.models import MODELS
+from matcsg import cli, records
+from matcsg.candidates import candidate_info, check_conditions
+from matcsg.generation.models import MODELS
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples/generators"
-MODELS_ROOT = os.environ.get("CRYOX_TEST_MODELS")
-pytestmark = pytest.mark.skipif(not MODELS_ROOT, reason="Set CRYOX_TEST_MODELS inside a GPU allocation")
+MODELS_ROOT = os.environ.get("MATCSG_TEST_MODELS")
+pytestmark = pytest.mark.skipif(not MODELS_ROOT, reason="Set MATCSG_TEST_MODELS inside a GPU allocation")
 
 
 def _task(directory, project, model, controls=None):
@@ -23,17 +23,17 @@ def _task(directory, project, model, controls=None):
     task = yaml.safe_load((examples / f"{model}-tasks.yaml").read_text())
     file = task["generator_config"]
     config = yaml.safe_load((examples / file).read_text())
-    root = Path(os.environ["CRYOX_TEST_MODELS"]).expanduser()
+    root = Path(os.environ["MATCSG_TEST_MODELS"]).expanduser()
     # Accept the shared packages root, a single generator root, or the older release layout.
     candidates = [root / project / "model" / model, root / model]
     if project == "crystalflow":
         candidates.append(root / "ckpt-v1.0.0" / model)
     config["model_dir"] = str(next((path for path in candidates if path.is_dir()), candidates[0]))
-    if env_root := os.environ.get("CRYOX_TEST_ENVS"):
+    if env_root := os.environ.get("MATCSG_TEST_ENVS"):
         env = Path(env_root) / project
         config["runtime"]["python"] = str(env / "bin/python")
         config["environment_file"] = str(env / "inventory.json")
-    if source := os.environ.get("CRYOX_TEST_SOURCES"):
+    if source := os.environ.get("MATCSG_TEST_SOURCES"):
         config["source_root"] = str(Path(source) / project)
     if controls:
         if "step_lr" in controls:
@@ -202,7 +202,7 @@ def test_native_generation(tmp_path, project, model, count, controls):
     request = spec["tasks"]["sample"]
     assert request["conditions"] == yaml.safe_load(path.read_text())["tasks"][0]["conditions"]
     frozen = task / ".prepared"
-    if os.environ.get("CRYOX_OBSERVE_TARGETS") == "1":
+    if os.environ.get("MATCSG_OBSERVE_TARGETS") == "1":
         _check_observed(frozen, project, request["conditions"])
     state = json.loads((frozen / "prepared.json").read_text())
     assert state["generated_count"] == count
@@ -243,10 +243,10 @@ def test_cli_and_workbench_equivalence(tmp_path, project, model, count, controls
     from dataclasses import replace
     from uuid import uuid4
 
-    from cryoxplorer.agent.generators import catalog
-    from cryoxplorer.agent.planning import request
-    from cryoxplorer.agent.resources import Resources
-    from cryoxplorer.workflow.request import plan_run
+    from matcsg.agent.generators import catalog
+    from matcsg.agent.planning import request
+    from matcsg.agent.resources import Resources
+    from matcsg.workflow.request import plan_run
 
     path = _task(tmp_path, project, model, controls)
     profiles = {"official": {"generator": project, "kind": "task", "path": path}}
@@ -277,9 +277,9 @@ def test_cli_and_workbench_equivalence(tmp_path, project, model, count, controls
 
 def test_register_and_resolve_official_profiles(tmp_path):
     """Exercise real inventory files and directories through preview, locked save and selection."""
-    from cryoxplorer.agent.generators import structured
-    from cryoxplorer.agent.resources import Resources
-    from cryoxplorer.agent.service import Agent
+    from matcsg.agent.generators import structured
+    from matcsg.agent.resources import Resources
+    from matcsg.agent.service import Agent
 
     agent = Agent(Resources(tmp_path / "workspace"))
     for project, models in MODELS.items():

@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer.records import artifact_path, candidate_records, formula_paths, progress, read_run
-from cryoxplorer.workflow import RunOptions, run_formula
+from matcsg.records import artifact_path, candidate_records, formula_paths, progress, read_run
+from matcsg.workflow import RunOptions, run_formula
 
 
 def test_only_converged_results_increase_progress(make_run, fake_ap, monkeypatch):
@@ -102,7 +102,7 @@ def test_sigterm_commits_completed_results_and_replays_unfinished_candidate(make
     monkeypatch.setenv("FAKE_MODE", "interrupt")
     monkeypatch.setenv("FAKE_MARKER", str(marker))
     process = subprocess.Popen(
-        [sys.executable, "-m", "cryoxplorer.worker", str(root), "--index", "0"],
+        [sys.executable, "-m", "matcsg.worker", str(root), "--index", "0"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -167,7 +167,7 @@ def test_modified_replay_input_is_rejected_without_a_broken_recovery_workspace(m
 
 
 def test_formula_lock_prevents_a_second_writer(make_run):
-    from cryoxplorer.locking import file_lock
+    from matcsg.locking import file_lock
 
     root = make_run(target=1)
     with file_lock(root / ".locks/Si.lock"):
@@ -176,7 +176,7 @@ def test_formula_lock_prevents_a_second_writer(make_run):
 
 
 def test_canonical_formula_preserves_multidigit_stoichiometry():
-    from cryoxplorer.inputs import read_inputs
+    from matcsg.inputs import read_inputs
 
     formulas, _, _ = read_inputs(["Ca(CdP)12", "CaCd12P12"])
     assert formulas == ["CaCd12P12"]

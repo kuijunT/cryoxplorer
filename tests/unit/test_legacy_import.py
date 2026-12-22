@@ -1,8 +1,8 @@
 import pytest
 from scripts.import_legacy_run import import_legacy, import_legacy_level
 
-from cryoxplorer.records import candidate_records, progress
-from cryoxplorer.workflow import run_formula
+from matcsg.records import candidate_records, progress
+from matcsg.workflow import run_formula
 
 
 def test_legacy_import_preserves_sources_and_does_not_invent_convergence(tmp_path):
@@ -33,7 +33,7 @@ def test_legacy_import_refuses_destination_inside_sources(tmp_path):
 
 
 def make_historical_formula(root, formula, run_id):
-    from cryoxplorer.records import write_json
+    from matcsg.records import write_json
 
     generation = root / formula / "generation"
     generation.mkdir(parents=True)
@@ -59,8 +59,8 @@ def make_historical_formula(root, formula, run_id):
 
 
 def test_level_import_produces_one_matchable_run_and_preserves_known_failures(tmp_path):
-    from cryoxplorer.evaluation import select_lowest_energy_structures
-    from cryoxplorer.records import read_run
+    from matcsg.evaluation import select_lowest_energy_structures
+    from matcsg.records import read_run
 
     source = tmp_path / "old"
     for formula in ("Si", "Ge"):

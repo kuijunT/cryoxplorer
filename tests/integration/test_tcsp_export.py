@@ -9,12 +9,12 @@ import numpy as np
 import pytest
 from pymatgen.core import Structure
 
-from cryoxplorer.generation.tcsp import export_candidates
-from cryoxplorer.records import digest
+from matcsg.generation.tcsp import export_candidates
+from matcsg.records import digest
 
 
 @pytest.mark.skipif(
-    os.environ.get("CRYOX_RUN_TCSP_EXPORT_INTEGRATION") != "1",
+    os.environ.get("MATCSG_RUN_TCSP_EXPORT_INTEGRATION") != "1",
     reason="Requires explicit opt-in to read the TCSP baseline",
 )
 def test_baseline_cells_roundtrip_and_optional_metadata(tmp_path):
@@ -50,17 +50,17 @@ def test_baseline_cells_roundtrip_and_optional_metadata(tmp_path):
 
 
 @pytest.mark.skipif(
-    os.environ.get("CRYOX_RUN_AP_INTEGRATION") != "1", reason="Requires explicit opt-in for native AP/ASE relaxation"
+    os.environ.get("MATCSG_RUN_AP_INTEGRATION") != "1", reason="Requires explicit opt-in for native AP/ASE relaxation"
 )
 def test_named_tcsp_cell_native_relaxation_preserves_identity(tmp_path):
     import shutil
 
-    from cryoxplorer.execution import execute_local
-    from cryoxplorer.records import artifact_path, candidate_records
-    from cryoxplorer.relaxation.config import DEFAULT_MODEL_PATH, get_relaxation_config
-    from cryoxplorer.workflow import RunOptions, prepare_run
+    from matcsg.execution import execute_local
+    from matcsg.records import artifact_path, candidate_records
+    from matcsg.relaxation.config import DEFAULT_MODEL_PATH, get_relaxation_config
+    from matcsg.workflow import RunOptions, prepare_run
 
-    executable = os.environ.get("CRYOX_AP", "ap")
+    executable = os.environ.get("MATCSG_AP", "ap")
     if shutil.which(executable) is None or not DEFAULT_MODEL_PATH.is_file():
         pytest.skip("Requires AP and a local model checkpoint")
     baseline = Path(__file__).resolve().parents[2] / "tests/fixtures/tcsp/SrTiO3-topn1-20261105"

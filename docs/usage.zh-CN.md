@@ -10,11 +10,11 @@
 
 | 目标 | 命令 |
 | --- | --- |
-| 查看提交参数 | `cryox run --help` |
-| 查看进度 | `cryox status RUN --json` 或 `cryox status RUN --watch` |
-| 用一个工作进程续跑 | `cryox resume RUN --workers 1` |
-| 匹配参考结构或筛选候选 | `cryox match --help` 或 `cryox select --help` |
-| 构建数据集或运行基准测试 | `cryox dataset build --help` 或 `cryox benchmark --help` |
+| 查看提交参数 | `matcsg run --help` |
+| 查看进度 | `matcsg status RUN --json` 或 `matcsg status RUN --watch` |
+| 用一个工作进程续跑 | `matcsg resume RUN --workers 1` |
+| 匹配参考结构或筛选候选 | `matcsg match --help` 或 `matcsg select --help` |
+| 构建数据集或运行基准测试 | `matcsg dataset build --help` 或 `matcsg benchmark --help` |
 
 ## 从输入选择生成器
 
@@ -38,12 +38,12 @@
 - `--output-dir` 存结构，`--run-dir` 保存控制文件。formula 结构位于 `FORMULA/generation/` 和 `FORMULA/relax/BACKEND/RUN_ID/`；条件任务按 `tasks/TASK_ID/` 分开。控制目录下的候选终态 JSON 是提交依据。
 - 默认两个目录共享 RUN_ID，位于任务根目录的 `outputs/` 与 `runs/`。纯命令行 formula 采用启动目录，有显式 AIRSS seed 且无 CSV 时采用 seed 父目录。每个 CSV 都在自己的父目录启动独立 run；重复 `--formula` 可在一个 run 中处理多个公式。
 - 本地用 `--workers` 控制同一 run 内的并发。在 Slurm 上按站点提供 `--executor slurm`、CPU/内存和必要的 GPU 配额。模型采样不要在登录节点直接执行。`--dry-run` 仍会创建任务控制目录；请为预览使用新目录。
-- `cryox status RUN --json` 查看计数，`--watch` 持续观察。中断后执行 `cryox resume RUN` 复用原配置与已冻结候选。已有 commit 不重复提交。固定 seed 的独立 GPU 运行可能有差异。
+- `matcsg status RUN --json` 查看计数，`--watch` 持续观察。中断后执行 `matcsg resume RUN` 复用原配置与已冻结候选。已有 commit 不重复提交。固定 seed 的独立 GPU 运行可能有差异。
 
 ## 判断结果
 
 `DONE` 表示任务达到了停止条件。科学结果应查候选状态，如只生成的 `GENERATED`、弛豫后的 `CONVERGED` 或 `NONCONVERGED`。生成或准备出错时查 `generation.log` 与进度记录，弛豫出错时查 `ap.log` 及终态原因。
 
-`cryox match` 读取指定 run 的已提交记录。参考 CSV 中的 `reference_cif` 相对 CSV 解析。`--stage generation` 比较初始候选，默认 `relax` 只比较已验证的收敛终态，`both` 分阶段出表。默认 `--top-n all`；数值 top-N 只适用于 relax。默认晶格容差 0.2、位点容差 0.3（归一化距离）、角度容差 5°。指定 `--structures-output-dir` 会复制命中的结构。
+`matcsg match` 读取指定 run 的已提交记录。参考 CSV 中的 `reference_cif` 相对 CSV 解析。`--stage generation` 比较初始候选，默认 `relax` 只比较已验证的收敛终态，`both` 分阶段出表。默认 `--top-n all`；数值 top-N 只适用于 relax。默认晶格容差 0.2、位点容差 0.3（归一化距离）、角度容差 5°。指定 `--structures-output-dir` 会复制命中的结构。
 
-`cryox select` 按每原子焓排名。变组成任务需以 `--task-id` 选择任务，在包含多个组成时用 `--composition` 限定可比候选。参见[第四课的真实 CSV 和完整命令](../examples/04-analyze/README.zh-CN.md)。更多参数可执行 `cryox run --help`、`cryox match --help` 和 `cryox select --help`。
+`matcsg select` 按每原子焓排名。变组成任务需以 `--task-id` 选择任务，在包含多个组成时用 `--composition` 限定可比候选。参见[第四课的真实 CSV 和完整命令](../examples/04-analyze/README.zh-CN.md)。更多参数可执行 `matcsg run --help`、`matcsg match --help` 和 `matcsg select --help`。

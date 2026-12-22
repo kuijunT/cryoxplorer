@@ -3,18 +3,18 @@ import csv
 import pytest
 from pymatgen.core import Lattice, Structure
 
-from cryoxplorer import workflow
-from cryoxplorer.evaluation.matching import match_benchmark_csv, write_formula_summary_csv, write_match_csv
-from cryoxplorer.evaluation.selection import select_task_structures
-from cryoxplorer.evaluation.tasks import task_match_summary
+from matcsg import workflow
+from matcsg.evaluation.matching import match_benchmark_csv, write_formula_summary_csv, write_match_csv
+from matcsg.evaluation.selection import select_task_structures
+from matcsg.evaluation.tasks import task_match_summary
 
 
 def test_actual_composition_matching_and_no_reference(task_setup, tmp_path):
     create, _, _, _ = task_setup
     root = create(generate_only=False, compositions=["Li2O", "LiO", "Li4O2"])
     assert workflow.run_task(root, "sample-001")["converged"] == 3
-    from cryoxplorer.evaluation.matching import load_structure
-    from cryoxplorer.records import artifact_path, candidate_records
+    from matcsg.evaluation.matching import load_structure
+    from matcsg.records import artifact_path, candidate_records
 
     rows = candidate_records(root / "sample-001")
     ref = tmp_path / "li2o.cif"

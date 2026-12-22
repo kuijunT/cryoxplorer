@@ -7,8 +7,8 @@ import pytest
 from pymatgen.core import Lattice, Structure
 from pymatgen.io.cif import CifWriter
 
-import cryoxplorer.evaluation.matching as matching_module
-from cryoxplorer.evaluation import (
+import matcsg.evaluation.matching as matching_module
+from matcsg.evaluation import (
     RankedStructure,
     StructureMatch,
     StructureMatchConfig,
@@ -70,7 +70,7 @@ def test_rejects_different_reduced_compositions(tmp_path: Path) -> None:
 def test_matches_benchmark_and_writes_csv(tmp_path: Path, result_store) -> None:
     reference_path = tmp_path / "references" / "Si.cif"
     write_reference(reference_path)
-    from cryoxplorer.records import commit_candidate
+    from matcsg.records import commit_candidate
 
     run = result_store()
     raw = tmp_path / "candidate.cell"

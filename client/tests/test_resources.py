@@ -9,10 +9,10 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from cryox_client import connections, usage
-from cryox_client.cache import Index, resources
-from cryox_client.settings import Preferences
-from cryox_client.workbench import Workbench
+from matcsg_client import connections, usage
+from matcsg_client.cache import Index, resources
+from matcsg_client.settings import Preferences
+from matcsg_client.workbench import Workbench
 
 
 def _entry():
@@ -486,7 +486,7 @@ def test_ssh_aliases_do_not_evaluate_directives_and_port_is_numeric(tmp_path, mo
     monkeypatch.setattr(connections.shutil, "which", lambda command: "/trusted/ssh")
     profile = {"kind": "ssh", "host": "user@server", "port": 2202}
     command = connections.command(profile)
-    assert command[-5:] == ["-p", "2202", "--", "user@server", "cryox agent"]
+    assert command[-5:] == ["-p", "2202", "--", "user@server", "matcsg agent"]
     for port in (0, -1, 65536, True, "2 -oSomething"):
         with pytest.raises(ValueError):
             connections.command({**profile, "port": port})

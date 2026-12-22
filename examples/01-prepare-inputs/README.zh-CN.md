@@ -6,7 +6,7 @@
 
 ```bash
 export EX="$PWD/examples"
-export WORK=$(mktemp -d "${TMPDIR:-/tmp}/cryox-lesson.XXXXXXXX")
+export WORK=$(mktemp -d "${TMPDIR:-/tmp}/matcsg-lesson.XXXXXXXX")
 cp -R "$EX/01-prepare-inputs" "$WORK/inputs"
 echo "$WORK"
 ```

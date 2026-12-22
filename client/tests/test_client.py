@@ -8,9 +8,9 @@ from uuid import uuid4
 
 import pytest
 import uvicorn
-from cryox_client import PROTOCOL, connections, launcher, settings
-from cryox_client.connections import Session, command
-from cryox_client.settings import Diagnostics, Preferences
+from matcsg_client import PROTOCOL, connections, launcher, settings
+from matcsg_client.connections import Session, command
+from matcsg_client.settings import Diagnostics, Preferences
 
 
 @pytest.mark.parametrize("host", ["--bad", " ;id", "remote\n", "x -p 2", "", "bad/user", "user@host:22", "a@@b"])
@@ -22,7 +22,7 @@ def test_host_is_one_fixed_ssh_argument(host):
 def test_host_key_verification_and_child_environment(monkeypatch):
     monkeypatch.setattr(connections.shutil, "which", lambda program: "/trusted/" + program)
     argv = command({"kind": "ssh", "host": "user@server"})
-    assert argv[-3:] == ["--", "user@server", "cryox agent"]
+    assert argv[-3:] == ["--", "user@server", "matcsg agent"]
     assert "StrictHostKeyChecking=yes" in argv and "ClearAllForwardings=yes" in argv
     monkeypatch.setenv("PYTHONPATH", "secret")
     monkeypatch.setenv("LD_LIBRARY_PATH_ORIG", "original")
@@ -176,7 +176,7 @@ def test_desktop_wraps_same_private_session_and_shuts_down(monkeypatch):
     monkeypatch.setattr(launcher, "importlib", SimpleNamespace(import_module=lambda _: module))
     url = "http://127.0.0.1:1234/#session=test"
     launcher._serve_desktop(make_server, listener, url)
-    assert stopped.is_set() and calls == [("CryoXplorer", url, 1440)]
+    assert stopped.is_set() and calls == [("MATCSG", url, 1440)]
     assert module.settings == {
         "ALLOW_DOWNLOADS": True,
         "ALLOW_FILE_URLS": False,

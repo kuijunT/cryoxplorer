@@ -19,7 +19,7 @@ async function simulate(page:Page, withModel = false) {
   const events = { reads:0, checks:0, calls:[] as any[], submissions:0, fail:false }
   const caps = {
     features:['node_resources','slurm_resources','generator_forms','diagnostics','cpu_budget','composition_layout','auto_optimize'],
-    workspace:'~/workspace', directory:'~/cryox-envs/workbench', core:release.version,python:'3.12',seed:'#NFORM=1\n',cpus:8,
+    workspace:'~/workspace', directory:'~/matcsg-envs/workbench', core:release.version,python:'3.12',seed:'#NFORM=1\n',cpus:8,
     models:withModel?{Fixture:true}:{},tools:{srun:true,sbatch:true,squeue:true},packages:{},profiles:[],slurm_only:true,relaxation:{},backends:['symmetrix'],
   }
   const adapter = {group:'generators',component:'mattergen',key:'adapter',profile:'MatterGen-01',action:'diagnose',required:true,state:'unknown'}
@@ -260,7 +260,7 @@ test('first SSH connection uses the shared selector and refreshes the inventory 
     packages:{},models:{},python:'3.12',slurm_only:true,cpus:16,relaxation:{},backends:['symmetrix']}
   let reads = 0
   await page.route('**/ssh/aliases', r=>r.fulfill({json:['lab']}))
-  await page.route('**/environments/*/discover', r=>r.fulfill({json:{node,environments:['~/cryox-envs/workbench']}}))
+  await page.route('**/environments/*/discover', r=>r.fulfill({json:{node,environments:['~/matcsg-envs/workbench']}}))
   await page.route('**/environments/*/resources', r=>r.fulfill({json:node}))
   await page.route('**/environments/*/check', r=>r.fulfill({json:caps}))
   await page.route('**/environments/*/slurm-resources*',r=>{

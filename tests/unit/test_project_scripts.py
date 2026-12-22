@@ -17,7 +17,7 @@ def relocated_script(tmp_path, name):
     source = Path(__file__).resolve().parents[2] / "scripts" / name
     binary = tmp_path / "bin"
     binary.mkdir()
-    executable = binary / "cryox"
+    executable = binary / "matcsg"
     executable.write_text(
         f'#!{sys.executable}\nimport json, os, sys\nprint(json.dumps({{"cwd": os.getcwd(), "argv": sys.argv[1:]}}))\n'
     )

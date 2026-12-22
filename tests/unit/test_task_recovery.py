@@ -3,10 +3,10 @@ import threading
 
 import pytest
 
-from cryoxplorer import records, workflow
-from cryoxplorer.generation.frozen import read_prepared
-from cryoxplorer.locking import file_lock
-from cryoxplorer.store import commits as commit_store
+from matcsg import records, workflow
+from matcsg.generation.frozen import read_prepared
+from matcsg.locking import file_lock
+from matcsg.store import commits as commit_store
 
 
 @pytest.mark.parametrize("fault", ["intent", "artifact", "terminal", "after_commit"])

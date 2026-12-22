@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from cryoxplorer.store.commits import parse_res
+from matcsg.store.commits import parse_res
 from scripts.benchmark_compute_stages import checked, read
 
 STAGES = {
@@ -162,7 +162,7 @@ def original_timeline(source, first):
             file = checked(manifest.parent / filename, meta[key + "_sha256"])
             fields[key + "_offset_s"] = file.stat().st_mtime - start
         artifacts.append(fields)
-    timelines = source.parent.parent / ".cryoxplorer" / source.name / "resources"
+    timelines = source.parent.parent / ".matcsg" / source.name / "resources"
     cpu = []
     for path in timelines.rglob("timeline.jsonl"):
         for row in map(json.loads, path.read_text().splitlines()):
@@ -282,6 +282,12 @@ def verify_request(path, case, inputs):
     return manifest
 
 
+def _source_version(manifest):
+    """Report the recorded software version without rewriting archived measurements."""
+    software = manifest["software"]
+    return software["matcsg_source"] if "matcsg_source" in software else software["cryoxplorer_source"]
+
+
 def summarize(path, inputs, stream):
     """Check a completed benchmark run and retain cold, steady and direct timings separately."""
     case = read(path / "case.json")
@@ -349,7 +355,7 @@ def summarize(path, inputs, stream):
         **case,
         run_status=progress["status"],
         trace_complete=traced if case["profile"] else None,
-        source_version=manifest["software"]["cryoxplorer_source"],
+        source_version=_source_version(manifest),
         attempted=count,
         converged=done,
         failed=progress["failed"],
@@ -615,7 +621,7 @@ def _export_data(root, output):
     env = {p.parent.name: read(p) for p in sorted(root.glob("*/environment.json"))}
     for name, job in env.items():
         manifests = (root / name).glob("*/run/run.json")
-        job["cryoxplorer_source"] = sorted({read(p)["software"]["cryoxplorer_source"] for p in manifests})
+        job["matcsg_source"] = sorted({_source_version(read(p)) for p in manifests})
         if job["cuda_visible"] is None:
             job["gpu"] = None
     (output / "environment.json").write_text(json.dumps(env, indent=2) + "\n")

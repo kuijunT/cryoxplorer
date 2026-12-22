@@ -36,7 +36,7 @@ test('private, bilingual offline dashboard, linked results, download and crystal
   await page.getByRole('button', { name: 'Export results' }).click()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download ZIP' }).click()
-  expect((await download).suggestedFilename()).toMatch(/^cryox-.*\.zip$/)
+  expect((await download).suggestedFilename()).toMatch(/^matcsg-.*\.zip$/)
   await candidates.nth(1).getByRole('button', { name: 'View' }).click()
   await expect(page.locator('.viewer-grid .canvas canvas')).toHaveCount(2)
   await expect(page.getByLabel('Candidate', { exact: true })).toContainText(id)

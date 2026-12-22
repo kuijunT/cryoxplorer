@@ -1,5 +1,7 @@
 # Slurm 资源选择与配置指引验收记录
 
+> 历史科研与验证记录。下列版本、路径和实测结果来自 CryoXplorer，不代表 MATCSG 的验收结果。
+
 2026-12-20 · 客户端 `0.1.9` · Linux 计算端 `0.2.0+workbench.7` · 生成器连接组件 `0.1.0+workbench.2` · Agent 协议 1
 
 [中文使用说明](../workbench.zh-CN.md#选择-slurm-资源) · [English guide](../workbench.md#choose-slurm-resources) · [路径填写说明](../workbench.zh-CN.md#路径填到哪一层)

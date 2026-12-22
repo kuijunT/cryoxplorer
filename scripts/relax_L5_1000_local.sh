@@ -28,10 +28,10 @@ source "$ACTIVATE_SCRIPT"
 
 if [[ -f "$RUN_DIR/run.json" ]]; then
   # 续算只改变并发；模型、线程、预算等已冻结，更改这些参数需要新 RUN_DIR。
-  exec cryox resume "$RUN_DIR" --workers "$MAX_WORKERS" "$@"
+  exec matcsg resume "$RUN_DIR" --workers "$MAX_WORKERS" "$@"
 fi
 
-exec cryox run \
+exec matcsg run \
   --csv "$CSV_PATH" \
   --input-candidates "$INPUT_DIR" \
   --output-dir "$OUTPUT_DIR" \

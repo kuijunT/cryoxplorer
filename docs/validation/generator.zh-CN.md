@@ -1,5 +1,7 @@
 # 结构生成器验证记录
 
+> 历史科研与验证记录。下列版本、路径和实测结果来自 CryoXplorer，不代表 MATCSG 的验收结果。
+
 2026 年 12 月 20–21 日，Linux x86-64。工作台 `0.1.10`，计算端 `0.2.0+workbench.8`，独立模型环境适配器 `0.1.0+workbench.3`，PyXtal `1.1.5`。
 
 [参数与执行示例](../generation-controls.zh-CN.md) · [English guide](../generation-controls.md) · [逐任务数据](samples/samples.json) · [带隙界面](../images/workbench-band-gaps-zh.png) · [压力界面](../images/workbench-pressure-zh.png) · [晶格与位点界面](../images/workbench-rocksalt-zh.png)

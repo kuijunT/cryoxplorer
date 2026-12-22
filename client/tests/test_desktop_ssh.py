@@ -8,10 +8,10 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
-from cryox_client import connections
-from cryox_client.connections import Session, desktop
-from cryox_client.connections.askpass import challenge
-from cryox_client.connections.desktop import DesktopSsh, Login, SshError
+from matcsg_client import connections
+from matcsg_client.connections import Session, desktop
+from matcsg_client.connections.askpass import challenge
+from matcsg_client.connections.desktop import DesktopSsh, Login, SshError
 
 HOST = {"kind": "ssh", "host": "lab"}
 KEY = "SHA256:" + "a" * 43
@@ -75,11 +75,11 @@ def test_interactive_helper_is_child_local_and_silent_login_cannot_prompt(monkey
     login = Login(uuid4().hex, False, "en", "dark")
     with pytest.raises(SshError, match="installation"):
         DesktopSsh(env, "lab", login)
-    helper = tmp_path / "CryoXplorer-Askpass.exe"
+    helper = tmp_path / "MATCSG-Askpass.exe"
     helper.touch()
     interactive = DesktopSsh(env, "lab", login)
     assert env["SSH_ASKPASS_REQUIRE"] == "force" and env["SSH_ASKPASS"] == str(helper)
-    assert env["CRYOX_SSH_LANGUAGE"] == "en" and env["CRYOX_SSH_THEME"] == "dark"
+    assert env["MATCSG_SSH_LANGUAGE"] == "en" and env["MATCSG_SSH_THEME"] == "dark"
     assert "SSH_ASKPASS_PROMPT" not in env
     assert os.environ["SSH_ASKPASS"] == "external-program"
     assert "StrictHostKeyChecking=ask" in connections.command(dict(HOST, first_contact=True, desktop_ssh=True))
@@ -101,7 +101,7 @@ def test_interactive_helper_is_child_local_and_silent_login_cannot_prompt(monkey
         ("No ED25519 host key is known for lab", "host_unknown"),
         ("Connection timed out", "network"),
         ("exec askpass failed", "helper"),
-        ("cryox: command not found", "agent"),
+        ("matcsg: command not found", "agent"),
     ],
 )
 def test_ssh_stderr_is_drained_and_never_returned(monkeypatch, message, reason):
@@ -190,7 +190,7 @@ def test_prompt_cancel_or_timeout_closes_interactive_transport(tmp_path, monkeyp
             self.closed = True
 
     event = Event()
-    (tmp_path / "CryoXplorer-Askpass.exe").touch()
+    (tmp_path / "MATCSG-Askpass.exe").touch()
     monkeypatch.setattr(desktop, "CancelEvent", lambda: event)
     monkeypatch.setattr(desktop, "sys", SimpleNamespace(executable=str(tmp_path / "pythonw.exe")))
     monkeypatch.setattr(connections, "command", lambda _: [sys.executable, "-c", "import time; time.sleep(12)"])
@@ -213,7 +213,7 @@ def test_native_response_requires_inherited_pipe(monkeypatch, capsys, file_type,
     """Exercise the native answer boundary with a fake Win32 pipe, without opening a real dialog."""
     from unittest.mock import Mock
 
-    from cryox_client.connections import askpass
+    from matcsg_client.connections import askpass
 
     event = Mock()
     event.cancelled.return_value = False
@@ -230,12 +230,12 @@ def test_native_response_requires_inherited_pipe(monkeypatch, capsys, file_type,
 
     kernel.WriteFile.side_effect = write
     prompt = Mock(return_value=answer)
-    argv = ["CryoXplorer-Askpass.exe", "Enter passphrase for key 'fixture':"]
+    argv = ["MATCSG-Askpass.exe", "Enter passphrase for key 'fixture':"]
     monkeypatch.setattr(askpass, "sys", SimpleNamespace(platform="win32", argv=argv))
     monkeypatch.setattr(askpass.ctypes, "WinDLL", lambda _: kernel, raising=False)
     monkeypatch.setattr(askpass, "CancelEvent", lambda name: event)
     monkeypatch.setattr(askpass, "_dialog", prompt)
-    monkeypatch.setenv("CRYOX_SSH_CANCEL", "test")
+    monkeypatch.setenv("MATCSG_SSH_CANCEL", "test")
     monkeypatch.delenv("SSH_ASKPASS_PROMPT", raising=False)
     assert askpass.main() == expected
     assert writes == ([answer.encode() + b"\n"] if expected == 0 else [])

@@ -33,7 +33,7 @@ The planner gives different systems priority before dividing large searches into
 
 GPU execution uses one visible card by default. In the workbench choose a Slurm partition, then a specific GPU model. Automatic optimization fixes the count at one per array element. Set the overall GPU budget separately. For the CLI or advanced manual entry, the final 1 in `gpu:4090:1` means one card per array element.
 
-**Experimental Slurm multi-GPU execution is disabled by default.** For controlled validation, set `CRYOX_EXPERIMENTAL_MULTI_GPU=1` in the submitting CLI or Agent environment and reconnect. Enter the total card limit separately, up to the CPU budget. Each element queues independently and can run on another node with the same card type. All nodes must share the run directory. Additional workers only speed up the search when the cluster schedules them concurrently. Unset the variable to restore the single-card limit for new experiments. Existing plans stay unchanged. Direct execution supports one card.
+**Experimental Slurm multi-GPU execution is disabled by default.** For controlled validation, set `MATCSG_EXPERIMENTAL_MULTI_GPU=1` in the submitting CLI or Agent environment and reconnect. Enter the total card limit separately, up to the CPU budget. Each element queues independently and can run on another node with the same card type. All nodes must share the run directory. Additional workers only speed up the search when the cluster schedules them concurrently. Unset the variable to restore the single-card limit for new experiments. Existing plans stay unchanged. Direct execution supports one card.
 
 ## Follow the experiment
 
@@ -52,7 +52,7 @@ Experiment details and the resource report show calibration costs, worker counts
 Use a prepared Linux environment with AIRSS, AP, Symmetrix and a compatible model. Replace the example paths.
 
 ```bash
-cryox run --formula Si --num-structures 1000 \
+matcsg run --formula Si --num-structures 1000 \
   --backend symmetrix --model ~/models/MACE.model --device cpu \
   --auto-optimize --cpu-budget 4 --calibrate --calibration-time 600
 ```
@@ -60,26 +60,26 @@ cryox run --formula Si --num-structures 1000 \
 Omit `--calibrate --calibration-time 600` to start directly. Append `--dry-run` in automatic mode to preview without creating a run or launching a trial. Repeat `--formula` for more systems. A single automatic experiment accepts one CSV. Leave out manual thread, worker, batch and `--cpus-per-task` settings. Manual `--dry-run` retains its existing directory preparation.
 
 ```bash
-cryox run --formula Si --num-structures 1000 \
+matcsg run --formula Si --num-structures 1000 \
   --backend symmetrix --model ~/models/MACE.model --device cuda \
   --auto-optimize --cpu-budget 4 --gpu-budget 1 \
   --executor slurm --partition gpu --gres gpu:4090:1 \
-  --mem 5G --time 01:00:00 --activate-script ~/cryox/activate.sh
+  --mem 5G --time 01:00:00 --activate-script ~/matcsg/activate.sh
 ```
 
-Use a partition, account, resource type and activation script valid for your site. Save the printed trial ID and control directory. Within the same workspace, use `--calibration-id <32-hex-digits>` in place of `--calibrate` for an existing completed trial. Ctrl+C attempts cancellation while the CLI waits. Check a run with `cryox status <run-directory> --json`. Resume a direct run with `cryox resume <run-directory>`. Supply the original scheduler options for Slurm. The device, shard boundaries and budgets remain fixed.
+Use a partition, account, resource type and activation script valid for your site. Save the printed trial ID and control directory. Within the same workspace, use `--calibration-id <32-hex-digits>` in place of `--calibrate` for an existing completed trial. Ctrl+C attempts cancellation while the CLI waits. Check a run with `matcsg status <run-directory> --json`. Resume a direct run with `matcsg resume <run-directory>`. Supply the original scheduler options for Slurm. The device, shard boundaries and budgets remain fixed.
 
-After disconnecting, query the original trial on the submitting host. Replace `ID` with the 32-digit hexadecimal ID and `ROOT` with the parent of `.cryoxplorer` in the printed calibration path. Omit `--workspace ROOT` if that is the current directory.
+After disconnecting, query the original trial on the submitting host. Replace `ID` with the 32-digit hexadecimal ID and `ROOT` with the parent of `.matcsg` in the printed calibration path. Omit `--workspace ROOT` if that is the current directory.
 
 ```bash
-cryox calibration status ID --workspace ROOT
-cryox calibration results ID --workspace ROOT
+matcsg calibration status ID --workspace ROOT
+matcsg calibration results ID --workspace ROOT
 ```
 
-To stop this trial, use `cryox calibration cancel ID --workspace ROOT`, then check its status again. These commands never start a search. If the original `cryox run` process was still waiting, check for an existing submission before starting another search.
+To stop this trial, use `matcsg calibration cancel ID --workspace ROOT`, then check its status again. These commands never start a search. If the original `matcsg run` process was still waiting, check for an existing submission before starting another search.
 
 ## Cache and validation limits
 
-The per-user model cache uses `$XDG_CACHE_HOME/cryoxplorer` or `~/.cache/cryoxplorer`. Set `CRYOX_CACHE_DIR` to a private directory you own with mode 0700 and no symlink components. Failed cache validation falls back to an isolated conversion. Executable JIT artifacts stay private to the node. Manual runs keep their existing cache handling. A custom AP or different dependency versions may lack cache diagnostics or complete comparison data.
+The per-user model cache uses `$XDG_CACHE_HOME/matcsg` or `~/.cache/matcsg`. Set `MATCSG_CACHE_DIR` to a private directory you own with mode 0700 and no symlink components. Failed cache validation falls back to an isolated conversion. Executable JIT artifacts stay private to the node. Manual runs keep their existing cache handling. A custom AP or different dependency versions may lack cache diagnostics or complete comparison data.
 
 The isolated AIRSSpy tests of calculator reuse, trajectory handling and explicit Kokkos shutdown remain separate from production.

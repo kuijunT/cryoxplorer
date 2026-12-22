@@ -30,7 +30,7 @@ jobs:
           ruff check "${files[@]}"
           ruff format --check "${files[@]}"
           pyright src client/src desktop "${tools[@]}"
-          bandit -r src/cryoxplorer/{agent,optimization} client/src desktop "${tools[@]}" -ll
+          bandit -r src/matcsg/{agent,optimization} client/src desktop "${tools[@]}" -ll
 
   core:
     runs-on: ubuntu-latest
@@ -44,7 +44,7 @@ jobs:
           python -m venv .venv
           source .venv/bin/activate
           python -m pip install -e ".[test]" pytest-cov
-          python -m pytest tests/unit tests/integration -q --cov=cryoxplorer
+          python -m pytest tests/unit tests/integration -q --cov=matcsg
 
   client:
     strategy:
@@ -67,7 +67,7 @@ jobs:
             source .venv/bin/activate
           fi
           python -m pip install "./client[test]"
-          python -m pytest client/tests -q --cov=cryox_client
+          python -m pytest client/tests -q --cov=matcsg_client
       - name: Audit both dependency locks
         if: runner.os == 'Linux'
         run: |
@@ -106,10 +106,10 @@ jobs:
           python -m venv .venv
           source .venv/bin/activate
           bash scripts/build_workbench.sh
-          tar -xzf dist/*/CryoXplorer-*-linux-x86_64.tar.gz -C "$RUNNER_TEMP"
-          export CRYOX_WORKBENCH_EXECUTABLE="$(find "$RUNNER_TEMP"/CryoXplorer-*-linux-x86_64 -name CryoXplorer -type f -print -quit)"
-          "$CRYOX_WORKBENCH_EXECUTABLE" --version
-          python scripts/verify_workbench.py "$(dirname "$CRYOX_WORKBENCH_EXECUTABLE")"
+          tar -xzf dist/*/MATCSG-*-linux-x86_64.tar.gz -C "$RUNNER_TEMP"
+          export MATCSG_WORKBENCH_EXECUTABLE="$(find "$RUNNER_TEMP"/MATCSG-*-linux-x86_64 -name MATCSG -type f -print -quit)"
+          "$MATCSG_WORKBENCH_EXECUTABLE" --version
+          python scripts/verify_workbench.py "$(dirname "$MATCSG_WORKBENCH_EXECUTABLE")"
           cd frontend
           npx playwright install --with-deps chromium --only-shell
           npm run e2e
@@ -119,7 +119,7 @@ jobs:
           source .venv/bin/activate
           python -m pip install -e . -e ./client
           cd frontend
-          CRYOX_STORAGE_GUI=1 npm run e2e -- tests/automatic.spec.ts
+          MATCSG_STORAGE_GUI=1 npm run e2e -- tests/automatic.spec.ts
       - name: Windows native embedded distribution
         if: runner.os == 'Windows'
         shell: pwsh
@@ -131,20 +131,20 @@ jobs:
           python -m pip download -r client/locks/windows-cp314-amd64.txt --platform win_amd64 --python-version 314 --implementation cp --abi cp314 --require-hashes --only-binary=:all: --no-deps -d wheels
           Invoke-WebRequest -Uri https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip -OutFile runtime.zip
           python scripts/bundle_workbench.py windows --runtime runtime.zip --wheelhouse wheels
-          $zip = Get-Item dist/CryoXplorer-*-windows-x86_64.zip
+          $zip = Get-Item dist/MATCSG-*-windows-x86_64.zip
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath $env:RUNNER_TEMP
-          $env:CRYOX_WORKBENCH_PYTHON = Join-Path $env:RUNNER_TEMP "$($zip.BaseName)\python.exe"
-          & $env:CRYOX_WORKBENCH_PYTHON -m cryox_client.launcher --version
-          python scripts/verify_workbench.py (Split-Path $env:CRYOX_WORKBENCH_PYTHON)
+          $env:MATCSG_WORKBENCH_PYTHON = Join-Path $env:RUNNER_TEMP "$($zip.BaseName)\python.exe"
+          & $env:MATCSG_WORKBENCH_PYTHON -m matcsg_client.launcher --version
+          python scripts/verify_workbench.py (Split-Path $env:MATCSG_WORKBENCH_PYTHON)
           python desktop/fetch.py desktop-wheels
           if ($LASTEXITCODE) { throw "Desktop package verification failed" }
           python scripts/bundle_workbench.py windows-desktop --runtime runtime.zip --wheelhouse wheels --desktop-packages desktop-wheels
           if ($LASTEXITCODE) { throw "Desktop build failed" }
-          $desktopZip = Get-Item dist/CryoXplorer-*-windows-desktop-x86_64.zip
+          $desktopZip = Get-Item dist/MATCSG-*-windows-desktop-x86_64.zip
           $destination = Join-Path $env:RUNNER_TEMP "桌面 GUI"
           Expand-Archive -LiteralPath $desktopZip.FullName -DestinationPath $destination
           $app = Join-Path $destination $desktopZip.BaseName
-          python scripts/verify_workbench.py $app --startup --previous (Split-Path $env:CRYOX_WORKBENCH_PYTHON)
+          python scripts/verify_workbench.py $app --startup --previous (Split-Path $env:MATCSG_WORKBENCH_PYTHON)
           if ($LASTEXITCODE) { throw "Desktop application smoke test failed" }
           Set-Location frontend
           npx playwright install chromium --only-shell

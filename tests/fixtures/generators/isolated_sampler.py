@@ -16,11 +16,11 @@ def prepare_task(request, template, workdir, config, num_structures=None):
     audit = {
         "prefix": sys.prefix,
         "executable": sys.executable,
-        "core_available": importlib.util.find_spec("cryoxplorer") is not None,
+        "core_available": importlib.util.find_spec("matcsg") is not None,
         "threads": os.environ.get("OMP_NUM_THREADS"),
         "mkl": os.environ.get("MKL_NUM_THREADS"),
         "visible": os.environ.get("CUDA_VISIBLE_DEVICES"),
-        "device": os.environ.get("CRYOX_GENERATOR_DEVICE"),
+        "device": os.environ.get("MATCSG_GENERATOR_DEVICE"),
         "path_python": shutil.which("python"),
         "pid": os.getpid(),
         "mode": mode,
@@ -30,7 +30,7 @@ def prepare_task(request, template, workdir, config, num_structures=None):
         stream.write(json.dumps(audit) + "\n")
     if mode == "missing":
         # Deliberately absent dependency: importing it must raise ModuleNotFoundError.
-        import _cryox_p3_dependency_deliberately_absent  # noqa: F401
+        import _matcsg_p3_dependency_deliberately_absent  # noqa: F401
     if mode == "fail":
         raise RuntimeError("deliberate external sampler failure")
     if mode in {"ignore", "tree", "orphan"}:

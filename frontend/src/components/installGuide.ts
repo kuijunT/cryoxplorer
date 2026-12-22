@@ -18,13 +18,13 @@ export function instruction(step: InstallStep, offline: boolean, reuse: boolean,
     case 'core_environment':
       return {
         title: reuse ? t('检查已有主环境', 'Check the existing Core environment') : t('创建主环境', 'Create the Core environment'),
-        action: reuse ? t('检查所选环境里的 Python 和 pip。后续命令可能在这里安装软件，请确认它没有在运行任务。', 'Check Python and pip in the selected environment. Later commands can install software here. Make sure no jobs are using it.') : t('用 Python 3.12 创建一个只供 CryoXplorer 使用的目录，再确认安装工具可用。', 'Create a directory for CryoXplorer with Python 3.12 and check its installation tools.'),
+        action: reuse ? t('检查所选环境里的 Python 和 pip。后续命令可能在这里安装软件，请确认它没有在运行任务。', 'Check Python and pip in the selected environment. Later commands can install software here. Make sure no jobs are using it.') : t('用 Python 3.12 创建一个只供 MATCSG 使用的目录，再确认安装工具可用。', 'Create a directory for MATCSG with Python 3.12 and check its installation tools.'),
         result: t('能看到 Python 和 pip 的版本。', 'Both Python and pip report their versions.'),
         fix: t('新建时请选择还不存在的目录。使用已有环境时，请选包含 bin/python 的目录，确认 Python 版本至少为 3.12。', 'For a new environment choose an unused directory. For an existing one choose the folder containing bin/python with Python 3.12 or later.'),
       }
     case 'core_install':
       return {
-        title: t('安装 CryoXplorer 和选中的扩展', 'Install CryoXplorer and selected extras'),
+        title: t('安装 MATCSG 和选中的扩展', 'Install MATCSG and selected extras'),
         action: t('把安装包或源码装入主环境。勾选的 PyXtal 和 TCSP 依赖也在这里安装。请等待下载结束。', 'Install the package or source tree into Core, including PyXtal and TCSP dependencies when selected. Wait for downloads to finish.'),
         result: t('安装完成，或提示软件已经存在。下一步将检查它能否启动。', 'The packages install or are already present. The next step checks startup.'),
         fix: t('检查安装包是否匹配当前 Python。找不到依赖时，联网安装请检查网络，离线安装请补齐对应版本的安装包。', 'Check that the package matches Python. For missing dependencies, check network access or add the matching offline wheels.'),
@@ -32,9 +32,9 @@ export function instruction(step: InstallStep, offline: boolean, reuse: boolean,
     case 'core_check':
       return {
         title: t('验证主环境能否启动', 'Verify Core startup'),
-        action: t('先检查各软件版本能否配合使用，再启动 CryoXplorer 的环境检查。这里不会提交作业。', 'Check package compatibility and start the CryoXplorer environment check. This does not submit a job.'),
+        action: t('先检查各软件版本能否配合使用，再启动 MATCSG 的环境检查。这里不会提交作业。', 'Check package compatibility and start the MATCSG environment check. This does not submit a job.'),
         result: t('能看到计算端版本和功能清单。没有选装的功能可稍后配置。', 'The agent reports its version and capabilities. Unselected features can be configured later.'),
-        fix: t('若找不到 cryox，请返回选择正确的主环境或勾选 Core。若列出冲突的包，请在新的独立目录按匹配版本重装。', 'If cryox is missing, choose the right environment or select Core. For conflicting packages, install matching versions in a new directory.'),
+        fix: t('若找不到 matcsg，请返回选择正确的主环境或勾选 Core。若列出冲突的包，请在新的独立目录按匹配版本重装。', 'If matcsg is missing, choose the right environment or select Core. For conflicting packages, install matching versions in a new directory.'),
       }
     case 'database':
       return {
@@ -76,7 +76,7 @@ export function instruction(step: InstallStep, offline: boolean, reuse: boolean,
         title: t('安装生成器连接组件', 'Install the generator connector'),
         action: t('安装负责传递结构的适配器，再用生成器自己的 Python 检查能否找到它。', 'Install the adapter that transfers structures and check that the generator’s Python can find it.'),
         result: t('适配器已安装，并且能在这个独立环境中找到。', 'The adapter is installed and discoverable in this environment.'),
-        fix: t('选择发行包内文件名以 cryoxplorer_generators 开头的 .whl，确认已上传到目标机器，并检查路径拼写。', 'Select the release .whl starting with cryoxplorer_generators. Check that it was uploaded and the path is correct.'),
+        fix: t('选择发行包内文件名以 matcsg_generators 开头的 .whl，确认已上传到目标机器，并检查路径拼写。', 'Select the release .whl starting with matcsg_generators. Check that it was uploaded and the path is correct.'),
       }
     case 'inventory':
       return {

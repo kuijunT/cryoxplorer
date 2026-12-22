@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 from time import perf_counter
 
-from cryox_client.cache import Index
+from matcsg_client.cache import Index
 
 
 def benchmark(directory: Path) -> dict:
@@ -66,10 +66,10 @@ def benchmark(directory: Path) -> dict:
 
 def benchmark_resources(directory: Path, hours: int) -> dict:
     """Time a cold sync and three warm queries for 100 concurrent synthetic CPU tasks."""
-    from cryox_client import usage
-    from cryox_client.cache import resources
+    from matcsg_client import usage
+    from matcsg_client.cache import resources
 
-    from cryoxplorer.agent.sampler import minute
+    from matcsg.agent.sampler import minute
 
     if hours < 1:
         raise ValueError("Use at least one hour of samples")

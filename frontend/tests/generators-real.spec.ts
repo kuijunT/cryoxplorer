@@ -4,7 +4,7 @@ import { test, expect } from './session'
 import { chooseMethod, openDrawer } from './editor'
 import type { Conditions } from '../src/api/types'
 
-test.skip(process.env.CRYOX_REAL_GENERATORS !== '1' || !process.env.CRYOX_AGENT_CONFIG,
+test.skip(process.env.MATCSG_REAL_GENERATORS !== '1' || !process.env.MATCSG_AGENT_CONFIG,
   'Requires a disposable local agent and one allocated GPU with the official profiles')
 
 const cases: [string, string, Conditions, number][] = [

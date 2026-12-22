@@ -7,25 +7,25 @@ from types import SimpleNamespace
 
 import pytest
 
-from cryoxplorer.generation import deep_resources, registry, runtime
-from cryoxplorer.records import digest
-from cryoxplorer.workflow import verify_assets
+from matcsg.generation import deep_resources, registry, runtime
+from matcsg.records import digest
+from matcsg.workflow import verify_assets
 
 
 def test_reference_adapters_in_checkout_target_and_prefix(tmp_path, monkeypatch):
-    for name in ("cryox_cells.py", "cryox_mattergen.py", "cryox_crystalflow.py"):
+    for name in ("matcsg_cells.py", "matcsg_mattergen.py", "matcsg_crystalflow.py"):
         original = Path(__file__).resolve().parents[2] / "external/generators" / name
         assert (deep_resources.EXTERNAL / name).read_bytes() == original.read_bytes()
 
     packages = tmp_path / "lib/python3.12/site-packages"
-    monkeypatch.setattr(deep_resources, "__file__", str(packages / "cryoxplorer/generation/deep_resources.py"))
+    monkeypatch.setattr(deep_resources, "__file__", str(packages / "matcsg/generation/deep_resources.py"))
     dist = SimpleNamespace(files=[], locate_file=lambda entry: packages / entry)
     monkeypatch.setattr(deep_resources, "distribution", lambda _: dist)
     with pytest.raises(FileNotFoundError, match="reference sources"):
         deep_resources._adapter_sources()
-    dist.files.append(Path("../../../share/cryoxplorer/generators/cryox_cells.py"))
-    assert deep_resources._adapter_sources() == tmp_path / "share/cryoxplorer/generators"
-    local = packages / "share/cryoxplorer/generators"
+    dist.files.append(Path("../../../share/matcsg/generators/matcsg_cells.py"))
+    assert deep_resources._adapter_sources() == tmp_path / "share/matcsg/generators"
+    local = packages / "share/matcsg/generators"
     local.mkdir(parents=True)
     assert deep_resources._adapter_sources() == local
 
@@ -86,7 +86,7 @@ def test_source_changes_recorded_without_model_noise(tmp_path, project, package)
 @pytest.mark.parametrize("project,filename", [("mattergen", "config.yaml"), ("crystalflow", "hparams.yaml")])
 @pytest.mark.parametrize("contents", ["", "[invalid]", "{model: []}"])
 def test_external_model_config_requires_expected_mapping(tmp_path, monkeypatch, project, filename, contents):
-    from cryoxplorer.generation import crystalflow, mattergen
+    from matcsg.generation import crystalflow, mattergen
 
     model = tmp_path / "mattergen_base"
     model.mkdir()
@@ -123,7 +123,7 @@ def test_replay_skips_external_requirements():
 
 
 def test_core_modes_and_full_counts(tmp_path):
-    from cryoxplorer.generation import crystalflow, mattergen
+    from matcsg.generation import crystalflow, mattergen
 
     cfg = {"predict_types": False}
     assert crystalflow.normalize_conditions("formula", {"formula": "Na4Cl4"}, cfg) == {"formula": "Na4Cl4"}
@@ -139,11 +139,11 @@ def test_core_modes_and_full_counts(tmp_path):
 @pytest.fixture
 def external(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "external/generators"))
-    import cryox_cells
-    import cryox_mattergen
+    import matcsg_cells
+    import matcsg_mattergen
 
-    monkeypatch.setattr(cryox_mattergen, "verify", lambda *args: None)
-    return cryox_cells, cryox_mattergen
+    monkeypatch.setattr(matcsg_mattergen, "verify", lambda *args: None)
+    return matcsg_cells, matcsg_mattergen
 
 
 def test_external_cell_matches_core_export(external, tmp_path):
@@ -151,7 +151,7 @@ def test_external_cell_matches_core_export(external, tmp_path):
     from ase.io import read
     from pymatgen.core import Lattice, Structure
 
-    from cryoxplorer.generation.export import export_candidates
+    from matcsg.generation.export import export_candidates
 
     structure = Structure(Lattice.cubic(4), ["Li", "Li", "O"], [[0, 0, 0], [0.5, 0.5, 0.5], [0.2, 0.3, 0.4]])
     work = tmp_path / "external"
@@ -246,9 +246,9 @@ def test_diffusion_controls_use_only_fixed_sampler_paths(external, monkeypatch, 
 
 @pytest.mark.parametrize("predict", [True, False])
 def test_flow_annealing_by_checkpoint(external, predict, monkeypatch, tmp_path):
-    import cryox_crystalflow
+    import matcsg_crystalflow
 
-    from cryoxplorer.generation import crystalflow
+    from matcsg.generation import crystalflow
 
     root = tmp_path / "model"
     root.mkdir()
@@ -257,14 +257,14 @@ def test_flow_annealing_by_checkpoint(external, predict, monkeypatch, tmp_path):
         deep_resources, "normalize", lambda data, *args, **kwargs: {"model_dir": str(root), "ode_steps": 50, **data}
     )
     original = crystalflow.normalize_config({}, tmp_path / "generator.yaml", {})
-    options = cryox_crystalflow._sample_options(original)
+    options = matcsg_crystalflow._sample_options(original)
     assert options["N"] == 50 and options["step_lr"] == 0.02
     assert options["anneal_coords"] is not predict
     assert options["anneal_slope"] == (0 if predict else 5)
     assert ("return_traj" in options) is not predict
     overrides = {"anneal_lattice": True, "anneal_coords": True, "anneal_slope": 3.2, "anneal_offset": 0.4}
     updated = crystalflow.normalize_config(overrides, tmp_path / "generator.yaml", {})
-    assert overrides.items() <= cryox_crystalflow._sample_options(updated).items()
+    assert overrides.items() <= matcsg_crystalflow._sample_options(updated).items()
     for key, value in [
         ("anneal_coords", 1),
         ("anneal_lattice", "true"),
@@ -280,7 +280,7 @@ def test_flow_annealing_by_checkpoint(external, predict, monkeypatch, tmp_path):
 def test_flow_native_sampler_receives_conditions_and_typed_controls(external, tmp_path, monkeypatch, predict):
     from contextlib import nullcontext
 
-    import cryox_crystalflow as adapter
+    import matcsg_crystalflow as adapter
     import numpy as np
 
     calls = []
@@ -390,7 +390,7 @@ def test_mattergen_joint_sampling_and_trajectory_offsets(external, monkeypatch, 
 
 @pytest.mark.parametrize("predict", [True, False])
 def test_flow_guidance_uses_the_matching_scaler_and_sampler(external, predict):
-    import cryox_crystalflow as adapter
+    import matcsg_crystalflow as adapter
 
     key, value = ("formation_energy_per_atom", -2) if predict else ("pressure", 10)
     cfg = SimpleNamespace(data=SimpleNamespace(properties=["other", key]))

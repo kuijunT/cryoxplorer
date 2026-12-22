@@ -6,7 +6,7 @@ import { openDrawer, closeDrawer } from './editor'
 
 const test = base.extend({
   serverEnv: async ({}, use) => {
-    const root = await mkdtemp(join(tmpdir(),'cryox-files-'))
+    const root = await mkdtemp(join(tmpdir(),'matcsg-files-'))
     try {
       const workspace = join(root, 'work')
       const config = join(root, 'agent.json')
@@ -15,12 +15,12 @@ const test = base.extend({
       const cell = '%BLOCK LATTICE_CART\n4 0 0\n0 4 0\n0 0 4\n%ENDBLOCK LATTICE_CART\n%BLOCK POSITIONS_FRAC\nSi 0 0 0\n%ENDBLOCK POSITIONS_FRAC\n'
       await writeFile(join(root, 'ap'), "#!/bin/sh\ncat > sample.cell <<'EOF'\n" + cell + 'EOF\n', {mode:0o700})
       await mkdir(join(root,'data'),{mode:0o700})
-      await use({ CRYOX_AGENT_CONFIG: config, PATH: root + ':' + process.env.PATH, TEST_ROOT: root })
+      await use({ MATCSG_AGENT_CONFIG: config, PATH: root + ':' + process.env.PATH, TEST_ROOT: root })
     } finally { await rm(root, { recursive: true, force: true }) }
   },
 })
 
-test.skip(process.platform !== 'linux' || process.env.CRYOX_STORAGE_GUI !== '1', 'Requires an installed local agent. Uses a private fixture calculator.')
+test.skip(process.platform !== 'linux' || process.env.MATCSG_STORAGE_GUI !== '1', 'Requires an installed local agent. Uses a private fixture calculator.')
 
 test('authorize, submit, browse, restore, export and safely purge a private experiment', async ({ page, launch, serverEnv }, info) => {
   test.setTimeout(160_000)

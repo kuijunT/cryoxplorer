@@ -1,8 +1,8 @@
-# CryoXplorer CLI 参数参考
+# MATCSG CLI 参数参考
 
 [English](cli-parameters.md) · **简体中文** · [离线双语版（HTML）](cli-parameters.html)
 
-CryoXplorer 1.0.0
+MATCSG 1.0.0
 
 <a id="contents"></a>
 
@@ -14,12 +14,12 @@ CryoXplorer 1.0.0
 
 [English](cli-parameters.md#overview) · [目录](#contents)
 
-在 Linux 计算端激活 Core 环境，使用 `cryox 子命令 [选项]`。请从源码仓库根目录执行示例，以便找到配套文件。
+在 Linux 计算端激活 Core 环境，使用 `matcsg 子命令 [选项]`。请从源码仓库根目录执行示例，以便找到配套文件。
 
 ```bash
-cryox --version
-cryox --help
-cryox run --help
+matcsg --version
+matcsg --help
+matcsg run --help
 ```
 
 <a id="example"></a>
@@ -31,13 +31,13 @@ cryox run --help
 ```bash
 DEMO=$(mktemp -d)
 echo "$DEMO"
-cryox run --generator pyxtal --formula NaCl \
+matcsg run --generator pyxtal --formula NaCl \
   --generator-config examples/generators/pyxtal-rocksalt.yaml \
   --num-structures 1 --workers 1 \
   --run-dir "$DEMO/run" --output-dir "$DEMO/structures" --dry-run
-cryox resume "$DEMO/run" --workers 1 --no-progress
-cryox status "$DEMO/run" --json
-cryox match --run "$DEMO/run" --stage generation \
+matcsg resume "$DEMO/run" --workers 1 --no-progress
+matcsg status "$DEMO/run" --json
+matcsg match --run "$DEMO/run" --stage generation \
   --csv examples/01-prepare-inputs/references.csv --output "$DEMO/matches.csv"
 cat "$DEMO/formula_summary.csv"
 ```
@@ -52,19 +52,19 @@ cat "$DEMO/formula_summary.csv"
 
 | 目标 | 命令 | 用途 |
 | --- | --- | --- |
-| 创建或执行 | [`cryox run`](#run) | 生成、弛豫或重放一组结构。 |
-| 查看进度 | [`cryox status`](#resume) · [`cryox resume`](#resume) | 查看状态，或按已保存的输入继续计算。 |
-| 调整资源 | [`cryox calibration`](#calibration) | 查看或取消自动调度试算。 |
-| 分析结果 | [`cryox select`](#analysis) · [`cryox match`](#match) | 按焓排序，或把候选与参考晶体匹配。 |
-| 准备数据 | [`cryox dataset build`](#data) · [`cryox getref`](#getref) · [`cryox benchmark`](#benchmark) | 构建数据集、补齐参考结构或抽取基准样本。 |
-| 检查计算端 | [`cryox agent --check`](#agent) | 显示计算端 Agent 提供的功能。 |
+| 创建或执行 | [`matcsg run`](#run) | 生成、弛豫或重放一组结构。 |
+| 查看进度 | [`matcsg status`](#resume) · [`matcsg resume`](#resume) | 查看状态，或按已保存的输入继续计算。 |
+| 调整资源 | [`matcsg calibration`](#calibration) | 查看或取消自动调度试算。 |
+| 分析结果 | [`matcsg select`](#analysis) · [`matcsg match`](#match) | 按焓排序，或把候选与参考晶体匹配。 |
+| 准备数据 | [`matcsg dataset build`](#data) · [`matcsg getref`](#getref) · [`matcsg benchmark`](#benchmark) | 构建数据集、补齐参考结构或抽取基准样本。 |
+| 检查计算端 | [`matcsg agent --check`](#agent) | 显示计算端 Agent 提供的功能。 |
 
 命令行开关无需另填值。YAML 布尔值写 `true` 或 `false`。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `--help` | 开关 | 关闭 | 显示帮助并退出。短选项为 `-h`，例如 `cryox match -h`。 |
-| `--version` | 开关 | 关闭 | 打印计算端版本并退出。顶层命令为 `cryox --version`。 |
+| `--help` | 开关 | 关闭 | 显示帮助并退出。短选项为 `-h`，例如 `matcsg match -h`。 |
+| `--version` | 开关 | 关闭 | 打印计算端版本并退出。顶层命令为 `matcsg --version`。 |
 
 <a id="workbench"></a>
 
@@ -91,18 +91,18 @@ CLI 和工作台共用计算核心。复现实验时，请显式对齐输入、�
 <a id="agent"></a>
 
 <details>
-<summary>环境检查 · cryox agent</summary>
+<summary>环境检查 · matcsg agent</summary>
 
 工作台通常会自动启动 Agent。在终端用 `--check` 查看当前环境，分享输出前请移除私人路径。此检查不能验证 GPU 实际执行或模型推理。
 
 ```bash
-cryox agent --check
+matcsg agent --check
 ```
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `--check` | 开关 | 关闭 | 打印环境信息后退出。省略时 Agent 通过标准输入输出为工作台提供服务。 |
-| `--config` | 文件 | 自动 | 本地可信 JSON 配置。省略时，先看 `CRYOX_AGENT_CONFIG`，默认路径为 `~/.config/cryoxplorer/agent.json`。 |
+| `--config` | 文件 | 自动 | 本地可信 JSON 配置。省略时，先看 `MATCSG_AGENT_CONFIG`，默认路径为 `~/.config/matcsg/agent.json`。 |
 
 </details>
 
@@ -112,10 +112,10 @@ cryox agent --check
 
 [English](cli-parameters.md#run) · [目录](#contents)
 
-用 `cryox run` 生成、弛豫或重放结构。以下三种输入方式任选一种。
+用 `matcsg run` 生成、弛豫或重放结构。以下三种输入方式任选一种。
 
 ```text
-cryox run (--formula FORMULA | --csv FILE | --task-config FILE) [OPTIONS]
+matcsg run (--formula FORMULA | --csv FILE | --task-config FILE) [OPTIONS]
 ```
 
 <a id="generators"></a>
@@ -201,7 +201,7 @@ tasks:
 使用 `ap` 和 `buildcell`，按[种子模板](../examples/01-prepare-inputs/si.cell)随机搜索 Si 结构。
 
 ```bash
-cryox run --generator airss --formula Si \
+matcsg run --generator airss --formula Si \
   --seed-cell examples/01-prepare-inputs/si.cell \
   --num-structures 1 --workers 1 --dry-run
 ```
@@ -238,7 +238,7 @@ cryox run --generator airss --formula Si \
 
 AIRSS 需要 `ap` 和 `buildcell`。`--seed-cell` 优先于 YAML 的 `seed_cell`。在[种子模板](../examples/01-prepare-inputs/si.cell)中每行写一条指令，计算端按输入写入 `#FORMULA`。
 
-下表默认值来自[内置种子](../src/cryoxplorer/config/ref_seed.cell)。“省略”表示模板未写该项，由生成器处理。Si 示例采用 `NFORM=1`、`SYMMOPS=1`、`VARVOL=20` 和 `MINSEP=1.5`。
+下表默认值来自[内置种子](../src/matcsg/config/ref_seed.cell)。“省略”表示模板未写该项，由生成器处理。Si 示例采用 `NFORM=1`、`SYMMOPS=1`、`VARVOL=20` 和 `MINSEP=1.5`。
 
 > AIRSS 生成和弛豫一起执行时共用弛豫资源，省略生成器的 `runtime` 块。
 
@@ -253,7 +253,7 @@ AIRSS 需要 `ap` 和 `buildcell`。`--seed-cell` 优先于 YAML 的 `seed_cell`
 按空间群和 Wyckoff 位点构造三维无机晶体。以下命令预演[岩盐型 NaCl](../examples/generators/pyxtal-rocksalt.yaml) 的生成。
 
 ```bash
-cryox run --generator pyxtal --formula NaCl \
+matcsg run --generator pyxtal --formula NaCl \
   --generator-config examples/generators/pyxtal-rocksalt.yaml --dry-run
 ```
 
@@ -321,7 +321,7 @@ element_pairs:
 在已有晶体原型上替换元素，生成 SrTiO₃。运行前先[配置 tcsp.yaml](#tcsp-files)。
 
 ```bash
-cryox run --generator tcsp --formula SrTiO3 \
+matcsg run --generator tcsp --formula SrTiO3 \
   --generator-config tcsp.yaml --topn 1 --num-structures 1 --dry-run
 ```
 
@@ -368,7 +368,7 @@ cryox run --generator tcsp --formula SrTiO3 \
 使用扩散模型生成晶体结构。以下命令预演 [1、2、3 eV 三组带隙目标](../examples/generators/mattergen/band-gaps.yaml)。
 
 ```bash
-cryox run --task-config examples/generators/mattergen/band-gaps.yaml --dry-run
+matcsg run --task-config examples/generators/mattergen/band-gaps.yaml --dry-run
 ```
 
 <a id="mattergen-parameters"></a>
@@ -427,9 +427,9 @@ cryox run --task-config examples/generators/mattergen/band-gaps.yaml --dry-run
 ```yaml
 source_root: ~/packages/mattergen
 model_dir: ~/packages/mattergen/model/dft_band_gap
-environment_file: ~/cryox-envs/mattergen/inventory.json
+environment_file: ~/matcsg-envs/mattergen/inventory.json
 runtime:
-  python: ~/cryox-envs/mattergen/bin/python
+  python: ~/matcsg-envs/mattergen/bin/python
   device: cuda
   omp_threads: 2
   mkl_threads: 1
@@ -496,7 +496,7 @@ runtime:
 锁定模型的扩散步数固定为 1000，批次数由请求样本数和采样批量决定。[三组带隙示例](../examples/generators/mattergen/band-gaps.yaml)分别请求 1、2、3 eV。
 
 ```bash
-cryox run --task-config examples/generators/mattergen/band-gaps.yaml \
+matcsg run --task-config examples/generators/mattergen/band-gaps.yaml \
   --num-structures 1 --executor slurm --workers 1 \
   --cpus-per-task 2 --mem 16G --gres gpu:1 --time 00:30:00 \
   --run-dir runs/gaps --output-dir outputs/gaps --dry-run
@@ -515,7 +515,7 @@ cryox run --task-config examples/generators/mattergen/band-gaps.yaml \
 用流模型生成晶体结构。以下命令预演[在 10 GPa 下生成 Si₃O₆](../examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml)。
 
 ```bash
-cryox run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml --dry-run
+matcsg run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml --dry-run
 ```
 
 <a id="crystalflow-parameters"></a>
@@ -570,9 +570,9 @@ cryox run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.
 ```yaml
 source_root: ~/packages/crystalflow
 model_dir: ~/packages/crystalflow/model/CSP-mp-calypso-60
-environment_file: ~/cryox-envs/crystalflow/inventory.json
+environment_file: ~/matcsg-envs/crystalflow/inventory.json
 runtime:
-  python: ~/cryox-envs/crystalflow/bin/python
+  python: ~/matcsg-envs/crystalflow/bin/python
   device: cuda
   omp_threads: 2
   mkl_threads: 1
@@ -630,7 +630,7 @@ runtime:
 晶体结构预测（CSP）使用指定的完整晶胞组成，从头生成（DNG）还会预测原子种类。[压力示例](../examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml)指定 3 个 Si 和 6 个 O，生成压力为 10 GPa。
 
 ```bash
-cryox run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml \
+matcsg run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml \
   --num-structures 1 --executor slurm --workers 1 \
   --cpus-per-task 2 --mem 16G --gres gpu:1 --time 00:30:00 \
   --run-dir runs/press --output-dir outputs/press --dry-run
@@ -653,9 +653,9 @@ cryox run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.
 用 `--backend` 开启弛豫。下面预演重放一个已有的 Si 候选。将 `LIB` 设为含 `Si/generation/*.cell` 的目录，`MACE` 设为可读的本地权重文件。
 
 ```bash
-LIB="$HOME/CryoXplorerProjects/outputs/si"
+LIB="$HOME/MATCSGProjects/outputs/si"
 MACE="$HOME/models/MACE.model"
-cryox run --formula Si --input-candidates "$LIB" \
+matcsg run --formula Si --input-candidates "$LIB" \
   --backend symmetrix --model "$MACE" --device cpu \
   --optimizer FIRE --fmax 0.1 --max-iterations 200 --pressure 0.001 \
   --num-structures 1 --workers 1 --dry-run
@@ -711,7 +711,7 @@ cryox run --formula Si --input-candidates "$LIB" \
 下列选项适用于 `run` 和 `resume`。执行 [CrystalFlow 预演](#crystalflow-slurm)后，可用下面的命令再次核对申请，并按集群要求补充分区、账户和激活脚本。
 
 ```bash
-cryox resume runs/press --executor slurm --workers 1 \
+matcsg resume runs/press --executor slurm --workers 1 \
   --cpus-per-task 2 --mem 16G --gres gpu:1 --time 00:30:00 --dry-run
 ```
 
@@ -743,19 +743,19 @@ cryox resume runs/press --executor slurm --workers 1 \
 `RUN` 为包含 `run.json` 的控制目录。以下命令在同一个终端中查看 [NaCl 示例](#example)。
 
 ```bash
-cryox status "$DEMO/run" --json
+matcsg status "$DEMO/run" --json
 realpath "$DEMO/run"
 ```
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `RUN` | 目录 | 必填 | `cryox status RUN` 和 `cryox resume RUN` 的位置参数。填控制目录，避免误填结构输出目录。 |
+| `RUN` | 目录 | 必填 | `matcsg status RUN` 和 `matcsg resume RUN` 的位置参数。填控制目录，避免误填结构输出目录。 |
 | `--json` | 开关 | 关闭 | 用于 `status`。用 JSON 输出各项计数和候选状态，与 `--watch` 互斥。 |
 | `--watch` | 开关 | 关闭 | 用于 `status`。持续观察进度。Ctrl+C 只退出观察，计算可继续。 |
 
 `DONE` 表示任务达到了停止条件。初始结构看 `GENERATED`，弛豫结果看 `CONVERGED` 或 `NONCONVERGED`。有限候选池用完时可显示 `inputs_exhausted`。失败时查看 `generation.log` 或 `ap.log`。
 
-确认没有活动作业后，本机手动运行可用 `cryox resume RUN --workers 1` 继续。自动运行沿用已保存的并发计划。Slurm 续跑需再次指定[调度选项](#slurm)。修改科学参数时另建运行。
+确认没有活动作业后，本机手动运行可用 `matcsg resume RUN --workers 1` 继续。自动运行沿用已保存的并发计划。Slurm 续跑需再次指定[调度选项](#slurm)。修改科学参数时另建运行。
 
 <a id="auto"></a>
 
@@ -766,7 +766,7 @@ realpath "$DEMO/run"
 
 ```bash
 MACE="$HOME/models/MACE.model"
-cryox run --formula Si --seed-cell examples/01-prepare-inputs/si.cell \
+matcsg run --formula Si --seed-cell examples/01-prepare-inputs/si.cell \
   --num-structures 4 --backend symmetrix --model "$MACE" --device cpu \
   --auto-optimize --cpu-budget 2 --dry-run
 ```
@@ -787,15 +787,15 @@ cryox run --formula Si --seed-cell examples/01-prepare-inputs/si.cell \
 #### 查看试算
 
 ```text
-cryox calibration {status,results,cancel} ID [--workspace ROOT]
+matcsg calibration {status,results,cancel} ID [--workspace ROOT]
 ```
 
 `status` 查看进度，`results` 查看报告，`cancel` 取消指定试算。见[自动计算说明](automatic-computing.zh-CN.md)。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `ID` | 字符串 | 必填 | 位置参数。使用 `cryox run --calibrate` 打印的 32 位试算编号。 |
-| `--workspace` | 目录 | 当前目录 | 本次试算所在的工作区，应包含 `.cryoxplorer` 目录。 |
+| `ID` | 字符串 | 必填 | 位置参数。使用 `matcsg run --calibrate` 打印的 32 位试算编号。 |
+| `--workspace` | 目录 | 当前目录 | 本次试算所在的工作区，应包含 `.matcsg` 目录。 |
 
 </details>
 
@@ -807,12 +807,12 @@ cryox calibration {status,results,cancel} ID [--workspace ROOT]
 
 <a id="select"></a>
 
-### 结构筛选 · cryox select
+### 结构筛选 · matcsg select
 
 在同一组成下按每原子焓升序筛选。比较时保持模型和外部条件一致。将 `runs/relax` 替换为至少含一个已收敛 Si 候选的运行目录。
 
 ```bash
-cryox select --run runs/relax --formula Si --top-n 1 --output si.csv --cp best
+matcsg select --run runs/relax --formula Si --top-n 1 --output si.csv --cp best
 ```
 
 | 参数 | 类型 | 默认值 | 说明 |
@@ -827,13 +827,13 @@ cryox select --run runs/relax --formula Si --top-n 1 --output si.csv --cp best
 
 <a id="match"></a>
 
-### 参考结构匹配 · cryox match
+### 参考结构匹配 · matcsg match
 
 将[快速示例](#example)中的 NaCl 初始结构与本地[参考表](../examples/01-prepare-inputs/references.csv)匹配。使用独立的输出目录保留本次报告。
 
 ```bash
 mkdir -p "$DEMO/check"
-cryox match --run "$DEMO/run" --csv examples/01-prepare-inputs/references.csv \
+matcsg match --run "$DEMO/run" --csv examples/01-prepare-inputs/references.csv \
   --stage generation --output "$DEMO/check/matches.csv" \
   --structures-output-dir "$DEMO/check/hits"
 ```
@@ -866,12 +866,12 @@ cryox match --run "$DEMO/run" --csv examples/01-prepare-inputs/references.csv \
 <a id="data"></a>
 
 <details>
-<summary>构建数据集 · cryox dataset build</summary>
+<summary>构建数据集 · matcsg dataset build</summary>
 
 示例输入为包含化学式和本地参考路径的 CSV。输出标准化的 `dataset.csv` 和参考目录。首次执行请使用新的输出目录。
 
 ```bash
-cryox dataset build examples/01-prepare-inputs/references.csv \
+matcsg dataset build examples/01-prepare-inputs/references.csv \
   --output-dir reports/dataset
 ```
 
@@ -889,12 +889,12 @@ cryox dataset build examples/01-prepare-inputs/references.csv \
 <a id="getref"></a>
 
 <details>
-<summary>补齐参考结构 · cryox getref</summary>
+<summary>补齐参考结构 · matcsg getref</summary>
 
 > 省略 `--output-csv` 时，`getref` 会写回输入 CSV。指定新文件名可保留原表。示例复用本地 CIF，联网查询 MP 时需要 `MP_API_KEY`。
 
 ```bash
-cryox getref --csv examples/01-prepare-inputs/references.csv \
+matcsg getref --csv examples/01-prepare-inputs/references.csv \
   --output-dir refs --output-csv references-new.csv --missing-csv missing.csv
 ```
 
@@ -911,12 +911,12 @@ cryox getref --csv examples/01-prepare-inputs/references.csv \
 <a id="benchmark"></a>
 
 <details>
-<summary>抽取基准样本 · cryox benchmark</summary>
+<summary>抽取基准样本 · matcsg benchmark</summary>
 
 下面预演使用[构建数据集](#data)得到的单条记录。样本内百分位为 100%，因此它落在 L8。这只能用于练习抽样，不能推断材料的绝对搜索难度。
 
 ```bash
-cryox benchmark --source csv --input reports/dataset/dataset.csv \
+matcsg benchmark --source csv --input reports/dataset/dataset.csv \
   --dataset salt --levels L8 --per-level 1 --seed 2718 --dry-run
 ```
 
@@ -941,4 +941,4 @@ cryox benchmark --source csv --input reports/dataset/dataset.csv \
 
 [命令行指南](usage.zh-CN.md) · [生成器参数](generation-controls.zh-CN.md) · [工作台指南](workbench.zh-CN.md)
 
-参数编排参考 [ASE 优化器文档](https://docs.ase-lib.org/ase/optimize.html)和 [LAMMPS 命令参考](https://docs.lammps.org/minimize.html)。默认值以 CryoXplorer 为准。
+参数编排参考 [ASE 优化器文档](https://docs.ase-lib.org/ase/optimize.html)和 [LAMMPS 命令参考](https://docs.lammps.org/minimize.html)。默认值以 MATCSG 为准。

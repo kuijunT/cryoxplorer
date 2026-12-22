@@ -9,8 +9,8 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock
 
 import pytest
-from cryox_client import launcher
-from desktop import _cryox_splash, windows_entry
+from desktop import _matcsg_splash, windows_entry
+from matcsg_client import launcher
 from scripts import verify_workbench
 
 
@@ -44,7 +44,7 @@ def test_splash_lifetime(monkeypatch, result):
 
 def test_splash_is_optional(monkeypatch):
     monkeypatch.setattr(windows_entry, "sys", SimpleNamespace(platform="win32"))
-    monkeypatch.setitem(sys.modules, "_cryox_splash", None)
+    monkeypatch.setitem(sys.modules, "_matcsg_splash", None)
     events = []
     assert windows_entry._start_splash(threading.Event(), events.append) is None
     assert events == ["splash_failed"]
@@ -71,8 +71,8 @@ def test_entry_limits_demo_and_timing_output_to_self_tests(monkeypatch, options)
 
     monkeypatch.setattr(launcher, "main", main)
     monkeypatch.setattr(windows_entry, "_start_splash", lambda stop, notify: None)
-    monkeypatch.setattr(windows_entry, "sys", SimpleNamespace(argv=["CryoXplorer.exe", *options]))
-    with tempfile.TemporaryDirectory(prefix="cryox-desktop-") as cwd, monkeypatch.context() as context:
+    monkeypatch.setattr(windows_entry, "sys", SimpleNamespace(argv=["MATCSG.exe", *options]))
+    with tempfile.TemporaryDirectory(prefix="matcsg-desktop-") as cwd, monkeypatch.context() as context:
         context.chdir(cwd)
         assert windows_entry.run() == 0
         assert events.closed.is_set() == bool(options)
@@ -89,7 +89,7 @@ def test_entry_limits_demo_and_timing_output_to_self_tests(monkeypatch, options)
 
 def test_entry_rejects_timing_output_outside_temporary_profile(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(windows_entry, "sys", SimpleNamespace(argv=["CryoXplorer.exe", "--self-test", "--timings"]))
+    monkeypatch.setattr(windows_entry, "sys", SimpleNamespace(argv=["MATCSG.exe", "--self-test", "--timings"]))
     monkeypatch.setattr(windows_entry, "_start_splash", lambda stop, notify: None)
     monkeypatch.setattr(launcher, "main", lambda *a, **kw: pytest.fail("Started with an unsafe data path"))
     assert windows_entry.run() == 1
@@ -132,14 +132,14 @@ def test_splash_dpi_icon_and_cleanup(chinese):
         assert gdi.BitBlt.called and gdi.GdiFlush.called
         stop.set()
 
-    _cryox_splash._show(stop, notify, user, gdi, chinese)
+    _matcsg_splash._show(stop, notify, user, gdi, chinese)
     assert stop.is_set()
     x, y, width, height = user.CreateWindowExW.call_args.args[4:8]
     assert (x * 2 + width, y * 2 + height) == (1920, 1080)
     assert width == 516 and height == 330
     assert user.LoadImageW.call_args.args[1].endswith("crystal.ico")
     assert [call.args[1] for call in user.DrawTextW.call_args_list] == [
-        "CryoXplorer",
+        "MATCSG",
         "正在启动工作台…" if chinese else "Starting workbench…",
     ]
     user.DestroyWindow.assert_called_once_with(handle)
@@ -158,7 +158,7 @@ def test_native_splash():
         events.append(stage)
         shown.set()
 
-    thread = threading.Thread(target=_cryox_splash.show, args=(stop, notify), daemon=True)
+    thread = threading.Thread(target=_matcsg_splash.show, args=(stop, notify), daemon=True)
     thread.start()
     try:
         assert shown.wait(10)
@@ -210,10 +210,10 @@ def test_profile_separates_overlapping_stages_and_rejects_late_splash(startup_ti
 
 def test_startup_comparison_uses_disposable_profiles(tmp_path, monkeypatch, capsys, startup_times):
     """Exercise the external timer without launching a Windows process on the test host."""
-    cache = Path("_runtime/__pycache__/_cryox_splash.cpython-314.pyc")
+    cache = Path("_runtime/__pycache__/_matcsg_splash.cpython-314.pyc")
     (tmp_path / cache).parent.mkdir(parents=True)
     (tmp_path / cache).touch()
-    (tmp_path / "CryoXplorer.exe").touch()
+    (tmp_path / "MATCSG.exe").touch()
     (tmp_path / "private.txt").touch()
     profiles = []
 

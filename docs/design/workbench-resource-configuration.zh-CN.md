@@ -1,4 +1,4 @@
-# CryoXplorer 计算资源配置与并行搜索优化计划
+# MATCSG 计算资源配置与并行搜索优化计划
 
 2026-12-17 提案 · 2026-12-18 P0–P2 已实现，已完成单 CPU 实测
 
@@ -137,10 +137,10 @@
 | 模块 | 维护入口 |
 | --- | --- |
 | 表单与中文、英文文案 | [NewExperiment.vue](../../frontend/src/views/NewExperiment.vue)、[NodePanel.vue](../../frontend/src/components/NodePanel.vue)、[ExecutionDefaults.vue](../../frontend/src/components/ExecutionDefaults.vue)、[Plan 类型](../../frontend/src/api/types.ts) |
-| 客户端与演示 | [API 入口](../../client/src/cryox_client/api/__init__.py)、[请求模型](../../client/src/cryox_client/api/models.py)、[演示预检](../../client/src/cryox_client/demo.py) |
-| 资源计算与预检 | [Agent 预检](../../src/cryoxplorer/agent/planning.py)、[生成器资源](../../src/cryoxplorer/generation/runtime.py)、[计算节点检查](../../src/cryoxplorer/agent/probe.py) |
-| 实际运行与记录 | [直接执行](../../src/cryoxplorer/execution.py)、[Slurm 数组](../../src/cryoxplorer/slurm/execution.py)、[任务循环](../../src/cryoxplorer/workflow/loop.py)、[AP 调用](../../src/cryoxplorer/ap.py)、[候选提交](../../src/cryoxplorer/store/commits.py) |
-| 监控与文档 | [资源监控](../../frontend/src/components/ResourceMonitor.vue)、[资源汇总](../../src/cryoxplorer/agent/usage.py)、[工作台中文教程](../../docs/workbench.zh-CN.md)、[英文教程](../../docs/workbench.md)、[任务记录约定](task-contract.md) |
+| 客户端与演示 | [API 入口](../../client/src/matcsg_client/api/__init__.py)、[请求模型](../../client/src/matcsg_client/api/models.py)、[演示预检](../../client/src/matcsg_client/demo.py) |
+| 资源计算与预检 | [Agent 预检](../../src/matcsg/agent/planning.py)、[生成器资源](../../src/matcsg/generation/runtime.py)、[计算节点检查](../../src/matcsg/agent/probe.py) |
+| 实际运行与记录 | [直接执行](../../src/matcsg/execution.py)、[Slurm 数组](../../src/matcsg/slurm/execution.py)、[任务循环](../../src/matcsg/workflow/loop.py)、[AP 调用](../../src/matcsg/ap.py)、[候选提交](../../src/matcsg/store/commits.py) |
+| 监控与文档 | [资源监控](../../frontend/src/components/ResourceMonitor.vue)、[资源汇总](../../src/matcsg/agent/usage.py)、[工作台中文教程](../../docs/workbench.zh-CN.md)、[英文教程](../../docs/workbench.md)、[任务记录约定](task-contract.md) |
 
 P0、P1 优先复用 `POST /api/v1/experiments/validate` 返回的 `systems`、`attempts`、`resources` 和 `preview`。计算端负责最终校验，前端只做即时提示。推荐模式和显示单位不写入科研参数。保留 API v1、Agent 协议 1、CLI 与既有 schema 3/4 记录的读写语义。演示预检使用模拟值，需单独核对其与表单的显示一致性。
 

@@ -29,8 +29,8 @@ test('generator paths and weight examples agree for all modes without changing e
   ]) {
     const paths = generatorPaths(dirs, kind, mode)
     assert.deepEqual(paths, {
-      environment: '~/cryox-envs/' + kind, source_root: '~/packages/' + kind,
-      model_dir: '~/models here/' + weights, environment_file: '~/cryox-envs/' + kind + '/inventory.json',
+      environment: '~/matcsg-envs/' + kind, source_root: '~/packages/' + kind,
+      model_dir: '~/models here/' + weights, environment_file: '~/matcsg-envs/' + kind + '/inventory.json',
     })
     assert.deepEqual(pathExamples(dirs, kind, mode, manual), paths)
     const absolute = { ...dirs, sources: '/site/code', weights: '/site/models', [kind]: '/site/env' }

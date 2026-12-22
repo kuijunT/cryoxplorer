@@ -1,14 +1,16 @@
-# CryoXplorer
+# MATCSG
 
 [English](README.md) · **简体中文**
 
-CryoXplorer 是一款面向材料科研人员的高通量晶体结构搜索、弛豫、筛选与可视化分析软件，支持本机计算、远程服务器和 Slurm 集群。
+MATCSG 是一款面向材料科研人员的高通量晶体结构搜索、弛豫、筛选与可视化分析软件，支持本机计算、远程服务器和 Slurm 集群。
 
-**CryoXplorer 1.0.0**　Windows x64 桌面包内含浏览器启动器和 Linux 计算端。
+**MATCSG 1.0.0**　Windows x64 桌面包内含浏览器启动器和 Linux 计算端。
 
-本次交付的 `CryoXplorer-1.0.0-windows-desktop-x86_64.zip` 支持[每个生成器只配置一次](docs/workbench.zh-CN.md#一次配置同一生成器的多个模型)。连接配套计算端后，选择 Python 环境和项目目录即可[自动识别模型与清单](docs/generator-installation.zh-CN.md)。
+本次交付的 `MATCSG-1.0.0-windows-desktop-x86_64.zip` 支持[每个生成器只配置一次](docs/workbench.zh-CN.md#一次配置同一生成器的多个模型)。连接配套计算端后，选择 Python 环境和项目目录即可[自动识别模型与清单](docs/generator-installation.zh-CN.md)。
 
 [快速体验](#快速体验) · [安装指南](docs/installation.zh-CN.md) · [用户教程](docs/README.zh-CN.md) · [命令行](#命令行) · [更新记录](CHANGELOG.md)
+
+**首次升级**　计算端使用 `matcsg`，工作台单独使用 `matcsg-client`。请先阅读[配置迁移与历史实验](docs/workbench.zh-CN.md#migration)，保留在途作业的原环境。
 
 ![演示工作台中的近期实验、CaTiO3 扩胞结构、焓分布与候选状态](docs/images/workbench-zh.png)
 
@@ -18,9 +20,9 @@ CryoXplorer 是一款面向材料科研人员的高通量晶体结构搜索、�
 
 | 使用环境 | 安装包文件名结尾（含其他构建方式） | 启动方式 |
 | --- | --- | --- |
-| Windows x64 桌面版（推荐） | `windows-desktop-x86_64.zip` | 双击 `CryoXplorer.exe`，保留旁边的 `_runtime` 文件夹 |
-| Windows x64 浏览器版 | `windows-x86_64.zip` | 双击 `CryoXplorer.cmd`，保持终端打开 |
-| Linux x86-64 浏览器版 | `linux-x86_64.tar.gz` | 在解压目录运行 `./CryoXplorer` |
+| Windows x64 桌面版（推荐） | `windows-desktop-x86_64.zip` | 双击 `MATCSG.exe`，保留旁边的 `_runtime` 文件夹 |
+| Windows x64 浏览器版 | `windows-x86_64.zip` | 双击 `MATCSG.cmd`，保持终端打开 |
+| Linux x86-64 浏览器版 | `linux-x86_64.tar.gz` | 在解压目录运行 `./MATCSG` |
 
 [Windows 桌面版](desktop/README.md)需要 WebView2 和 .NET Framework。Windows 发行包尚未签名，原生窗口仍待实机验证。
 
@@ -64,10 +66,10 @@ CryoXplorer 是一款面向材料科研人员的高通量晶体结构搜索、�
 
 ## 运行真实实验
 
-先[准备 Linux 计算端](docs/workbench.zh-CN.md#准备真实-linux-计算环境)，在计算机器上运行 `cryox agent --check`。[自选实验目录、预览与下载文件](docs/workbench.zh-CN.md#在哪里找实验和文件)请参阅工作台指南。客户端与 Agent 使用协议 1。
+先[准备 Linux 计算端](docs/workbench.zh-CN.md#准备真实-linux-计算环境)，在计算机器上运行 `matcsg agent --check`。[自选实验目录、预览与下载文件](docs/workbench.zh-CN.md#在哪里找实验和文件)请参阅工作台指南。客户端与 Agent 使用协议 1。
 
 - **远程 Linux 或 Slurm**　选择**连接远程服务器**，选择 SSH 别名或填写地址、用户名和端口。Windows 桌面版在 SSH 弹窗核对主机指纹，浏览器版在系统终端核对。[选择环境](docs/workbench.zh-CN.md#连接机器)和执行方式。提交 GPU 作业前检查计算节点。
-- **本机 Linux**　确认启动工作台的终端能找到 `cryox`，选择**使用本机计算**。
+- **本机 Linux**　确认启动工作台的终端能找到 `matcsg`，选择**使用本机计算**。
 - **首次运行**　建议[先用 Si 尝试一次](docs/workbench.zh-CN.md#提交观察和恢复)，确认生成正常后，再启用弛豫或扩大批量。
 
 ## 命令行
@@ -80,12 +82,12 @@ CryoXplorer 是一款面向材料科研人员的高通量晶体结构搜索、�
 
 ```bash
 work=$(mktemp -d)
-cryox run --generator airss --formula Si \
+matcsg run --generator airss --formula Si \
   --seed-cell examples/01-prepare-inputs/si.cell \
   --generate-only --num-structures 1 \
   --output-dir "$work/outputs/si-generation" \
   --run-dir "$work/runs/si-generation"
-cryox status "$work/runs/si-generation" --json
+matcsg status "$work/runs/si-generation" --json
 ```
 
 一次尝试也可能失败。先核对状态，成功后可在 `$work/outputs/si-generation/Si/generation/` 找到 CELL 文件。详见[命令与计数规则](docs/usage.zh-CN.md)、[四课实例](docs/README.zh-CN.md#命令行四课)和[任务配置](docs/design/task-contract.md)。
@@ -97,7 +99,7 @@ Windows 桌面窗口 / 本机浏览器
     ↕ 本机 API v1
 Python 客户端 · 设置、模板和 SQLite 索引
     ↕ 本机子进程或 SSH
-Linux Agent → CryoXplorer 计算核心 → 直接执行或 Slurm
+Linux Agent → MATCSG 计算核心 → 直接执行或 Slurm
     ├── runs/       配置、记录和进度
     └── outputs/    生成与弛豫结构
 ```
@@ -106,4 +108,4 @@ Linux Agent → CryoXplorer 计算核心 → 直接执行或 Slurm
 
 [全部教程](docs/README.zh-CN.md) · [升级与回滚](docs/workbench.zh-CN.md#日志与升级) · [试用验证记录](docs/validation/workbench.zh-CN.md) · [开发与维护](docs/maintenance/workbench.zh-CN.md) · [设计与接口](docs/design/README.md)
 
-发表论文时请按实际使用情况引用[方法、软件和数据](docs/references.md)，并参阅 [TCSP 第三方声明](src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt)。
+发表论文时请按实际使用情况引用[方法、软件和数据](docs/references.md)，并参阅 [TCSP 第三方声明](src/matcsg/generation/tcsp/LICENSE-TCSP.txt)。

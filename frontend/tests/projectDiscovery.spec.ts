@@ -3,15 +3,15 @@ import { test, expect } from './localAgent'
 import { officialModels, projectModels } from '../src/components/installation'
 import type { ProjectReport, ResourceEntry } from '../src/api/types'
 
-test.skip(process.platform !== 'linux' || process.env.CRYOX_STORAGE_GUI !== '1', 'Needs a local workbench agent')
+test.skip(process.platform !== 'linux' || process.env.MATCSG_STORAGE_GUI !== '1', 'Needs a local workbench agent')
 
 const mg = '~/packages/mattergen'
-const env = '~/cryox-envs/mattergen'
+const env = '~/matcsg-envs/mattergen'
 const inventory = env + '/inventory.json'
 
 function detection(kind: string, source_root: string): ProjectReport {
   const model_root = projectModels(source_root, kind)
-  const environment = '~/cryox-envs/' + kind
+  const environment = '~/matcsg-envs/' + kind
   const models: ProjectReport['models'] = Object.entries(officialModels[kind]).flatMap(([mode, ids]) =>
     ids.map(model_id => ({mode, model_id, status: 'ready', model_dir: model_root + '/' + model_id})))
   const ok = { state:'ready' } as const
@@ -31,7 +31,7 @@ async function openSetup(page: Page, launch: string, generator: string, english 
   await page.route('**/registrations', async route => {
     if (route.request().method() !== 'GET') return route.abort()
     const data = await (await route.fetch()).json()
-    await route.fulfill({json:{ ...data, interpreters:[env, '~/cryox-envs/crystalflow'] }})
+    await route.fulfill({json:{ ...data, interpreters:[env, '~/matcsg-envs/crystalflow'] }})
   })
   await page.goto(launch)
   await page.locator('[data-test=welcome-local]').click()
@@ -129,7 +129,7 @@ test('missing inventory, connector and source each open just the matching repair
   const report = detection('mattergen', mg)
   report.checks.environment_file = {state:'missing',reason:'Missing environment_file: ' + inventory}
   report.checks.source_root = {state:'invalid',reason:'Unsupported source revision',expected:'92423660a8bd70e83679086e88f88596d484dc16'}
-  report.checks.adapter = {state:'missing',reason:'cryox_mattergen.py'}
+  report.checks.adapter = {state:'missing',reason:'matcsg_mattergen.py'}
   await page.route('**/registrations/discover', route => route.fulfill({json:report}))
   const posts = await openSetup(page,launch,'MatterGen')
   await page.setViewportSize({width:1240,height:2550})

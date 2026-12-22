@@ -4,7 +4,7 @@ import type { Catalog } from '../src/api/types'
 import { test, expect } from './session'
 import { chooseMethod, openDrawer, closeDrawer } from './editor'
 
-test.skip(!process.env.CRYOX_AGENT_CONFIG, 'Requires a private agent workspace')
+test.skip(!process.env.MATCSG_AGENT_CONFIG, 'Requires a private agent workspace')
 
 async function openLinux(page: Page, launch: string) {
   await page.goto(launch)
@@ -55,7 +55,7 @@ test('Symmetrix CUDA warning follows the selected compute node, not the login ho
 })
 
 test('GPU task profile uses registered conditions and validates before any allocation', async ({ page, launch }) => {
-  test.skip(!process.env.CRYOX_GPU_PROFILE, 'Requires a registered CUDA generation task profile')
+  test.skip(!process.env.MATCSG_GPU_PROFILE, 'Requires a registered CUDA generation task profile')
   const submissions: string[] = []
   let catalog: Promise<Catalog> | undefined
   page.on('response', response => {
@@ -71,7 +71,7 @@ test('GPU task profile uses registered conditions and validates before any alloc
   await openDrawer(page, 'resources')
   await page.getByLabel('Execution').selectOption({ label: 'Slurm' })
   await closeDrawer(page)
-  const selection = process.env.CRYOX_GPU_PROFILE!
+  const selection = process.env.MATCSG_GPU_PROFILE!
   const methods = page.locator('[data-test=method-picker]')
   await methods.or(page.getByLabel('Input source')).first().waitFor()
   if (await methods.count()) {
@@ -104,8 +104,8 @@ test('GPU task profile uses registered conditions and validates before any alloc
 })
 
 test('unverified RES stays out of the ranking and shows the original failure reason', async ({ page, launch }) => {
-  test.skip(!process.env.CRYOX_INVALID_RUN, 'Requires a failed run with a missing convergence flag')
-  await register(page, launch, process.env.CRYOX_INVALID_RUN!)
+  test.skip(!process.env.MATCSG_INVALID_RUN, 'Requires a failed run with a missing convergence flag')
+  await register(page, launch, process.env.MATCSG_INVALID_RUN!)
   await expect(page.getByText('0 results', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Inspect failed candidates and reasons' }).click()
   await expect(page.getByLabel('Candidate status')).toHaveValue('INVALID')
@@ -114,12 +114,12 @@ test('unverified RES stays out of the ranking and shows the original failure rea
 })
 
 test('mixed results, reverified structure export and a frozen next stage without job submission', async ({ page, launch }) => {
-  test.skip(!process.env.CRYOX_MIXED_RUN, 'Requires one converged Si and one unconverged Si result')
+  test.skip(!process.env.MATCSG_MIXED_RUN, 'Requires one converged Si and one unconverged Si result')
   const submissions: string[] = []
   page.on('request', request => {
     if (request.method() === 'POST' && request.url().endsWith('/experiments')) submissions.push(request.url())
   })
-  await register(page, launch, process.env.CRYOX_MIXED_RUN!)
+  await register(page, launch, process.env.MATCSG_MIXED_RUN!)
   const rows = page.locator('.limited tbody tr')
   await expect(rows).toHaveCount(1)
   await expect(rows.locator('.badge')).toHaveText('Converged')
@@ -149,10 +149,10 @@ test('mixed results, reverified structure export and a frozen next stage without
 })
 
 test('register a read-only run, inspect trajectory data, switch frames and return to comparison', async ({ page, launch }) => {
-  test.skip(!process.env.CRYOX_TRAJECTORY_RUN, 'Requires an existing Si run with retained, nonconverged trajectories')
+  test.skip(!process.env.MATCSG_TRAJECTORY_RUN, 'Requires an existing Si run with retained, nonconverged trajectories')
   const errors: string[] = []
   page.on('pageerror', err => errors.push(err.message))
-  await register(page, launch, process.env.CRYOX_TRAJECTORY_RUN!)
+  await register(page, launch, process.env.MATCSG_TRAJECTORY_RUN!)
   await page.getByLabel('Candidate status').selectOption('NONCONVERGED')
   await page.locator('.limited button.link').first().click()
   await expect(page.locator('.viewer-grid .canvas canvas')).toHaveCount(2)

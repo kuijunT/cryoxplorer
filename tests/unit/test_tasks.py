@@ -3,8 +3,8 @@ import json
 import pytest
 import yaml
 
-from cryoxplorer.generation import registry
-from cryoxplorer.tasks import execution_ids, identity_field, load_task_config
+from matcsg.generation import registry
+from matcsg.tasks import execution_ids, identity_field, load_task_config
 
 
 def write_task(tmp_path, **overrides):

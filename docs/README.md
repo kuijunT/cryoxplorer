@@ -1,4 +1,4 @@
-# CryoXplorer user guide
+# MATCSG user guide
 
 **English** · [简体中文](README.zh-CN.md) · [Project home](../README.md)
 
@@ -37,4 +37,4 @@
 
 [Architecture and tests (中文)](maintenance/workbench.zh-CN.md) · [Offline packaging (中文)](maintenance/workbench.zh-CN.md#构建离线包) · [Trial validation (中文)](validation/workbench.zh-CN.md) · [Changelog](../CHANGELOG.md)
 
-[Design and interfaces](design/README.md) · [Architecture history](design/architecture-evolution.md) · [Troubleshooting records](maintenance/troubleshooting-fixes.md)
+[Design and interfaces](design/README.md) · [Archived development and troubleshooting notes](../CHANGELOG.md)

@@ -15,10 +15,10 @@ import numpy as np
 import pytest
 from pymatgen.core import Lattice, Structure
 
-from cryoxplorer.generation.tcsp import TCSPGenerator, export_candidates
-from cryoxplorer.records import artifact_path, candidate_records, canonical, digest, read_run, write_json
-from cryoxplorer.relaxation.config import RelaxationConfig
-from cryoxplorer.workflow import RunOptions, prepare_run, run_formula
+from matcsg.generation.tcsp import TCSPGenerator, export_candidates
+from matcsg.records import artifact_path, candidate_records, canonical, digest, read_run, write_json
+from matcsg.relaxation.config import RelaxationConfig
+from matcsg.workflow import RunOptions, prepare_run, run_formula
 
 
 @pytest.fixture
@@ -89,7 +89,7 @@ def test_export_only_cells_and_optional_metadata_are_identical_offline(tmp_path,
 
 
 def test_names_keep_order_across_seconds_and_repeated_random_tokens(tmp_path, sr_candidates, monkeypatch):
-    import cryoxplorer.generation.export as module
+    import matcsg.generation.export as module
 
     ticks = iter(["261108-103015", "261108-103016"])
     monkeypatch.setattr(module, "strftime", lambda fmt: next(ticks))
@@ -260,8 +260,8 @@ def test_mock_replay_reads_cells_batches_records_and_ignores_sidecars(
 
 
 def test_selection_and_match_csv_reference_committed_names(tmp_path, fake_ap, monkeypatch, sr_candidates):
-    from cryoxplorer.evaluation.matching import match_benchmark_csv, write_match_csv
-    from cryoxplorer.evaluation.selection_cli import main as select
+    from matcsg.evaluation.matching import match_benchmark_csv, write_match_csv
+    from matcsg.evaluation.selection_cli import main as select
 
     root, _ = prepare_replay(tmp_path, fake_ap, monkeypatch, sr_candidates)
     assert run_formula(root, "SrTiO3")["converged"] == 8
@@ -285,7 +285,7 @@ def test_selection_and_match_csv_reference_committed_names(tmp_path, fake_ap, mo
 
 
 def test_interrupted_publication_keeps_names_and_reuses_intent(tmp_path, fake_ap, monkeypatch, sr_candidates):
-    from cryoxplorer.store import commits as commit_store
+    from matcsg.store import commits as commit_store
 
     root, source = prepare_replay(tmp_path, fake_ap, monkeypatch, sr_candidates)
     original = commit_store.atomic_bytes
@@ -333,7 +333,7 @@ def test_sigterm_recovery_preserves_completed_tcsp_cell_and_mock_result(tmp_path
     monkeypatch.setenv("FAKE_MODE", "interrupt")
     monkeypatch.setenv("FAKE_MARKER", str(marker))
     process = subprocess.Popen(
-        [sys.executable, "-B", "-m", "cryoxplorer.worker", str(root), "--index", "0"],
+        [sys.executable, "-B", "-m", "matcsg.worker", str(root), "--index", "0"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,

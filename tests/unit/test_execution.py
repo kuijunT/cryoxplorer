@@ -9,8 +9,8 @@ from typing import get_type_hints
 
 import pytest
 
-from cryoxplorer.execution import execute_local
-from cryoxplorer.records import cached_progress, candidate_records
+from matcsg.execution import execute_local
+from matcsg.records import cached_progress, candidate_records
 
 
 def test_local_executor_type_hints_resolve():
@@ -47,7 +47,7 @@ def test_local_executor_forwards_cancellation_and_reaps_ap_children(make_run, fa
     monkeypatch.setenv("FAKE_MODE", "interrupt")
     monkeypatch.setenv("FAKE_MARKER", str(marker))
     process = subprocess.Popen(
-        [sys.executable, "-m", "cryoxplorer", "resume", str(root)],
+        [sys.executable, "-m", "matcsg", "resume", str(root)],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -85,7 +85,7 @@ def test_local_executor_forwards_cancellation_and_reaps_ap_children(make_run, fa
 
 
 def test_local_timeout_display_keeps_stopped_status(make_run, monkeypatch):
-    import cryoxplorer.progress as progress_module
+    import matcsg.progress as progress_module
 
     root = make_run(target=None, max_attempts=2, max_running_time=0.2)
     monkeypatch.setenv("FAKE_MODE", "slow")

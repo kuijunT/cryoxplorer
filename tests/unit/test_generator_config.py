@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from cryoxplorer.config import generators
+from matcsg.config import generators
 
 
 @pytest.fixture
@@ -72,7 +72,7 @@ def test_packaged_defaults_are_available_outside_project(tmp_path, monkeypatch):
 
     monkeypatch.chdir(tmp_path)
     assert generators.DEFAULT_CONFIG_DIR == Path(generators.__file__).resolve().parent
-    resources = files("cryoxplorer.config")
+    resources = files("matcsg.config")
     assert "seed_cell" in yaml.safe_load(resources.joinpath("airss.yaml").read_text())
     assert "resource_root" in yaml.safe_load(resources.joinpath("tcsp.yaml").read_text())
     assert "seed_cell" in generators.load_generator_config("airss")

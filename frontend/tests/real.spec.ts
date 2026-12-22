@@ -2,7 +2,7 @@ import { resolve } from 'node:path'
 import { test, expect } from './session'
 import { openDrawer } from './editor'
 
-test.skip(process.env.CRYOX_REAL_GUI !== '1' || !process.env.CRYOX_AGENT_CONFIG,
+test.skip(process.env.MATCSG_REAL_GUI !== '1' || !process.env.MATCSG_AGENT_CONFIG,
   'Requires explicit opt-in and a private disposable agent workspace')
 
 test('one opt-in Si search on a prepared Linux computing node', async ({ page, launch }) => {
@@ -25,7 +25,7 @@ test('one opt-in Si search on a prepared Linux computing node', async ({ page, l
   await openDrawer(page, 'relaxation')
   await expect(page.getByLabel('Backend')).toHaveValue('symmetrix')
   await expect(page.getByLabel('Relaxation model')).toHaveValue('MACE')
-  if (process.env.CRYOX_REAL_CUDA === '1') {
+  if (process.env.MATCSG_REAL_CUDA === '1') {
     await page.getByRole('combobox', { name: 'Device', exact: true }).selectOption('cuda')
     await expect(page.getByText(/Cannot load libcudart\.so/)).toHaveCount(0)
   }

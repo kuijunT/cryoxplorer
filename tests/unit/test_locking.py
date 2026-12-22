@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer.locking import file_lock
+from matcsg.locking import file_lock
 
 
 def test_nonblocking_file_lock_rejects_concurrent_holder(tmp_path: Path) -> None:

@@ -378,7 +378,7 @@ def test_unprofiled_workflow_and_report_with_fake_ap(tmp_path, monkeypatch, fake
     import os
     import time
 
-    from cryoxplorer.relaxation.config import get_relaxation_config
+    from matcsg.relaxation.config import get_relaxation_config
 
     monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
     assert bench.shutil.which("ap") == str(fake_ap[0])

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'">
-<title>CryoXplorer {{client}} · 开始使用 / Quick start</title>
+<title>MATCSG {{client}} · 开始使用 / Quick start</title>
 <style>
 :root{color-scheme:light dark;--paper:#f3f6f8;--card:#fff;--ink:#172636;--dim:#506173;--edge:#d7e1e8;--accent:#006c63;--wash:#e2f4ee}
 *{box-sizing:border-box}
@@ -39,14 +39,14 @@ section{scroll-margin-top:150px}
 </style>
 </head>
 <body>
-<header><div><b>CryoXplorer</b>　<small>v{{client}}　·　x86-64</small></div><nav><a href="#zh">简体中文</a><a href="#en" lang="en">English</a></nav></header>
+<header><div><b>MATCSG</b>　<small>v{{client}}　·　x86-64</small></div><nav><a href="#zh">简体中文</a><a href="#en" lang="en">English</a></nav></header>
 <main>
 <section id="en" lang="en">
 <h1>Open the workbench</h1>
 <p>Extract the entire ZIP to a new folder. Close the previous client and keep its folder for rollback. Use the demo to explore without a server.</p>
 <div class="cards">
-<article><h2>Windows 10 / 11</h2><p>Double-click <code>CryoXplorer.exe</code>. Keep <code>_runtime</code> beside it. If WebView2 is unavailable, open <code>CryoXplorer-Browser.cmd</code> and leave the terminal open.</p></article>
-<article><h2>Linux</h2><p>Extract <code>{{linux}}</code> in <code>Linux-Client</code>. In the extracted folder run <code>./CryoXplorer</code> and leave the terminal open.</p></article>
+<article><h2>Windows 10 / 11</h2><p>Double-click <code>MATCSG.exe</code>. Keep <code>_runtime</code> beside it. If WebView2 is unavailable, open <code>MATCSG-Browser.cmd</code> and leave the terminal open.</p></article>
+<article><h2>Linux</h2><p>Extract <code>{{linux}}</code> in <code>Linux-Client</code>. In the extracted folder run <code>./MATCSG</code> and leave the terminal open.</p></article>
 </div>
 <article><h2>Connect to a Linux server</h2>
 <ol><li>Select <strong>Connect to a remote server</strong> and verify its SSH fingerprint. Existing users can reopen the saved environment.</li>
@@ -55,12 +55,12 @@ section{scroll-margin-top:150px}
 <p class="tip">Updating the desktop leaves the server unchanged. Keep environments used by queued or running jobs intact. Model weights, upstream libraries and GPU drivers are separate.</p>
 </article>
 <details><summary>Where do the two Linux wheels go?</summary>
-<p><strong>Core</strong> goes in the Linux environment that runs <code>cryox</code>. For a new installation, use the installation assistant to prepare dependencies.</p>
+<p><strong>Core</strong> goes in the Linux environment that runs <code>matcsg</code>. For a new installation, use the installation assistant to prepare dependencies.</p>
 <pre>{{core}}</pre>
 <p><strong>Connector</strong> goes in the dedicated Python environment of each model generator you use. If both MatterGen and CrystalFlow are in use, install this same wheel in each environment.</p>
 <pre>{{connector}}</pre>
 <p>For an existing installation with all dependencies and uv available, open a Bash terminal in <code>Linux-Core</code>. Replace the example directory with the generator environment shown in its saved configuration. Use a separate environment for new work while jobs are queued or running. Copy the entire command block.</p>
-<pre>env_dir=~/cryox-envs/mattergen
+<pre>env_dir=~/matcsg-envs/mattergen
 uv pip install --offline --no-deps --python "$env_dir/bin/python" \
   ./{{connector}}</pre>
 <p>Repeat with the CrystalFlow directory if needed. Reconnect and check each configuration. A successful check does not run a model.</p>
@@ -72,8 +72,8 @@ uv pip install --offline --no-deps --python "$env_dir/bin/python" \
 <h1>打开工作台</h1>
 <p>先退出旧客户端，把整个 ZIP 解压到新文件夹，保留旧版方便切回。第一次使用可以点「体验演示环境」，无需连接服务器。</p>
 <div class="cards">
-<article><h2>Windows 10 / 11</h2><p>双击 <code>CryoXplorer.exe</code>，保留旁边的 <code>_runtime</code> 文件夹。缺少 WebView2 时可以双击 <code>CryoXplorer-Browser.cmd</code>，使用期间请保留终端窗口。</p></article>
-<article><h2>Linux</h2><p>进入 <code>Linux-Client</code>，解压 <code>{{linux}}</code>。在解压后的文件夹内打开终端，执行 <code>./CryoXplorer</code>，使用期间请保留终端窗口。</p></article>
+<article><h2>Windows 10 / 11</h2><p>双击 <code>MATCSG.exe</code>，保留旁边的 <code>_runtime</code> 文件夹。缺少 WebView2 时可以双击 <code>MATCSG-Browser.cmd</code>，使用期间请保留终端窗口。</p></article>
+<article><h2>Linux</h2><p>进入 <code>Linux-Client</code>，解压 <code>{{linux}}</code>。在解压后的文件夹内打开终端，执行 <code>./MATCSG</code>，使用期间请保留终端窗口。</p></article>
 </div>
 <article><h2>连接 Linux 服务器</h2>
 <ol><li>点击「连接远程服务器」，核对 SSH 主机指纹。已保存过连接的用户可直接选择原来的计算环境。</li>
@@ -82,13 +82,13 @@ uv pip install --offline --no-deps --python "$env_dir/bin/python" \
 <p class="tip">解压客户端后，服务器上的软件保持原样。请保留排队中和运行中作业使用的环境。生成器源码、科学计算依赖、模型权重和 GPU 驱动需要另行准备。</p>
 </article>
 <details open><summary>两个安装包分别装到哪里？</summary>
-<p><strong>计算端</strong>装在运行 <code>cryox</code> 的 Linux 主环境。首次安装可打开「安装助手」准备依赖。</p>
+<p><strong>计算端</strong>装在运行 <code>matcsg</code> 的 Linux 主环境。首次安装可打开「安装助手」准备依赖。</p>
 <pre>{{core}}</pre>
 <p><strong>生成器连接组件</strong>装在对应生成器的独立 Python 环境。使用 MatterGen 和 CrystalFlow 时，两边各装一次同一个包。</p>
 <pre>{{connector}}</pre>
 <details><summary>出现「连接组件缺失或不兼容」时，怎样只更新这个组件？</summary>
 <p>适用于已装好模型依赖和 uv 的环境。进入服务器的 <code>Linux-Core</code> 文件夹，先把第一行的示例目录换成「配置结构生成器」里实际使用的独立 Python 环境目录。有作业使用该目录时请另备新环境。修改后把整段命令复制到 Bash 终端执行。</p>
-<pre>env_dir=~/cryox-envs/mattergen
+<pre>env_dir=~/matcsg-envs/mattergen
 uv pip install --offline --no-deps --python "$env_dir/bin/python" \
   ./{{connector}}</pre>
 <p>如需更新 CrystalFlow，把第一行改成 CrystalFlow 的环境目录，再执行整段命令。重新连接，分别点击「检查软件与依赖」。检查通过后，可用「准备单样本试算」打开新实验，确认提交后才会运行。</p>

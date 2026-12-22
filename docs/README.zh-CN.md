@@ -1,4 +1,4 @@
-# CryoXplorer 用户教程
+# MATCSG 用户教程
 
 [English](README.md) · **简体中文** · [项目首页](../README.zh-CN.md)
 
@@ -37,4 +37,4 @@
 
 [架构与测试](maintenance/workbench.zh-CN.md) · [离线打包](maintenance/workbench.zh-CN.md#构建离线包) · [历史验证记录](validation/workbench.zh-CN.md) · [更新记录](../CHANGELOG.md)
 
-[设计与接口](design/README.md) · [架构演进](design/architecture-evolution.md) · [故障排查记录](maintenance/troubleshooting-fixes.md)
+[设计与接口](design/README.md) · [历史架构与故障排查记录](../CHANGELOG.md)

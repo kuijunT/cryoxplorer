@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer.records import SCHEMA, canonical, read_run, write_json
-from cryoxplorer.relaxation.config import get_relaxation_config
-from cryoxplorer.workflow import RunOptions, prepare_run
+from matcsg.records import SCHEMA, canonical, read_run, write_json
+from matcsg.relaxation.config import get_relaxation_config
+from matcsg.workflow import RunOptions, prepare_run
 
 
 @pytest.fixture
@@ -172,9 +172,9 @@ def task_setup(tmp_path, monkeypatch, fake_ap):
 
     import yaml
 
-    from cryoxplorer import workflow
-    from cryoxplorer.generation import registry
-    from cryoxplorer.relaxation.config import RelaxationConfig
+    from matcsg import workflow
+    from matcsg.generation import registry
+    from matcsg.relaxation.config import RelaxationConfig
 
     adapters = Path(__file__).resolve().parents[1] / "fixtures/generators"
     monkeypatch.syspath_prepend(str(adapters))
@@ -185,7 +185,7 @@ def task_setup(tmp_path, monkeypatch, fake_ap):
     hooks = tmp_path / "hooks"
     hooks.mkdir()
     (hooks / "sitecustomize.py").write_text(
-        "from cryoxplorer.generation.registry import GENERATORS, GeneratorSpec\n"
+        "from matcsg.generation.registry import GENERATORS, GeneratorSpec\n"
         "GENERATORS['p2-fake'] = GeneratorSpec('candidates', 'p2_fake_adapter', "
         "('formula', 'chemical_system', 'unconditional', 'property'))\n"
     )

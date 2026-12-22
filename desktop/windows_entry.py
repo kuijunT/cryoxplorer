@@ -72,12 +72,12 @@ def _start_splash(stop, notify):
     from threading import Thread
 
     try:
-        from _cryox_splash import show
+        from _matcsg_splash import show
     except (ImportError, OSError):
         notify("splash_failed")
         return None
 
-    thread = Thread(target=show, args=(stop, notify), name="cryox-splash", daemon=True)
+    thread = Thread(target=show, args=(stop, notify), name="matcsg-splash", daemon=True)
     thread.start()
     return thread
 
@@ -96,7 +96,7 @@ def _run(checking, profiling):
 
     splash = _start_splash(stop, notify)
     try:
-        from cryox_client.launcher import main
+        from matcsg_client.launcher import main
 
         notify("launcher_imported")
         if not checking:
@@ -104,7 +104,7 @@ def _run(checking, profiling):
         import tempfile
 
         if not profiling:
-            with tempfile.TemporaryDirectory(prefix="CryoXplorer-check-") as folder:
+            with tempfile.TemporaryDirectory(prefix="MATCSG-check-") as folder:
                 return _launch(main, notify, folder)
 
         # The verification script owns this disposable directory across launches.
@@ -112,7 +112,7 @@ def _run(checking, profiling):
         from pathlib import Path
 
         cwd = Path.cwd()
-        if cwd.parent.resolve() != Path(tempfile.gettempdir()).resolve() or not cwd.name.startswith("cryox-desktop-"):
+        if cwd.parent.resolve() != Path(tempfile.gettempdir()).resolve() or not cwd.name.startswith("matcsg-desktop-"):
             raise ValueError("Expected the verifier's temporary directory.")
         result = _launch(main, notify, cwd / "demo", profiling=True)
     finally:
@@ -139,14 +139,14 @@ def run() -> int:
             import ctypes
 
             message = (
-                "无法启动 CryoXplorer 桌面窗口。\n"
+                "无法启动 MATCSG 桌面窗口。\n"
                 "请确认已完整解压，且已安装 Microsoft Edge WebView2 运行时和 .NET Framework 4.8。\n"
-                "可使用同目录的 CryoXplorer-Browser.cmd 打开浏览器版。\n\n"
+                "可使用同目录的 MATCSG-Browser.cmd 打开浏览器版。\n\n"
                 "Unable to start the desktop window. Check the extracted files, WebView2 Runtime "
-                "and .NET Framework 4.8. You can also run CryoXplorer-Browser.cmd.\n\n"
+                "and .NET Framework 4.8. You can also run MATCSG-Browser.cmd.\n\n"
                 f"{type(exc).__name__}"
             )
-            ctypes.windll.user32.MessageBoxW(None, message, "CryoXplorer", 0x10)
+            ctypes.windll.user32.MessageBoxW(None, message, "MATCSG", 0x10)
         return 1
 
 

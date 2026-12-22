@@ -33,7 +33,7 @@
 
 GPU 默认用一张可见卡。工作台中先选 Slurm 分区，再从列表选择具体 GPU 型号。自动优化固定每个数组任务一张卡，GPU 总卡数上限单独设置。使用命令行或高级手动填写时，例如 `gpu:4090:1`，末尾的 1 表示每个数组任务一张卡。
 
-**Slurm 多卡处于验证阶段，默认关闭。** 仅在专门验证多卡并发时，在提交端的 CLI 或 Agent 进程环境设置 `CRYOX_EXPERIMENTAL_MULTI_GPU=1` 并重新连接。总卡数不得超过 CPU 总核数。各卡独立排队，可分布在有共享计算目录的不同节点。先拿到卡的分片先算。若分片先后获得同一张卡，无法获得并行加速。取消环境变量可恢复单卡限制，已登记的执行计划不变。直连仅支持一张卡。
+**Slurm 多卡处于验证阶段，默认关闭。** 仅在专门验证多卡并发时，在提交端的 CLI 或 Agent 进程环境设置 `MATCSG_EXPERIMENTAL_MULTI_GPU=1` 并重新连接。总卡数不得超过 CPU 总核数。各卡独立排队，可分布在有共享计算目录的不同节点。先拿到卡的分片先算。若分片先后获得同一张卡，无法获得并行加速。取消环境变量可恢复单卡限制，已登记的执行计划不变。直连仅支持一张卡。
 
 ## 在哪里看结果
 
@@ -51,7 +51,7 @@ GPU 默认用一张可见卡。工作台中先选 Slurm 分区，再从列表选
 在安装好 AIRSS、AP、Symmetrix 和兼容模型的 Linux 计算环境运行。把示例路径替换为已校验的实际模型。
 
 ```bash
-cryox run --formula Si --num-structures 1000 \
+matcsg run --formula Si --num-structures 1000 \
   --backend symmetrix --model ~/models/MACE.model --device cpu \
   --auto-optimize --cpu-budget 4 --calibrate --calibration-time 600
 ```
@@ -59,26 +59,26 @@ cryox run --formula Si --num-structures 1000 \
 删去 `--calibrate --calibration-time 600` 即可直接计算。在自动模式命令末尾加 `--dry-run` 只预览，不创建实验、不启动试算。重复 `--formula` 可添加体系。单次自动实验接受一份 CSV。不能同时指定手动线程、并发、每批尝试数或 `--cpus-per-task`。手动模式的原有 `--dry-run` 仍会准备目录。
 
 ```bash
-cryox run --formula Si --num-structures 1000 \
+matcsg run --formula Si --num-structures 1000 \
   --backend symmetrix --model ~/models/MACE.model --device cuda \
   --auto-optimize --cpu-budget 4 --gpu-budget 1 \
   --executor slurm --partition gpu --gres gpu:4090:1 \
-  --mem 5G --time 01:00:00 --activate-script ~/cryox/activate.sh
+  --mem 5G --time 01:00:00 --activate-script ~/matcsg/activate.sh
 ```
 
-Slurm 的分区、账户、资源名和脚本必须适用于本站。启动时记下打印的试算编号和控制目录。同一工作区可以用 `--calibration-id <32位编号>` 指定已完成试算，替代 `--calibrate`。CLI 在等待试算时按 Ctrl+C 会尝试取消。使用 `cryox status <运行目录> --json` 查看状态。直连使用 `cryox resume <运行目录>`，Slurm 续跑需附上原调度选项。设备、分片和预算随运行冻结。
+Slurm 的分区、账户、资源名和脚本必须适用于本站。启动时记下打印的试算编号和控制目录。同一工作区可以用 `--calibration-id <32位编号>` 指定已完成试算，替代 `--calibrate`。CLI 在等待试算时按 Ctrl+C 会尝试取消。使用 `matcsg status <运行目录> --json` 查看状态。直连使用 `matcsg resume <运行目录>`，Slurm 续跑需附上原调度选项。设备、分片和预算随运行冻结。
 
-断线后，在提交机上用原编号查询。把 `ID` 换成实际的 32 位试算编号，把 `ROOT` 换成启动时输出路径中 `.cryoxplorer` 的上级目录。若当前目录就是该目录，可省略 `--workspace ROOT`。
+断线后，在提交机上用原编号查询。把 `ID` 换成实际的 32 位试算编号，把 `ROOT` 换成启动时输出路径中 `.matcsg` 的上级目录。若当前目录就是该目录，可省略 `--workspace ROOT`。
 
 ```bash
-cryox calibration status ID --workspace ROOT
-cryox calibration results ID --workspace ROOT
+matcsg calibration status ID --workspace ROOT
+matcsg calibration results ID --workspace ROOT
 ```
 
-确定要取消这次试算时，执行 `cryox calibration cancel ID --workspace ROOT`。取消后再次查询状态，确认已经结束。上述命令均不会启动正式实验。若最初的 `cryox run` 仍在等待试算，先核对该命令是否已经提交正式计算，以免手动重复启动。
+确定要取消这次试算时，执行 `matcsg calibration cancel ID --workspace ROOT`。取消后再次查询状态，确认已经结束。上述命令均不会启动正式实验。若最初的 `matcsg run` 仍在等待试算，先核对该命令是否已经提交正式计算，以免手动重复启动。
 
 ## 缓存和验证边界
 
-用户级模型缓存在 `$XDG_CACHE_HOME/cryoxplorer` 或 `~/.cache/cryoxplorer`，可用 `CRYOX_CACHE_DIR` 指定独立目录，需本人所有、权限 0700、路径不含符号链接。模型校验失败会转用私有缓存。JIT 可执行文件保留在本节点私有目录。常规手动实验仍保留原有缓存行为。使用自定义 AP 或与已验证版本不同的依赖组合时，可能没有自动缓存诊断或完整的对照证据。
+用户级模型缓存在 `$XDG_CACHE_HOME/matcsg` 或 `~/.cache/matcsg`，可用 `MATCSG_CACHE_DIR` 指定独立目录，需本人所有、权限 0700、路径不含符号链接。模型校验失败会转用私有缓存。JIT 可执行文件保留在本节点私有目录。常规手动实验仍保留原有缓存行为。使用自定义 AP 或与已验证版本不同的依赖组合时，可能没有自动缓存诊断或完整的对照证据。
 
 独立 AIRSSpy 实验中的计算器复用、轨迹改写和显式 Kokkos 退出处理没有接入正式计算。

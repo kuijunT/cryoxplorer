@@ -10,8 +10,8 @@ from pathlib import Path
 from pymatgen.core import Structure
 from pymatgen.io.cif import CifWriter
 
-from cryoxplorer.datasets.mp import index_mp_structures, query_mp_documents, select_mp_structure
-from cryoxplorer.datasets.schema import load_rows, normalize_formula, safe_name, write_rows
+from matcsg.datasets.mp import index_mp_structures, query_mp_documents, select_mp_structure
+from matcsg.datasets.schema import load_rows, normalize_formula, safe_name, write_rows
 
 
 def download_mp_references(

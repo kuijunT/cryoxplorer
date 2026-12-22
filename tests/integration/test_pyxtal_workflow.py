@@ -8,10 +8,10 @@ import numpy as np
 import pytest
 import yaml
 
-from cryoxplorer import cli, records
+from matcsg import cli, records
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("CRYOX_RUN_PYXTAL_INTEGRATION") != "1", reason="Requires explicit real PyXtal CPU opt-in"
+    os.environ.get("MATCSG_RUN_PYXTAL_INTEGRATION") != "1", reason="Requires explicit real PyXtal CPU opt-in"
 )
 
 
@@ -36,8 +36,8 @@ def test_native_pyxtal_reproducibility_cell_and_negative_composition(tmp_path):
     from pymatgen.io.ase import AseAtomsAdaptor
     from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 
-    from cryoxplorer.config.generators import load_generator_config
-    from cryoxplorer.generation.pyxtal import prepare
+    from matcsg.config.generators import load_generator_config
+    from matcsg.generation.pyxtal import prepare
 
     config = load_generator_config("pyxtal", write_config(tmp_path))
     left = prepare("NaCl", None, tmp_path / "left", config, 3)
@@ -133,12 +133,12 @@ def test_native_pyxtal_task_keeps_unreduced_formula(tmp_path):
     assert len(list((output / "tasks/nacl-eight/generation").glob("*.cell"))) == 1
 
 
-@pytest.mark.skipif(os.environ.get("CRYOX_RUN_AP_INTEGRATION") != "1", reason="Requires real AP/model opt-in")
+@pytest.mark.skipif(os.environ.get("MATCSG_RUN_AP_INTEGRATION") != "1", reason="Requires real AP/model opt-in")
 def test_native_pyxtal_generation_and_ap_relaxation(tmp_path):
-    from cryoxplorer.relaxation.config import DEFAULT_MODEL_PATH
+    from matcsg.relaxation.config import DEFAULT_MODEL_PATH
 
     assert DEFAULT_MODEL_PATH.is_file(), "Prepare the local relaxation model before native validation"
-    executable = Path(os.environ.get("CRYOX_AP", Path(os.sys.executable).parent / "ap"))
+    executable = Path(os.environ.get("MATCSG_AP", Path(os.sys.executable).parent / "ap"))
     assert executable.is_file(), "Prepare AP before native validation"
     config = write_config(tmp_path)
     root, output = tmp_path / "run", tmp_path / "structures"
@@ -187,7 +187,7 @@ def test_native_pyxtal_generation_and_ap_relaxation(tmp_path):
     assert records.artifact_path(root / "NaCl", rows[0]["input_path"]).is_file()
     result = records.artifact_path(root / "NaCl", rows[0]["result_path"])
     assert result.is_file() and records.digest(result) == rows[0]["result_sha256"]
-    from cryoxplorer.evaluation.matching import load_structure
+    from matcsg.evaluation.matching import load_structure
 
     assert load_structure(result).composition.get_el_amt_dict() == {"Na": 4, "Cl": 4}
     (tmp_path / "verification.json").write_text(json.dumps(rows, indent=2))
@@ -294,7 +294,7 @@ def test_all_hall_bases_against_spglib():
     """Check general multiplicities, rotations and origins in all 530 settings independently."""
     import spglib
 
-    from cryoxplorer.generation.crystal_controls import _group, symmetry_options
+    from matcsg.generation.crystal_controls import _group, symmetry_options
 
     def operation(rotation, shift):
         # Hall translations are rational multiples of 1/24, modulo lattice translations.
@@ -328,7 +328,7 @@ def test_all_wyckoff_representatives_round_trip():
     """All 3,467 displayed representatives must work as fractional inputs in their own basis."""
     from pymatgen.core.operations import SymmOp
 
-    from cryoxplorer.generation.crystal_controls import _group, _sites, symmetry_options
+    from matcsg.generation.crystal_controls import _group, _sites, symmetry_options
 
     # Keep free parameters away from higher-symmetry special positions.
     point = np.array([0.13242127, 0.275632345, 0.34718138])

@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 from scripts.restore_workflow_layout import restore_layout
 
-from cryoxplorer import cli, records
-from cryoxplorer.evaluation import select_lowest_energy_structures
-from cryoxplorer.records import artifact_path, candidate_records, formula_paths, read_run
-from cryoxplorer.store import commits as commit_store
-from cryoxplorer.workflow import run_formula
+from matcsg import cli, records
+from matcsg.evaluation import select_lowest_energy_structures
+from matcsg.records import artifact_path, candidate_records, formula_paths, read_run
+from matcsg.store import commits as commit_store
+from matcsg.workflow import run_formula
 
 
 def test_generation_only_preserves_names_seed_and_single_candidate_directory(make_run):
@@ -77,8 +77,8 @@ def test_publication_intent_recovers_crash_between_artifact_writes(result_store,
 
 
 def test_replay_reuses_frozen_library_in_same_output_and_preserves_names(make_run, tmp_path, fake_ap):
-    from cryoxplorer.relaxation.config import RelaxationConfig
-    from cryoxplorer.workflow import RunOptions, prepare_run
+    from matcsg.relaxation.config import RelaxationConfig
+    from matcsg.workflow import RunOptions, prepare_run
 
     generated = make_run(target=None, max_attempts=2, generate_only=True)
     run_formula(generated, "Si")
@@ -150,8 +150,8 @@ def test_cli_output_only_creates_task_root_control_directory(tmp_path, fake_ap):
 
 
 def test_two_prepared_searches_cannot_append_to_each_others_library(tmp_path, fake_ap):
-    from cryoxplorer.relaxation.config import RelaxationConfig
-    from cryoxplorer.workflow import RunOptions, prepare_run
+    from matcsg.relaxation.config import RelaxationConfig
+    from matcsg.workflow import RunOptions, prepare_run
 
     seed = tmp_path / "seed.cell"
     seed.write_text("#VARVOL=20\n")
@@ -233,7 +233,7 @@ def test_migration_rejects_corruption_and_does_not_publish_partial_output(tmp_pa
 
 @pytest.mark.parametrize("state", ["COMPLETED", "RUNNING", None])
 def test_migration_checks_array_task_state_even_without_parent_job(tmp_path, monkeypatch, state):
-    from cryoxplorer.slurm import scheduler
+    from matcsg.slurm import scheduler
 
     source = old_store(tmp_path)
     records.write_json(source / "submissions/job.json", {"job_id": "100", "offset": 0, "indices": [0]})
@@ -298,8 +298,8 @@ def test_old_double_copy_intent_is_rejected_unchanged(result_store, tmp_path):
 
 
 def test_new_search_rejects_historical_output_without_touching_it(make_run, tmp_path):
-    from cryoxplorer.relaxation.config import RelaxationConfig
-    from cryoxplorer.workflow import RunOptions, prepare_run
+    from matcsg.relaxation.config import RelaxationConfig
+    from matcsg.workflow import RunOptions, prepare_run
 
     root = make_run(target=None, max_attempts=1, generate_only=True)
     output = Path(read_run(root)["spec"]["output_dir"])

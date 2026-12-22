@@ -9,7 +9,7 @@
 ### PyXtal · 指定空间群
 
 ```bash
-cryox run --generator pyxtal --formula NaCl --generator-config "$EX/generators/pyxtal.yaml" \
+matcsg run --generator pyxtal --formula NaCl --generator-config "$EX/generators/pyxtal.yaml" \
   --num-structures 1 --workers 1 --omp-threads 1 --mkl-threads 1 \
   --output-dir "$WORK/outputs/pyxtal" --run-dir "$WORK/runs/pyxtal"
 ```
@@ -19,13 +19,13 @@ cryox run --generator pyxtal --formula NaCl --generator-config "$EX/generators/p
 ### AIRSS · 单公式或批量 CSV
 
 ```bash
-cryox run --generator airss --formula Si --seed-cell "$WORK/inputs/si.cell" \
+matcsg run --generator airss --formula Si --seed-cell "$WORK/inputs/si.cell" \
   --num-structures 1 --workers 1 --omp-threads 1 --mkl-threads 1 \
   --output-dir "$WORK/outputs/airss-single" --run-dir "$WORK/runs/airss-single"
 ```
 
 ```bash
-cryox run --generator airss --csv "$WORK/inputs/formulas.csv" --seed-cell "$WORK/inputs/si.cell" \
+matcsg run --generator airss --csv "$WORK/inputs/formulas.csv" --seed-cell "$WORK/inputs/si.cell" \
   --num-structures 1 --workers 1 --omp-threads 1 --mkl-threads 1 \
   --output-dir "$WORK/outputs/airss-csv" --run-dir "$WORK/runs/airss-csv"
 ```
@@ -35,7 +35,7 @@ CSV 为**每个 formula** 分配一次尝试。seed 规定几何约束；研究�
 ### TCSP · 模板替换
 
 ```bash
-cryox run --generator tcsp --formula SrTiO3 --generator-config "$WORK/inputs/tcsp.yaml" --topn 1 \
+matcsg run --generator tcsp --formula SrTiO3 --generator-config "$WORK/inputs/tcsp.yaml" --topn 1 \
   --num-structures 1 --workers 1 --omp-threads 1 --mkl-threads 1 \
   --output-dir "$WORK/outputs/tcsp" --run-dir "$WORK/runs/tcsp"
 ```
@@ -50,7 +50,7 @@ cryox run --generator tcsp --formula SrTiO3 --generator-config "$WORK/inputs/tcs
 
 ```bash
 for mode in mg-base mg-chemical cf-csp cf-dng; do
-  cryox run --task-config "$WORK/inputs/$mode-task.yaml" \
+  matcsg run --task-config "$WORK/inputs/$mode-task.yaml" \
     --num-structures 3 --workers 1 --omp-threads 2 --mkl-threads 1 \
     --output-dir "$WORK/outputs/$mode" --run-dir "$WORK/runs/$mode" || break
 done
@@ -59,6 +59,6 @@ done
 `mg-base` 与 `cf-dng` 为无条件生成；`mg-chemical` 要求同时含 Li、O，比例可变；`cf-csp` 要求晶胞恰含 Na4Cl4。结构在 `outputs/<模式>/tasks/<task_id>/generation/`。应查候选记录里的实际组成；固定 seed 的独立 GPU run 尚不能保证严格复现。
 
 ```bash
-cryox status "$WORK/runs/pyxtal" --json
+matcsg status "$WORK/runs/pyxtal" --json
 find "$WORK/outputs/pyxtal" -name "*.cell"
 ```

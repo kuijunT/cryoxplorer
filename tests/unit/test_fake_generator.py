@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer import records, workflow
-from cryoxplorer.config.generators import load_generator_config
-from cryoxplorer.generation import registry
-from cryoxplorer.relaxation.config import RelaxationConfig
+from matcsg import records, workflow
+from matcsg.config.generators import load_generator_config
+from matcsg.generation import registry
+from matcsg.relaxation.config import RelaxationConfig
 
 
 @pytest.fixture
@@ -20,7 +20,7 @@ def fake_generator(tmp_path, monkeypatch):
     hooks = tmp_path / "hooks"
     hooks.mkdir()
     (hooks / "sitecustomize.py").write_text(
-        "from cryoxplorer.generation.registry import GENERATORS, GeneratorSpec\n"
+        "from matcsg.generation.registry import GENERATORS, GeneratorSpec\n"
         "GENERATORS['p1-fake'] = GeneratorSpec('candidates', 'p1_fake_adapter')\n"
     )
     monkeypatch.setenv("PYTHONPATH", os.pathsep.join([str(hooks), str(adapters), os.environ.get("PYTHONPATH", "")]))

@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from pymatgen.core import Lattice, Structure
 
-from cryoxplorer.evaluation import matching as matching
-from cryoxplorer.evaluation import matching_cli as cli
-from cryoxplorer.records import commit_candidate, read_run
+from matcsg.evaluation import matching as matching
+from matcsg.evaluation import matching_cli as cli
+from matcsg.records import commit_candidate, read_run
 
 
 def add_candidate(
@@ -285,7 +285,7 @@ def test_real_cli_process_matches_both_stages_without_calculator(stage_store, tm
         [
             sys.executable,
             "-m",
-            "cryoxplorer.cli",
+            "matcsg.cli",
             "match",
             "--csv",
             str(benchmark),

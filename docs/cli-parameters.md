@@ -1,8 +1,8 @@
-# CryoXplorer CLI parameter reference
+# MATCSG CLI parameter reference
 
 **English** · [简体中文](cli-parameters.zh-CN.md) · [Offline bilingual reference (HTML)](cli-parameters.html)
 
-CryoXplorer 1.0.0
+MATCSG 1.0.0
 
 <a id="contents"></a>
 
@@ -14,12 +14,12 @@ CryoXplorer 1.0.0
 
 [简体中文](cli-parameters.zh-CN.md#overview) · [Contents](#contents)
 
-Run `cryox COMMAND [OPTIONS]` in your Core environment on Linux. Run examples from the repository root.
+Run `matcsg COMMAND [OPTIONS]` in your Core environment on Linux. Run examples from the repository root.
 
 ```bash
-cryox --version
-cryox --help
-cryox run --help
+matcsg --version
+matcsg --help
+matcsg run --help
 ```
 
 <a id="example"></a>
@@ -31,13 +31,13 @@ Use a Linux host that permits direct CPU jobs, with Core and PyXtal 1.1.5 instal
 ```bash
 DEMO=$(mktemp -d)
 echo "$DEMO"
-cryox run --generator pyxtal --formula NaCl \
+matcsg run --generator pyxtal --formula NaCl \
   --generator-config examples/generators/pyxtal-rocksalt.yaml \
   --num-structures 1 --workers 1 \
   --run-dir "$DEMO/run" --output-dir "$DEMO/structures" --dry-run
-cryox resume "$DEMO/run" --workers 1 --no-progress
-cryox status "$DEMO/run" --json
-cryox match --run "$DEMO/run" --stage generation \
+matcsg resume "$DEMO/run" --workers 1 --no-progress
+matcsg status "$DEMO/run" --json
+matcsg match --run "$DEMO/run" --stage generation \
   --csv examples/01-prepare-inputs/references.csv --output "$DEMO/matches.csv"
 cat "$DEMO/formula_summary.csv"
 ```
@@ -52,19 +52,19 @@ cat "$DEMO/formula_summary.csv"
 
 | Goal | Command | What it does |
 | --- | --- | --- |
-| Prepare or run | [`cryox run`](#run) | Generate, relax or replay a set of structures. |
-| Check progress | [`cryox status`](#resume) · [`cryox resume`](#resume) | Inspect a run or continue from its saved inputs. |
-| Tune resources | [`cryox calibration`](#calibration) | Inspect or cancel a trial for automatic scheduling. |
-| Analyze results | [`cryox select`](#analysis) · [`cryox match`](#match) | Rank converged structures or match candidates to reference crystals. |
-| Prepare data | [`cryox dataset build`](#data) · [`cryox getref`](#getref) · [`cryox benchmark`](#benchmark) | Build a dataset, resolve references or sample a benchmark. |
-| Check the host | [`cryox agent --check`](#agent) | Print the capabilities of the Workbench agent. |
+| Prepare or run | [`matcsg run`](#run) | Generate, relax or replay a set of structures. |
+| Check progress | [`matcsg status`](#resume) · [`matcsg resume`](#resume) | Inspect a run or continue from its saved inputs. |
+| Tune resources | [`matcsg calibration`](#calibration) | Inspect or cancel a trial for automatic scheduling. |
+| Analyze results | [`matcsg select`](#analysis) · [`matcsg match`](#match) | Rank converged structures or match candidates to reference crystals. |
+| Prepare data | [`matcsg dataset build`](#data) · [`matcsg getref`](#getref) · [`matcsg benchmark`](#benchmark) | Build a dataset, resolve references or sample a benchmark. |
+| Check the host | [`matcsg agent --check`](#agent) | Print the capabilities of the Workbench agent. |
 
 A flag takes no value. In YAML, write booleans as `true` or `false`.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `--help` | flag | Off | Show available options and exit. Use `-h` as the short form, e.g. `cryox match -h`. |
-| `--version` | flag | Off | Print the Core version and exit. Use `cryox --version` at the top level. |
+| `--help` | flag | Off | Show available options and exit. Use `-h` as the short form, e.g. `matcsg match -h`. |
+| `--version` | flag | Off | Print the Core version and exit. Use `matcsg --version` at the top level. |
 
 <a id="workbench"></a>
 
@@ -91,18 +91,18 @@ The CLI and Workbench share a compute engine. To reproduce a setup, match the in
 <a id="agent"></a>
 
 <details>
-<summary>Check the environment · cryox agent</summary>
+<summary>Check the environment · matcsg agent</summary>
 
 Workbench normally starts the agent. Use `--check` in a terminal to inspect the active environment. Redact private paths before sharing the output. This check alone cannot verify GPU execution or model inference.
 
 ```bash
-cryox agent --check
+matcsg agent --check
 ```
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--check` | flag | Off | Print environment information and exit. Without it the agent serves Workbench over standard input and output. |
-| `--config` | file | Automatic | Trusted local JSON file. If omitted, the agent checks `CRYOX_AGENT_CONFIG` and then `~/.config/cryoxplorer/agent.json`. |
+| `--config` | file | Automatic | Trusted local JSON file. If omitted, the agent checks `MATCSG_AGENT_CONFIG` and then `~/.config/matcsg/agent.json`. |
 
 </details>
 
@@ -112,10 +112,10 @@ cryox agent --check
 
 [简体中文](cli-parameters.zh-CN.md#run) · [Contents](#contents)
 
-Use `cryox run` to generate, relax or replay structures. Choose one input source.
+Use `matcsg run` to generate, relax or replay structures. Choose one input source.
 
 ```text
-cryox run (--formula FORMULA | --csv FILE | --task-config FILE) [OPTIONS]
+matcsg run (--formula FORMULA | --csv FILE | --task-config FILE) [OPTIONS]
 ```
 
 <a id="generators"></a>
@@ -201,7 +201,7 @@ Reserved task IDs are `inputs`, `submissions`, `run.json`, `local-execution.json
 Search for Si structures using a [seed file](../examples/01-prepare-inputs/si.cell), `ap` and `buildcell`.
 
 ```bash
-cryox run --generator airss --formula Si \
+matcsg run --generator airss --formula Si \
   --seed-cell examples/01-prepare-inputs/si.cell \
   --num-structures 1 --workers 1 --dry-run
 ```
@@ -238,7 +238,7 @@ cryox run --generator airss --formula Si \
 
 AIRSS requires `ap` and `buildcell`. `--seed-cell` overrides the YAML key `seed_cell`. Place each directive on its own line in the [seed template](../examples/01-prepare-inputs/si.cell). Core writes `#FORMULA` from the input.
 
-The defaults below describe the [bundled seed](../src/cryoxplorer/config/ref_seed.cell). “Omitted” means that the template leaves the value to the generator. The Si example uses `NFORM=1`, `SYMMOPS=1`, `VARVOL=20` and `MINSEP=1.5`.
+The defaults below describe the [bundled seed](../src/matcsg/config/ref_seed.cell). “Omitted” means that the template leaves the value to the generator. The Si example uses `NFORM=1`, `SYMMOPS=1`, `VARVOL=20` and `MINSEP=1.5`.
 
 > When AIRSS generates and relaxes in one invocation, it uses the relaxation resources. Omit a separate generator `runtime` block.
 
@@ -253,7 +253,7 @@ The defaults below describe the [bundled seed](../src/cryoxplorer/config/ref_see
 Build an inorganic crystal from a space group and Wyckoff sites. Preview the [rock salt NaCl example](../examples/generators/pyxtal-rocksalt.yaml).
 
 ```bash
-cryox run --generator pyxtal --formula NaCl \
+matcsg run --generator pyxtal --formula NaCl \
   --generator-config examples/generators/pyxtal-rocksalt.yaml --dry-run
 ```
 
@@ -321,7 +321,7 @@ element_pairs:
 Substitute elements in known prototypes to generate SrTiO₃. First [prepare tcsp.yaml](#tcsp-files).
 
 ```bash
-cryox run --generator tcsp --formula SrTiO3 \
+matcsg run --generator tcsp --formula SrTiO3 \
   --generator-config tcsp.yaml --topn 1 --num-structures 1 --dry-run
 ```
 
@@ -368,7 +368,7 @@ Copy the [resource template](../examples/01-prepare-inputs/tcsp.yaml) to `tcsp.y
 Use diffusion to generate crystals. Preview [target band gaps of 1, 2 and 3 eV](../examples/generators/mattergen/band-gaps.yaml).
 
 ```bash
-cryox run --task-config examples/generators/mattergen/band-gaps.yaml --dry-run
+matcsg run --task-config examples/generators/mattergen/band-gaps.yaml --dry-run
 ```
 
 <a id="mattergen-parameters"></a>
@@ -427,9 +427,9 @@ These generator YAML fields apply to MatterGen and CrystalFlow. Check the [envir
 ```yaml
 source_root: ~/packages/mattergen
 model_dir: ~/packages/mattergen/model/dft_band_gap
-environment_file: ~/cryox-envs/mattergen/inventory.json
+environment_file: ~/matcsg-envs/mattergen/inventory.json
 runtime:
-  python: ~/cryox-envs/mattergen/bin/python
+  python: ~/matcsg-envs/mattergen/bin/python
   device: cuda
   omp_threads: 2
   mkl_threads: 1
@@ -496,7 +496,7 @@ For pressure and formation energy, see [CrystalFlow](#crystalflow-models).
 The pinned model fixes the diffusion process at 1000 steps. The number of batches follows the requested sample count. The [three-target example](../examples/generators/mattergen/band-gaps.yaml) requests 1, 2 and 3 eV.
 
 ```bash
-cryox run --task-config examples/generators/mattergen/band-gaps.yaml \
+matcsg run --task-config examples/generators/mattergen/band-gaps.yaml \
   --num-structures 1 --executor slurm --workers 1 \
   --cpus-per-task 2 --mem 16G --gres gpu:1 --time 00:30:00 \
   --run-dir runs/gaps --output-dir outputs/gaps --dry-run
@@ -515,7 +515,7 @@ cryox run --task-config examples/generators/mattergen/band-gaps.yaml \
 Generate crystals by integrating a flow model. Preview [Si₃O₆ at 10 GPa](../examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml).
 
 ```bash
-cryox run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml --dry-run
+matcsg run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml --dry-run
 ```
 
 <a id="crystalflow-parameters"></a>
@@ -570,9 +570,9 @@ Set `model_dir` to one CrystalFlow checkpoint, e.g. `~/packages/crystalflow/mode
 ```yaml
 source_root: ~/packages/crystalflow
 model_dir: ~/packages/crystalflow/model/CSP-mp-calypso-60
-environment_file: ~/cryox-envs/crystalflow/inventory.json
+environment_file: ~/matcsg-envs/crystalflow/inventory.json
 runtime:
-  python: ~/cryox-envs/crystalflow/bin/python
+  python: ~/matcsg-envs/crystalflow/bin/python
   device: cuda
   omp_threads: 2
   mkl_threads: 1
@@ -630,7 +630,7 @@ For band gap, magnetic moment density and bulk modulus, see [MatterGen](#models)
 Crystal structure prediction (CSP) fixes the cell composition. De novo generation (DNG) also predicts atom types. The [pressure example](../examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml) fixes three Si and six O atoms at a generation pressure of 10 GPa.
 
 ```bash
-cryox run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml \
+matcsg run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml \
   --num-structures 1 --executor slurm --workers 1 \
   --cpus-per-task 2 --mem 16G --gres gpu:1 --time 00:30:00 \
   --run-dir runs/press --output-dir outputs/press --dry-run
@@ -653,9 +653,9 @@ cryox run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.
 Set `--backend` for relaxation. This preview replays one stored Si candidate. Set `LIB` to the directory containing `Si/generation/*.cell` and `MACE` to a readable checkpoint file.
 
 ```bash
-LIB="$HOME/CryoXplorerProjects/outputs/si"
+LIB="$HOME/MATCSGProjects/outputs/si"
 MACE="$HOME/models/MACE.model"
-cryox run --formula Si --input-candidates "$LIB" \
+matcsg run --formula Si --input-candidates "$LIB" \
   --backend symmetrix --model "$MACE" --device cpu \
   --optimizer FIRE --fmax 0.1 --max-iterations 200 --pressure 0.001 \
   --num-structures 1 --workers 1 --dry-run
@@ -711,7 +711,7 @@ Set these when you create a run. A manual `resume` can change `--workers` and ex
 These options apply to `run` and `resume`. For example, after the [CrystalFlow preview](#crystalflow-slurm), check the saved request again with the following command. Add your cluster’s partition, account and activation script as needed.
 
 ```bash
-cryox resume runs/press --executor slurm --workers 1 \
+matcsg resume runs/press --executor slurm --workers 1 \
   --cpus-per-task 2 --mem 16G --gres gpu:1 --time 00:30:00 --dry-run
 ```
 
@@ -743,19 +743,19 @@ cryox resume runs/press --executor slurm --workers 1 \
 Use the directory that contains `run.json` as `RUN`. The following commands inspect the [NaCl example](#example) in the same shell.
 
 ```bash
-cryox status "$DEMO/run" --json
+matcsg status "$DEMO/run" --json
 realpath "$DEMO/run"
 ```
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `RUN` | directory | Required | Positional argument for `cryox status RUN` and `cryox resume RUN`. Supply the path to the directory containing `run.json`. |
+| `RUN` | directory | Required | Positional argument for `matcsg status RUN` and `matcsg resume RUN`. Supply the path to the directory containing `run.json`. |
 | `--json` | flag | Off | For `status`. Print counters and candidate states in JSON. Conflicts with `--watch`. |
 | `--watch` | flag | Off | For `status`. Observe progress continuously. Ctrl+C exits the observer and leaves the calculation running. |
 
 `DONE` means the task reached a stopping condition. Check `GENERATED` for initial structures and `CONVERGED` or `NONCONVERGED` for relaxation. A finite pool may end with `inputs_exhausted`. For failures, inspect `generation.log` or `ap.log`.
 
-After confirming there is no active job, use `cryox resume RUN --workers 1` for a manual local run. An automatic run keeps its saved worker plan. For Slurm, repeat the [scheduler options](#slurm). Changing scientific parameters requires a new run.
+After confirming there is no active job, use `matcsg resume RUN --workers 1` for a manual local run. An automatic run keeps its saved worker plan. For Slurm, repeat the [scheduler options](#slurm). Changing scientific parameters requires a new run.
 
 <a id="auto"></a>
 
@@ -766,7 +766,7 @@ Use automatic planning for AIRSS with Symmetrix or for frozen candidate replay w
 
 ```bash
 MACE="$HOME/models/MACE.model"
-cryox run --formula Si --seed-cell examples/01-prepare-inputs/si.cell \
+matcsg run --formula Si --seed-cell examples/01-prepare-inputs/si.cell \
   --num-structures 4 --backend symmetrix --model "$MACE" --device cpu \
   --auto-optimize --cpu-budget 2 --dry-run
 ```
@@ -787,15 +787,15 @@ cryox run --formula Si --seed-cell examples/01-prepare-inputs/si.cell \
 #### Inspect a calibration trial
 
 ```text
-cryox calibration {status,results,cancel} ID [--workspace ROOT]
+matcsg calibration {status,results,cancel} ID [--workspace ROOT]
 ```
 
 Use `status` for progress and `results` for the report. `cancel` stops the selected trial. See [automatic computing](automatic-computing.md).
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ID` | str | Required | Positional argument. Use the 32-character trial ID printed by `cryox run --calibrate`. |
-| `--workspace` | directory | Current directory | The workspace that contains the `.cryoxplorer` directory used by this trial. |
+| `ID` | str | Required | Positional argument. Use the 32-character trial ID printed by `matcsg run --calibrate`. |
+| `--workspace` | directory | Current directory | The workspace that contains the `.matcsg` directory used by this trial. |
 
 </details>
 
@@ -807,12 +807,12 @@ Use `status` for progress and `results` for the report. `cancel` stops the selec
 
 <a id="select"></a>
 
-### Rank structures · cryox select
+### Rank structures · matcsg select
 
 Select the lowest enthalpy per atom within a single composition. Compare structures calculated with the same model and external conditions. Replace `runs/relax` with a run containing at least one converged Si candidate.
 
 ```bash
-cryox select --run runs/relax --formula Si --top-n 1 --output si.csv --cp best
+matcsg select --run runs/relax --formula Si --top-n 1 --output si.csv --cp best
 ```
 
 | Parameter | Type | Default | Description |
@@ -827,13 +827,13 @@ cryox select --run runs/relax --formula Si --top-n 1 --output si.csv --cp best
 
 <a id="match"></a>
 
-### Reference matching · cryox match
+### Reference matching · matcsg match
 
 Compare the initial NaCl structure from the [quick example](#example) with the local [reference table](../examples/01-prepare-inputs/references.csv). Use a separate output directory to keep the original reports.
 
 ```bash
 mkdir -p "$DEMO/check"
-cryox match --run "$DEMO/run" --csv examples/01-prepare-inputs/references.csv \
+matcsg match --run "$DEMO/run" --csv examples/01-prepare-inputs/references.csv \
   --stage generation --output "$DEMO/check/matches.csv" \
   --structures-output-dir "$DEMO/check/hits"
 ```
@@ -866,12 +866,12 @@ Use **Register a run** in Workbench and paste the absolute path printed by `real
 <a id="data"></a>
 
 <details>
-<summary>Build a dataset · cryox dataset build</summary>
+<summary>Build a dataset · matcsg dataset build</summary>
 
 Use a CSV with formulas and local reference paths for this example. It writes a normalized `dataset.csv` and a reference directory. Use a fresh output directory.
 
 ```bash
-cryox dataset build examples/01-prepare-inputs/references.csv \
+matcsg dataset build examples/01-prepare-inputs/references.csv \
   --output-dir reports/dataset
 ```
 
@@ -889,12 +889,12 @@ cryox dataset build examples/01-prepare-inputs/references.csv \
 <a id="getref"></a>
 
 <details>
-<summary>Resolve missing references · cryox getref</summary>
+<summary>Resolve missing references · matcsg getref</summary>
 
 > If you omit `--output-csv`, `getref` writes to the input CSV. Specify a new name to preserve the original. The example uses a local CIF. Online MP lookups require `MP_API_KEY`.
 
 ```bash
-cryox getref --csv examples/01-prepare-inputs/references.csv \
+matcsg getref --csv examples/01-prepare-inputs/references.csv \
   --output-dir refs --output-csv references-new.csv --missing-csv missing.csv
 ```
 
@@ -911,12 +911,12 @@ cryox getref --csv examples/01-prepare-inputs/references.csv \
 <a id="benchmark"></a>
 
 <details>
-<summary>Sample a benchmark · cryox benchmark</summary>
+<summary>Sample a benchmark · matcsg benchmark</summary>
 
 This preview uses the single record from [dataset build](#data). A one-row dataset puts its only structure in the highest percentile, L8. A single record cannot establish the material’s absolute search difficulty.
 
 ```bash
-cryox benchmark --source csv --input reports/dataset/dataset.csv \
+matcsg benchmark --source csv --input reports/dataset/dataset.csv \
   --dataset salt --levels L8 --per-level 1 --seed 2718 --dry-run
 ```
 
@@ -941,4 +941,4 @@ cryox benchmark --source csv --input reports/dataset/dataset.csv \
 
 [CLI guide](usage.md) · [Generation controls](generation-controls.md) · [Workbench guide](workbench.md)
 
-The parameter layout draws on [ASE optimization](https://docs.ase-lib.org/ase/optimize.html) and [LAMMPS command syntax](https://docs.lammps.org/minimize.html). Defaults refer to CryoXplorer.
+The parameter layout draws on [ASE optimization](https://docs.ase-lib.org/ase/optimize.html) and [LAMMPS command syntax](https://docs.lammps.org/minimize.html). Defaults refer to MATCSG.

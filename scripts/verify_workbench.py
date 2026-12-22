@@ -20,9 +20,9 @@ from threading import Timer
 
 def _command(folder: Path) -> list[str]:
     if os.name == "nt":
-        runtime = folder / "_runtime" if (folder / "CryoXplorer.exe").is_file() else folder
-        return [str(runtime / "python.exe"), "-m", "cryox_client.launcher"]
-    return [str(folder / "CryoXplorer")]
+        runtime = folder / "_runtime" if (folder / "MATCSG.exe").is_file() else folder
+        return [str(runtime / "python.exe"), "-m", "matcsg_client.launcher"]
+    return [str(folder / "MATCSG")]
 
 
 @contextmanager
@@ -55,8 +55,8 @@ def _start(folder: Path, root: Path):
                 try:
                     headers = {
                         "Content-Type": "application/json",
-                        "X-Cryox-Session": token,
-                        "X-Cryox-CSRF": "1",
+                        "X-Matcsg-Session": token,
+                        "X-Matcsg-CSRF": "1",
                         "Origin": origin,
                     }
                     conn.request(
@@ -149,9 +149,9 @@ def _startup_metrics(start, marks):
 
 def _time_desktop(folder: Path, variant: str):
     """Use one isolated profile for the welcome screen, repeat launch and large cache."""
-    with tempfile.TemporaryDirectory(prefix="cryox-desktop-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="matcsg-desktop-") as tmp:
         report = Path(tmp) / "startup.json"
-        command = [str(folder / "CryoXplorer.exe"), "--self-test", "--timings"]
+        command = [str(folder / "MATCSG.exe"), "--self-test", "--timings"]
         for scenario in ("first", "repeat", "large"):
             if scenario == "large":
                 _large_demo(Path(tmp) / "demo/cache.sqlite3")
@@ -182,7 +182,7 @@ def _verify_askpass(folder: Path):
     user = ctypes.WinDLL("user32")
     kernel = ctypes.WinDLL("kernel32")
     kernel.CreateEventW.restype = user.FindWindowW.restype = user.FindWindowExW.restype = ctypes.c_void_p
-    helper = folder / "_runtime/CryoXplorer-Askpass.exe"
+    helper = folder / "_runtime/MATCSG-Askpass.exe"
     fingerprint = "SHA256:" + "a" * 43
     question = (
         "The authenticity of host 'fixture' can't be established.\n"
@@ -191,17 +191,17 @@ def _verify_askpass(folder: Path):
     )
     for trust in (True, False):
         name = "fixture-" + secrets.token_hex(16)
-        event = "Local\\CryoXplorer-" + name
+        event = "Local\\MATCSG-" + name
         handle = ctypes.c_void_p(kernel.CreateEventW(None, True, False, event))
         if not handle.value:
             raise RuntimeError("Could not create SSH test event")
         env = dict(
             os.environ,
-            CRYOX_SSH_CANCEL=event,
-            CRYOX_SSH_HOST=name,
-            CRYOX_SSH_OWNER=str(os.getpid()),
-            CRYOX_SSH_LANGUAGE="en" if trust else "zh",
-            CRYOX_SSH_THEME="light" if trust else "dark",
+            MATCSG_SSH_CANCEL=event,
+            MATCSG_SSH_HOST=name,
+            MATCSG_SSH_OWNER=str(os.getpid()),
+            MATCSG_SSH_LANGUAGE="en" if trust else "zh",
+            MATCSG_SSH_THEME="light" if trust else "dark",
         )
         env.pop("SSH_ASKPASS_PROMPT", None)
         try:
@@ -216,7 +216,7 @@ def _verify_askpass(folder: Path):
                 try:
                     deadline = time.monotonic() + 15
                     while child.poll() is None and time.monotonic() < deadline:
-                        dialog = ctypes.c_void_p(user.FindWindowW(None, "CryoXplorer  ·  SSH  ·  " + name))
+                        dialog = ctypes.c_void_p(user.FindWindowW(None, "MATCSG  ·  SSH  ·  " + name))
                         if dialog.value and user.IsWindowVisible(dialog):
                             if not trust:
                                 kernel.SetEvent(handle)
@@ -242,19 +242,19 @@ def _verify_askpass(folder: Path):
 
 def _compare_startup(folder: Path):
     """Compare identical sources with and without the prebuilt bytecode, keeping the ZIP read-only."""
-    if not (folder / "_runtime/__pycache__/_cryox_splash.cpython-314.pyc").is_file():
+    if not (folder / "_runtime/__pycache__/_matcsg_splash.cpython-314.pyc").is_file():
         raise RuntimeError("Expected a precompiled desktop package")
     _time_desktop(folder, "precompiled")
-    with tempfile.TemporaryDirectory(prefix="cryox-compare-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="matcsg-compare-") as tmp:
         source = Path(tmp)
-        shutil.copyfile(folder / "CryoXplorer.exe", source / "CryoXplorer.exe")
+        shutil.copyfile(folder / "MATCSG.exe", source / "MATCSG.exe")
         shutil.copytree(folder / "_runtime", source / "_runtime", ignore=shutil.ignore_patterns("__pycache__"))
         _time_desktop(source, "source")
 
 
 def verify(folder: Path, previous: Path | None = None, *, startup=False):
     """Boot clean, save a template and preference, and check both directions of client replacement."""
-    executable = folder.resolve() / "CryoXplorer.exe"
+    executable = folder.resolve() / "MATCSG.exe"
     if os.name == "nt" and executable.is_file():
         _verify_askpass(executable.parent)
     if startup:
@@ -263,13 +263,13 @@ def verify(folder: Path, previous: Path | None = None, *, startup=False):
         _compare_startup(executable.parent)
     elif os.name == "nt" and executable.is_file():
         # Launch from a different working directory to test the relocatable GUI entry.
-        with tempfile.TemporaryDirectory(prefix="cryox-desktop-") as cwd:
+        with tempfile.TemporaryDirectory(prefix="matcsg-desktop-") as cwd:
             subprocess.run([str(executable), "--self-test"], cwd=cwd, check=True, timeout=100)
         print("Windows GUI opened the demo dashboard and shut down successfully.")
     settings = {"environment": "demo", "language": "en"}
     example = {"name": "回归 Si", "formulas": ["Si"], "options": {"num_structures": 3}, "relaxation": {}}
     template = {"name": "trial", "value": example}
-    with tempfile.TemporaryDirectory(prefix="cryox-install-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="matcsg-install-") as tmp:
         root = Path(tmp) / "用户 data"
         prior = previous or folder
         with _start(prior, root) as query:
@@ -297,9 +297,7 @@ def verify(folder: Path, previous: Path | None = None, *, startup=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "folder", type=Path, help="Directory containing CryoXplorer or the Windows embedded interpreter"
-    )
+    parser.add_argument("folder", type=Path, help="Directory containing MATCSG or the Windows embedded interpreter")
     parser.add_argument("--previous", type=Path, help="Optional previously unpacked client directory")
     parser.add_argument(
         "--startup", action="store_true", help="Compare native Windows startup with and without bytecode"

@@ -10,7 +10,7 @@ from multiprocessing import get_context
 from pathlib import Path
 from uuid import uuid4
 
-from cryoxplorer.records import (
+from matcsg.records import (
     SCHEMA,
     canonical,
     checkpoint,
@@ -26,7 +26,7 @@ from cryoxplorer.records import (
 
 def import_legacy(source: Path, destination: Path, formula: str, result_dir: Path) -> Path:
     """Preserve the original single-formula API."""
-    from cryoxplorer.datasets.schema import normalize_formula
+    from matcsg.datasets.schema import normalize_formula
 
     formula = normalize_formula(formula)
     return _import_selected([(formula, Path(source), Path(result_dir))], Path(destination), "symmetrix")
@@ -34,7 +34,7 @@ def import_legacy(source: Path, destination: Path, formula: str, result_dir: Pat
 
 def import_legacy_level(source_root: Path, destination: Path, run_map: dict[str, str], backend="symmetrix") -> Path:
     """A formula-to-run-ID map selects one historical run per formula, never by directory mtime."""
-    from cryoxplorer.datasets.schema import normalize_formula
+    from matcsg.datasets.schema import normalize_formula
 
     component(backend)
     if not run_map:

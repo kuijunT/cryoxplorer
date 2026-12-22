@@ -3,7 +3,7 @@ import release from '../../package.json' with { type: 'json' }
 /** Linux directories shared by the command builder and the generator setup dialog. */
 export const installationDefaults = {
   sources: '~/packages', weights: '~/models',
-  mattergen: '~/cryox-envs/mattergen', crystalflow: '~/cryox-envs/crystalflow',
+  mattergen: '~/matcsg-envs/mattergen', crystalflow: '~/matcsg-envs/crystalflow',
 }
 export type InstallationPaths = typeof installationDefaults & {
   mattergen_models?: string[]; model_roots?: Record<string, string>; projects?: Record<string, string>
@@ -15,8 +15,8 @@ export type InstallContext = {
 export type InstallStep = { phase: string; feature: string; command: string; marker: string }
 
 export const packageDefaults = {
-  core: '~/cryox-envs/workbench', package: `~/cryox/cryoxplorer-${release.version}-py3-none-any.whl`,
-  wheelhouse: '~/cryox/wheels', adapter: `~/cryox/cryoxplorer_generators-${release.version}-py3-none-any.whl`,
+  core: '~/matcsg-envs/workbench', package: `~/matcsg/matcsg-${release.version}-py3-none-any.whl`,
+  wheelhouse: '~/matcsg/wheels', adapter: `~/matcsg/matcsg_generators-${release.version}-py3-none-any.whl`,
 }
 
 // Mirror TCSP_PATHS on the computing host. These are examples, never submitted defaults.

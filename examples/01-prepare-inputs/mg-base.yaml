@@ -1,10 +1,10 @@
-environment_file: ~/cryox-envs/mattergen/inventory.json
+environment_file: ~/matcsg-envs/mattergen/inventory.json
 model_dir: ~/packages/mattergen/model/mattergen_base
 runtime:
   device: cuda
   mkl_threads: 1
   omp_threads: 2
-  python: ~/cryox-envs/mattergen/bin/python
+  python: ~/matcsg-envs/mattergen/bin/python
   timeout: 1800
 sampling_batch_size: 2
 seed: 2718

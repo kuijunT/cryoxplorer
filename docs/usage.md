@@ -10,11 +10,11 @@ Replace `RUN` with the control directory containing `run.json`. You can also [re
 
 | Goal | Command |
 | --- | --- |
-| Inspect launch options | `cryox run --help` |
-| Check progress | `cryox status RUN --json` or `cryox status RUN --watch` |
-| Continue with one worker | `cryox resume RUN --workers 1` |
-| Match references or select candidates | `cryox match --help` or `cryox select --help` |
-| Build a dataset or benchmark | `cryox dataset build --help` or `cryox benchmark --help` |
+| Inspect launch options | `matcsg run --help` |
+| Check progress | `matcsg status RUN --json` or `matcsg status RUN --watch` |
+| Continue with one worker | `matcsg resume RUN --workers 1` |
+| Match references or select candidates | `matcsg match --help` or `matcsg select --help` |
+| Build a dataset or benchmark | `matcsg dataset build --help` or `matcsg benchmark --help` |
 
 ## 1. Generate structures for one formula
 
@@ -23,14 +23,14 @@ Replace `RUN` with the control directory containing `run.json`. You can also [re
 Use the [included example seed](../examples/01-prepare-inputs/si.cell), then run:
 
 ```bash
-cryox run --generator airss --formula Si \
+matcsg run --generator airss --formula Si \
   --seed-cell examples/01-prepare-inputs/si.cell \
   --generate-only --num-structures 5 \
   --output-dir outputs/airss-si --run-dir runs/airss-si
 ```
 
 AIRSS is the default generator. It uses external `ap` and `buildcell`, even for pure generation.
-The seed contains AIRSS generation constraints; CryoXplorer inserts the requested formula.
+The seed contains AIRSS generation constraints; MATCSG inserts the requested formula.
 `--num-structures 5` means up to five attempts for this formula, including generation failures.
 It does not request five converged or reference-matching structures.
 
@@ -39,7 +39,7 @@ It does not request five converged or reference-matching structures.
 Use the [custom resource configuration](installation.md#3-tcsp-generator):
 
 ```bash
-cryox run --generator tcsp --generator-config configs/tcsp.yaml \
+matcsg run --generator tcsp --generator-config configs/tcsp.yaml \
   --formula SrTiO3 --topn 10 --num-structures 5 --generate-only \
   --output-dir outputs/tcsp-srtio3 --run-dir runs/tcsp-srtio3
 ```
@@ -59,10 +59,10 @@ Install the optional extra described in [Installation](installation.md#pyxtal-ge
 [NaCl example](../examples/generators/pyxtal.yaml):
 
 ```bash
-cryox run --generator pyxtal --generator-config examples/generators/pyxtal.yaml \
+matcsg run --generator pyxtal --generator-config examples/generators/pyxtal.yaml \
   --formula NaCl --num-structures 3 --run-dir runs/pyxtal-nacl --output-dir outputs/pyxtal-nacl
-cryox status runs/pyxtal-nacl --json
-cryox resume runs/pyxtal-nacl
+matcsg status runs/pyxtal-nacl --json
+matcsg resume runs/pyxtal-nacl
 ```
 
 This configuration requests space group 225, seed 2718 and four formula units: each accepted candidate contains
@@ -83,7 +83,7 @@ symmetry/element-table hashes are checked on recovery. Fully frozen candidates a
 To relax a new run, provide a prepared local model and the existing backend options:
 
 ```bash
-cryox run --generator pyxtal --generator-config examples/generators/pyxtal.yaml \
+matcsg run --generator pyxtal --generator-config examples/generators/pyxtal.yaml \
   --formula NaCl --num-structures 1 --backend symmetrix --model "$MODEL_PATH" \
   --fmax 0.1 --max-iterations 200 --workers 1 --omp-threads 1 --mkl-threads 1 \
   --run-dir runs/pyxtal-nacl-relax --output-dir outputs/pyxtal-nacl-relax
@@ -104,11 +104,11 @@ The [workbench form](generator-installation.md) uses the Python environment and 
 # mattergen.yaml
 model_dir: ~/packages/mattergen/checkpoints/mattergen_base
 source_root: ~/packages/mattergen
-environment_file: ~/cryox-envs/mattergen/inventory.json
+environment_file: ~/matcsg-envs/mattergen/inventory.json
 seed: 2718
 sampling_batch_size: 2
 runtime:
-  python: ~/cryox-envs/mattergen/bin/python
+  python: ~/matcsg-envs/mattergen/bin/python
   device: cuda
   omp_threads: 2
   mkl_threads: 1
@@ -128,10 +128,10 @@ tasks:
 
 ```bash
 # Run within your formal GPU allocation; N=3 exercises a two-sample batch plus a one-sample remainder.
-cryox run --task-config mattergen-task.yaml --num-structures 3 --workers 1 --omp-threads 2 \
+matcsg run --task-config mattergen-task.yaml --num-structures 3 --workers 1 --omp-threads 2 \
   --run-dir runs/mg-base --output-dir outputs/mg-base
-cryox status runs/mg-base --json
-cryox resume runs/mg-base
+matcsg status runs/mg-base --json
+matcsg resume runs/mg-base
 ```
 
 MatterGen base supports empty unconditional conditions. For chemical-system generation, use a CLI YAML
@@ -149,7 +149,7 @@ For CrystalFlow, the resource YAML uses the same fields, with its own Python, so
 Exactly one checkpoint and all three scaler files are required. Then, within a GPU allocation:
 
 ```bash
-cryox run --generator crystalflow --generator-config crystalflow.yaml --formula Na4Cl4 \
+matcsg run --generator crystalflow --generator-config crystalflow.yaml --formula Na4Cl4 \
   --num-structures 3 --workers 1 --omp-threads 2 --run-dir runs/cf-csp --output-dir outputs/cf-csp
 ```
 
@@ -169,7 +169,7 @@ for actual native/CLI/AP results and any unverified cases.
 Select `--backend` explicitly and omit `--generate-only`. With `MODEL_PATH` pointing to a compatible local checkpoint:
 
 ```bash
-cryox run --generator airss --formula Si \
+matcsg run --generator airss --formula Si \
   --seed-cell examples/01-prepare-inputs/si.cell --num-structures 1 \
   --backend symmetrix --model "$MODEL_PATH" --device cpu \
   --optimizer FIRE --fmax 0.1 --max-iterations 200 \
@@ -180,7 +180,7 @@ cryox run --generator airss --formula Si \
 For a TCSP full workflow, keep its Generator configuration:
 
 ```bash
-cryox run --generator tcsp --generator-config configs/tcsp.yaml \
+matcsg run --generator tcsp --generator-config configs/tcsp.yaml \
   --formula SrTiO3 --topn 1 --num-structures 1 \
   --backend symmetrix --model "$MODEL_PATH" --device cpu \
   --fmax 0.1 --max-iterations 200 --workers 1 \
@@ -199,11 +199,11 @@ requires separate cell control. The torch_sim preset follows a different code pa
 Other supported presets, after separately installing their runtimes:
 
 ```bash
-cryox run --formula Si --seed-cell examples/01-prepare-inputs/si.cell --num-structures 1 \
+matcsg run --formula Si --seed-cell examples/01-prepare-inputs/si.cell --num-structures 1 \
   --backend ase --model "$MODEL_PATH" \
   --output-dir outputs/si-ase --run-dir runs/si-ase
 
-cryox run --formula Si --seed-cell examples/01-prepare-inputs/si.cell --num-structures 1 \
+matcsg run --formula Si --seed-cell examples/01-prepare-inputs/si.cell --num-structures 1 \
   --backend torch_sim --model "$MODEL_PATH" --device cpu \
   --output-dir outputs/si-torchsim --run-dir runs/si-torchsim
 ```
@@ -219,7 +219,7 @@ Neither selecting a CUDA backend nor displaying its name validates CUDA runtime/
 Generation needs a CSV with a `formula` header:
 
 ```bash
-cryox run --csv examples/01-prepare-inputs/formulas.csv --generator airss \
+matcsg run --csv examples/01-prepare-inputs/formulas.csv --generator airss \
   --seed-cell examples/01-prepare-inputs/si.cell --generate-only --num-structures 2 \
   --workers 2 --omp-threads 1 --mkl-threads 1 \
   --output-dir outputs/batch-generation --run-dir runs/batch-generation
@@ -262,7 +262,7 @@ Changing the external YAML afterward does not change `resume`.
 To relax an existing frozen library in a **new** run:
 
 ```bash
-cryox run --formula Si --input-candidates outputs/si-generation \
+matcsg run --formula Si --input-candidates outputs/si-generation \
   --num-structures 1 --backend symmetrix --model "$MODEL_PATH" \
   --output-dir outputs/si-replay --run-dir runs/si-replay
 ```
@@ -285,13 +285,13 @@ Si,references/Si.cif
 ```
 
 For this custom Si example, create `examples/references.csv` and provide its CIF before using the commands below. In that CSV, this relative CIF path means `examples/references/Si.cif`.
-Prepare a real reference structure; CryoXplorer does not create a scientific reference merely from a formula.
+Prepare a real reference structure; MATCSG does not create a scientific reference merely from a formula.
 Duplicate normalized formula/reference pairs are rejected.
 
 For an offline standard dataset, after preparing local reference CIFs:
 
 ```bash
-cryox dataset build examples/01-prepare-inputs/formulas.csv \
+matcsg dataset build examples/01-prepare-inputs/formulas.csv \
   --reference-dir examples/references --output-dir datasets/local
 ```
 
@@ -300,7 +300,7 @@ For formula-only input, `--reference-dir` searches names such as `ref_Si.cif` an
 accepted in a `reference_cif` column. If the input already has that column, its paths take precedence.
 Every requested row must resolve to a local structure. Explicitly add `--from-mp` and set `MP_API_KEY`
 only when online Materials Project lookup is intended. Matching an existing reference CSV does not require an API key.
-`cryox benchmark --help` documents the separate benchmark-building interface; a local benchmark source CSV may
+`matcsg benchmark --help` documents the separate benchmark-building interface; a local benchmark source CSV may
 still require MP lookup to fill missing structures. `getref` is a separate reference-enrichment command;
 by default it can update its input CSV, so use `--output-csv` when preserving the original is required.
 
@@ -309,7 +309,7 @@ by default it can update its input CSV, so use `--output-csv` when preserving th
 After the corresponding run has committed results:
 
 ```bash
-cryox match --run runs/si-relax --csv examples/references.csv \
+matcsg match --run runs/si-relax --csv examples/references.csv \
   --stage both --output reports/si-both/matches.csv \
   --structures-output-dir outputs/si-matched
 ```
@@ -326,7 +326,7 @@ Evaluation does not generate or relax structures and does not choose runs by mod
 Default `--top-n` is `all`. A positive numeric `--top-n` is allowed **only** for `--stage relax`:
 
 ```bash
-cryox match --run runs/si-relax --csv examples/references.csv \
+matcsg match --run runs/si-relax --csv examples/references.csv \
   --stage relax --top-n 1 --output reports/si-best/matches.csv
 ```
 
@@ -336,7 +336,7 @@ that condition is recorded rather than silently evaluated as a complete top-N se
 ### Matching tolerances
 
 ```bash
-cryox match --run runs/si-relax --csv examples/references.csv \
+matcsg match --run runs/si-relax --csv examples/references.csv \
   --stage both --ltol 0.2 --stol 0.3 --angle-tolerance 5 \
   --output reports/si-tolerances/matches.csv
 ```
@@ -374,7 +374,7 @@ Use separate output directories for separate match reports; their default summar
 When at least one converged result exists:
 
 ```bash
-cryox select --run runs/si-relax --formula Si --top-n 1 \
+matcsg select --run runs/si-relax --formula Si --top-n 1 \
   --output reports/si-selection.csv --cp outputs/si-selected
 ```
 
@@ -384,9 +384,9 @@ Unlike `match --structures-output-dir`, `select --cp` copies selected results re
 ## 6. Status, preview, and recovery
 
 ```bash
-cryox status runs/si-relax --json
-cryox status runs/si-relax --watch
-cryox resume runs/si-relax --workers 1
+matcsg status runs/si-relax --json
+matcsg status runs/si-relax --watch
+matcsg resume runs/si-relax --workers 1
 ```
 
 `status` reads recorded progress; it does not repair or advance a run. `--watch` exits when tasks reach terminal
@@ -400,13 +400,13 @@ Do not start two writers for the same formula.
 Preview a new generation run without starting workers:
 
 ```bash
-cryox run --generator airss --formula Si --seed-cell examples/01-prepare-inputs/si.cell \
+matcsg run --generator airss --formula Si --seed-cell examples/01-prepare-inputs/si.cell \
   --generate-only --num-structures 1 --dry-run \
   --output-dir outputs/si-preview --run-dir runs/si-preview
 ```
 
 `run --dry-run` still validates inputs and **creates the control directory** with frozen configuration.
-It is not a no-write operation. Continue a prepared preview with `cryox resume runs/si-preview`;
+It is not a no-write operation. Continue a prepared preview with `matcsg resume runs/si-preview`;
 do not repeat `run` against that control directory.
 
 ### Slurm
@@ -414,7 +414,7 @@ do not repeat `run` against that control directory.
 Use a shared checkout/environment and paths visible on compute nodes. Replace the partition with a real cluster value:
 
 ```bash
-cryox resume runs/si-preview --executor slurm --workers 2 \
+matcsg resume runs/si-preview --executor slurm --workers 2 \
   --partition YOUR_PARTITION --cpus-per-task 1 --mem 4G --dry-run
 ```
 
@@ -481,9 +481,9 @@ from the launch directory; `~` is expanded. CSV/seed symlinks use the actual inp
 For multiple CSVs, each explicit directory is a container: append each run's independent ID to it. For example:
 
 ```bash
-cryox run --csv datasets/a.csv --csv datasets/b.csv --num-structures 1
+matcsg run --csv datasets/a.csv --csv datasets/b.csv --num-structures 1
 # datasets/outputs/ID_A and datasets/runs/ID_A; likewise ID_B (two independent runs)
-cryox run --csv datasets/a.csv --csv datasets/b.csv --output-dir outputs --run-dir runs
+matcsg run --csv datasets/a.csv --csv datasets/b.csv --output-dir outputs --run-dir runs
 # outputs/ID_A, runs/ID_A, outputs/ID_B, runs/ID_B (relative to launch directory)
 ```
 

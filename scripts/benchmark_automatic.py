@@ -16,14 +16,14 @@ from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
-from cryoxplorer.agent import sampler
-from cryoxplorer.agent.node import worker_hardware
-from cryoxplorer.execution import execute_local
-from cryoxplorer.optimization.cache import private_dir
-from cryoxplorer.optimization.planning import Automatic
-from cryoxplorer.relaxation.config import get_relaxation_config
-from cryoxplorer.store import cached_progress, candidate_records, digest, read_run, write_json
-from cryoxplorer.workflow.request import RunOptions, RunRequest, create_run
+from matcsg.agent import sampler
+from matcsg.agent.node import worker_hardware
+from matcsg.execution import execute_local
+from matcsg.optimization.cache import private_dir
+from matcsg.optimization.planning import Automatic
+from matcsg.relaxation.config import get_relaxation_config
+from matcsg.store import cached_progress, candidate_records, digest, read_run, write_json
+from matcsg.workflow.request import RunOptions, RunRequest, create_run
 from scripts.benchmark_compute_stages import MODEL_SHA, SIZES
 
 
@@ -45,7 +45,7 @@ def matrix(cuda: bool):
 def _registration(root: Path, run: dict):
     """Register this fresh benchmark supervisor for the real workbench sampler."""
     uid = root.name
-    control = root.parent.parent / ".cryoxplorer" / uid
+    control = root.parent.parent / ".matcsg" / uid
     pid = os.getpid()
     entry = dict(
         id=uid,
@@ -152,8 +152,8 @@ def main():
         raise RuntimeError(f"Use a Slurm allocation with {cpus} CPUs")
     if args.cuda and not os.getenv("CUDA_VISIBLE_DEVICES"):
         raise RuntimeError("CUDA test requires an assigned GPU")
-    if not os.getenv("CRYOX_CACHE_DIR") or not os.getenv("SYMMETRIX_JIT_CACHE"):
-        raise ValueError("Use private experimental CRYOX_CACHE_DIR and SYMMETRIX_JIT_CACHE")
+    if not os.getenv("MATCSG_CACHE_DIR") or not os.getenv("SYMMETRIX_JIT_CACHE"):
+        raise ValueError("Use private experimental MATCSG_CACHE_DIR and SYMMETRIX_JIT_CACHE")
     end = int(os.environ["SLURM_JOB_END_TIME"]) - 90
     inputs = json.loads((args.source / "inputs.json").read_text())
     if digest(Path(inputs["model"])) != MODEL_SHA:

@@ -10,8 +10,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from cryoxplorer.locking import lock_is_held
-from cryoxplorer.records import (
+from matcsg.locking import lock_is_held
+from matcsg.records import (
     SCHEMA,
     canonical,
     checkpoint,
@@ -26,7 +26,7 @@ from cryoxplorer.records import (
 
 def restore_layout(source: Path, destination: Path) -> Path:
     """Publish a new read-only copy; missing native identities are rejected rather than guessed."""
-    from cryoxplorer.ap import active_process
+    from matcsg.ap import active_process
 
     source, destination = source.resolve(), destination.absolute()
     if destination.exists():
@@ -63,7 +63,7 @@ def restore_layout(source: Path, destination: Path) -> Path:
             raise ValueError("Source submission is active")
         submissions = [json.loads(p.read_text()) for p in (source / "submissions").glob("*.json")]
         if submissions:
-            from cryoxplorer.slurm.scheduler import query_jobs
+            from matcsg.slurm.scheduler import query_jobs
 
             observed = query_jobs([row["job_id"] for row in submissions])
             terminal = {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY", "NODE_FAIL", "PREEMPTED"}
@@ -139,7 +139,7 @@ def restore_layout(source: Path, destination: Path) -> Path:
                     keep_trajectory=True,
                 )
             if (source / "inputs/seed.cell").exists():
-                from cryoxplorer.generation.registry import prepare_generator
+                from matcsg.generation.registry import prepare_generator
 
                 seed_work = Path(tmp) / "seed"
                 seed_work.mkdir(exist_ok=True)

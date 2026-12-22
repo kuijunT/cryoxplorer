@@ -9,9 +9,9 @@ from uuid import uuid4
 from zipfile import ZipFile
 
 import pytest
-from cryox_client import __version__
-from cryox_client.api import create_app
 from fastapi.testclient import TestClient
+from matcsg_client import __version__
+from matcsg_client.api import create_app
 
 BASE = "http://127.0.0.1:8191"
 V1 = "/api/v1"
@@ -21,7 +21,7 @@ V1 = "/api/v1"
 def web(tmp_path):
     token = secrets.token_urlsafe()
     app = create_app(tmp_path, token, 8191)
-    headers = {"x-cryox-session": token, "origin": BASE, "x-cryox-csrf": "1"}
+    headers = {"x-matcsg-session": token, "origin": BASE, "x-matcsg-csrf": "1"}
     with TestClient(app, base_url=BASE, headers=headers) as client:
         yield client
 
@@ -49,7 +49,7 @@ def _submit(web, data):
 
 
 def test_local_parameter_pins_survive_a_legacy_preferences_save(web, tmp_path):
-    from cryox_client.settings import Preferences
+    from matcsg_client.settings import Preferences
 
     pins = {"airss.formula": ["NFORM", "SYMMETRY", "raw-seed"], "crystalflow.formula": []}
     original = {"language": "zh", "environment": "demo"}
@@ -158,8 +158,8 @@ def test_file_download_pins_identity_and_streams_chunks(web, monkeypatch):
     [
         ({"host": "evil.example:8191"}, 403),
         ({"origin": "http://localhost:8191"}, 403),
-        ({"x-cryox-session": "wrong"}, 401),
-        ({"x-cryox-csrf": "0"}, 403),
+        ({"x-matcsg-session": "wrong"}, 401),
+        ({"x-matcsg-csrf": "0"}, 403),
         ({"content-length": "4300000"}, 413),
         ({"transfer-encoding": "chunked"}, 413),
     ],
@@ -180,7 +180,7 @@ def test_no_implicit_sessions_or_cross_origin_writes(web):
     assert "frame-ancestors 'none'" in result.headers["content-security-policy"]
     assert "unsafe-eval" not in result.headers["content-security-policy"]
     assert result.headers["cache-control"] == "no-store"
-    del web.headers["x-cryox-session"]
+    del web.headers["x-matcsg-session"]
     assert web.get(V1 + "/experiments").status_code == 401
 
 
@@ -306,7 +306,7 @@ def test_connection_and_preference_persistence_without_credentials(web, tmp_path
     assert web.get(V1 + "/environments").json()["settings"]["environment"] == "demo"
     events = web.get(V1 + "/diagnostics?level=ERROR")
     assert events.json()["events"] and "do-not-store" not in events.text
-    assert web.headers["x-cryox-session"] not in events.text
+    assert web.headers["x-matcsg-session"] not in events.text
     for file in (tmp_path / "logs").glob("*"):
         assert "do-not-store" not in file.read_text()
 
@@ -410,7 +410,7 @@ def test_slurm_resource_endpoint_cache_is_connection_scoped(web, monkeypatch):
 
 
 def test_slurm_choices_persist_only_after_success(web, tmp_path, monkeypatch):
-    from cryox_client.settings import Preferences
+    from matcsg_client.settings import Preferences
 
     work = web.app.state.workbench
     uid = work.preferences.add_host("one", "login")["id"]
@@ -450,7 +450,7 @@ def test_slurm_choices_persist_only_after_success(web, tmp_path, monkeypatch):
 @pytest.mark.parametrize("mode", ["cpu", "gpu"])
 def test_split_legacy_defaults_retains_other_device_history(web, tmp_path, original_gpu, mode):
     """Saving a CPU default must preserve the last GPU choice and vice versa."""
-    from cryox_client.settings import Preferences
+    from matcsg_client.settings import Preferences
 
     prefs = web.app.state.workbench.preferences
     uid = prefs.add_host("legacy", "login")["id"]
@@ -471,7 +471,7 @@ def test_split_legacy_defaults_retains_other_device_history(web, tmp_path, origi
 
 
 def test_slurm_submission_remembers_only_accepted_jobs(web, tmp_path, monkeypatch):
-    from cryox_client.settings import Preferences
+    from matcsg_client.settings import Preferences
 
     work = web.app.state.workbench
     uid = work.preferences.add_host("test", "login")["id"]
@@ -519,8 +519,8 @@ def test_command_builder_can_be_imported_without_loading_the_server():
 
     script = (
         "import sys\n"
-        "from cryox_client.installation import installation_plan\n"
-        "assert 'cryox_client.api' not in sys.modules\n"
+        "from matcsg_client.installation import installation_plan\n"
+        "assert 'matcsg_client.api' not in sys.modules\n"
     )
     subprocess.run([sys.executable, "-c", script], check=True)
 
@@ -552,7 +552,7 @@ def test_installation_instructions_are_local_quoted_and_offline(web, monkeypatch
             "slurm",
         ],
         "core": directory,
-        "package": "~/cryox/Core.whl",
+        "package": "~/matcsg/Core.whl",
         "wheelhouse": "~/my wheels",
         "ap_wheel": "/path/site wheel.whl",
         "calculators": {"ase": "/path/MACE.whl"},
@@ -636,7 +636,7 @@ def test_offline_guide_stops_on_missing_files_and_bad_weights(web, tmp_path, mon
     import subprocess
     import sys
 
-    from cryox_client.installation import MATTERGEN, MATTERGEN_CONFIG
+    from matcsg_client.installation import MATTERGEN, MATTERGEN_CONFIG
 
     bash = shutil.which("bash")
     if not bash or sys.platform != "linux":
@@ -835,8 +835,8 @@ def test_trial_api_requires_feature_and_strict_budgets(web, monkeypatch):
 
 
 def test_desktop_ssh_is_opt_in_and_does_not_change_remote_requests(web, tmp_path, monkeypatch):
-    from cryox_client.connections.desktop import SshError
-    from cryox_client.settings import Preferences
+    from matcsg_client.connections.desktop import SshError
+    from matcsg_client.settings import Preferences
 
     work = web.app.state.workbench
     host = work.preferences.add_host("Lab", "lab")
@@ -981,7 +981,7 @@ def test_crystal_parameters_and_target_tasks_survive_transport(web, monkeypatch)
 
 
 def test_mattergen_installation_only_downloads_selected_official_models(web):
-    from cryox_client.installation import MATTERGEN
+    from matcsg_client.installation import MATTERGEN
 
     url = V1 + "/installation/plan"
     data = {"features": ["mattergen"], "core": "~/core", "package": "~/core.whl"}
@@ -997,7 +997,7 @@ def test_mattergen_installation_only_downloads_selected_official_models(web):
             assert (sha in command) == (name in models)
             assert (f"weights[{name}]=" in command) == (name in models)
         assert 'git -C "$project" lfs pull --include="$rel" --exclude=""' in command
-        assert f"cryoxplorer_generators-{__version__}" in steps["mattergen"]
+        assert f"matcsg_generators-{__version__}" in steps["mattergen"]
 
 
 def test_crystalflow_archive_uses_private_files_without_clobbering(web, tmp_path, monkeypatch):
@@ -1006,7 +1006,7 @@ def test_crystalflow_archive_uses_private_files_without_clobbering(web, tmp_path
     import subprocess
     from zipfile import ZipInfo
 
-    from cryox_client import installation
+    from matcsg_client import installation
 
     bash = shutil.which("bash")
     if not bash or not shutil.which("unzip") or not shutil.which("sha256sum"):
@@ -1063,8 +1063,8 @@ def test_shared_registration_requires_capability_and_confirmation(web, monkeypat
         "name": "family",
         "paths": {
             "source_root": "~/packages/mattergen",
-            "environment": "~/cryox-envs/mattergen",
-            "environment_file": "~/cryox-envs/mattergen/inventory.json",
+            "environment": "~/matcsg-envs/mattergen",
+            "environment_file": "~/matcsg-envs/mattergen/inventory.json",
             "model_root": "~/packages/mattergen/model",
         },
     }
@@ -1087,7 +1087,7 @@ def test_new_model_roots_verify_skip_and_clean_only_private_downloads(web, tmp_p
     import shutil
     import subprocess
 
-    from cryox_client import installation
+    from matcsg_client import installation
 
     bash = shutil.which("bash")
     if not bash or not shutil.which("unzip") or not shutil.which("sha256sum"):
@@ -1197,7 +1197,7 @@ def test_project_discovery_is_read_only_and_version_gated(web, monkeypatch):
     features = ["registrations", "shared_generator_profiles"]
     work.capabilities["site"] = {"features": features}
     url = V1 + "/environments/site/registrations"
-    inputs = {"kind": "mattergen", "source_root": "~/packages/mattergen", "environment": "~/cryox-envs/mattergen"}
+    inputs = {"kind": "mattergen", "source_root": "~/packages/mattergen", "environment": "~/matcsg-envs/mattergen"}
     paths = {key: value for key, value in inputs.items() if key != "kind"}
     entry = {
         "kind": "mattergen",
@@ -1249,7 +1249,7 @@ def test_mattergen_guide_only_replaces_matching_pointer(web, tmp_path, monkeypat
     import shutil
     import subprocess
 
-    from cryox_client import installation
+    from matcsg_client import installation
 
     bash = shutil.which("bash")
     if not bash or not shutil.which("sha256sum"):

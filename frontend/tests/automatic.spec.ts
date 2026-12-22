@@ -31,33 +31,33 @@ if "--build-only" not in sys.argv:
             f"CELL 1 4 4 4 90 90 90\nSFAC {symbol}\n{symbol} 1 0 0 0 1\nEND\n")
         print("FIRE: 0 00:00:00 -1 0.05")
 `
-const realModel = process.env.CRYOX_AUTOMATIC_GUI_MODEL
+const realModel = process.env.MATCSG_AUTOMATIC_GUI_MODEL
 const test = base.extend({
   serverEnv: async ({}, use) => {
-    const root = await mkdtemp(join(tmpdir(), 'cryox-auto-'))
+    const root = await mkdtemp(join(tmpdir(), 'matcsg-auto-'))
     try {
       const model = join(root, 'fixture.model')
       const file = join(root, 'agent.json')
       if (realModel) {
-        const local = process.env.CRYOX_AUTOMATIC_GUI_LOCAL === '1' && availableParallelism() === 2
+        const local = process.env.MATCSG_AUTOMATIC_GUI_LOCAL === '1' && availableParallelism() === 2
           && !!process.env.SYMMETRIX_JIT_CACHE
-        if (!process.env.CRYOX_CACHE_DIR || (!process.env.SLURM_JOB_ID && !local)) {
+        if (!process.env.MATCSG_CACHE_DIR || (!process.env.SLURM_JOB_ID && !local)) {
           throw Error('Use private caches and a Slurm allocation or an explicit two-CPU local test')
         }
         await writeFile(file, JSON.stringify({ workspace: join(root, 'work'), models: { MACE: realModel }, supervisor: 'session' }), { mode: 0o600 })
-        await use({ CRYOX_AGENT_CONFIG: file })
+        await use({ MATCSG_AGENT_CONFIG: file })
         return
       }
       await writeFile(file, JSON.stringify({ workspace: join(root, 'work'), models: { Fixture: model }, supervisor: 'session' }), { mode: 0o600 })
       await writeFile(model, 'fake', { mode: 0o600 })
       await writeFile(join(root, 'ap'), fixture, { mode: 0o700 })
       await writeFile(join(root, 'buildcell'), '#!/bin/sh\nexit 1\n', { mode: 0o700 })
-      await use({ CRYOX_AGENT_CONFIG: file, CRYOX_CACHE_DIR: join(root, 'cache'), PATH: root+':'+process.env.PATH })
+      await use({ MATCSG_AGENT_CONFIG: file, MATCSG_CACHE_DIR: join(root, 'cache'), PATH: root+':'+process.env.PATH })
     } finally { await rm(root, { recursive: true, force: true }) }
   },
 })
 
-test.skip(process.platform !== 'linux' || (!realModel && process.env.CRYOX_STORAGE_GUI !== '1'),
+test.skip(process.platform !== 'linux' || (!realModel && process.env.MATCSG_STORAGE_GUI !== '1'),
   'Uses a local Linux compute agent and a private test model')
 
 test('manual defaults, isolated calibration, automatic submit and first verified structure', async ({ page, launch }) => {
@@ -99,11 +99,11 @@ test('manual defaults, isolated calibration, automatic submit and first verified
   await expect(page.locator('[data-test=calibration]')).toContainText('Recommendations 1 / 1', { timeout: realModel ? 485000 : 35000 })
   await page.locator('.calibration .readings summary').click()
   await expect(page.locator('.calibration tbody')).toContainText('Si')
-  if (process.env.CRYOX_TEST_SCREENSHOT) {
+  if (process.env.MATCSG_TEST_SCREENSHOT) {
     await page.locator('.toolbar .language').click()
     await expect(page.locator('[data-test=calibration-use]')).toContainText('采用推荐')
     await page.locator('.calibration').screenshot({
-      path:process.env.CRYOX_TEST_SCREENSHOT, mask: [page.locator('.calibration code')], maskColor:'#e2e5eb',
+      path:process.env.MATCSG_TEST_SCREENSHOT, mask: [page.locator('.calibration code')], maskColor:'#e2e5eb',
     })
     await page.locator('.toolbar .language').click()
   }

@@ -37,7 +37,7 @@ runtime:
 
 **AIRSS/TCSP generation currently declares CPU support only.** A cuda request is rejected, rather than pretending
 that GPU visibility moves their current CPU algorithms to GPU. Future Adapters must declare and honor device support.
-`CRYOX_GENERATOR_DEVICE` communicates the selected device to the Generator; it does not move model tensors itself.
+`MATCSG_GENERATOR_DEVICE` communicates the selected device to the Generator; it does not move model tensors itself.
 
 AIRSS build-only may use generation runtime settings. AIRSS combined seed/search with relaxation remains one
 AP invocation using the original relaxation resources; nonempty separate runtime overrides are rejected for that
@@ -57,7 +57,7 @@ physical-core or GPU-exclusive lease guarantee.
 
 Slurm retains one array job per task and the existing submit/status/retry/lock handling. cpus-per-task must satisfy
 the larger stage budget. Either stage using CUDA requires positive GPU gres, e.g. `--gres gpu:1`. Sequential stages
-can reuse the allocated GPU; CryoXplorer does not split jobs, reallocate GPUs or coordinate separate runs.
+can reuse the allocated GPU; MATCSG does not split jobs, reallocate GPUs or coordinate separate runs.
 
 GPU inventory/visibility is checked on execution using nvidia-smi, not on a CPU-only submission node. An explicit
 visible device cannot expand an inherited CUDA_VISIBLE_DEVICES allocation. This verifies visibility only, not model
@@ -85,7 +85,7 @@ The interpreter must already exist and be executable. Preflight actually runs it
 bin/python is not accidentally resolved into a different base environment. The actual external run must report the
 same interpreter identity. Resume rejects a changed interpreter or bridge.
 
-The target environment **does not need CryoXplorer installed**. It needs the selected external Adapter module and
+The target environment **does not need MATCSG installed**. It needs the selected external Adapter module and
 its own algorithm dependencies. The standalone bridge uses only Python's standard library. Core passes version-1
 JSON and CELL files, not pickled Workflow/Structure objects. PYTHONPATH/PYTHONHOME and inherited environment-prefix
 markers are removed; `-I` prevents accidental Core imports. The selected interpreter's binary directory is prepended
@@ -130,7 +130,7 @@ Extend the existing registry, without changing Workflow or executors:
 
 ```python
 GeneratorSpec(
-    "candidates", "cryoxplorer.generation.my_sampler",
+    "candidates", "matcsg.generation.my_sampler",
     modes=("unconditional",),  # only modes actually implemented
     external_adapter="my_sampler_runtime",
     devices=("cpu", "cuda"),  # only devices actually implemented

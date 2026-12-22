@@ -20,7 +20,7 @@ source "$ACTIVATE_SCRIPT"
 
 if [[ -f "$RUN_DIR/run.json" ]]; then
   # 已有运行的计算参数保持冻结；修改参数时请使用新的 RUN_DIR。
-  exec cryox resume "$RUN_DIR" --workers "$MAX_WORKERS" "$@"
+  exec matcsg resume "$RUN_DIR" --workers "$MAX_WORKERS" "$@"
 fi
 
 input_args=()
@@ -32,7 +32,7 @@ else
   done
 fi
 
-exec cryox run "${input_args[@]}" \
+exec matcsg run "${input_args[@]}" \
   --run-dir "$RUN_DIR" \
   --output-dir "$OUTPUT_DIR" \
   --seed-cell "$PROJECT_ROOT/ref_seed.cell" \

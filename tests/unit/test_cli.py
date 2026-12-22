@@ -1,6 +1,6 @@
 import pytest
 
-import cryoxplorer.cli as cli_module
+import matcsg.cli as cli_module
 
 
 def test_root_help_lists_public_commands(capsys) -> None:
@@ -9,7 +9,7 @@ def test_root_help_lists_public_commands(capsys) -> None:
 
     help_text = capsys.readouterr().out
     assert error.value.code == 0
-    assert "CryoXplorer" in help_text
+    assert "MATCSG" in help_text
     for command in cli_module.COMMANDS:
         assert command in help_text
 
@@ -30,7 +30,7 @@ def test_root_dispatches_remaining_arguments(monkeypatch) -> None:
 
 def test_root_without_command_prints_help(capsys) -> None:
     assert cli_module.main([]) == 0
-    assert "CryoXplorer" in capsys.readouterr().out
+    assert "MATCSG" in capsys.readouterr().out
 
 
 def test_subcommand_help_is_handled_by_module(capsys) -> None:
@@ -39,5 +39,5 @@ def test_subcommand_help_is_handled_by_module(capsys) -> None:
 
     assert error.value.code == 0
     help_text = capsys.readouterr().out
-    assert "usage: cryox select" in help_text
+    assert "usage: matcsg select" in help_text
     assert "--top-n" in help_text

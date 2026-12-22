@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="only light"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; font-src 'none'">
-<title>CryoXplorer · CLI parameter reference</title><style>:root{
+<title>MATCSG · CLI parameter reference</title><style>:root{
  color-scheme:only light;--ink:#142744;--body:#2a3b53;--soft:#52637e;--paper:#fff;--pane:#f7f9fc;--line:#dce3ef;--line2:#e8edf5;
  --link:#2156c8;--accent:#295cd6;--aqua:#00675b;--ice:#eaf1ff;--hover:#f3f7ff;--thead:#f0f4fa;--tip:#edf8f6;
  --code:#eff3fa;--codetext:#193e7a;
@@ -290,7 +290,7 @@ body:has(dialog[open]){overflow:hidden}
   <path d="M0 11.6 16.9 21.3v5.4L0 17zm0 8.6 16.9 9.7v5.4L0 25.6zM0 28.8l16.9 9.7V40L0 30.3Z"/>
   <path d="M36 11.6 19.1 21.3V40L36 30.3Z"/>
 </svg>
-<span>CryoXplorer</span></a>
+<span>MATCSG</span></a>
  <div class="manual-title"><span lang="en">CLI parameter reference</span><span lang="zh-CN">CLI 参数参考</span></div>
  <div class="head-tools">
   <button id="open-search" aria-haspopup="dialog" aria-label="Search" data-label="search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3a8 8 0 1 1 0 16a8 8 0 1 1 0-16M17 17l5 5"/></svg><span><span lang="en">Search commands and parameters</span><span lang="zh-CN">搜索命令和参数</span></span><kbd>Ctrl K</kbd></button>
@@ -317,12 +317,12 @@ body:has(dialog[open]){overflow:hidden}
 <a data-chapter="analysis" href="#analysis"><span lang="en">Analysis</span><span lang="zh-CN">结果分析</span></a></nav>
 <main id="main" tabindex="-1">
 <article id="overview" tabindex="-1" data-page data-current><h1><span lang="en">Quick Start</span><span lang="zh-CN">快速开始</span><a class="permalink" href="#overview" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h1>
-<p class="versions"><span lang="en">CryoXplorer 1.0.0</span><span lang="zh-CN">CryoXplorer 1.0.0</span></p>
-<p><span lang="en">Run <code>cryox COMMAND [OPTIONS]</code> in your Core environment on Linux. Run examples from the repository root.</span><span lang="zh-CN">在 Linux 计算端激活 Core 环境，使用 <code>cryox 子命令 [选项]</code>。请从源码仓库根目录执行示例，以便找到配套文件。</span></p>
+<p class="versions"><span lang="en">MATCSG 1.0.0</span><span lang="zh-CN">MATCSG 1.0.0</span></p>
+<p><span lang="en">Run <code>matcsg COMMAND [OPTIONS]</code> in your Core environment on Linux. Run examples from the repository root.</span><span lang="zh-CN">在 Linux 计算端激活 Core 环境，使用 <code>matcsg 子命令 [选项]</code>。请从源码仓库根目录执行示例，以便找到配套文件。</span></p>
 
-<div class="sample compact"><pre tabindex="0"><code><b>cryox</b> --version
-<b>cryox</b> --help
-<b>cryox</b> run --help</code></pre><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div>
+<div class="sample compact"><pre tabindex="0"><code><b>matcsg</b> --version
+<b>matcsg</b> --help
+<b>matcsg</b> run --help</code></pre><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div>
 
 <section id="example" tabindex="-1">
 <h2><span lang="en">Generate and match NaCl</span><span lang="zh-CN">生成并匹配 NaCl</span><a class="permalink" href="#example" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h2>
@@ -330,13 +330,13 @@ body:has(dialog[open]){overflow:hidden}
 
 <div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code>DEMO=$(mktemp -d)
 echo &quot;$DEMO&quot;
-<b>cryox</b> run --generator pyxtal --formula NaCl \
+<b>matcsg</b> run --generator pyxtal --formula NaCl \
   <b>--generator-config</b> examples/generators/pyxtal-rocksalt.yaml \
   <b>--num-structures</b> 1 --workers 1 \
   <b>--run-dir</b> &quot;$DEMO/run&quot; --output-dir &quot;$DEMO/structures&quot; --dry-run
-<b>cryox</b> resume &quot;$DEMO/run&quot; --workers 1 --no-progress
-<b>cryox</b> status &quot;$DEMO/run&quot; --json
-<b>cryox</b> match --run &quot;$DEMO/run&quot; --stage generation \
+<b>matcsg</b> resume &quot;$DEMO/run&quot; --workers 1 --no-progress
+<b>matcsg</b> status &quot;$DEMO/run&quot; --json
+<b>matcsg</b> match --run &quot;$DEMO/run&quot; --stage generation \
   <b>--csv</b> examples/01-prepare-inputs/references.csv --output &quot;$DEMO/matches.csv&quot;
 cat &quot;$DEMO/formula_summary.csv&quot;</code></pre></div>
 <p><span lang="en"><code>run --dry-run</code> saves the plan, <code>resume</code> generates one candidate and <code>match</code> compares the initial structure to the <button class="source" type="button" data-file="../examples/01-prepare-inputs/NaCl.cif">reference CIF<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>. The <button class="source" type="button" data-file="../examples/generators/pyxtal-rocksalt.yaml">PyXtal input<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button> fixes the cubic cell at 5.64 Å, space group 225, Na on 4a and Cl on 4b.</span><span lang="zh-CN"><code>run --dry-run</code> 先保存配置，<code>resume</code> 生成 1 个候选，<code>match</code> 将初始结构与<button class="source" type="button" data-file="../examples/01-prepare-inputs/NaCl.cif">参考 CIF<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button> 比较。<button class="source" type="button" data-file="../examples/generators/pyxtal-rocksalt.yaml">PyXtal 输入<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>指定了边长 5.64 Å 的立方晶胞、空间群 225、Na 占 4a、Cl 占 4b。</span></p>
@@ -352,20 +352,20 @@ cat &quot;$DEMO/formula_summary.csv&quot;</code></pre></div>
 <thead>
 <tr><th scope="col"><span lang="en">Goal</span><span lang="zh-CN">目标</span></th><th scope="col"><span lang="en">Command</span><span lang="zh-CN">命令</span></th><th scope="col"><span lang="en">What it does</span><span lang="zh-CN">用途</span></th></tr></thead>
 <tbody>
-<tr id="overview-3-0" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Prepare or run</span><span lang="zh-CN">创建或执行</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#run"><code>cryox run</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Generate, relax or replay a set of structures.</span><span lang="zh-CN">生成、弛豫或重放一组结构。</span></span></td></tr>
-<tr id="overview-3-1" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Check progress</span><span lang="zh-CN">查看进度</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#resume"><code>cryox status</code></a> · <a href="#resume"><code>cryox resume</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Inspect a run or continue from its saved inputs.</span><span lang="zh-CN">查看状态，或按已保存的输入继续计算。</span></span></td></tr>
-<tr id="overview-3-2" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Tune resources</span><span lang="zh-CN">调整资源</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#calibration"><code>cryox calibration</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Inspect or cancel a trial for automatic scheduling.</span><span lang="zh-CN">查看或取消自动调度试算。</span></span></td></tr>
-<tr id="overview-3-3" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Analyze results</span><span lang="zh-CN">分析结果</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#analysis"><code>cryox select</code></a> · <a href="#match"><code>cryox match</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Rank converged structures or match candidates to reference crystals.</span><span lang="zh-CN">按焓排序，或把候选与参考晶体匹配。</span></span></td></tr>
-<tr id="overview-3-4" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Prepare data</span><span lang="zh-CN">准备数据</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#data"><code>cryox dataset build</code></a> · <a href="#getref"><code>cryox getref</code></a> · <a href="#benchmark"><code>cryox benchmark</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Build a dataset, resolve references or sample a benchmark.</span><span lang="zh-CN">构建数据集、补齐参考结构或抽取基准样本。</span></span></td></tr>
-<tr id="overview-3-5" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Check the host</span><span lang="zh-CN">检查计算端</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#agent"><code>cryox agent --check</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Print the capabilities of the Workbench agent.</span><span lang="zh-CN">显示计算端 Agent 提供的功能。</span></span></td></tr></tbody></table></div>
+<tr id="overview-3-0" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Prepare or run</span><span lang="zh-CN">创建或执行</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#run"><code>matcsg run</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Generate, relax or replay a set of structures.</span><span lang="zh-CN">生成、弛豫或重放一组结构。</span></span></td></tr>
+<tr id="overview-3-1" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Check progress</span><span lang="zh-CN">查看进度</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#resume"><code>matcsg status</code></a> · <a href="#resume"><code>matcsg resume</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Inspect a run or continue from its saved inputs.</span><span lang="zh-CN">查看状态，或按已保存的输入继续计算。</span></span></td></tr>
+<tr id="overview-3-2" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Tune resources</span><span lang="zh-CN">调整资源</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#calibration"><code>matcsg calibration</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Inspect or cancel a trial for automatic scheduling.</span><span lang="zh-CN">查看或取消自动调度试算。</span></span></td></tr>
+<tr id="overview-3-3" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Analyze results</span><span lang="zh-CN">分析结果</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#analysis"><code>matcsg select</code></a> · <a href="#match"><code>matcsg match</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Rank converged structures or match candidates to reference crystals.</span><span lang="zh-CN">按焓排序，或把候选与参考晶体匹配。</span></span></td></tr>
+<tr id="overview-3-4" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Prepare data</span><span lang="zh-CN">准备数据</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#data"><code>matcsg dataset build</code></a> · <a href="#getref"><code>matcsg getref</code></a> · <a href="#benchmark"><code>matcsg benchmark</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Build a dataset, resolve references or sample a benchmark.</span><span lang="zh-CN">构建数据集、补齐参考结构或抽取基准样本。</span></span></td></tr>
+<tr id="overview-3-5" tabindex="-1"><th scope="row"><span class="value"><span lang="en">Check the host</span><span lang="zh-CN">检查计算端</span></span></th><td><span class="clabel"><span lang="en">Command</span><span lang="zh-CN">命令</span></span><span class="value"><a href="#agent"><code>matcsg agent --check</code></a></span></td><td><span class="clabel"><span lang="en">What it does</span><span lang="zh-CN">用途</span></span><span class="value"><span lang="en">Print the capabilities of the Workbench agent.</span><span lang="zh-CN">显示计算端 Agent 提供的功能。</span></span></td></tr></tbody></table></div>
 <p><span lang="en">A flag takes no value. In YAML, write booleans as <code>true</code> or <code>false</code>.</span><span lang="zh-CN">命令行开关无需另填值。YAML 布尔值写 <code>true</code> 或 <code>false</code>。</span></p>
 
 <div class="table-box fields"><table>
 <thead>
 <tr><th scope="col"><span lang="en">Parameter</span><span lang="zh-CN">参数</span></th><th scope="col"><span lang="en">Type</span><span lang="zh-CN">类型</span></th><th scope="col"><span lang="en">Default</span><span lang="zh-CN">默认值</span></th><th scope="col"><span lang="en">Description</span><span lang="zh-CN">说明</span></th></tr></thead>
 <tbody>
-<tr id="overview-help" tabindex="-1"><th scope="row"><span class="value"><a href="#overview-help" class="key"><code>--help</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">flag</span><span lang="zh-CN">开关</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Off</span><span lang="zh-CN">关闭</span></span></td><td><span class="value"><span lang="en">Show available options and exit. Use <code>-h</code> as the short form, e.g. <code>cryox match -h</code>.</span><span lang="zh-CN">显示帮助并退出。短选项为 <code>-h</code>，例如 <code>cryox match -h</code>。</span></span></td></tr>
-<tr id="overview-version" tabindex="-1"><th scope="row"><span class="value"><a href="#overview-version" class="key"><code>--version</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">flag</span><span lang="zh-CN">开关</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Off</span><span lang="zh-CN">关闭</span></span></td><td><span class="value"><span lang="en">Print the Core version and exit. Use <code>cryox --version</code> at the top level.</span><span lang="zh-CN">打印计算端版本并退出。顶层命令为 <code>cryox --version</code>。</span></span></td></tr></tbody></table></div>
+<tr id="overview-help" tabindex="-1"><th scope="row"><span class="value"><a href="#overview-help" class="key"><code>--help</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">flag</span><span lang="zh-CN">开关</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Off</span><span lang="zh-CN">关闭</span></span></td><td><span class="value"><span lang="en">Show available options and exit. Use <code>-h</code> as the short form, e.g. <code>matcsg match -h</code>.</span><span lang="zh-CN">显示帮助并退出。短选项为 <code>-h</code>，例如 <code>matcsg match -h</code>。</span></span></td></tr>
+<tr id="overview-version" tabindex="-1"><th scope="row"><span class="value"><a href="#overview-version" class="key"><code>--version</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">flag</span><span lang="zh-CN">开关</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Off</span><span lang="zh-CN">关闭</span></span></td><td><span class="value"><span lang="en">Print the Core version and exit. Use <code>matcsg --version</code> at the top level.</span><span lang="zh-CN">打印计算端版本并退出。顶层命令为 <code>matcsg --version</code>。</span></span></td></tr></tbody></table></div>
 
 </section>
 <details id="workbench"><summary><span lang="en">Workbench and CLI defaults</span><span lang="zh-CN">前后端默认值对照</span></summary>
@@ -386,23 +386,23 @@ cat &quot;$DEMO/formula_summary.csv&quot;</code></pre></div>
 
 <aside><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20M12 11v5M12 7h.01"/></svg><p><span lang="en">Even with the same scientific settings, independent random samples can differ. Check the saved task conditions and model identity before comparing results.</span><span lang="zh-CN">即便科学参数相同，独立随机采样也可能产生不同结构。比较结果前，请核对保存的任务条件和模型标识。</span></p></aside>
 </details>
-<details id="agent"><summary><span lang="en">Check the environment · cryox agent</span><span lang="zh-CN">环境检查 · cryox agent</span></summary>
+<details id="agent"><summary><span lang="en">Check the environment · matcsg agent</span><span lang="zh-CN">环境检查 · matcsg agent</span></summary>
 <p><span lang="en">Workbench normally starts the agent. Use <code>--check</code> in a terminal to inspect the active environment. Redact private paths before sharing the output. This check alone cannot verify GPU execution or model inference.</span><span lang="zh-CN">工作台通常会自动启动 Agent。在终端用 <code>--check</code> 查看当前环境，分享输出前请移除私人路径。此检查不能验证 GPU 实际执行或模型推理。</span></p>
 
-<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>cryox</b> agent --check</code></pre></div>
+<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>matcsg</b> agent --check</code></pre></div>
 
 <div class="table-box fields"><table>
 <thead>
 <tr><th scope="col"><span lang="en">Parameter</span><span lang="zh-CN">参数</span></th><th scope="col"><span lang="en">Type</span><span lang="zh-CN">类型</span></th><th scope="col"><span lang="en">Default</span><span lang="zh-CN">默认值</span></th><th scope="col"><span lang="en">Description</span><span lang="zh-CN">说明</span></th></tr></thead>
 <tbody>
 <tr id="agent-check" tabindex="-1"><th scope="row"><span class="value"><a href="#agent-check" class="key"><code>--check</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">flag</span><span lang="zh-CN">开关</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Off</span><span lang="zh-CN">关闭</span></span></td><td><span class="value"><span lang="en">Print environment information and exit. Without it the agent serves Workbench over standard input and output.</span><span lang="zh-CN">打印环境信息后退出。省略时 Agent 通过标准输入输出为工作台提供服务。</span></span></td></tr>
-<tr id="agent-config" tabindex="-1"><th scope="row"><span class="value"><a href="#agent-config" class="key"><code>--config</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">file</span><span lang="zh-CN">文件</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Automatic</span><span lang="zh-CN">自动</span></span></td><td><span class="value"><span lang="en">Trusted local JSON file. If omitted, the agent checks <code>CRYOX_AGENT_CONFIG</code> and then <code>~/.config/cryoxplorer/agent.json</code>.</span><span lang="zh-CN">本地可信 JSON 配置。省略时，先看 <code>CRYOX_AGENT_CONFIG</code>，默认路径为 <code>~/.config/cryoxplorer/agent.json</code>。</span></span></td></tr></tbody></table></div>
+<tr id="agent-config" tabindex="-1"><th scope="row"><span class="value"><a href="#agent-config" class="key"><code>--config</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">file</span><span lang="zh-CN">文件</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Automatic</span><span lang="zh-CN">自动</span></span></td><td><span class="value"><span lang="en">Trusted local JSON file. If omitted, the agent checks <code>MATCSG_AGENT_CONFIG</code> and then <code>~/.config/matcsg/agent.json</code>.</span><span lang="zh-CN">本地可信 JSON 配置。省略时，先看 <code>MATCSG_AGENT_CONFIG</code>，默认路径为 <code>~/.config/matcsg/agent.json</code>。</span></span></td></tr></tbody></table></div>
 </details>
 </article>
 <article id="run" tabindex="-1" data-page><h1><span lang="en">Generation</span><span lang="zh-CN">结构生成</span><a class="permalink" href="#run" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h1>
-<p class="lead"><span lang="en">Use <code>cryox run</code> to generate, relax or replay structures. Choose one input source.</span><span lang="zh-CN">用 <code>cryox run</code> 生成、弛豫或重放结构。以下三种输入方式任选一种。</span></p>
+<p class="lead"><span lang="en">Use <code>matcsg run</code> to generate, relax or replay structures. Choose one input source.</span><span lang="zh-CN">用 <code>matcsg run</code> 生成、弛豫或重放结构。以下三种输入方式任选一种。</span></p>
 
-<div class="sample text"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg><span lang="en">Syntax</span><span lang="zh-CN">语法</span></span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>cryox</b> run (--formula FORMULA | --csv FILE | --task-config FILE) [OPTIONS]</code></pre></div>
+<div class="sample text"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg><span lang="en">Syntax</span><span lang="zh-CN">语法</span></span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>matcsg</b> run (--formula FORMULA | --csv FILE | --task-config FILE) [OPTIONS]</code></pre></div>
 
 <section id="generators" tabindex="-1">
 <h2><span lang="en">Generators and sample counts</span><span lang="zh-CN">生成器与计数规则</span><a class="permalink" href="#generators" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h2>
@@ -476,7 +476,7 @@ tasks:
 <article id="airss" tabindex="-1" data-page class="generator"><h1>AIRSS<a class="permalink" href="#airss" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h1>
 <p class="lead"><span lang="en">Search for Si structures using a <button class="source" type="button" data-file="../examples/01-prepare-inputs/si.cell">seed file<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>, <code>ap</code> and <code>buildcell</code>.</span><span lang="zh-CN">使用 <code>ap</code> 和 <code>buildcell</code>，按<button class="source" type="button" data-file="../examples/01-prepare-inputs/si.cell">种子模板<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>随机搜索 Si 结构。</span></p>
 
-<div class="sample compact"><pre tabindex="0"><code><b>cryox</b> run --generator airss --formula Si \
+<div class="sample compact"><pre tabindex="0"><code><b>matcsg</b> run --generator airss --formula Si \
   --seed-cell examples/01-prepare-inputs/si.cell \
   --num-structures 1 --workers 1 --dry-run</code></pre><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div>
 
@@ -510,7 +510,7 @@ tasks:
 <tr id="airss-breakamp" tabindex="-1"><th scope="row"><span class="value"><a href="#airss-breakamp" class="key"><code>#BREAKAMP</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">float</span><span lang="zh-CN">浮点数</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Omitted</span><span lang="zh-CN">省略</span></span></td><td><span class="value"><span lang="en">Nonnegative amplitude of a random displacement that breaks symmetry (Å).</span><span lang="zh-CN">破坏对称性的随机位移幅度（Å），非负。</span></span></td></tr></tbody></table></div>
 </details>
 <p><span lang="en">AIRSS requires <code>ap</code> and <code>buildcell</code>. <code>--seed-cell</code> overrides the YAML key <code>seed_cell</code>. Place each directive on its own line in the <button class="source" type="button" data-file="../examples/01-prepare-inputs/si.cell">seed template<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>. Core writes <code>#FORMULA</code> from the input.</span><span lang="zh-CN">AIRSS 需要 <code>ap</code> 和 <code>buildcell</code>。<code>--seed-cell</code> 优先于 YAML 的 <code>seed_cell</code>。在<button class="source" type="button" data-file="../examples/01-prepare-inputs/si.cell">种子模板<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>中每行写一条指令，计算端按输入写入 <code>#FORMULA</code>。</span></p>
-<p><span lang="en">The defaults below describe the <button class="source" type="button" data-file="../src/cryoxplorer/config/ref_seed.cell">bundled seed<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>. “Omitted” means that the template leaves the value to the generator. The Si example uses <code>NFORM=1</code>, <code>SYMMOPS=1</code>, <code>VARVOL=20</code> and <code>MINSEP=1.5</code>.</span><span lang="zh-CN">下表默认值来自<button class="source" type="button" data-file="../src/cryoxplorer/config/ref_seed.cell">内置种子<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>。“省略”表示模板未写该项，由生成器处理。Si 示例采用 <code>NFORM=1</code>、<code>SYMMOPS=1</code>、<code>VARVOL=20</code> 和 <code>MINSEP=1.5</code>。</span></p>
+<p><span lang="en">The defaults below describe the <button class="source" type="button" data-file="../src/matcsg/config/ref_seed.cell">bundled seed<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>. “Omitted” means that the template leaves the value to the generator. The Si example uses <code>NFORM=1</code>, <code>SYMMOPS=1</code>, <code>VARVOL=20</code> and <code>MINSEP=1.5</code>.</span><span lang="zh-CN">下表默认值来自<button class="source" type="button" data-file="../src/matcsg/config/ref_seed.cell">内置种子<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>。“省略”表示模板未写该项，由生成器处理。Si 示例采用 <code>NFORM=1</code>、<code>SYMMOPS=1</code>、<code>VARVOL=20</code> 和 <code>MINSEP=1.5</code>。</span></p>
 
 <aside><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20M12 11v5M12 7h.01"/></svg><p><span lang="en">When AIRSS generates and relaxes in one invocation, it uses the relaxation resources. Omit a separate generator <code>runtime</code> block.</span><span lang="zh-CN">AIRSS 生成和弛豫一起执行时共用弛豫资源，省略生成器的 <code>runtime</code> 块。</span></p></aside>
 <p class="back"><span lang="en"><a href="#run">← Common generation parameters</a></span><span lang="zh-CN"><a href="#run">← 返回通用生成参数</a></span></p>
@@ -518,7 +518,7 @@ tasks:
 <article id="pyxtal" tabindex="-1" data-page class="generator"><h1>PyXtal<a class="permalink" href="#pyxtal" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h1>
 <p class="lead"><span lang="en">Build an inorganic crystal from a space group and Wyckoff sites. Preview the <button class="source" type="button" data-file="../examples/generators/pyxtal-rocksalt.yaml">rock salt NaCl example<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>.</span><span lang="zh-CN">按空间群和 Wyckoff 位点构造三维无机晶体。以下命令预演<button class="source" type="button" data-file="../examples/generators/pyxtal-rocksalt.yaml">岩盐型 NaCl<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button> 的生成。</span></p>
 
-<div class="sample compact"><pre tabindex="0"><code><b>cryox</b> run --generator pyxtal --formula NaCl \
+<div class="sample compact"><pre tabindex="0"><code><b>matcsg</b> run --generator pyxtal --formula NaCl \
   --generator-config examples/generators/pyxtal-rocksalt.yaml --dry-run</code></pre><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div>
 
 <section id="pyxtal-parameters" tabindex="-1">
@@ -570,7 +570,7 @@ element_pairs:
 <article id="tcsp" tabindex="-1" data-page class="generator"><h1>TCSP<a class="permalink" href="#tcsp" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h1>
 <p class="lead"><span lang="en">Substitute elements in known prototypes to generate SrTiO₃. First <a href="#tcsp-files">prepare tcsp.yaml</a>.</span><span lang="zh-CN">在已有晶体原型上替换元素，生成 SrTiO₃。运行前先<a href="#tcsp-files">配置 tcsp.yaml</a>。</span></p>
 
-<div class="sample compact"><pre tabindex="0"><code><b>cryox</b> run --generator tcsp --formula SrTiO3 \
+<div class="sample compact"><pre tabindex="0"><code><b>matcsg</b> run --generator tcsp --formula SrTiO3 \
   --generator-config tcsp.yaml --topn 1 --num-structures 1 --dry-run</code></pre><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div>
 
 <section id="tcsp-parameters" tabindex="-1">
@@ -608,7 +608,7 @@ element_pairs:
 <article id="mattergen" tabindex="-1" data-page class="generator"><h1>MatterGen<a class="permalink" href="#mattergen" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h1>
 <p class="lead"><span lang="en">Use diffusion to generate crystals. Preview <button class="source" type="button" data-file="../examples/generators/mattergen/band-gaps.yaml">target band gaps of 1, 2 and 3 eV<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>.</span><span lang="zh-CN">使用扩散模型生成晶体结构。以下命令预演 <button class="source" type="button" data-file="../examples/generators/mattergen/band-gaps.yaml">1、2、3 eV 三组带隙目标<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>。</span></p>
 
-<div class="sample compact"><pre tabindex="0"><code><b>cryox</b> run --task-config examples/generators/mattergen/band-gaps.yaml --dry-run</code></pre><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div>
+<div class="sample compact"><pre tabindex="0"><code><b>matcsg</b> run --task-config examples/generators/mattergen/band-gaps.yaml --dry-run</code></pre><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div>
 
 <section id="mattergen-parameters" tabindex="-1">
 <h2><span lang="en">Sampling parameters</span><span lang="zh-CN">采样参数</span><a class="permalink" href="#mattergen-parameters" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h2>
@@ -662,9 +662,9 @@ element_pairs:
 
 <div class="sample yaml"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg>MatterGen · YAML</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code>source_root: ~/packages/mattergen
 model_dir: ~/packages/mattergen/model/dft_band_gap
-environment_file: ~/cryox-envs/mattergen/inventory.json
+environment_file: ~/matcsg-envs/mattergen/inventory.json
 runtime:
-  python: ~/cryox-envs/mattergen/bin/python
+  python: ~/matcsg-envs/mattergen/bin/python
   device: cuda
   omp_threads: 2
   mkl_threads: 1
@@ -721,7 +721,7 @@ runtime:
 <details id="mattergen-slurm"><summary><span lang="en">Slurm preview</span><span lang="zh-CN">Slurm 提交预演</span></summary>
 <p><span lang="en">The pinned model fixes the diffusion process at 1000 steps. The number of batches follows the requested sample count. The <button class="source" type="button" data-file="../examples/generators/mattergen/band-gaps.yaml">three-target example<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button> requests 1, 2 and 3 eV.</span><span lang="zh-CN">锁定模型的扩散步数固定为 1000，批次数由请求样本数和采样批量决定。<button class="source" type="button" data-file="../examples/generators/mattergen/band-gaps.yaml">三组带隙示例<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>分别请求 1、2、3 eV。</span></p>
 
-<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>cryox</b> run --task-config examples/generators/mattergen/band-gaps.yaml \
+<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>matcsg</b> run --task-config examples/generators/mattergen/band-gaps.yaml \
   <b>--num-structures</b> 1 --executor slurm --workers 1 \
   <b>--cpus-per-task</b> 2 --mem 16G --gres gpu:1 --time 00:30:00 \
   <b>--run-dir</b> runs/gaps --output-dir outputs/gaps --dry-run</code></pre></div>
@@ -731,7 +731,7 @@ runtime:
 <article id="crystalflow" tabindex="-1" data-page class="generator"><h1>CrystalFlow<a class="permalink" href="#crystalflow" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h1>
 <p class="lead"><span lang="en">Generate crystals by integrating a flow model. Preview <button class="source" type="button" data-file="../examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml">Si₃O₆ at 10 GPa<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>.</span><span lang="zh-CN">用流模型生成晶体结构。以下命令预演<button class="source" type="button" data-file="../examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml">在 10 GPa 下生成 Si₃O₆<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>。</span></p>
 
-<div class="sample compact"><pre tabindex="0"><code><b>cryox</b> run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml --dry-run</code></pre><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div>
+<div class="sample compact"><pre tabindex="0"><code><b>matcsg</b> run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml --dry-run</code></pre><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div>
 
 <section id="crystalflow-parameters" tabindex="-1">
 <h2><span lang="en">Sampling parameters</span><span lang="zh-CN">采样参数</span><a class="permalink" href="#crystalflow-parameters" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h2>
@@ -782,9 +782,9 @@ runtime:
 
 <div class="sample yaml"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg>CrystalFlow · YAML</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code>source_root: ~/packages/crystalflow
 model_dir: ~/packages/crystalflow/model/CSP-mp-calypso-60
-environment_file: ~/cryox-envs/crystalflow/inventory.json
+environment_file: ~/matcsg-envs/crystalflow/inventory.json
 runtime:
-  python: ~/cryox-envs/crystalflow/bin/python
+  python: ~/matcsg-envs/crystalflow/bin/python
   device: cuda
   omp_threads: 2
   mkl_threads: 1
@@ -832,7 +832,7 @@ runtime:
 <details id="crystalflow-slurm"><summary><span lang="en">Slurm preview</span><span lang="zh-CN">Slurm 提交预演</span></summary>
 <p><span lang="en">Crystal structure prediction (CSP) fixes the cell composition. De novo generation (DNG) also predicts atom types. The <button class="source" type="button" data-file="../examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml">pressure example<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button> fixes three Si and six O atoms at a generation pressure of 10 GPa.</span><span lang="zh-CN">晶体结构预测（CSP）使用指定的完整晶胞组成，从头生成（DNG）还会预测原子种类。<button class="source" type="button" data-file="../examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml">压力示例<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>指定 3 个 Si 和 6 个 O，生成压力为 10 GPa。</span></p>
 
-<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>cryox</b> run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml \
+<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>matcsg</b> run --task-config examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml \
   <b>--num-structures</b> 1 --executor slurm --workers 1 \
   <b>--cpus-per-task</b> 2 --mem 16G --gres gpu:1 --time 00:30:00 \
   <b>--run-dir</b> runs/press --output-dir outputs/press --dry-run</code></pre></div>
@@ -845,9 +845,9 @@ runtime:
 <h2><span lang="en">Relax structures</span><span lang="zh-CN">结构弛豫</span><a class="permalink" href="#relax" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h2>
 <p><span lang="en">Set <code>--backend</code> for relaxation. This preview replays one stored Si candidate. Set <code>LIB</code> to the directory containing <code>Si/generation/*.cell</code> and <code>MACE</code> to a readable checkpoint file.</span><span lang="zh-CN">用 <code>--backend</code> 开启弛豫。下面预演重放一个已有的 Si 候选。将 <code>LIB</code> 设为含 <code>Si/generation/*.cell</code> 的目录，<code>MACE</code> 设为可读的本地权重文件。</span></p>
 
-<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code>LIB=&quot;$HOME/CryoXplorerProjects/outputs/si&quot;
+<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code>LIB=&quot;$HOME/MATCSGProjects/outputs/si&quot;
 MACE=&quot;$HOME/models/MACE.model&quot;
-<b>cryox</b> run --formula Si --input-candidates &quot;$LIB&quot; \
+<b>matcsg</b> run --formula Si --input-candidates &quot;$LIB&quot; \
   <b>--backend</b> symmetrix --model &quot;$MACE&quot; --device cpu \
   <b>--optimizer</b> FIRE --fmax 0.1 --max-iterations 200 --pressure 0.001 \
   <b>--num-structures</b> 1 --workers 1 --dry-run</code></pre></div>
@@ -906,7 +906,7 @@ MACE=&quot;$HOME/models/MACE.model&quot;
 <h2><span lang="en">Local and Slurm execution</span><span lang="zh-CN">本机执行与 Slurm 调度</span><a class="permalink" href="#slurm" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h2>
 <p><span lang="en">These options apply to <code>run</code> and <code>resume</code>. For example, after the <a href="#crystalflow-slurm">CrystalFlow preview</a>, check the saved request again with the following command. Add your cluster’s partition, account and activation script as needed.</span><span lang="zh-CN">下列选项适用于 <code>run</code> 和 <code>resume</code>。执行 <a href="#crystalflow-slurm">CrystalFlow 预演</a>后，可用下面的命令再次核对申请，并按集群要求补充分区、账户和激活脚本。</span></p>
 
-<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>cryox</b> resume runs/press --executor slurm --workers 1 \
+<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>matcsg</b> resume runs/press --executor slurm --workers 1 \
   <b>--cpus-per-task</b> 2 --mem 16G --gres gpu:1 --time 00:30:00 --dry-run</code></pre></div>
 
 <aside><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20M12 11v5M12 7h.01"/></svg><p><span lang="en">Keep <code>--dry-run</code> to inspect the planned <code>sbatch</code> command. Removing it from <code>resume</code> submits the job and can consume your allocation. Reuse the original control directory.</span><span lang="zh-CN">保留 <code>--dry-run</code> 可检查计划中的 <code>sbatch</code> 命令。从 <code>resume</code> 去掉该开关后会正式提交并可能占用配额。使用原运行的控制目录。</span></p></aside>
@@ -938,25 +938,25 @@ MACE=&quot;$HOME/models/MACE.model&quot;
 <h2><span lang="en">Inspect and resume a run</span><span lang="zh-CN">查看状态与恢复运行</span><a class="permalink" href="#resume" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h2>
 <p><span lang="en">Use the directory that contains <code>run.json</code> as <code>RUN</code>. The following commands inspect the <a href="#example">NaCl example</a> in the same shell.</span><span lang="zh-CN"><code>RUN</code> 为包含 <code>run.json</code> 的控制目录。以下命令在同一个终端中查看 <a href="#example">NaCl 示例</a>。</span></p>
 
-<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>cryox</b> status &quot;$DEMO/run&quot; --json
+<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>matcsg</b> status &quot;$DEMO/run&quot; --json
 realpath &quot;$DEMO/run&quot;</code></pre></div>
 
 <div class="table-box fields"><table>
 <thead>
 <tr><th scope="col"><span lang="en">Parameter</span><span lang="zh-CN">参数</span></th><th scope="col"><span lang="en">Type</span><span lang="zh-CN">类型</span></th><th scope="col"><span lang="en">Default</span><span lang="zh-CN">默认值</span></th><th scope="col"><span lang="en">Description</span><span lang="zh-CN">说明</span></th></tr></thead>
 <tbody>
-<tr id="resume-run" tabindex="-1"><th scope="row"><span class="value"><a href="#resume-run" class="key"><code>RUN</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">directory</span><span lang="zh-CN">目录</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Required</span><span lang="zh-CN">必填</span></span></td><td><span class="value"><span lang="en">Positional argument for <code>cryox status RUN</code> and <code>cryox resume RUN</code>. Supply the path to the directory containing <code>run.json</code>.</span><span lang="zh-CN"><code>cryox status RUN</code> 和 <code>cryox resume RUN</code> 的位置参数。填控制目录，避免误填结构输出目录。</span></span></td></tr>
+<tr id="resume-run" tabindex="-1"><th scope="row"><span class="value"><a href="#resume-run" class="key"><code>RUN</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">directory</span><span lang="zh-CN">目录</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Required</span><span lang="zh-CN">必填</span></span></td><td><span class="value"><span lang="en">Positional argument for <code>matcsg status RUN</code> and <code>matcsg resume RUN</code>. Supply the path to the directory containing <code>run.json</code>.</span><span lang="zh-CN"><code>matcsg status RUN</code> 和 <code>matcsg resume RUN</code> 的位置参数。填控制目录，避免误填结构输出目录。</span></span></td></tr>
 <tr id="resume-json" tabindex="-1"><th scope="row"><span class="value"><a href="#resume-json" class="key"><code>--json</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">flag</span><span lang="zh-CN">开关</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Off</span><span lang="zh-CN">关闭</span></span></td><td><span class="value"><span lang="en">For <code>status</code>. Print counters and candidate states in JSON. Conflicts with <code>--watch</code>.</span><span lang="zh-CN">用于 <code>status</code>。用 JSON 输出各项计数和候选状态，与 <code>--watch</code> 互斥。</span></span></td></tr>
 <tr id="resume-watch" tabindex="-1"><th scope="row"><span class="value"><a href="#resume-watch" class="key"><code>--watch</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">flag</span><span lang="zh-CN">开关</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Off</span><span lang="zh-CN">关闭</span></span></td><td><span class="value"><span lang="en">For <code>status</code>. Observe progress continuously. Ctrl+C exits the observer and leaves the calculation running.</span><span lang="zh-CN">用于 <code>status</code>。持续观察进度。Ctrl+C 只退出观察，计算可继续。</span></span></td></tr></tbody></table></div>
 <p><span lang="en"><code>DONE</code> means the task reached a stopping condition. Check <code>GENERATED</code> for initial structures and <code>CONVERGED</code> or <code>NONCONVERGED</code> for relaxation. A finite pool may end with <code>inputs_exhausted</code>. For failures, inspect <code>generation.log</code> or <code>ap.log</code>.</span><span lang="zh-CN"><code>DONE</code> 表示任务达到了停止条件。初始结构看 <code>GENERATED</code>，弛豫结果看 <code>CONVERGED</code> 或 <code>NONCONVERGED</code>。有限候选池用完时可显示 <code>inputs_exhausted</code>。失败时查看 <code>generation.log</code> 或 <code>ap.log</code>。</span></p>
-<p><span lang="en">After confirming there is no active job, use <code>cryox resume RUN --workers 1</code> for a manual local run. An automatic run keeps its saved worker plan. For Slurm, repeat the <a href="#slurm">scheduler options</a>. Changing scientific parameters requires a new run.</span><span lang="zh-CN">确认没有活动作业后，本机手动运行可用 <code>cryox resume RUN --workers 1</code> 继续。自动运行沿用已保存的并发计划。Slurm 续跑需再次指定<a href="#slurm">调度选项</a>。修改科学参数时另建运行。</span></p>
+<p><span lang="en">After confirming there is no active job, use <code>matcsg resume RUN --workers 1</code> for a manual local run. An automatic run keeps its saved worker plan. For Slurm, repeat the <a href="#slurm">scheduler options</a>. Changing scientific parameters requires a new run.</span><span lang="zh-CN">确认没有活动作业后，本机手动运行可用 <code>matcsg resume RUN --workers 1</code> 继续。自动运行沿用已保存的并发计划。Slurm 续跑需再次指定<a href="#slurm">调度选项</a>。修改科学参数时另建运行。</span></p>
 
 </section>
 <details id="auto"><summary><span lang="en">Automatic planning and calibration</span><span lang="zh-CN">自动优化与资源试算</span></summary>
 <p><span lang="en">Use automatic planning for AIRSS with Symmetrix or for frozen candidate replay with Symmetrix. Provide one or more <code>--formula</code> values or a single <code>--csv</code>. Supply a valid MACE file before previewing.</span><span lang="zh-CN">自动规划支持 AIRSS 配合 Symmetrix 搜索，也支持用 Symmetrix 重放已有候选。指定一个或多个 <code>--formula</code>，或一份 <code>--csv</code>。预演前准备有效的 MACE 文件。</span></p>
 
 <div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code>MACE=&quot;$HOME/models/MACE.model&quot;
-<b>cryox</b> run --formula Si --seed-cell examples/01-prepare-inputs/si.cell \
+<b>matcsg</b> run --formula Si --seed-cell examples/01-prepare-inputs/si.cell \
   <b>--num-structures</b> 4 --backend symmetrix --model &quot;$MACE&quot; --device cpu \
   <b>--auto-optimize</b> --cpu-budget 2 --dry-run</code></pre></div>
 
@@ -976,15 +976,15 @@ realpath &quot;$DEMO/run&quot;</code></pre></div>
 <section id="calibration" tabindex="-1">
 <h3><span lang="en">Inspect a calibration trial</span><span lang="zh-CN">查看试算</span><a class="permalink" href="#calibration" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h3>
 
-<div class="sample text"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg><span lang="en">Syntax</span><span lang="zh-CN">语法</span></span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>cryox</b> calibration {status,results,cancel} ID [--workspace ROOT]</code></pre></div>
+<div class="sample text"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg><span lang="en">Syntax</span><span lang="zh-CN">语法</span></span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>matcsg</b> calibration {status,results,cancel} ID [--workspace ROOT]</code></pre></div>
 <p><span lang="en">Use <code>status</code> for progress and <code>results</code> for the report. <code>cancel</code> stops the selected trial. See <span class="docref">automatic computing <code>docs/automatic-computing.md</code></span>.</span><span lang="zh-CN"><code>status</code> 查看进度，<code>results</code> 查看报告，<code>cancel</code> 取消指定试算。见<span class="docref">自动计算说明 <code>docs/automatic-computing.zh-CN.md</code></span>。</span></p>
 
 <div class="table-box fields"><table>
 <thead>
 <tr><th scope="col"><span lang="en">Parameter</span><span lang="zh-CN">参数</span></th><th scope="col"><span lang="en">Type</span><span lang="zh-CN">类型</span></th><th scope="col"><span lang="en">Default</span><span lang="zh-CN">默认值</span></th><th scope="col"><span lang="en">Description</span><span lang="zh-CN">说明</span></th></tr></thead>
 <tbody>
-<tr id="calibration-id" tabindex="-1"><th scope="row"><span class="value"><a href="#calibration-id" class="key"><code>ID</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">str</span><span lang="zh-CN">字符串</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Required</span><span lang="zh-CN">必填</span></span></td><td><span class="value"><span lang="en">Positional argument. Use the 32-character trial ID printed by <code>cryox run --calibrate</code>.</span><span lang="zh-CN">位置参数。使用 <code>cryox run --calibrate</code> 打印的 32 位试算编号。</span></span></td></tr>
-<tr id="calibration-workspace" tabindex="-1"><th scope="row"><span class="value"><a href="#calibration-workspace" class="key"><code>--workspace</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">directory</span><span lang="zh-CN">目录</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Current directory</span><span lang="zh-CN">当前目录</span></span></td><td><span class="value"><span lang="en">The workspace that contains the <code>.cryoxplorer</code> directory used by this trial.</span><span lang="zh-CN">本次试算所在的工作区，应包含 <code>.cryoxplorer</code> 目录。</span></span></td></tr></tbody></table></div>
+<tr id="calibration-id" tabindex="-1"><th scope="row"><span class="value"><a href="#calibration-id" class="key"><code>ID</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">str</span><span lang="zh-CN">字符串</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Required</span><span lang="zh-CN">必填</span></span></td><td><span class="value"><span lang="en">Positional argument. Use the 32-character trial ID printed by <code>matcsg run --calibrate</code>.</span><span lang="zh-CN">位置参数。使用 <code>matcsg run --calibrate</code> 打印的 32 位试算编号。</span></span></td></tr>
+<tr id="calibration-workspace" tabindex="-1"><th scope="row"><span class="value"><a href="#calibration-workspace" class="key"><code>--workspace</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">directory</span><span lang="zh-CN">目录</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Current directory</span><span lang="zh-CN">当前目录</span></span></td><td><span class="value"><span lang="en">The workspace that contains the <code>.matcsg</code> directory used by this trial.</span><span lang="zh-CN">本次试算所在的工作区，应包含 <code>.matcsg</code> 目录。</span></span></td></tr></tbody></table></div>
 
 </section>
 </details>
@@ -992,10 +992,10 @@ realpath &quot;$DEMO/run&quot;</code></pre></div>
 <article id="analysis" tabindex="-1" data-page><h1><span lang="en">Analysis</span><span lang="zh-CN">结果分析</span><a class="permalink" href="#analysis" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h1>
 
 <section id="select" tabindex="-1">
-<h2><span lang="en">Rank structures · cryox select</span><span lang="zh-CN">结构筛选 · cryox select</span><a class="permalink" href="#select" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h2>
+<h2><span lang="en">Rank structures · matcsg select</span><span lang="zh-CN">结构筛选 · matcsg select</span><a class="permalink" href="#select" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h2>
 <p><span lang="en">Select the lowest enthalpy per atom within a single composition. Compare structures calculated with the same model and external conditions. Replace <code>runs/relax</code> with a run containing at least one converged Si candidate.</span><span lang="zh-CN">在同一组成下按每原子焓升序筛选。比较时保持模型和外部条件一致。将 <code>runs/relax</code> 替换为至少含一个已收敛 Si 候选的运行目录。</span></p>
 
-<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>cryox</b> select --run runs/relax --formula Si --top-n 1 --output si.csv --cp best</code></pre></div>
+<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>matcsg</b> select --run runs/relax --formula Si --top-n 1 --output si.csv --cp best</code></pre></div>
 
 <div class="table-box fields"><table>
 <thead>
@@ -1012,11 +1012,11 @@ realpath &quot;$DEMO/run&quot;</code></pre></div>
 </section>
 
 <section id="match" tabindex="-1">
-<h2><span lang="en">Reference matching · cryox match</span><span lang="zh-CN">参考结构匹配 · cryox match</span><a class="permalink" href="#match" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h2>
+<h2><span lang="en">Reference matching · matcsg match</span><span lang="zh-CN">参考结构匹配 · matcsg match</span><a class="permalink" href="#match" data-label="anchor" aria-label="Link to this section"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></h2>
 <p><span lang="en">Compare the initial NaCl structure from the <a href="#example">quick example</a> with the local <button class="source" type="button" data-file="../examples/01-prepare-inputs/references.csv">reference table<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>. Use a separate output directory to keep the original reports.</span><span lang="zh-CN">将<a href="#example">快速示例</a>中的 NaCl 初始结构与本地<button class="source" type="button" data-file="../examples/01-prepare-inputs/references.csv">参考表<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5"/></svg></button>匹配。使用独立的输出目录保留本次报告。</span></p>
 
 <div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code>mkdir -p &quot;$DEMO/check&quot;
-<b>cryox</b> match --run &quot;$DEMO/run&quot; --csv examples/01-prepare-inputs/references.csv \
+<b>matcsg</b> match --run &quot;$DEMO/run&quot; --csv examples/01-prepare-inputs/references.csv \
   <b>--stage</b> generation --output &quot;$DEMO/check/matches.csv&quot; \
   <b>--structures-output-dir</b> &quot;$DEMO/check/hits&quot;</code></pre></div>
 
@@ -1047,10 +1047,10 @@ realpath &quot;$DEMO/run&quot;</code></pre></div>
 <p><span lang="en">Use <strong>Register a run</strong> in Workbench and paste the absolute path printed by <code>realpath</code>. Both the control and output directories must be in the default workspace or a registered historical directory. Registration gives read-only access. Continue the calculation from the CLI.</span><span lang="zh-CN">在工作台「全部实验 → 登记已有运行」中粘贴 <code>realpath</code> 打印的绝对路径。控制目录和输出目录均须位于默认工作区或已登记的历史目录内。登记为只读，仍在 CLI 续跑。</span></p>
 
 </section>
-<details id="data"><summary><span lang="en">Build a dataset · cryox dataset build</span><span lang="zh-CN">构建数据集 · cryox dataset build</span></summary>
+<details id="data"><summary><span lang="en">Build a dataset · matcsg dataset build</span><span lang="zh-CN">构建数据集 · matcsg dataset build</span></summary>
 <p><span lang="en">Use a CSV with formulas and local reference paths for this example. It writes a normalized <code>dataset.csv</code> and a reference directory. Use a fresh output directory.</span><span lang="zh-CN">示例输入为包含化学式和本地参考路径的 CSV。输出标准化的 <code>dataset.csv</code> 和参考目录。首次执行请使用新的输出目录。</span></p>
 
-<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>cryox</b> dataset build examples/01-prepare-inputs/references.csv \
+<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>matcsg</b> dataset build examples/01-prepare-inputs/references.csv \
   <b>--output-dir</b> reports/dataset</code></pre></div>
 
 <div class="table-box fields"><table>
@@ -1064,11 +1064,11 @@ realpath &quot;$DEMO/run&quot;</code></pre></div>
 <tr id="data-timeout" tabindex="-1"><th scope="row"><span class="value"><a href="#data-timeout" class="key"><code>--timeout</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">int</span><span lang="zh-CN">整数</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><code>180</code></span></td><td><span class="value"><span lang="en">Positive MP request timeout (s).</span><span lang="zh-CN">MP 请求超时（s），正整数。</span></span></td></tr>
 <tr id="data-overwrite" tabindex="-1"><th scope="row"><span class="value"><a href="#data-overwrite" class="key"><code>--overwrite</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">flag</span><span lang="zh-CN">开关</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Off</span><span lang="zh-CN">关闭</span></span></td><td><span class="value"><span lang="en">Allow existing dataset output to be replaced.</span><span lang="zh-CN">允许覆盖已有数据集输出。</span></span></td></tr></tbody></table></div>
 </details>
-<details id="getref"><summary><span lang="en">Resolve missing references · cryox getref</span><span lang="zh-CN">补齐参考结构 · cryox getref</span></summary>
+<details id="getref"><summary><span lang="en">Resolve missing references · matcsg getref</span><span lang="zh-CN">补齐参考结构 · matcsg getref</span></summary>
 
 <aside><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20M12 11v5M12 7h.01"/></svg><p><span lang="en">If you omit <code>--output-csv</code>, <code>getref</code> writes to the input CSV. Specify a new name to preserve the original. The example uses a local CIF. Online MP lookups require <code>MP_API_KEY</code>.</span><span lang="zh-CN">省略 <code>--output-csv</code> 时，<code>getref</code> 会写回输入 CSV。指定新文件名可保留原表。示例复用本地 CIF，联网查询 MP 时需要 <code>MP_API_KEY</code>。</span></p></aside>
 
-<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>cryox</b> getref --csv examples/01-prepare-inputs/references.csv \
+<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>matcsg</b> getref --csv examples/01-prepare-inputs/references.csv \
   <b>--output-dir</b> refs --output-csv references-new.csv --missing-csv missing.csv</code></pre></div>
 
 <div class="table-box fields"><table>
@@ -1081,10 +1081,10 @@ realpath &quot;$DEMO/run&quot;</code></pre></div>
 <tr id="getref-missing-csv" tabindex="-1"><th scope="row"><span class="value"><a href="#getref-missing-csv" class="key"><code>--missing-csv</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">file</span><span lang="zh-CN">文件</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">None</span><span lang="zh-CN">无</span></span></td><td><span class="value"><span lang="en">Optional report listing unresolved entries.</span><span lang="zh-CN">另存未成功解析的条目。</span></span></td></tr>
 <tr id="getref-timeout" tabindex="-1"><th scope="row"><span class="value"><a href="#getref-timeout" class="key"><code>--timeout</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">int</span><span lang="zh-CN">整数</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><code>180</code></span></td><td><span class="value"><span lang="en">Positive MP request timeout (s).</span><span lang="zh-CN">MP 请求超时（s），正整数。</span></span></td></tr></tbody></table></div>
 </details>
-<details id="benchmark"><summary><span lang="en">Sample a benchmark · cryox benchmark</span><span lang="zh-CN">抽取基准样本 · cryox benchmark</span></summary>
+<details id="benchmark"><summary><span lang="en">Sample a benchmark · matcsg benchmark</span><span lang="zh-CN">抽取基准样本 · matcsg benchmark</span></summary>
 <p><span lang="en">This preview uses the single record from <a href="#data">dataset build</a>. A one-row dataset puts its only structure in the highest percentile, L8. A single record cannot establish the material’s absolute search difficulty.</span><span lang="zh-CN">下面预演使用<a href="#data">构建数据集</a>得到的单条记录。样本内百分位为 100%，因此它落在 L8。这只能用于练习抽样，不能推断材料的绝对搜索难度。</span></p>
 
-<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>cryox</b> benchmark --source csv --input reports/dataset/dataset.csv \
+<div class="sample bash"><div class="bar"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 18h7"/></svg>Bash</span><button class="copy" type="button"><span class="idle"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9ZM6 15H3V3h12v3"/></svg><span lang="en">Copy</span><span lang="zh-CN">复制</span></span><span class="done"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg><span lang="en">Copied</span><span lang="zh-CN">已复制</span></span></button></div><pre tabindex="0"><code><b>matcsg</b> benchmark --source csv --input reports/dataset/dataset.csv \
   <b>--dataset</b> salt --levels L8 --per-level 1 --seed 2718 --dry-run</code></pre></div>
 
 <div class="table-box fields"><table>
@@ -1107,7 +1107,7 @@ realpath &quot;$DEMO/run&quot;</code></pre></div>
 <tr id="benchmark-dry-run" tabindex="-1"><th scope="row"><span class="value"><a href="#benchmark-dry-run" class="key"><code>--dry-run</code></a></span></th><td><span class="clabel"><span lang="en">Type</span><span lang="zh-CN">类型</span></span><span class="value"><span lang="en">flag</span><span lang="zh-CN">开关</span></span></td><td><span class="clabel"><span lang="en">Default</span><span lang="zh-CN">默认值</span></span><span class="value"><span lang="en">Off</span><span lang="zh-CN">关闭</span></span></td><td><span class="value"><span lang="en">Analyze the input and sample without writing output files.</span><span lang="zh-CN">只分析和抽样，不写输出文件。</span></span></td></tr></tbody></table></div>
 </details>
 </article>
-<footer><span lang="en">The parameter layout draws on <a href="https://docs.ase-lib.org/ase/optimize.html" target="_blank" rel="noopener noreferrer">ASE optimization</a> and <a href="https://docs.lammps.org/minimize.html" target="_blank" rel="noopener noreferrer">LAMMPS command syntax</a>. Defaults refer to CryoXplorer.</span><span lang="zh-CN">参数编排参考 <a href="https://docs.ase-lib.org/ase/optimize.html" target="_blank" rel="noopener noreferrer">ASE 优化器文档</a>和 <a href="https://docs.lammps.org/minimize.html" target="_blank" rel="noopener noreferrer">LAMMPS 命令参考</a>。默认值以 CryoXplorer 为准。</span><a id="back-top" href="#overview"><span lang="en">Back to top</span><span lang="zh-CN">回到顶部</span> ↑</a></footer>
+<footer><span lang="en">The parameter layout draws on <a href="https://docs.ase-lib.org/ase/optimize.html" target="_blank" rel="noopener noreferrer">ASE optimization</a> and <a href="https://docs.lammps.org/minimize.html" target="_blank" rel="noopener noreferrer">LAMMPS command syntax</a>. Defaults refer to MATCSG.</span><span lang="zh-CN">参数编排参考 <a href="https://docs.ase-lib.org/ase/optimize.html" target="_blank" rel="noopener noreferrer">ASE 优化器文档</a>和 <a href="https://docs.lammps.org/minimize.html" target="_blank" rel="noopener noreferrer">LAMMPS 命令参考</a>。默认值以 MATCSG 为准。</span><a id="back-top" href="#overview"><span lang="en">Back to top</span><span lang="zh-CN">回到顶部</span> ↑</a></footer>
 </main></div>
 <dialog id="search" aria-labelledby="search-title">
 
@@ -1135,8 +1135,8 @@ const CATALOG={
         "快速开始"
       ],
       "detail": [
-        "Quick Start  Overview  CryoXplorer 1.0.0  Run cryox COMMAND [OPTIONS] in your Core environment on Linux. Run examples from the repository root.",
-        "快速开始  概览  CryoXplorer 1.0.0  在 Linux 计算端激活 Core 环境，使用 cryox 子命令 [选项]。请从源码仓库根目录执行示例，以便找到配套文件。"
+        "Quick Start  Overview  MATCSG 1.0.0  Run matcsg COMMAND [OPTIONS] in your Core environment on Linux. Run examples from the repository root.",
+        "快速开始  概览  MATCSG 1.0.0  在 Linux 计算端激活 Core 环境，使用 matcsg 子命令 [选项]。请从源码仓库根目录执行示例，以便找到配套文件。"
       ],
       "context": [
         "Quick Start",
@@ -1186,8 +1186,8 @@ const CATALOG={
         "创建或执行"
       ],
       "detail": [
-        "cryox run  Generate, relax or replay a set of structures.",
-        "cryox run  生成、弛豫或重放一组结构。"
+        "matcsg run  Generate, relax or replay a set of structures.",
+        "matcsg run  生成、弛豫或重放一组结构。"
       ],
       "context": [
         "Command reference",
@@ -1203,8 +1203,8 @@ const CATALOG={
         "查看进度"
       ],
       "detail": [
-        "cryox status · cryox resume  Inspect a run or continue from its saved inputs.",
-        "cryox status · cryox resume  查看状态，或按已保存的输入继续计算。"
+        "matcsg status · matcsg resume  Inspect a run or continue from its saved inputs.",
+        "matcsg status · matcsg resume  查看状态，或按已保存的输入继续计算。"
       ],
       "context": [
         "Command reference",
@@ -1220,8 +1220,8 @@ const CATALOG={
         "调整资源"
       ],
       "detail": [
-        "cryox calibration  Inspect or cancel a trial for automatic scheduling.",
-        "cryox calibration  查看或取消自动调度试算。"
+        "matcsg calibration  Inspect or cancel a trial for automatic scheduling.",
+        "matcsg calibration  查看或取消自动调度试算。"
       ],
       "context": [
         "Command reference",
@@ -1237,8 +1237,8 @@ const CATALOG={
         "分析结果"
       ],
       "detail": [
-        "cryox select · cryox match  Rank converged structures or match candidates to reference crystals.",
-        "cryox select · cryox match  按焓排序，或把候选与参考晶体匹配。"
+        "matcsg select · matcsg match  Rank converged structures or match candidates to reference crystals.",
+        "matcsg select · matcsg match  按焓排序，或把候选与参考晶体匹配。"
       ],
       "context": [
         "Command reference",
@@ -1254,8 +1254,8 @@ const CATALOG={
         "准备数据"
       ],
       "detail": [
-        "cryox dataset build · cryox getref · cryox benchmark  Build a dataset, resolve references or sample a benchmark.",
-        "cryox dataset build · cryox getref · cryox benchmark  构建数据集、补齐参考结构或抽取基准样本。"
+        "matcsg dataset build · matcsg getref · matcsg benchmark  Build a dataset, resolve references or sample a benchmark.",
+        "matcsg dataset build · matcsg getref · matcsg benchmark  构建数据集、补齐参考结构或抽取基准样本。"
       ],
       "context": [
         "Command reference",
@@ -1271,8 +1271,8 @@ const CATALOG={
         "检查计算端"
       ],
       "detail": [
-        "cryox agent --check  Print the capabilities of the Workbench agent.",
-        "cryox agent --check  显示计算端 Agent 提供的功能。"
+        "matcsg agent --check  Print the capabilities of the Workbench agent.",
+        "matcsg agent --check  显示计算端 Agent 提供的功能。"
       ],
       "context": [
         "Command reference",
@@ -1288,8 +1288,8 @@ const CATALOG={
         "--help"
       ],
       "detail": [
-        "flag  Off  Show available options and exit. Use -h as the short form, e.g. cryox match -h.",
-        "开关  关闭  显示帮助并退出。短选项为 -h，例如 cryox match -h。"
+        "flag  Off  Show available options and exit. Use -h as the short form, e.g. matcsg match -h.",
+        "开关  关闭  显示帮助并退出。短选项为 -h，例如 matcsg match -h。"
       ],
       "context": [
         "Command reference",
@@ -1305,8 +1305,8 @@ const CATALOG={
         "--version"
       ],
       "detail": [
-        "flag  Off  Print the Core version and exit. Use cryox --version at the top level.",
-        "开关  关闭  打印计算端版本并退出。顶层命令为 cryox --version。"
+        "flag  Off  Print the Core version and exit. Use matcsg --version at the top level.",
+        "开关  关闭  打印计算端版本并退出。顶层命令为 matcsg --version。"
       ],
       "context": [
         "Command reference",
@@ -1471,16 +1471,16 @@ const CATALOG={
       "id": "agent",
       "sec": "agent",
       "name": [
-        "Check the environment · cryox agent",
-        "环境检查 · cryox agent"
+        "Check the environment · matcsg agent",
+        "环境检查 · matcsg agent"
       ],
       "detail": [
-        "Quick Start  cryox agent  Workbench normally starts the agent. Use --check in a terminal to inspect the active environment. Redact private paths before sharing the output. This check alone cannot verify GPU execution or model inference.",
-        "快速开始  cryox agent  工作台通常会自动启动 Agent。在终端用 --check 查看当前环境，分享输出前请移除私人路径。此检查不能验证 GPU 实际执行或模型推理。"
+        "Quick Start  matcsg agent  Workbench normally starts the agent. Use --check in a terminal to inspect the active environment. Redact private paths before sharing the output. This check alone cannot verify GPU execution or model inference.",
+        "快速开始  matcsg agent  工作台通常会自动启动 Agent。在终端用 --check 查看当前环境，分享输出前请移除私人路径。此检查不能验证 GPU 实际执行或模型推理。"
       ],
       "context": [
-        "cryox agent",
-        "cryox agent"
+        "matcsg agent",
+        "matcsg agent"
       ],
       "kind": "section"
     },
@@ -1496,8 +1496,8 @@ const CATALOG={
         "开关  关闭  打印环境信息后退出。省略时 Agent 通过标准输入输出为工作台提供服务。"
       ],
       "context": [
-        "cryox agent",
-        "cryox agent"
+        "matcsg agent",
+        "matcsg agent"
       ],
       "kind": "row"
     },
@@ -1509,12 +1509,12 @@ const CATALOG={
         "--config"
       ],
       "detail": [
-        "file  Automatic  Trusted local JSON file. If omitted, the agent checks CRYOX_AGENT_CONFIG and then ~/.config/cryoxplorer/agent.json.",
-        "文件  自动  本地可信 JSON 配置。省略时，先看 CRYOX_AGENT_CONFIG，默认路径为 ~/.config/cryoxplorer/agent.json。"
+        "file  Automatic  Trusted local JSON file. If omitted, the agent checks MATCSG_AGENT_CONFIG and then ~/.config/matcsg/agent.json.",
+        "文件  自动  本地可信 JSON 配置。省略时，先看 MATCSG_AGENT_CONFIG，默认路径为 ~/.config/matcsg/agent.json。"
       ],
       "context": [
-        "cryox agent",
-        "cryox agent"
+        "matcsg agent",
+        "matcsg agent"
       ],
       "kind": "row"
     },
@@ -1526,8 +1526,8 @@ const CATALOG={
         "结构生成"
       ],
       "detail": [
-        "Generation  cryox run  Use cryox run to generate, relax or replay structures. Choose one input source.",
-        "结构生成  cryox run  用 cryox run 生成、弛豫或重放结构。以下三种输入方式任选一种。"
+        "Generation  matcsg run  Use matcsg run to generate, relax or replay structures. Choose one input source.",
+        "结构生成  matcsg run  用 matcsg run 生成、弛豫或重放结构。以下三种输入方式任选一种。"
       ],
       "context": [
         "Generation",
@@ -5113,8 +5113,8 @@ const CATALOG={
         "查看状态与恢复运行"
       ],
       "detail": [
-        "Relaxation & Run  status / resume  Use the directory that contains run.json as RUN. The following commands inspect the NaCl example in the same shell.  DONE means the task reached a stopping condition. Check GENERATED for initial structures and CONVERGED or NONCONVERGED for relaxation. A finite pool may end with inputs_exhausted. For failures, inspect generation.log or ap.log.  After confirming there is no active job, use cryox resume RUN --workers 1 for a manual local run. An automatic run keeps its saved worker plan. For Slurm, repeat the scheduler options. Changing scientific parameters requires a new run.",
-        "弛豫与运行  status / resume  RUN 为包含 run.json 的控制目录。以下命令在同一个终端中查看 NaCl 示例。  DONE 表示任务达到了停止条件。初始结构看 GENERATED，弛豫结果看 CONVERGED 或 NONCONVERGED。有限候选池用完时可显示 inputs_exhausted。失败时查看 generation.log 或 ap.log。  确认没有活动作业后，本机手动运行可用 cryox resume RUN --workers 1 继续。自动运行沿用已保存的并发计划。Slurm 续跑需再次指定调度选项。修改科学参数时另建运行。"
+        "Relaxation & Run  status / resume  Use the directory that contains run.json as RUN. The following commands inspect the NaCl example in the same shell.  DONE means the task reached a stopping condition. Check GENERATED for initial structures and CONVERGED or NONCONVERGED for relaxation. A finite pool may end with inputs_exhausted. For failures, inspect generation.log or ap.log.  After confirming there is no active job, use matcsg resume RUN --workers 1 for a manual local run. An automatic run keeps its saved worker plan. For Slurm, repeat the scheduler options. Changing scientific parameters requires a new run.",
+        "弛豫与运行  status / resume  RUN 为包含 run.json 的控制目录。以下命令在同一个终端中查看 NaCl 示例。  DONE 表示任务达到了停止条件。初始结构看 GENERATED，弛豫结果看 CONVERGED 或 NONCONVERGED。有限候选池用完时可显示 inputs_exhausted。失败时查看 generation.log 或 ap.log。  确认没有活动作业后，本机手动运行可用 matcsg resume RUN --workers 1 继续。自动运行沿用已保存的并发计划。Slurm 续跑需再次指定调度选项。修改科学参数时另建运行。"
       ],
       "context": [
         "status / resume",
@@ -5130,8 +5130,8 @@ const CATALOG={
         "RUN"
       ],
       "detail": [
-        "directory  Required  Positional argument for cryox status RUN and cryox resume RUN. Supply the path to the directory containing run.json.",
-        "目录  必填  cryox status RUN 和 cryox resume RUN 的位置参数。填控制目录，避免误填结构输出目录。"
+        "directory  Required  Positional argument for matcsg status RUN and matcsg resume RUN. Supply the path to the directory containing run.json.",
+        "目录  必填  matcsg status RUN 和 matcsg resume RUN 的位置参数。填控制目录，避免误填结构输出目录。"
       ],
       "context": [
         "status / resume",
@@ -5300,12 +5300,12 @@ const CATALOG={
         "查看试算"
       ],
       "detail": [
-        "Relaxation & Run  cryox calibration  Use status for progress and results for the report. cancel stops the selected trial. See automatic computing.",
-        "弛豫与运行  cryox calibration  status 查看进度，results 查看报告，cancel 取消指定试算。见自动计算说明。"
+        "Relaxation & Run  matcsg calibration  Use status for progress and results for the report. cancel stops the selected trial. See automatic computing.",
+        "弛豫与运行  matcsg calibration  status 查看进度，results 查看报告，cancel 取消指定试算。见自动计算说明。"
       ],
       "context": [
-        "cryox calibration",
-        "cryox calibration"
+        "matcsg calibration",
+        "matcsg calibration"
       ],
       "kind": "section"
     },
@@ -5317,12 +5317,12 @@ const CATALOG={
         "ID"
       ],
       "detail": [
-        "str  Required  Positional argument. Use the 32-character trial ID printed by cryox run --calibrate.",
-        "字符串  必填  位置参数。使用 cryox run --calibrate 打印的 32 位试算编号。"
+        "str  Required  Positional argument. Use the 32-character trial ID printed by matcsg run --calibrate.",
+        "字符串  必填  位置参数。使用 matcsg run --calibrate 打印的 32 位试算编号。"
       ],
       "context": [
-        "cryox calibration",
-        "cryox calibration"
+        "matcsg calibration",
+        "matcsg calibration"
       ],
       "kind": "row"
     },
@@ -5334,12 +5334,12 @@ const CATALOG={
         "--workspace"
       ],
       "detail": [
-        "directory  Current directory  The workspace that contains the .cryoxplorer directory used by this trial.",
-        "目录  当前目录  本次试算所在的工作区，应包含 .cryoxplorer 目录。"
+        "directory  Current directory  The workspace that contains the .matcsg directory used by this trial.",
+        "目录  当前目录  本次试算所在的工作区，应包含 .matcsg 目录。"
       ],
       "context": [
-        "cryox calibration",
-        "cryox calibration"
+        "matcsg calibration",
+        "matcsg calibration"
       ],
       "kind": "row"
     },
@@ -5351,8 +5351,8 @@ const CATALOG={
         "结果分析"
       ],
       "detail": [
-        "Analysis  cryox select",
-        "结果分析  cryox select"
+        "Analysis  matcsg select",
+        "结果分析  matcsg select"
       ],
       "context": [
         "Analysis",
@@ -5364,16 +5364,16 @@ const CATALOG={
       "id": "select",
       "sec": "select",
       "name": [
-        "Rank structures · cryox select",
-        "结构筛选 · cryox select"
+        "Rank structures · matcsg select",
+        "结构筛选 · matcsg select"
       ],
       "detail": [
         "Analysis  Select the lowest enthalpy per atom within a single composition. Compare structures calculated with the same model and external conditions. Replace runs/relax with a run containing at least one converged Si candidate.",
         "结果分析  在同一组成下按每原子焓升序筛选。比较时保持模型和外部条件一致。将 runs/relax 替换为至少含一个已收敛 Si 候选的运行目录。"
       ],
       "context": [
-        "Rank structures · cryox select",
-        "结构筛选 · cryox select"
+        "Rank structures · matcsg select",
+        "结构筛选 · matcsg select"
       ],
       "kind": "section"
     },
@@ -5389,8 +5389,8 @@ const CATALOG={
         "目录  必填  含弛豫结果的运行控制目录。"
       ],
       "context": [
-        "Rank structures · cryox select",
-        "结构筛选 · cryox select"
+        "Rank structures · matcsg select",
+        "结构筛选 · matcsg select"
       ],
       "kind": "row"
     },
@@ -5406,8 +5406,8 @@ const CATALOG={
         "化学式  二选一  从化学式运行中选择一个体系。"
       ],
       "context": [
-        "Rank structures · cryox select",
-        "结构筛选 · cryox select"
+        "Rank structures · matcsg select",
+        "结构筛选 · matcsg select"
       ],
       "kind": "row"
     },
@@ -5423,8 +5423,8 @@ const CATALOG={
         "字符串  二选一  从显式任务运行中选择一个任务。"
       ],
       "context": [
-        "Rank structures · cryox select",
-        "结构筛选 · cryox select"
+        "Rank structures · matcsg select",
+        "结构筛选 · matcsg select"
       ],
       "kind": "row"
     },
@@ -5440,8 +5440,8 @@ const CATALOG={
         "化学式  省略  仅配合 --task-id。若收敛结构含多种约简组成，须先限定组成。"
       ],
       "context": [
-        "Rank structures · cryox select",
-        "结构筛选 · cryox select"
+        "Rank structures · matcsg select",
+        "结构筛选 · matcsg select"
       ],
       "kind": "row"
     },
@@ -5457,8 +5457,8 @@ const CATALOG={
         "整数  1  返回的结果数，须为正整数且不能超过可选结果数。"
       ],
       "context": [
-        "Rank structures · cryox select",
-        "结构筛选 · cryox select"
+        "Rank structures · matcsg select",
+        "结构筛选 · matcsg select"
       ],
       "kind": "row"
     },
@@ -5474,8 +5474,8 @@ const CATALOG={
         "文件  终端  写入排名 CSV，省略时打印到标准输出。"
       ],
       "context": [
-        "Rank structures · cryox select",
-        "结构筛选 · cryox select"
+        "Rank structures · matcsg select",
+        "结构筛选 · matcsg select"
       ],
       "kind": "row"
     },
@@ -5491,8 +5491,8 @@ const CATALOG={
         "目录  无  将入选的 RES 文件复制到指定目录。"
       ],
       "context": [
-        "Rank structures · cryox select",
-        "结构筛选 · cryox select"
+        "Rank structures · matcsg select",
+        "结构筛选 · matcsg select"
       ],
       "kind": "row"
     },
@@ -5500,16 +5500,16 @@ const CATALOG={
       "id": "match",
       "sec": "match",
       "name": [
-        "Reference matching · cryox match",
-        "参考结构匹配 · cryox match"
+        "Reference matching · matcsg match",
+        "参考结构匹配 · matcsg match"
       ],
       "detail": [
-        "Analysis  cryox match  Compare the initial NaCl structure from the quick example with the local reference table. Use a separate output directory to keep the original reports.  A geometric match does not establish thermodynamic stability. Missing references and unreadable structures must be distinguished from geometric mismatches.",
-        "结果分析  cryox match  将快速示例中的 NaCl 初始结构与本地参考表匹配。使用独立的输出目录保留本次报告。  几何匹配成功不能证明热力学稳定。缺失参考结构、文件读取失败和几何不匹配需要分别判断。"
+        "Analysis  matcsg match  Compare the initial NaCl structure from the quick example with the local reference table. Use a separate output directory to keep the original reports.  A geometric match does not establish thermodynamic stability. Missing references and unreadable structures must be distinguished from geometric mismatches.",
+        "结果分析  matcsg match  将快速示例中的 NaCl 初始结构与本地参考表匹配。使用独立的输出目录保留本次报告。  几何匹配成功不能证明热力学稳定。缺失参考结构、文件读取失败和几何不匹配需要分别判断。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "section"
     },
@@ -5525,8 +5525,8 @@ const CATALOG={
         "目录  必填  包含正式记录的运行控制目录。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5542,8 +5542,8 @@ const CATALOG={
         "文件  必填  逐候选匹配结果 CSV。汇总表写在同一目录。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5559,8 +5559,8 @@ const CATALOG={
         "文件  按运行类型  化学式运行必填。需要 formula,reference_cif 列。CIF 相对路径以 CSV 所在目录为基准。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5576,8 +5576,8 @@ const CATALOG={
         "字符串  全部  仅对显式任务运行按编号筛选。没有适用参考结构时，任务匹配结果标记为 no_reference。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5593,8 +5593,8 @@ const CATALOG={
         "枚举  relax  generation 比较初始候选，relax 仅比较已收敛结果，both 分阶段出表。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5610,8 +5610,8 @@ const CATALOG={
         "整数或 all  all  仅 relax 可填正整数，选最低焓的 N 个候选。generation 或 both 使用 all。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5627,8 +5627,8 @@ const CATALOG={
         "浮点数  0.2  相对晶格长度容差，正数。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5644,8 +5644,8 @@ const CATALOG={
         "浮点数  0.3  归一化位点距离容差，正数。以每个原子的平均自由长度为尺度。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5661,8 +5661,8 @@ const CATALOG={
         "浮点数  5  结构匹配角度容差（°），正数。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5678,8 +5678,8 @@ const CATALOG={
         "文件  success.csv  匹配成功的分组报告，默认在主输出文件所在目录。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5695,8 +5695,8 @@ const CATALOG={
         "文件  fail.csv  匹配失败的分组报告，默认在主输出文件所在目录。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5712,8 +5712,8 @@ const CATALOG={
         "目录  无  另存匹配成功的结构，省略时只写报告。"
       ],
       "context": [
-        "cryox match",
-        "cryox match"
+        "matcsg match",
+        "matcsg match"
       ],
       "kind": "row"
     },
@@ -5738,16 +5738,16 @@ const CATALOG={
       "id": "data",
       "sec": "data",
       "name": [
-        "Build a dataset · cryox dataset build",
-        "构建数据集 · cryox dataset build"
+        "Build a dataset · matcsg dataset build",
+        "构建数据集 · matcsg dataset build"
       ],
       "detail": [
-        "Analysis  cryox dataset build  Use a CSV with formulas and local reference paths for this example. It writes a normalized dataset.csv and a reference directory. Use a fresh output directory.",
-        "结果分析  cryox dataset build  示例输入为包含化学式和本地参考路径的 CSV。输出标准化的 dataset.csv 和参考目录。首次执行请使用新的输出目录。"
+        "Analysis  matcsg dataset build  Use a CSV with formulas and local reference paths for this example. It writes a normalized dataset.csv and a reference directory. Use a fresh output directory.",
+        "结果分析  matcsg dataset build  示例输入为包含化学式和本地参考路径的 CSV。输出标准化的 dataset.csv 和参考目录。首次执行请使用新的输出目录。"
       ],
       "context": [
-        "cryox dataset build",
-        "cryox dataset build"
+        "matcsg dataset build",
+        "matcsg dataset build"
       ],
       "kind": "section"
     },
@@ -5763,8 +5763,8 @@ const CATALOG={
         "文件  必填  位置参数，输入数据表。本地 reference_cif 相对该 CSV 解析。"
       ],
       "context": [
-        "cryox dataset build",
-        "cryox dataset build"
+        "matcsg dataset build",
+        "matcsg dataset build"
       ],
       "kind": "row"
     },
@@ -5780,8 +5780,8 @@ const CATALOG={
         "目录  必填  存放标准化数据集。"
       ],
       "context": [
-        "cryox dataset build",
-        "cryox dataset build"
+        "matcsg dataset build",
+        "matcsg dataset build"
       ],
       "kind": "row"
     },
@@ -5797,8 +5797,8 @@ const CATALOG={
         "目录  无  用于查找本地参考结构的附加来源目录。"
       ],
       "context": [
-        "cryox dataset build",
-        "cryox dataset build"
+        "matcsg dataset build",
+        "matcsg dataset build"
       ],
       "kind": "row"
     },
@@ -5814,8 +5814,8 @@ const CATALOG={
         "开关  关闭  通过 Materials Project（MP）查询未解析的参考结构。先在计算端配置 MP_API_KEY。"
       ],
       "context": [
-        "cryox dataset build",
-        "cryox dataset build"
+        "matcsg dataset build",
+        "matcsg dataset build"
       ],
       "kind": "row"
     },
@@ -5831,8 +5831,8 @@ const CATALOG={
         "整数  180  MP 请求超时（s），正整数。"
       ],
       "context": [
-        "cryox dataset build",
-        "cryox dataset build"
+        "matcsg dataset build",
+        "matcsg dataset build"
       ],
       "kind": "row"
     },
@@ -5848,8 +5848,8 @@ const CATALOG={
         "开关  关闭  允许覆盖已有数据集输出。"
       ],
       "context": [
-        "cryox dataset build",
-        "cryox dataset build"
+        "matcsg dataset build",
+        "matcsg dataset build"
       ],
       "kind": "row"
     },
@@ -5857,16 +5857,16 @@ const CATALOG={
       "id": "getref",
       "sec": "getref",
       "name": [
-        "Resolve missing references · cryox getref",
-        "补齐参考结构 · cryox getref"
+        "Resolve missing references · matcsg getref",
+        "补齐参考结构 · matcsg getref"
       ],
       "detail": [
-        "Analysis  cryox getref  If you omit --output-csv, getref writes to the input CSV. Specify a new name to preserve the original. The example uses a local CIF. Online MP lookups require MP_API_KEY.",
-        "结果分析  cryox getref  省略 --output-csv 时，getref 会写回输入 CSV。指定新文件名可保留原表。示例复用本地 CIF，联网查询 MP 时需要 MP_API_KEY。"
+        "Analysis  matcsg getref  If you omit --output-csv, getref writes to the input CSV. Specify a new name to preserve the original. The example uses a local CIF. Online MP lookups require MP_API_KEY.",
+        "结果分析  matcsg getref  省略 --output-csv 时，getref 会写回输入 CSV。指定新文件名可保留原表。示例复用本地 CIF，联网查询 MP 时需要 MP_API_KEY。"
       ],
       "context": [
-        "cryox getref",
-        "cryox getref"
+        "matcsg getref",
+        "matcsg getref"
       ],
       "kind": "section"
     },
@@ -5882,8 +5882,8 @@ const CATALOG={
         "文件  必填  需要补齐参考结构的输入表，含化学式或材料编号。"
       ],
       "context": [
-        "cryox getref",
-        "cryox getref"
+        "matcsg getref",
+        "matcsg getref"
       ],
       "kind": "row"
     },
@@ -5899,8 +5899,8 @@ const CATALOG={
         "目录  CSV 所在目录  存放下载的参考结构。"
       ],
       "context": [
-        "cryox getref",
-        "cryox getref"
+        "matcsg getref",
+        "matcsg getref"
       ],
       "kind": "row"
     },
@@ -5916,8 +5916,8 @@ const CATALOG={
         "文件  输入文件  写出更新了 reference_cif 列的表格。"
       ],
       "context": [
-        "cryox getref",
-        "cryox getref"
+        "matcsg getref",
+        "matcsg getref"
       ],
       "kind": "row"
     },
@@ -5933,8 +5933,8 @@ const CATALOG={
         "文件  无  另存未成功解析的条目。"
       ],
       "context": [
-        "cryox getref",
-        "cryox getref"
+        "matcsg getref",
+        "matcsg getref"
       ],
       "kind": "row"
     },
@@ -5950,8 +5950,8 @@ const CATALOG={
         "整数  180  MP 请求超时（s），正整数。"
       ],
       "context": [
-        "cryox getref",
-        "cryox getref"
+        "matcsg getref",
+        "matcsg getref"
       ],
       "kind": "row"
     },
@@ -5959,16 +5959,16 @@ const CATALOG={
       "id": "benchmark",
       "sec": "benchmark",
       "name": [
-        "Sample a benchmark · cryox benchmark",
-        "抽取基准样本 · cryox benchmark"
+        "Sample a benchmark · matcsg benchmark",
+        "抽取基准样本 · matcsg benchmark"
       ],
       "detail": [
-        "Analysis  cryox benchmark  This preview uses the single record from dataset build. A one-row dataset puts its only structure in the highest percentile, L8. A single record cannot establish the material’s absolute search difficulty.",
-        "结果分析  cryox benchmark  下面预演使用构建数据集得到的单条记录。样本内百分位为 100%，因此它落在 L8。这只能用于练习抽样，不能推断材料的绝对搜索难度。"
+        "Analysis  matcsg benchmark  This preview uses the single record from dataset build. A one-row dataset puts its only structure in the highest percentile, L8. A single record cannot establish the material’s absolute search difficulty.",
+        "结果分析  matcsg benchmark  下面预演使用构建数据集得到的单条记录。样本内百分位为 100%，因此它落在 L8。这只能用于练习抽样，不能推断材料的绝对搜索难度。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "section"
     },
@@ -5984,8 +5984,8 @@ const CATALOG={
         "枚举  必填  本地文件用 csv，Materials Project 用 mp。联网查询 MP 须配置 MP_API_KEY。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6001,8 +6001,8 @@ const CATALOG={
         "文件  按来源  --source csv 时必填，--source mp 时不能传。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6018,8 +6018,8 @@ const CATALOG={
         "字符串  crystal_bench_v1  基准数据集名称。与 CrystalFlow 的 dataset 字段分别使用。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6035,8 +6035,8 @@ const CATALOG={
         "目录  data/benchmark  基准数据集输出根目录。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6052,8 +6052,8 @@ const CATALOG={
         "列表  自动  按空格分隔指定等级，如 L1 L3。省略时生成 L1、L3、L5 和 L8 的均衡文件。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6069,8 +6069,8 @@ const CATALOG={
         "整数  200  显式指定 --levels 后每级抽取的样本数，正整数。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6086,8 +6086,8 @@ const CATALOG={
         "整数  20260727  抽样随机种子。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6103,8 +6103,8 @@ const CATALOG={
         "整数  250  MP 请求批量，正整数。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6120,8 +6120,8 @@ const CATALOG={
         "浮点数  0.01  对称性识别的距离容差（Å）。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6137,8 +6137,8 @@ const CATALOG={
         "浮点数  5  对称性识别的角度容差（°）。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6154,8 +6154,8 @@ const CATALOG={
         "整数  不限  只读取前 N 条记录，N 为正整数。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6171,8 +6171,8 @@ const CATALOG={
         "整数  180  MP 请求超时（s），正整数。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6188,8 +6188,8 @@ const CATALOG={
         "开关  关闭  允许覆盖清单和内容变化的 CIF 文件。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     },
@@ -6205,39 +6205,39 @@ const CATALOG={
         "开关  关闭  只分析和抽样，不写输出文件。"
       ],
       "context": [
-        "cryox benchmark",
-        "cryox benchmark"
+        "matcsg benchmark",
+        "matcsg benchmark"
       ],
       "kind": "row"
     }
   ],
   "assets": {
     "../examples/generators/mattergen/mattergen_base-tasks.yaml": "version: 1\ngenerator: mattergen\ngenerator_config: mattergen_base.yaml\ntasks:\n- task_id: sample\n  generation_mode: unconditional\n  conditions: {}\n",
-    "../examples/generators/mattergen/mattergen_base.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/mattergen_base\nenvironment_file: ~/cryox-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/mattergen/mattergen_base.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/mattergen_base\nenvironment_file: ~/matcsg-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/mattergen/mp_20_base-tasks.yaml": "version: 1\ngenerator: mattergen\ngenerator_config: mp_20_base.yaml\ntasks:\n- task_id: sample\n  generation_mode: unconditional\n  conditions: {}\n",
-    "../examples/generators/mattergen/mp_20_base.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/mp_20_base\nenvironment_file: ~/cryox-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/mattergen/mp_20_base.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/mp_20_base\nenvironment_file: ~/matcsg-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/mattergen/chemical_system-tasks.yaml": "version: 1\ngenerator: mattergen\ngenerator_config: chemical_system.yaml\ntasks:\n- task_id: sample\n  generation_mode: chemical_system\n  conditions:\n    elements:\n    - Li\n    - O\n",
-    "../examples/generators/mattergen/chemical_system.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/chemical_system\nenvironment_file: ~/cryox-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/mattergen/chemical_system.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/chemical_system\nenvironment_file: ~/matcsg-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/mattergen/space_group-tasks.yaml": "version: 1\ngenerator: mattergen\ngenerator_config: space_group.yaml\ntasks:\n- task_id: sample\n  generation_mode: property\n  conditions:\n    space_group: 225\n",
-    "../examples/generators/mattergen/space_group.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/space_group\nenvironment_file: ~/cryox-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/mattergen/space_group.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/space_group\nenvironment_file: ~/matcsg-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/mattergen/dft_band_gap-tasks.yaml": "version: 1\ngenerator: mattergen\ngenerator_config: dft_band_gap.yaml\ntasks:\n- task_id: sample\n  generation_mode: property\n  conditions:\n    dft_band_gap: 2.0\n",
-    "../examples/generators/mattergen/dft_band_gap.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/dft_band_gap\nenvironment_file: ~/cryox-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/mattergen/dft_band_gap.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/dft_band_gap\nenvironment_file: ~/matcsg-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/mattergen/dft_mag_density-tasks.yaml": "version: 1\ngenerator: mattergen\ngenerator_config: dft_mag_density.yaml\ntasks:\n- task_id: sample\n  generation_mode: property\n  conditions:\n    dft_mag_density: 0.15\n",
-    "../examples/generators/mattergen/dft_mag_density.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/dft_mag_density\nenvironment_file: ~/cryox-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/mattergen/dft_mag_density.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/dft_mag_density\nenvironment_file: ~/matcsg-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/mattergen/ml_bulk_modulus-tasks.yaml": "version: 1\ngenerator: mattergen\ngenerator_config: ml_bulk_modulus.yaml\ntasks:\n- task_id: sample\n  generation_mode: property\n  conditions:\n    ml_bulk_modulus: 200.0\n",
-    "../examples/generators/mattergen/ml_bulk_modulus.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/ml_bulk_modulus\nenvironment_file: ~/cryox-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/mattergen/ml_bulk_modulus.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/ml_bulk_modulus\nenvironment_file: ~/matcsg-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/mattergen/chemical_system_energy_above_hull-tasks.yaml": "version: 1\ngenerator: mattergen\ngenerator_config: chemical_system_energy_above_hull.yaml\ntasks:\n- task_id: sample\n  generation_mode: property\n  conditions:\n    elements:\n    - Li\n    - O\n    energy_above_hull: 0.05\n",
-    "../examples/generators/mattergen/chemical_system_energy_above_hull.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/chemical_system_energy_above_hull\nenvironment_file: ~/cryox-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/mattergen/chemical_system_energy_above_hull.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/chemical_system_energy_above_hull\nenvironment_file: ~/matcsg-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/mattergen/dft_mag_density_hhi_score-tasks.yaml": "version: 1\ngenerator: mattergen\ngenerator_config: dft_mag_density_hhi_score.yaml\ntasks:\n- task_id: sample\n  generation_mode: property\n  conditions:\n    dft_mag_density: 0.15\n    hhi_score: 1000.0\n",
-    "../examples/generators/mattergen/dft_mag_density_hhi_score.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/dft_mag_density_hhi_score\nenvironment_file: ~/cryox-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/mattergen/dft_mag_density_hhi_score.yaml": "source_root: ~/packages/mattergen\nmodel_dir: ~/packages/mattergen/model/dft_mag_density_hhi_score\nenvironment_file: ~/matcsg-envs/mattergen/inventory.json\nseed: 2718\nsampling_batch_size: 2\ndiffusion_guidance_factor: 2.0\nn_steps_corrector: 1\nposition_snr: 0.4\ncell_snr: 0.2\nposition_max_step_size: 1000000\ncell_max_step_size: 1000000\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/mattergen/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/crystalflow/CSP-mp-20-tasks.yaml": "version: 1\ngenerator: crystalflow\ngenerator_config: CSP-mp-20.yaml\ntasks:\n- task_id: sample\n  generation_mode: formula\n  conditions:\n    formula: Na4Cl4\n",
-    "../examples/generators/crystalflow/CSP-mp-20.yaml": "source_root: ~/packages/crystalflow\nmodel_dir: ~/packages/crystalflow/model/CSP-mp-20\nenvironment_file: ~/cryox-envs/crystalflow/inventory.json\nseed: 2718\nsampling_batch_size: 2\node_steps: 100\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/crystalflow/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/crystalflow/CSP-mp-20.yaml": "source_root: ~/packages/crystalflow\nmodel_dir: ~/packages/crystalflow/model/CSP-mp-20\nenvironment_file: ~/matcsg-envs/crystalflow/inventory.json\nseed: 2718\nsampling_batch_size: 2\node_steps: 100\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/crystalflow/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/crystalflow/DNG-mp-20-tasks.yaml": "version: 1\ngenerator: crystalflow\ngenerator_config: DNG-mp-20.yaml\ntasks:\n- task_id: sample\n  generation_mode: unconditional\n  conditions: {}\n",
-    "../examples/generators/crystalflow/DNG-mp-20.yaml": "source_root: ~/packages/crystalflow\nmodel_dir: ~/packages/crystalflow/model/DNG-mp-20\nenvironment_file: ~/cryox-envs/crystalflow/inventory.json\nseed: 2718\nsampling_batch_size: 2\node_steps: 100\ndataset: mp_20\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/crystalflow/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/crystalflow/DNG-mp-20.yaml": "source_root: ~/packages/crystalflow\nmodel_dir: ~/packages/crystalflow/model/DNG-mp-20\nenvironment_file: ~/matcsg-envs/crystalflow/inventory.json\nseed: 2718\nsampling_batch_size: 2\node_steps: 100\ndataset: mp_20\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/crystalflow/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/crystalflow/CSP-mp-calypso-60-tasks.yaml": "version: 1\ngenerator: crystalflow\ngenerator_config: CSP-mp-calypso-60.yaml\ntasks:\n- task_id: sample\n  generation_mode: property\n  conditions:\n    formula: Si3O6\n    pressure: 10.0\n",
-    "../examples/generators/crystalflow/CSP-mp-calypso-60.yaml": "source_root: ~/packages/crystalflow\nmodel_dir: ~/packages/crystalflow/model/CSP-mp-calypso-60\nenvironment_file: ~/cryox-envs/crystalflow/inventory.json\nseed: 2718\nsampling_batch_size: 2\node_steps: 100\nguide_factor: 1.0\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/crystalflow/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/crystalflow/CSP-mp-calypso-60.yaml": "source_root: ~/packages/crystalflow\nmodel_dir: ~/packages/crystalflow/model/CSP-mp-calypso-60\nenvironment_file: ~/matcsg-envs/crystalflow/inventory.json\nseed: 2718\nsampling_batch_size: 2\node_steps: 100\nguide_factor: 1.0\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/crystalflow/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/generators/crystalflow/DNG-mp-20-Ef-tasks.yaml": "version: 1\ngenerator: crystalflow\ngenerator_config: DNG-mp-20-Ef.yaml\ntasks:\n- task_id: sample\n  generation_mode: property\n  conditions:\n    formation_energy_per_atom: -2.0\n",
-    "../examples/generators/crystalflow/DNG-mp-20-Ef.yaml": "source_root: ~/packages/crystalflow\nmodel_dir: ~/packages/crystalflow/model/DNG-mp-20-Ef\nenvironment_file: ~/cryox-envs/crystalflow/inventory.json\nseed: 2718\nsampling_batch_size: 2\node_steps: 100\nguide_factor: 1.0\ndataset: mp_20\nrecord_trajectories: false\nruntime:\n  python: ~/cryox-envs/crystalflow/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
+    "../examples/generators/crystalflow/DNG-mp-20-Ef.yaml": "source_root: ~/packages/crystalflow\nmodel_dir: ~/packages/crystalflow/model/DNG-mp-20-Ef\nenvironment_file: ~/matcsg-envs/crystalflow/inventory.json\nseed: 2718\nsampling_batch_size: 2\node_steps: 100\nguide_factor: 1.0\ndataset: mp_20\nrecord_trajectories: false\nruntime:\n  python: ~/matcsg-envs/crystalflow/bin/python\n  device: cuda\n  omp_threads: 2\n  mkl_threads: 1\n  timeout: 1800\n",
     "../examples/01-prepare-inputs/si.cell": "#VARVOL=20\n#MINSEP=1.5\n#NFORM=1\n#SYMMOPS=1\n",
     "../examples/01-prepare-inputs/NaCl.cif": "data_ideal_rocksalt\n_symmetry_space_group_name_H-M 'P 1'\n_cell_length_a 5.64\n_cell_length_b 5.64\n_cell_length_c 5.64\n_cell_angle_alpha 90\n_cell_angle_beta 90\n_cell_angle_gamma 90\nloop_\n_symmetry_equiv_pos_as_xyz\n'x,y,z'\nloop_\n_atom_site_label\n_atom_site_type_symbol\n_atom_site_fract_x\n_atom_site_fract_y\n_atom_site_fract_z\nNa1 Na 0 0 0\nNa2 Na 0 0.5 0.5\nNa3 Na 0.5 0 0.5\nNa4 Na 0.5 0.5 0\nCl1 Cl 0.5 0 0\nCl2 Cl 0 0.5 0\nCl3 Cl 0 0 0.5\nCl4 Cl 0.5 0.5 0.5\n",
     "../examples/01-prepare-inputs/references.csv": "formula,reference_cif\nNaCl,NaCl.cif\n",
@@ -6245,7 +6245,7 @@ const CATALOG={
     "../examples/generators/mattergen/band-gaps.yaml": "version: 1\ngenerator: mattergen\ngenerator_config: dft_band_gap.yaml\ntasks:\n  - task_id: gap-01\n    generation_mode: property\n    conditions: {dft_band_gap: 1.0}\n  - task_id: gap-02\n    generation_mode: property\n    conditions: {dft_band_gap: 2.0}\n  - task_id: gap-03\n    generation_mode: property\n    conditions: {dft_band_gap: 3.0}\n",
     "../examples/generators/pyxtal-rocksalt.yaml": "# Conventional NaCl x 4, distances and lattice lengths in Å, angles in degrees.\nspace_group: 225\nhall_number: 523\nformula_units: 4\nconventional: true\nuse_asu: false\nseed: 2718\nmax_count: 10\nlattice:\n  a: 5.64\n  b: 5.64\n  c: 5.64\n  alpha: 90\n  beta: 90\n  gamma: 90\nsites:\n  Na:\n    - wyckoff: 4a\n      coords: [0, 0, 0]\n  Cl:\n    - wyckoff: 4b\nelement_pairs:\n  - elements: [Na, Cl]\n    distance: 2.4\n",
     "../examples/01-prepare-inputs/tcsp.yaml": "resource_root: /path/to/TCSP\ndatabase: data/data.csv\ntemplate_dir: data/mixed_data4\nembeddings: data/matscholar-embedding.json\nmodel_dir: BERTOS/trained_models/ICSD_CN\ntokenizer_dir: BERTOS/tokenizer\nsave_metadata: false\n",
-    "../src/cryoxplorer/config/ref_seed.cell": "#SYMMOPS=1-4\n#NFORM=1-4\n#SLACK=0.25\n#COMPACT\n"
+    "../src/matcsg/config/ref_seed.cell": "#SYMMOPS=1-4\n#NFORM=1-4\n#SLACK=0.25\n#COMPACT\n"
   },
   "modelFiles": {
     "../examples/generators/mattergen/mattergen_base-tasks.yaml": "../examples/generators/mattergen/mattergen_base.yaml",
@@ -6305,7 +6305,7 @@ function language(value,record=false){
  pageTitle()
 }
 function pageTitle(){
- document.title=active.querySelector('h1').innerText.trim()+' · CryoXplorer CLI'
+ document.title=active.querySelector('h1').innerText.trim()+' · MATCSG CLI'
 }
 function menu(open){
  document.body.classList.toggle('menu',open)
@@ -6461,9 +6461,9 @@ const indexed=CATALOG.index.map(item=>{
  return {...item,names,ctx,full:normalize([...names,...ctx,...item.detail].join(' '))}
 })
 const commands={
- 'cryox run':'run','cryox status':'resume','cryox resume':'resume','cryox calibration':'calibration',
- 'cryox select':'select','cryox match':'match','cryox dataset':'data','cryox dataset build':'data',
- 'cryox getref':'getref','cryox benchmark':'benchmark','cryox agent':'agent','cryox agent --check':'agent'
+ 'matcsg run':'run','matcsg status':'resume','matcsg resume':'resume','matcsg calibration':'calibration',
+ 'matcsg select':'select','matcsg match':'match','matcsg dataset':'data','matcsg dataset build':'data',
+ 'matcsg getref':'getref','matcsg benchmark':'benchmark','matcsg agent':'agent','matcsg agent --check':'agent'
 }
 function score(obj,q){
  if(commands[q]===obj.id)return 1000

@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from cryoxplorer import cli
-from cryoxplorer.records import read_run
+from matcsg import cli
+from matcsg.records import read_run
 
 
 def test_cli_runs_and_resumes_one_workflow(tmp_path, fake_ap):
@@ -123,7 +123,7 @@ def test_invalid_slurm_cpu_request_does_not_publish_a_run(tmp_path):
 
 
 def test_num_structures_preserves_total_chunking_and_resume(tmp_path, fake_ap):
-    from cryoxplorer.records import candidate_records
+    from matcsg.records import candidate_records
 
     seed = tmp_path / "seed.cell"
     seed.write_text("#VARVOL=20\n")
@@ -180,8 +180,8 @@ def test_num_structures_help_and_argument_validation(capsys):
 
 @pytest.mark.parametrize("generate_only", [False, True])
 def test_default_count_one_does_not_retry_for_convergence(tmp_path, fake_ap, monkeypatch, generate_only):
-    from cryoxplorer.records import candidate_records
-    from cryoxplorer.workflow import RunOptions
+    from matcsg.records import candidate_records
+    from matcsg.workflow import RunOptions
 
     assert RunOptions().num_structures is None
     monkeypatch.setenv("FAKE_MODE", "never")
@@ -215,8 +215,8 @@ def test_default_count_one_does_not_retry_for_convergence(tmp_path, fake_ap, mon
 
 
 def test_replay_default_consumes_finite_library(make_run, tmp_path, fake_ap):
-    from cryoxplorer.records import candidate_records
-    from cryoxplorer.workflow import run_formula
+    from matcsg.records import candidate_records
+    from matcsg.workflow import run_formula
 
     generated = make_run(target=None, max_attempts=2, generate_only=True)
     assert run_formula(generated, "Si")["generated"] == 2
@@ -295,8 +295,8 @@ def test_airss_yaml_seed_and_explicit_override_are_frozen(tmp_path, fake_ap):
 
 
 def test_pure_airss_skips_relaxation_model_and_cache(tmp_path, fake_ap, monkeypatch):
-    from cryoxplorer import ap
-    from cryoxplorer.relaxation.config import RelaxationConfig
+    from matcsg import ap
+    from matcsg.relaxation.config import RelaxationConfig
 
     def forbidden(*args):
         raise AssertionError("Pure generation must not resolve a relaxation model/cache")
@@ -329,7 +329,7 @@ def test_pure_airss_skips_relaxation_model_and_cache(tmp_path, fake_ap, monkeypa
 
 @pytest.mark.parametrize("chunk", [1, 2])
 def test_airss_failed_generation_consumes_requested_attempts(tmp_path, fake_ap, monkeypatch, chunk):
-    from cryoxplorer.records import cached_progress, candidate_records
+    from matcsg.records import cached_progress, candidate_records
 
     monkeypatch.setenv("FAKE_MODE", "slow_generation")
     root = tmp_path / "run"

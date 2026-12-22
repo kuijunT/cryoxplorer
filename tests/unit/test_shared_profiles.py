@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer.agent.generators import structured
-from cryoxplorer.agent.resources import Resources
-from cryoxplorer.agent.service import Agent
-from cryoxplorer.generation.models import CHECKPOINTS, MODEL_FILES, MODELS
+from matcsg.agent.generators import structured
+from matcsg.agent.resources import Resources
+from matcsg.agent.service import Agent
+from matcsg.generation.models import CHECKPOINTS, MODEL_FILES, MODELS
 
 
 @pytest.fixture
@@ -120,7 +120,7 @@ def test_old_profile_names_still_resolve(setup):
     paths["model_dir"] = str(Path(paths.pop("model_root")) / "CSP-mp-20")
     for name in ("crystalflow-01", "crystalflow-02"):
         _save(agent, dict(entry, mode="formula", paths=paths, name=name))
-    previous = agent.site.workspace / ".cryoxplorer/resources.json"
+    previous = agent.site.workspace / ".matcsg/resources.json"
     original = previous.read_bytes()
     _save(agent, entry)
     assert previous.read_bytes() == original
@@ -194,7 +194,7 @@ def test_invalid_registry_is_rejected_without_consuming_a_path(setup):
     agent, family = setup
     entry = family("mattergen", ["space_group"])
     _save(agent, entry)
-    registry = agent.site.workspace / ".cryoxplorer/generator_profiles.json"
+    registry = agent.site.workspace / ".matcsg/generator_profiles.json"
     for bad in (dict(entry, kind=[]), dict(entry, paths={**entry["paths"], "model_root": 3}), dict(entry, mode=None)):
         registry.write_text(json.dumps({entry["name"]: bad}))
         with pytest.raises(ValueError, match="Invalid resource registration"):
@@ -221,7 +221,7 @@ def test_crystalflow_rescan_distinguishes_incomplete_and_ambiguous_folders(setup
 
 
 def test_changed_during_digest_is_rejected_and_rechecked_after_repair(setup, monkeypatch):
-    from cryoxplorer.agent import model_discovery
+    from matcsg.agent import model_discovery
 
     agent, family = setup
     entry = family("mattergen", ["mp_20_base"])
@@ -266,7 +266,7 @@ def test_shared_source_failure_stays_with_its_generator(setup):
 @pytest.fixture
 def project(setup, monkeypatch):
     """Simulate a pinned checkout with installed connectors but no importable ML libraries."""
-    from cryoxplorer.generation.deep_resources import EXTERNAL
+    from matcsg.generation.deep_resources import EXTERNAL
 
     agent, family = setup
 
@@ -277,10 +277,10 @@ def project(setup, monkeypatch):
         (source / ".git").mkdir()
         lib = Path(paths["environment"]) / "lib/python3.11/site-packages"
         lib.mkdir(parents=True, exist_ok=True)
-        for name in (f"cryox_{kind}.py", "cryox_cells.py"):
+        for name in (f"matcsg_{kind}.py", "matcsg_cells.py"):
             (lib / name).write_bytes((EXTERNAL / name).read_bytes())
         monkeypatch.setattr(
-            "cryoxplorer.agent.project_discovery.source_revision",
+            "matcsg.agent.project_discovery.source_revision",
             lambda path: {
                 "mattergen": "92423660a8bd70e83679086e88f88596d484dc16",
                 "crystalflow": "9c25ff0245d787efd87c9d1d797a8968443608cc",
@@ -399,8 +399,8 @@ def test_discovery_reports_problems_independently(project, monkeypatch):
     inputs = install("crystalflow", ["DNG-mp-20"])
     env = Path(inputs["environment"])
     (env / "inventory.json").unlink()
-    (env / "lib/python3.11/site-packages/cryox_cells.py").write_text("outdated")
-    monkeypatch.setattr("cryoxplorer.agent.project_discovery.source_revision", lambda path: "wrong")
+    (env / "lib/python3.11/site-packages/matcsg_cells.py").write_text("outdated")
+    monkeypatch.setattr("matcsg.agent.project_discovery.source_revision", lambda path: "wrong")
     result = agent.handle("registration_discover", inputs)
     assert result["checks"]["environment_file"]["state"] == "missing"
     assert result["checks"]["adapter"]["state"] == "invalid"
@@ -426,7 +426,7 @@ def test_discovery_rejects_unsafe_overrides_and_rechecks_before_save(project, tm
         with pytest.raises(ValueError):
             _save(agent, dict(entry, model_dirs=bad))
     preview = agent.handle("registration_preview", {"entry": entry})
-    (Path(inputs["environment"]) / "lib/python3.11/site-packages/cryox_mattergen.py").write_text("changed")
+    (Path(inputs["environment"]) / "lib/python3.11/site-packages/matcsg_mattergen.py").write_text("changed")
     with pytest.raises(ValueError):
         agent.handle("registration_save", {"entry": entry, "preview": preview["preview"], "confirmed": True})
     assert agent.handle("registrations", {})["entries"] == []
@@ -435,7 +435,7 @@ def test_discovery_rejects_unsafe_overrides_and_rechecks_before_save(project, tm
 @pytest.mark.parametrize("kind", ["mattergen", "crystalflow"])
 def test_old_root_can_be_absent_when_project_recovers_complete_models(setup, kind):
     """A new preflight and an old profile name must resolve the same verified copy."""
-    from cryoxplorer.agent.registrations import merged
+    from matcsg.agent.registrations import merged
 
     agent, family = setup
     name = "chemical_system" if kind == "mattergen" else "CSP-mp-20"
@@ -454,7 +454,7 @@ def test_old_root_can_be_absent_when_project_recovers_complete_models(setup, kin
     _save(agent, shared)
     official = old.parent / ("checkpoints" if kind == "mattergen" else "ckpt-v1.0.0")
     old.rename(official)
-    index = agent.site.workspace / ".cryoxplorer"
+    index = agent.site.workspace / ".matcsg"
     before = {p.name: p.read_bytes() for p in index.glob("*.json")}
     profile = next(p for p in agent.handle("generators", {})["profiles"] if p["model_id"] == name)
     assert profile["available"] and profile["aliases"] == ["previous"]
@@ -479,7 +479,7 @@ def test_project_checks_are_fail_closed_for_replaced_inventory_and_adapter(proje
         agent.handle("registration_save", {"entry": entry, "preview": preview["preview"], "confirmed": True})
     _save(agent, entry)
     lib = Path(inputs["environment"]) / "lib/python3.11/site-packages"
-    (lib / "cryox_mattergen.py").write_text("changed")
+    (lib / "matcsg_mattergen.py").write_text("changed")
     rows = agent.handle("generators", {})["profiles"]
     assert not any(p["available"] for p in rows)
     assert "connector" in rows[0]["reason"].lower()
@@ -494,7 +494,7 @@ def test_ambiguous_discovery_remains_read_only(project, monkeypatch, tmp_path):
     choices = [tmp_path / i / "crystalflow" for i in ["env1", "env2"]]
     for folder in choices:
         shutil.copytree(original, folder, symlinks=True)
-    monkeypatch.setattr("cryoxplorer.agent.project_discovery.python_environments", lambda: [str(p) for p in choices])
+    monkeypatch.setattr("matcsg.agent.project_discovery.python_environments", lambda: [str(p) for p in choices])
     inputs.pop("environment")
     report = agent.handle("registration_discover", inputs)
     assert report["checks"]["environment"]["reason"] == "ambiguous"
@@ -507,8 +507,8 @@ def test_ambiguous_discovery_remains_read_only(project, monkeypatch, tmp_path):
 @pytest.mark.parametrize("kind", ["mattergen", "crystalflow"])
 def test_discovery_matches_the_frozen_generator_revision(kind, tmp_path, monkeypatch):
     """Project discovery must accept the same upstream commit as the generator."""
-    from cryoxplorer.agent.project_discovery import SOURCE_COMMITS
-    from cryoxplorer.generation import crystalflow, deep_resources, mattergen
+    from matcsg.agent.project_discovery import SOURCE_COMMITS
+    from matcsg.generation import crystalflow, deep_resources, mattergen
 
     def check_revision(*args, project, commit, **kwargs):
         assert project == kind and commit == SOURCE_COMMITS[project]
@@ -524,7 +524,7 @@ def test_source_lookup_is_local_and_does_not_inherit_git_overrides(tmp_path, mon
     """A shell pointing at a different checkout must not silently change the detected version."""
     import subprocess
 
-    from cryoxplorer.agent.project_discovery import source_revision
+    from matcsg.agent.project_discovery import source_revision
 
     source = tmp_path / "a project"
     source.mkdir()
@@ -558,7 +558,7 @@ def test_ambiguous_connectors_do_not_hide_models_or_inventory(project):
     inputs = install("crystalflow", ["CSP-mp-20"])
     extra = Path(inputs["environment"]) / "lib/python3.10/site-packages"
     extra.mkdir(parents=True)
-    (extra / "cryox_cells.py").write_text("unrelated")
+    (extra / "matcsg_cells.py").write_text("unrelated")
     report = agent.handle("registration_discover", inputs)
     assert report["checks"]["adapter"]["state"] == "invalid"
     assert "Multiple Python" in report["checks"]["adapter"]["reason"]

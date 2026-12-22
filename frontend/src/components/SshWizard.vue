@@ -160,22 +160,22 @@ function back() {
           <label>{{t('用户名','Username')}}<input v-model.trim="user" :disabled="!!props.profile" :placeholder="t('沿用 SSH 配置','Use SSH config')" maxlength="64"></label>
           <label>{{t('端口','Port')}}<input type="number" min="1" max="65535" :disabled="!!props.profile" v-model.number="port" :placeholder="t('SSH 默认值（通常为 22）','SSH default (usually 22)')"></label>
         </div>
-        <p v-if="native">{{t('免密登录会在后台完成。首次连接请向管理员核对指纹，仅在 CryoXplorer 的 SSH 弹窗中输入认证信息。','Key-based sign-in runs in the background. Verify new fingerprints with your administrator and enter credentials only in the native SSH dialog.')}}</p>
+        <p v-if="native">{{t('免密登录会在后台完成。首次连接请向管理员核对指纹，仅在 MATCSG 的 SSH 弹窗中输入认证信息。','Key-based sign-in runs in the background. Verify new fingerprints with your administrator and enter credentials only in the native SSH dialog.')}}</p>
         <p v-else>{{t('系统 OpenSSH 自动选择认证方式。首次连接请在系统终端核对主机指纹，并且只在终端输入密码或验证码。','OpenSSH chooses authentication. Verify the first host fingerprint and enter passwords or codes only in the system terminal.')}}</p>
-        <p v-if="native" class="muted">{{t('特殊认证方式可通过 CryoXplorer-SSH.cmd 启动。','For other authentication methods, start CryoXplorer-SSH.cmd.')}}</p>
-        <p v-else class="muted">{{t('Windows 桌面版若未出现终端，请使用 CryoXplorer-SSH.cmd 启动。','If the desktop prompt is missing, start with CryoXplorer-SSH.cmd.')}}</p>
+        <p v-if="native" class="muted">{{t('特殊认证方式可通过 MATCSG-SSH.cmd 启动。','For other authentication methods, start MATCSG-SSH.cmd.')}}</p>
+        <p v-else class="muted">{{t('Windows 桌面版若未出现终端，请使用 MATCSG-SSH.cmd 启动。','If the desktop prompt is missing, start with MATCSG-SSH.cmd.')}}</p>
         <button class="button primary" :disabled="busy" data-test="discover"><Icon :name="busy?'refresh':'right'" :class="{spin:busy}"/>{{busy?(native?t('连接中…','Connecting…'):t('请查看 SSH 终端…','Check your terminal…')):t('测试连接','Test connection')}}</button>
         <button type="button" class="link" @click="installing=true">{{t('安装助手','Installation assistant')}}</button>
         <template v-if="tested">
-          <p>{{t('请检查地址、主机指纹和系统 Python 3.8+。若服务器只有可用的 cryox 命令，可直接连接。','Check the host, fingerprint and system Python 3.8+. If cryox is on PATH, connect to it directly.')}}</p>
+          <p>{{t('请检查地址、主机指纹和系统 Python 3.8+。若服务器只有可用的 matcsg 命令，可直接连接。','Check the host, fingerprint and system Python 3.8+. If matcsg is on PATH, connect to it directly.')}}</p>
           <button type="button" class="button" :disabled="busy" @click="begin(true)">{{t('直接连接已有 Agent','Connect to existing agent')}}</button>
         </template>
       </form>
       <form v-else-if="step===2" class="stack" @submit.prevent="activate">
         <div class="row"><i class="dot live"></i><strong>{{profile?.name}}</strong><span class="muted">{{node?.host}}</span></div>
         <div v-if="!paths.length" class="notice warn">
-          {{t('常见目录中没有可用的 cryox。可指定已有环境，或在 Linux 上准备计算端后重新检测。','No cryox found. Specify an existing environment or prepare the Linux core and scan again.')}}
-          <p>{{t('请按安装包内 workbench.zh-CN.md 的“准备真实 Linux 计算环境”操作，在计算端运行 cryox agent --check 核对。','See “Prepare Linux for real calculations” in workbench.md in the client archive. Verify with cryox agent --check on the host.')}}</p>
+          {{t('常见目录中没有可用的 matcsg。可指定已有环境，或在 Linux 上准备计算端后重新检测。','No matcsg found. Specify an existing environment or prepare the Linux core and scan again.')}}
+          <p>{{t('请按安装包内 workbench.zh-CN.md 的“准备真实 Linux 计算环境”操作，在计算端运行 matcsg agent --check 核对。','See “Prepare Linux for real calculations” in workbench.md in the client archive. Verify with matcsg agent --check on the host.')}}</p>
         </div>
         <button type="button" class="button" @click="installing=true">{{t('安装助手','Installation assistant')}}</button>
         <label>{{t('已发现的环境','Discovered environments')}}
@@ -184,8 +184,8 @@ function back() {
             <option value="?">{{t('手动指定环境目录','Specify a directory')}}</option>
           </select>
         </label>
-        <label v-if="choice==='?'">{{t('环境目录，需包含 bin/cryox','Environment containing bin/cryox')}}<input v-model.trim="manual" required maxlength="512" placeholder="~/.Structure-search"></label>
-        <p class="muted">{{t('仅选择自己信任的环境。软件会运行该目录下的 cryox agent，不会安装或修改软件。','Select a trusted environment. CryoXplorer launches its agent without installing or changing software.')}}</p>
+        <label v-if="choice==='?'">{{t('环境目录，需包含 bin/matcsg','Environment containing bin/matcsg')}}<input v-model.trim="manual" required maxlength="512" placeholder="~/.Structure-search"></label>
+        <p class="muted">{{t('仅选择自己信任的环境。软件会运行该目录下的 matcsg agent，不会安装或修改软件。','Select a trusted environment. MATCSG launches its agent without installing or changing software.')}}</p>
         <button class="button primary" :disabled="busy" data-test="use-environment">{{busy?t('检查中…','Checking…'):t('使用此环境','Use environment')}}<Icon name="right"/></button>
         <button type="button" class="link" :disabled="busy" @click="begin()">{{t('重新检测','Scan again')}}</button>
       </form>

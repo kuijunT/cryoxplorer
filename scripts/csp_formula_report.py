@@ -14,9 +14,9 @@ from analyze_csp import LEVELS
 from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 from scipy.stats import mannwhitneyu, spearmanr
 
-from cryoxplorer.datasets.schema import normalize_formula
-from cryoxplorer.evaluation.matching import load_structure
-from cryoxplorer.records import candidate_records, digest
+from matcsg.datasets.schema import normalize_formula
+from matcsg.evaluation.matching import load_structure
+from matcsg.records import candidate_records, digest
 
 
 def classify_formula(endpoints):

@@ -11,14 +11,14 @@ AIRSS and TCSP themselves still support formula mode only.
 
 ```python
 GENERATORS = {
-    "airss": GeneratorSpec("seed", "cryoxplorer.generation.airss"),
-    "tcsp": GeneratorSpec("candidates", "cryoxplorer.generation.tcsp.preparation"),
-    "pyxtal": GeneratorSpec("candidates", "cryoxplorer.generation.pyxtal"),
-    "mattergen": GeneratorSpec("candidates", "cryoxplorer.generation.mattergen",
-        modes=("unconditional", "chemical_system"), external_adapter="cryox_mattergen",
+    "airss": GeneratorSpec("seed", "matcsg.generation.airss"),
+    "tcsp": GeneratorSpec("candidates", "matcsg.generation.tcsp.preparation"),
+    "pyxtal": GeneratorSpec("candidates", "matcsg.generation.pyxtal"),
+    "mattergen": GeneratorSpec("candidates", "matcsg.generation.mattergen",
+        modes=("unconditional", "chemical_system"), external_adapter="matcsg_mattergen",
         devices=("cuda",), requires_external_python=True),
-    "crystalflow": GeneratorSpec("candidates", "cryoxplorer.generation.crystalflow",
-        modes=("formula", "unconditional"), external_adapter="cryox_crystalflow",
+    "crystalflow": GeneratorSpec("candidates", "matcsg.generation.crystalflow",
+        modes=("formula", "unconditional"), external_adapter="matcsg_crystalflow",
         devices=("cuda",), requires_external_python=True),
 }
 ```
@@ -37,8 +37,8 @@ MatterGen/CrystalFlow use external Candidates Adapters following native GPU veri
 then rejects unsupported formula input or a missing required interpreter before publishing a new run.
 Local model assets are checked in `deep_resources.py`; the small `external/generators` package samples and writes
 CELL and optional EXTXYZ trajectories without importing Core. Core verifies the model manifest, declared resource hashes
-and installed Adapter source bytes. The [model catalog](../../src/cryoxplorer/generation/models.py) maps each official
-checkpoint to one mode and one ordered tuple of conditions. The [parameter schema](../../src/cryoxplorer/generation/parameters.py)
+and installed Adapter source bytes. The [model catalog](../../src/matcsg/generation/models.py) maps each official
+checkpoint to one mode and one ordered tuple of conditions. The [parameter schema](../../src/matcsg/generation/parameters.py)
 also drives the Workbench. PyXtal resolves structured lattice, site and distance inputs against the selected Hall setting.
 
 Each Adapter provides these module-level functions:
@@ -124,7 +124,7 @@ Use `generation.export.export_candidates(candidates, output_dir, save_metadata=F
 contains a pymatgen `Structure` and optional `metadata`. The TCSP public import remains an alias:
 
 ```python
-from cryoxplorer.generation.tcsp import export_candidates
+from matcsg.generation.tcsp import export_candidates
 ```
 
 The implementation was moved mechanically: same naming/order, ASE CASTEP writer, fractional coordinates,
@@ -135,7 +135,7 @@ to preserve exception semantics. Tests compare CELL and JSON bytes against pre-P
 ## Adding a fixed-formula Adapter
 
 1. Add one Adapter module implementing the three functions above, with algorithm-local configuration policy.
-2. Add a `GeneratorSpec` entry and, if needed, a default YAML under `cryoxplorer/config`.
+2. Add a `GeneratorSpec` entry and, if needed, a default YAML under `matcsg/config`.
 3. Reuse shared CELL export and existing resource hashing. Keep scientific dependencies lazy until selected.
 4. Test preparation failure, resources, retained order, freeze, generation/relaxation, and interruption recovery.
 

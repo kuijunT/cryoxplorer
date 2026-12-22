@@ -1,6 +1,6 @@
-# CryoXplorer design and interfaces
+# MATCSG design and interfaces
 
-- [Architecture history](architecture-evolution.md) and [data layer design](datasets-architecture-design.md)
+- [Data layer design](datasets-architecture-design.md)
 - [Generator adapters](generator-contract.md), [tasks and candidates](task-contract.md) and [runtime isolation](generator-runtime.md)
 - [Resource selection proposal](workbench-resource-configuration.zh-CN.md) covers the original preview and concurrency requirements. [Automatic computation design](compute-performance-optimization.zh-CN.md) covers calibration and performance criteria.
 - For current behavior, see [resource review](../workbench.md#review-resources-before-submission) and [automatic allocation](../automatic-computing.md).

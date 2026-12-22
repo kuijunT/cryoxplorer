@@ -7,10 +7,10 @@ from uuid import uuid4
 
 import pytest
 
-from cryoxplorer.agent import manager
-from cryoxplorer.agent.resources import Resources
-from cryoxplorer.agent.service import Agent
-from cryoxplorer.store import write_json
+from matcsg.agent import manager
+from matcsg.agent.resources import Resources
+from matcsg.agent.service import Agent
+from matcsg.store import write_json
 
 
 @pytest.fixture
@@ -59,7 +59,7 @@ def test_default_folder_and_duplicate_names(agent):
     entry = _submit(agent, data)
     assert entry["run_dir"] == str(folder / "runs" / uid)
     assert entry["output_dir"] == str(folder / "outputs" / uid)
-    assert (folder / ".cryoxplorer" / uid / "entry.json").is_file()
+    assert (folder / ".matcsg" / uid / "entry.json").is_file()
     assert agent.handle("create", {**data, "preview": preview["preview"]}) == entry
     assert _submit(agent, _request(storage=""))["experiment_dir"] != str(folder)
     assert len(Agent(agent.resources).handle("list", {})) == 2
@@ -98,7 +98,7 @@ def test_drive_and_reconnect(agent, tmp_path):
 def test_shared_drive_identity_is_portable_but_rejects_other_exports(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from cryoxplorer.agent import storage
+    from matcsg.agent import storage
 
     # Linux can assign a different device number to the same NFS mount on a compute node.
     mounts = (
@@ -129,7 +129,7 @@ def test_storage_guards(agent, tmp_path):
             agent.handle("storage_authorize", {"path": str(path), "confirmed": True})
     with pytest.raises(ValueError):
         agent.handle("storage_authorize", {"path": str(tmp_path / "untrusted")})
-    for path in ("../escape", str(tmp_path / "untrusted"), "runs", ".cryoxplorer", "missing", "~other"):
+    for path in ("../escape", str(tmp_path / "untrusted"), "runs", ".matcsg", "missing", "~other"):
         with pytest.raises((OSError, ValueError)):
             agent.handle("validate", _request(storage=path))
     for name in ("..", "foo/bar", ".ssh", "outputs", "bad\nname"):
@@ -138,10 +138,10 @@ def test_storage_guards(agent, tmp_path):
 
 
 def test_legacy_location(agent):
-    from cryoxplorer.agent import planning
-    from cryoxplorer.agent.service import _registration
-    from cryoxplorer.store import read_run
-    from cryoxplorer.workflow import create_run
+    from matcsg.agent import planning
+    from matcsg.agent.service import _registration
+    from matcsg.store import read_run
+    from matcsg.workflow import create_run
 
     data = _request()
     uid = data["id"]
@@ -209,7 +209,7 @@ def test_preflight_binds_project_identity_and_avoids_existing_paths(agent):
 
 @pytest.mark.parametrize("interrupted", ["run", "entry"])
 def test_interrupted_create_is_recoverable_without_second_launch(agent, monkeypatch, interrupted):
-    from cryoxplorer.agent import service
+    from matcsg.agent import service
 
     data = _request()
     data["preview"] = agent.handle("validate", data)["preview"]
@@ -234,7 +234,7 @@ def test_interrupted_create_is_recoverable_without_second_launch(agent, monkeypa
 
 
 def test_failed_pointer_write_releases_only_the_empty_reservation(agent, tmp_path, monkeypatch):
-    from cryoxplorer.agent import storage
+    from matcsg.agent import storage
 
     drive = _drive(agent, tmp_path)
     data = _request(storage=str(drive))
@@ -260,7 +260,7 @@ def test_folder_pages_exclude_reserved_history_and_symbolic_links(agent):
         (work / f"项目 {n:03d}").mkdir()
     (work / "data").symlink_to(work / "项目 000")
     (work / "runs").mkdir()
-    (work / "existing experiment" / ".cryoxplorer").mkdir(parents=True)
+    (work / "existing experiment" / ".matcsg").mkdir(parents=True)
     (work / "archive").mkdir()
     viewer = Agent(Resources(work, history=(work / "archive",)))
     first = viewer.handle("storage_browse", {"path": ""})
@@ -277,7 +277,7 @@ def test_shared_probe_requires_marker_on_the_node_and_cleans_it(agent, monkeypat
     import json
     from types import SimpleNamespace
 
-    from cryoxplorer.agent import probe
+    from matcsg.agent import probe
 
     monkeypatch.delenv("SLURM_JOB_GPUS", raising=False)
     monkeypatch.setattr(probe.shutil, "which", lambda tool: "/bin/" + tool)
@@ -304,7 +304,7 @@ def test_shared_probe_requires_marker_on_the_node_and_cleans_it(agent, monkeypat
 
 
 def test_file_limits_and_scope_across_experiments(agent):
-    from cryoxplorer.agent.files import CHUNK_BYTES, PREVIEW_BYTES
+    from matcsg.agent.files import CHUNK_BYTES, PREVIEW_BYTES
 
     first = _submit(agent, _request())
     second = _submit(agent, _request())
@@ -336,7 +336,7 @@ def test_file_limits_and_scope_across_experiments(agent):
 
 
 def test_file_view_on_read_only_shared_history(agent, result_store):
-    from cryoxplorer.store import read_run
+    from matcsg.store import read_run
 
     root = result_store()
     raw = read_run(root)
@@ -406,7 +406,7 @@ def test_permanent_purge_detaches_one_verified_directory(agent, tmp_path):
 
 
 def test_purge_checks_live_supervisor_and_all_workers(agent):
-    from cryoxplorer.locking import file_lock
+    from matcsg.locking import file_lock
 
     entry = _submit(agent, _request())
     with pytest.raises(RuntimeError):
@@ -456,7 +456,7 @@ def test_purge_rejects_replaced_or_shared_directory_and_symlinks(agent, tmp_path
 
 
 def test_purge_rechecks_dependencies_and_token_age(agent, monkeypatch):
-    from cryoxplorer.agent import removal
+    from matcsg.agent import removal
 
     entry = _completed(agent)
     data = _confirm(agent, entry)
@@ -476,7 +476,7 @@ def test_purge_rechecks_dependencies_and_token_age(agent, monkeypatch):
 
 
 def test_purge_recovers_from_partial_cleanup_without_touching_replacement(agent, monkeypatch):
-    from cryoxplorer.agent import removal
+    from matcsg.agent import removal
 
     entry = _completed(agent)
     base = Path(entry["experiment_dir"])
@@ -500,7 +500,7 @@ def test_purge_recovers_from_partial_cleanup_without_touching_replacement(agent,
 def test_purge_queries_all_slurm_arrays_again_even_for_done_tasks(agent, monkeypatch):
     import importlib
 
-    from cryoxplorer.slurm.scheduler import SchedulerQuery
+    from matcsg.slurm.scheduler import SchedulerQuery
 
     entry = _completed(agent)
     root = Path(entry["run_dir"])
@@ -520,7 +520,7 @@ def test_purge_queries_all_slurm_arrays_again_even_for_done_tasks(agent, monkeyp
         assert ids == ("10", "11")
         return responses.pop(0)
 
-    monkeypatch.setattr(importlib.import_module("cryoxplorer.slurm.status"), "query_jobs", query)
+    monkeypatch.setattr(importlib.import_module("matcsg.slurm.status"), "query_jobs", query)
     data = _confirm(agent, entry)
     for _ in range(3):
         with pytest.raises(RuntimeError, match="cheduler"):
@@ -533,7 +533,7 @@ def test_purge_queries_all_slurm_arrays_again_even_for_done_tasks(agent, monkeyp
 def test_complete_rows_still_flag_a_live_supervisor_or_an_earlier_array(agent, monkeypatch):
     import importlib
 
-    from cryoxplorer.slurm.scheduler import SchedulerQuery
+    from matcsg.slurm.scheduler import SchedulerQuery
 
     target = _completed(agent)
     uid = target["id"]
@@ -551,7 +551,7 @@ def test_complete_rows_still_flag_a_live_supervisor_or_an_earlier_array(agent, m
         )
     jobs = {"31_0": "PENDING", "32_0": "COMPLETED"}
     monkeypatch.setattr(
-        importlib.import_module("cryoxplorer.slurm.status"),
+        importlib.import_module("matcsg.slurm.status"),
         "query_jobs",
         lambda *args, **kwargs: SchedulerQuery(jobs),
     )
@@ -600,8 +600,8 @@ def test_purge_protects_resources_referenced_from_external_profiles(agent, tmp_p
 
 
 def test_purge_protects_calibration_replay_inputs_until_finished(agent):
-    from cryoxplorer.locking import file_lock
-    from cryoxplorer.optimization import trials
+    from matcsg.locking import file_lock
+    from matcsg.optimization import trials
 
     entry = _completed(agent)
     confirmation = _confirm(agent, entry)
@@ -640,7 +640,7 @@ def test_pending_launch_and_unverified_registration_prevent_purge(agent):
 
 
 def test_interrupted_before_detach_keeps_source_locked_until_verified_retry(agent, monkeypatch):
-    from cryoxplorer.agent import removal
+    from matcsg.agent import removal
 
     entry = _completed(agent)
     data = _confirm(agent, entry)
@@ -656,7 +656,7 @@ def test_interrupted_before_detach_keeps_source_locked_until_verified_retry(agen
 
 
 def test_purge_refuses_shared_or_mounted_file(agent, monkeypatch):
-    from cryoxplorer.agent import removal
+    from matcsg.agent import removal
 
     entry = _completed(agent)
     data = _confirm(agent, entry)
@@ -676,7 +676,7 @@ def test_purge_recovers_between_filesystem_change_and_audit_write(agent, tmp_pat
     """A hard interruption can leave the durable phase one filesystem operation behind."""
     import json
 
-    from cryoxplorer.agent import removal
+    from matcsg.agent import removal
 
     entry = _completed(agent)
     original = Path(entry["experiment_dir"])
@@ -704,7 +704,7 @@ def test_purge_recovers_between_filesystem_change_and_audit_write(agent, tmp_pat
     receipt = fresh.handle("purge", _confirm(fresh, entry))
     assert receipt["state"] == "deleted" and receipt["request_id"] == data["request_id"]
     assert replacement.read_text() == "keep" and neighbor.read_bytes() == expected
-    assert not (original.parent / (".cryox-purge-" + receipt["request_id"])).exists()
+    assert not (original.parent / (".matcsg-purge-" + receipt["request_id"])).exists()
     audit = json.loads((fresh.site.registration(entry["id"]) / "purge.json").read_text())
     assert "token" not in audit and audit["phase"] == "removed" and audit["executions"] == 2
 
@@ -724,7 +724,7 @@ def test_purge_rejects_superseded_and_revoked_previews(agent):
 
 
 def test_purge_excludes_readers_before_detaching(agent):
-    from cryoxplorer.agent import removal
+    from matcsg.agent import removal
 
     entry = _completed(agent)
     data = _confirm(agent, entry)

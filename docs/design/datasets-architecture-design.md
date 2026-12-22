@@ -2,7 +2,7 @@
 
 > 状态：第一阶段已实施；后续扩展仍按本文档约束推进
 > 日期：2026-09-24  
-> 依据：`datasets_architecture_prompt.md` 及当前 `src/cryoxplorer/` 实现  
+> 依据：`datasets_architecture_prompt.md` 及当前 `src/matcsg/` 实现
 > 原则：以最小代码改动建立清晰的数据边界，不改动生成、弛豫和结构匹配算法。
 
 ## 1. 当前项目架构分析
@@ -11,18 +11,18 @@
 
 ```text
 pyproject.toml
-  cryox = cryoxplorer.cli:main
+  matcsg = matcsg.cli:main
 ```
 
-`src/cryoxplorer/cli.py` 使用 `COMMANDS` 字典和 `parse_known_args()` 将剩余参数转交各模块 CLI。当前公开命令为：
+`src/matcsg/cli.py` 使用 `COMMANDS` 字典和 `parse_known_args()` 将剩余参数转交各模块 CLI。当前公开命令为：
 
 ```text
-cryox benchmark
-cryox generate
-cryox relax
-cryox select
-cryox match
-cryox slurm
+matcsg benchmark
+matcsg generate
+matcsg relax
+matcsg select
+matcsg match
+matcsg slurm
 ```
 
 当前主要模块及职责如下：
@@ -40,8 +40,8 @@ cryox slurm
 ### 1.1 当前 datasets 函数级调用关系
 
 ```text
-cryox benchmark
-  -> cryoxplorer.cli.main()
+matcsg benchmark
+  -> matcsg.cli.main()
   -> datasets.cli.main()
        -> parse_args()
        -> validate_args()
@@ -73,7 +73,7 @@ cryox benchmark
 ### 1.2 当前 matching 函数级调用关系
 
 ```text
-cryox match
+matcsg match
   -> evaluation.matching_cli.main()
   -> match_benchmark_csv()
        -> 逐行读取 formula/reference_cif
@@ -93,7 +93,7 @@ matching 当前硬性要求 `formula` 和 `reference_cif` 两列；额外列会�
 ### 1.3 当前 Slurm 对 dataset 的依赖
 
 ```text
-cryox slurm plan
+matcsg slurm plan
   -> slurm.cli.main()
   -> create_plan()
        -> _source_record()
@@ -247,7 +247,7 @@ datasets 不负责：
 - 不支持用户 reference 目录、composition、structure 和 metadata。
 
 脚本业务逻辑已迁入正式 datasets 模块，不能让包内代码反向 import `scripts`。为保证既有调用不受影响，
-当前 `scripts/download_mp_references.py` 暂保留为兼容入口；新代码和新文档应优先使用 `cryox getref` 或
+当前 `scripts/download_mp_references.py` 暂保留为兼容入口；新代码和新文档应优先使用 `matcsg getref` 或
 `get_mp_references_structure()`。待外部调用方迁移后，再单独移除该脚本。
 
 ## 5. 当前实现与目标差异
@@ -270,15 +270,15 @@ datasets 不负责：
 目标结构保持少量高内聚模块；定向 MP 查询同时被 benchmark 和 reference 使用后，独立为一个共享模块：
 
 ```text
-src/cryoxplorer/datasets/
+src/matcsg/datasets/
 ├── __init__.py          # 公共 API
 ├── benchmark.py         # 保留现有分级、抽样和 benchmark 导出
-├── cli.py               # 保留现有 cryox benchmark
+├── cli.py               # 保留现有 matcsg benchmark
 ├── mp.py                # MP 默认配置、定向查询和返回文档归一化
 ├── schema.py            # schema、CSV I/O、规范化、路径和最终验证
 ├── reference.py         # 用户 CIF + 定向 MP 查询 + CIF 发布
 ├── builder.py           # 标准 dataset 工作流编排
-└── dataset_cli.py       # cryox dataset build 与薄 cryox getref 入口
+└── dataset_cli.py       # matcsg dataset build 与薄 matcsg getref 入口
 ```
 
 ### 6.1 `mp.py`
@@ -342,7 +342,7 @@ load input
 ## 7. 模块结构和调用关系
 
 ```text
-cryox dataset build
+matcsg dataset build
   -> datasets.dataset_cli.main()
   -> datasets.builder.build_dataset()
        -> datasets.schema.load_input_rows()
@@ -354,7 +354,7 @@ cryox dataset build
        -> datasets.schema.validate_dataset()
        -> datasets.schema.write_dataset_csv()
 
-cryox benchmark
+matcsg benchmark
   -> 现有 datasets.cli.main()
   -> 未指定 levels 时 build_balanced_levels()；否则 build_benchmark()
   -> formula/material_id 定向查询复用 datasets.mp
@@ -362,12 +362,12 @@ cryox benchmark
   -> 保持复杂度分析和分级逻辑
   -> 输出标准分级 CSV 和 ref_{formula}.cif
 
-cryox match
+matcsg match
   -> 现有 match_benchmark_csv()
   -> 只读取标准 dataset.csv
   -> 不导入 mp_api、不查询 MP、不生成 reference CIF
 
-cryox getref
+matcsg getref
   -> datasets.dataset_cli.getref_main()
   -> datasets.reference.get_mp_references_structure()
   -> 与 builder 共用同一 MP 行解析和 CIF 写入引擎
@@ -417,8 +417,8 @@ formula CSV
 
 ### 8.3 直接从 MP 构建
 
-第一阶段保留并复用当前 `cryox benchmark --source mp`，避免再实现一套全库抽样。其导出补齐标准 schema 和合并
-`dataset.csv`。第二阶段如确实需要“不分难度的随机 dataset”，再为 `cryox dataset build --from-mp --count N --seed N`
+第一阶段保留并复用当前 `matcsg benchmark --source mp`，避免再实现一套全库抽样。其导出补齐标准 schema 和合并
+`dataset.csv`。第二阶段如确实需要“不分难度的随机 dataset”，再为 `matcsg dataset build --from-mp --count N --seed N`
 增加确定性抽样；不能把排序后的前 N 个材料称作随机抽样。
 
 ### 8.4 标准输出布局
@@ -439,7 +439,7 @@ references/ref_Li3PS4__mp-123.cif
 
 这与 matching 当前的相对路径解析规则一致，也能在移动整个 dataset 目录后继续工作。
 
-`cryox benchmark` 的分级 CSV 采用独立的 level reference 目录，并按用户可见的 formula 命名为
+`matcsg benchmark` 的分级 CSV 采用独立的 level reference 目录，并按用户可见的 formula 命名为
 `ref_{formula}.cif`；标准 dataset builder 仍允许 material ID 后缀，以区分同 formula 的多晶型。
 
 ### 8.5 标准 CSV schema
@@ -467,7 +467,7 @@ references/ref_Li3PS4__mp-123.cif
 ### 9.1 标准构建命令
 
 ```bash
-cryox dataset build formulas.csv \
+matcsg dataset build formulas.csv \
   --output-dir data/datasets/my_dataset \
   --reference-dir references \
   --from-mp
@@ -489,22 +489,22 @@ cryox dataset build formulas.csv \
 
 ### 9.2 与现有命令的关系
 
-- 保留 `cryox benchmark`，避免重写已稳定的分级 benchmark 工作流；
+- 保留 `matcsg benchmark`，避免重写已稳定的分级 benchmark 工作流；
 - `--source csv` 仅接受含 `material_id`/formula 的元数据 CSV，并通过 `MP_API_KEY` 补齐结构后进入同一分析流程；
   不再兼容 `formula,cif_string` 内嵌结构 CSV；
-- 保留 `cryox match` 名称和参数；
-- 不在 `cryox match` 中加入默认联网行为或 `--auto-get-mpstructure`；
-- 按此前约定增加 `cryox getref`，但它只是同一 reference API 的薄快捷入口，不能保留第二套 MP/CSV 实现。
+- 保留 `matcsg match` 名称和参数；
+- 不在 `matcsg match` 中加入默认联网行为或 `--auto-get-mpstructure`；
+- 按此前约定增加 `matcsg getref`，但它只是同一 reference API 的薄快捷入口，不能保留第二套 MP/CSV 实现。
 
 `getref` 保持紧凑参数面：
 
 ```bash
-cryox getref --csv formulas.csv
-cryox getref --csv formulas.csv --output-dir data/datasets/my_dataset/references
+matcsg getref --csv formulas.csv
+matcsg getref --csv formulas.csv --output-dir data/datasets/my_dataset/references
 ```
 
 未指定 `--output-dir` 时使用输入 CSV 所在目录；命令原子回填输入 CSV 的 `reference_cif`。完整、严格且不修改输入的
-新工作流仍以 `cryox dataset build` 为主。
+新工作流仍以 `matcsg dataset build` 为主。
 
 ### 9.3 API key
 
@@ -698,12 +698,12 @@ schema 错误，可以只读调用 `validate_dataset()`，但这不是第一阶�
 
 ### 13.4 CLI
 
-- `cryox --help` 显示 `dataset`；
-- `cryox dataset build --help` 完整；
+- `matcsg --help` 显示 `dataset`；
+- `matcsg dataset build --help` 完整；
 - 参数正确转交 `build_dataset()`；
 - `--from-mp` 关闭时不联网；
 - 领域错误输出到 stderr 且无 traceback；
-- 现有 `cryox benchmark` 命令保持工作。
+- 现有 `matcsg benchmark` 命令保持工作。
 
 ### 13.5 matching 集成
 
@@ -773,7 +773,7 @@ schema 错误，可以只读调用 `validate_dataset()`，但这不是第一阶�
 1. matching 核心代码不改，只增加标准 dataset 集成测试；
 2. Slurm 核心流程不改，验证 formula 和额外字段兼容；
 3. 运行完整测试和 CLI help smoke test；
-4. 更新 README、`architecture-evolution.md` 和 `module-change-history.md`。
+4. 更新 README 和当前版本的变更记录。
 
 ### 阶段 6：延后功能
 
@@ -806,9 +806,9 @@ schema 错误，可以只读调用 `validate_dataset()`，但这不是第一阶�
 
 本文保存完整设计和待确认决策。只有在方案确认并实施后，才将稳定结论同步到：
 
-- `architecture-evolution.md`：Input Data Layer 边界、数据流、schema 和目录；
+- 在本设计中说明输入数据层的边界、数据流、Schema 和目录。
 - `module-change-history.md`：新增 API、CLI、默认值和兼容性影响；
-- `maintenance/troubleshooting-fixes.md`：仅记录实施或运行中实际复现并验证的问题。
+- 在当前版本的变更记录中说明已复现并验证的修复。
 
 ## 18. 低风险结构复核结论
 

@@ -11,12 +11,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from cryoxplorer import ap, records, workflow
-from cryoxplorer.evaluation.matching import StructureMatch, match_summary
-from cryoxplorer.generation import registry
-from cryoxplorer.generation.frozen import freeze_candidates, read_prepared
-from cryoxplorer.relaxation.config import RelaxationConfig
-from cryoxplorer.store import commits as commit_store
+from matcsg import ap, records, workflow
+from matcsg.evaluation.matching import StructureMatch, match_summary
+from matcsg.generation import registry
+from matcsg.generation.frozen import freeze_candidates, read_prepared
+from matcsg.relaxation.config import RelaxationConfig
+from matcsg.store import commits as commit_store
 
 
 def test_registry_dispatch_preserves_arguments_and_return_identity(tmp_path, monkeypatch):

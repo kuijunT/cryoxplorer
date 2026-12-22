@@ -131,7 +131,7 @@ test('SSH discovery shows the login node before activation and saves cluster def
   await expect(page.getByLabel('CPUs per task')).toHaveValue('8')
   await expect(page.getByLabel('GPU model and count')).toHaveCount(0)
   const profiles = await page.evaluate(async () => (await fetch('/api/v1/environments', { headers: {
-    'X-Cryox-Session': sessionStorage.getItem('cryox-session')!, 'X-Cryox-CSRF': '1',
+    'X-Matcsg-Session': sessionStorage.getItem('matcsg-session')!, 'X-Matcsg-CSRF': '1',
   } })).json())
   expect(profiles.environments.find((env:{name:string})=>env.name==='Test cluster').defaults.gpu_slurm.gres).toBe('gpu:2')
 })

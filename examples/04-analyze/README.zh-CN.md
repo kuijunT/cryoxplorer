@@ -17,10 +17,10 @@ python examples/04-analyze/summarize.py examples/04-analyze/formula_summary.csv
 继续使用 02、03 的终端。以下分别读取 PyXtal 的纯生成任务和 NaCl 的重放任务。每份报告使用新的目录，因为附带的汇总表名称相同。
 
 ```bash
-cryox status "$WORK/runs/pyxtal" --json
-cryox match --run "$WORK/runs/pyxtal" --csv "$WORK/inputs/references.csv" \
+matcsg status "$WORK/runs/pyxtal" --json
+matcsg match --run "$WORK/runs/pyxtal" --csv "$WORK/inputs/references.csv" \
   --stage generation --output "$WORK/analysis/initial/matches.csv"
-cryox match --run "$WORK/runs/replay" --csv "$WORK/inputs/references.csv" \
+matcsg match --run "$WORK/runs/replay" --csv "$WORK/inputs/references.csv" \
   --stage both --output "$WORK/analysis/both/matches.csv"
 python "$EX/04-analyze/summarize.py" "$WORK/analysis/both/formula_summary.csv"
 ```
@@ -30,7 +30,7 @@ python "$EX/04-analyze/summarize.py" "$WORK/analysis/both/formula_summary.csv"
 ### 对弛豫结果排序
 
 ```bash
-cryox select --run "$WORK/runs/replay" --formula NaCl --top-n 1 \
+matcsg select --run "$WORK/runs/replay" --formula NaCl --top-n 1 \
   --output "$WORK/analysis/selected.csv"
 cat "$WORK/analysis/selected.csv"
 ```

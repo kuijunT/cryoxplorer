@@ -9,7 +9,7 @@ if [[ $# -ne 0 && $# -ne 2 && $# -ne 3 ]]; then
 fi
 python scripts/sync_version.py --check
 mkdir -p .local-build dist
-stage="$(mktemp -d "$PWD/.local-build/packaging-XXXXXXXX")"
+stage="$(mktemp -d "${TMPDIR:-$PWD/.local-build}/packaging-XXXXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT
 if [[ ! -d frontend/node_modules ]]; then
     npm --prefix frontend ci --ignore-scripts
@@ -20,21 +20,21 @@ python -m pip install --no-deps --require-hashes --only-binary=:all: \
 python -m venv --without-pip "$stage/env"
 mkdir -p "$stage/core/src" "$stage/core/external/generators" "$stage/client/src"
 cp pyproject.toml README.md "$stage/core/"
-cp -R src/cryoxplorer "$stage/core/src/"
-cp external/generators/cryox_{cells,crystalflow,mattergen}.py "$stage/core/external/generators/"
+cp -R src/matcsg "$stage/core/src/"
+cp external/generators/matcsg_{cells,crystalflow,mattergen}.py "$stage/core/external/generators/"
 cp external/generators/pyproject.toml "$stage/core/external/generators/"
 cp client/pyproject.toml "$stage/client/"
-cp -R client/src/cryox_client "$stage/client/src/"
+cp -R client/src/matcsg_client "$stage/client/src/"
 PYTHONPATH="$stage/build-deps" python -m pip wheel --no-deps --no-build-isolation \
     --wheel-dir "$stage/wheels" "$stage/core" "$stage/client" "$stage/core/external/generators"
-python -m pip install --no-index --no-deps --target "$stage/check-core" "$stage"/wheels/cryoxplorer-*.whl
-python -m pip install --no-index --no-deps --target "$stage/check-adapters" "$stage"/wheels/cryoxplorer_generators-*.whl
-for file in cryox_cells.py cryox_mattergen.py cryox_crystalflow.py; do
-    cmp "external/generators/$file" "$stage/check-core/share/cryoxplorer/generators/$file"
+python -m pip install --no-index --no-deps --target "$stage/check-core" "$stage"/wheels/matcsg-*.whl
+python -m pip install --no-index --no-deps --target "$stage/check-adapters" "$stage"/wheels/matcsg_generators-*.whl
+for file in matcsg_cells.py matcsg_mattergen.py matcsg_crystalflow.py; do
+    cmp "external/generators/$file" "$stage/check-core/share/matcsg/generators/$file"
     cmp "external/generators/$file" "$stage/check-adapters/$file"
 done
 # Resolve by name so pip does not embed the builder's local wheel path in direct_url.json.
-python -m pip install --no-index --no-deps --no-compile --find-links "$stage/wheels" --target "$stage/runtime" cryox-client
+python -m pip install --no-index --no-deps --no-compile --find-links "$stage/wheels" --target "$stage/runtime" matcsg-client
 release="$stage/wheels"
 export PYINSTALLER_CONFIG_DIR="$stage/cache"
 export PYTHONPATH="$stage/runtime:$stage/build-deps"
@@ -49,6 +49,6 @@ if [[ $# -eq 3 ]]; then
 fi
 (cd "$release" && sha256sum --check SHA256SUMS)
 version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
-output="$(mktemp -d "$PWD/dist/CryoXplorer-$version-XXXXXXXX")"
+output="$(mktemp -d "$PWD/dist/MATCSG-$version-XXXXXXXX")"
 mv "$release"/* "$output/"
 printf 'Release directory: %s\n' "$output"

@@ -238,19 +238,19 @@ function environmentGuide(key: Generator | 'core', reuse: boolean): FieldGuide {
 }
 
 function packageGuide(adapter: boolean): FieldGuide {
-  const prefix = adapter ? 'cryoxplorer_generators-' : 'cryoxplorer-'
+  const prefix = adapter ? 'matcsg_generators-' : 'matcsg-'
   return {
     label: adapter ? t('生成器适配器安装包（.whl 文件）', 'Generator adapter package (.whl file)')
-      : t('CryoXplorer 安装包（.whl 文件）或源码目录', 'CryoXplorer package (.whl file) or source directory'),
+      : t('MATCSG 安装包（.whl 文件）或源码目录', 'MATCSG package (.whl file) or source directory'),
     example: adapter ? packageDefaults.adapter : packageDefaults.package, tag: 'prepare',
     hint: adapter
       ? t('从配套发行包获取生成器连接组件（适配器）并上传，填写计算端的完整文件路径。', 'Upload the generator connector (adapter) from the matching release and enter its full path on the host.')
-      : t('上传配套的主程序安装包，或填写包含 pyproject.toml 的 CryoXplorer 源码目录。', 'Upload the matching Core package or choose the CryoXplorer source folder containing pyproject.toml.'),
+      : t('上传配套的主程序安装包，或填写包含 pyproject.toml 的 MATCSG 源码目录。', 'Upload the matching Core package or choose the MATCSG source folder containing pyproject.toml.'),
     details: {
       title: t('查看文件获取和上传方法', 'How to get and upload this file'),
       file: true,
-      explain: t('向维护者索取计算端发行包，找到文件名以 ' + prefix + ' 开头的 .whl。用文件管理器或 SFTP 将它和 SHA256SUMS 放到计算端主目录下的 cryox 文件夹。保留原文件名和扩展名，无需解压。',
-        'Ask for the computing release. Find the .whl starting with ' + prefix + ' and copy it with SHA256SUMS to the cryox folder in your host home directory using a file manager or SFTP. Keep its original name and leave it packed.'),
+      explain: t('向维护者索取计算端发行包，找到文件名以 ' + prefix + ' 开头的 .whl。用文件管理器或 SFTP 将它和 SHA256SUMS 放到计算端主目录下的 matcsg 文件夹。保留原文件名和扩展名，无需解压。',
+        'Ask for the computing release. Find the .whl starting with ' + prefix + ' and copy it with SHA256SUMS to the matcsg folder in your host home directory using a file manager or SFTP. Keep its original name and leave it packed.'),
     },
   }
 }
@@ -271,7 +271,7 @@ export function installationGuides(choices: InstallChoices, external: Generator[
     weights: weightsGuide([], true, offline),
     core: environmentGuide('core', existing), adapter: packageGuide(true), package: packageGuide(false),
     ap_wheel: {
-      label: t('AIRSSpy 安装包（.whl 文件）', 'AIRSSpy .whl file'), example: '~/cryox/airsspy-….whl', tag: 'optional',
+      label: t('AIRSSpy 安装包（.whl 文件）', 'AIRSSpy .whl file'), example: '~/matcsg/airsspy-….whl', tag: 'optional',
       hint: t('主环境已有适用的 ap 命令可留空，否则请上传站点提供的安装包并填写文件路径。', 'Leave blank if Core already has a compatible ap command. Otherwise upload the site build and enter its full file path.'),
     },
   }
@@ -281,7 +281,7 @@ export function installationGuides(choices: InstallChoices, external: Generator[
   }
   for (const key of calculators) guides[key] = {
     label: generatorNames[key] + t(' 站点安装包（.whl 文件）', ' site package (.whl file)'),
-    example: '~/cryox/' + (key === 'torch_sim' ? 'torch_sim_atomistic' : key) + '-….whl', tag: 'optional',
+    example: '~/matcsg/' + (key === 'torch_sim' ? 'torch_sim_atomistic' : key) + '-….whl', tag: 'optional',
     hint: t('需要安装时向维护者索取并上传对应的 .whl 文件，留空只检查已安装的软件。', 'Upload the wheel provided by your site to install it. Leave blank to only check the installed software.'),
   }
   return guides

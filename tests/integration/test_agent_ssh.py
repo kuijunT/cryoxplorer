@@ -80,7 +80,7 @@ def _verify_askpass(connections, config, root, keygen):
         f"#!{sys.executable}\n"
         "import sys\n"
         f"sys.path.insert(0, {str(Path(connections.__file__).resolve().parents[2])!r})\n"
-        "from cryox_client.connections.askpass import challenge\n"
+        "from matcsg_client.connections.askpass import challenge\n"
         "kind, text = challenge(sys.argv[1])\n"
         f"with open({str(answers)!r}, 'a') as output: print(kind, file=output)\n"
         f"if kind == 'host' and text.endswith({fingerprint!r}): print('yes')\n"
@@ -143,21 +143,21 @@ def _trial_after_disconnect(session, settings, experiment_id):
     assert [row["id"] for row in session.call("list", {})] == [experiment_id]
 
 
-@pytest.mark.skipif(os.getenv("CRYOX_PRIVATE_SSH") != "1", reason="Requires local OpenSSH sshd -i and the client")
+@pytest.mark.skipif(os.getenv("MATCSG_PRIVATE_SSH") != "1", reason="Requires local OpenSSH sshd -i and the client")
 @pytest.mark.parametrize("discover", [False, True])
 def test_key_authentication_and_detached_recovery(monkeypatch, discover):
-    connections = pytest.importorskip("cryox_client.connections")
+    connections = pytest.importorskip("matcsg_client.connections")
     sshd = shutil.which("sshd") or "/usr/sbin/sshd"
     ssh = shutil.which("ssh")
     keygen = shutil.which("ssh-keygen")
     if not (Path(sshd).is_file() and ssh and keygen):
         pytest.skip("OpenSSH tools unavailable")
     # sshd StrictModes validates the user home and its descendants.
-    with tempfile.TemporaryDirectory(dir=Path.home(), prefix="cryox-transport-") as temp:
+    with tempfile.TemporaryDirectory(dir=Path.home(), prefix="matcsg-transport-") as temp:
         root = Path(temp)
         for name in ("host", "user"):
             subprocess.run([keygen, "-q", "-t", "ed25519", "-N", "", "-f", str(root / name)], check=True)
-        address = "[cryox-loopback]:2222" if discover else "cryox-loopback"
+        address = "[matcsg-loopback]:2222" if discover else "matcsg-loopback"
         if not discover:
             (root / "known_hosts").write_text(address + " " + (root / "host.pub").read_text())
         (root / "weights").write_bytes(b"test checkpoint")
@@ -187,19 +187,19 @@ def test_key_authentication_and_detached_recovery(monkeypatch, discover):
         launch = shlex.join(
             [
                 "env",
-                f"CRYOX_AGENT_CONFIG={root}/resources.json",
+                f"MATCSG_AGENT_CONFIG={root}/resources.json",
                 f"PATH={root}:/usr/bin:/bin",
                 f"PYTHONPATH={Path(__file__).resolve().parents[2] / 'src'}",
                 sys.executable,
                 "-m",
-                "cryoxplorer.cli",
+                "matcsg.cli",
                 "agent",
             ]
         )
         if discover:
             # Validate the complete SSH command before allowing this one fixed probe.
             (root / "bin").mkdir()
-            executable = root / "bin/cryox"
+            executable = root / "bin/matcsg"
             executable.write_text(f"#!/bin/sh\nexec {launch}\n")
             executable.chmod(0o700)
             probe = root / "probe.py"
@@ -214,11 +214,13 @@ def test_key_authentication_and_detached_recovery(monkeypatch, discover):
         (root / "server.conf").write_text(
             f"HostKey {root}/host\nAuthorizedKeysFile {root}/user.pub\n"
             f"AllowUsers {pwd.getpwuid(os.getuid()).pw_name}\n"
+            # Keep the test shell independent of the account’s startup scripts and computing environment.
+            f"SetEnv HOME={root}\n"
             "PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitTTY no\n"
             f"DisableForwarding yes\nForceCommand {launch}\n"
         )
         (root / "client.conf").write_text(
-            f"Host cryox-loopback\n  HostName cryox-loopback\n  IdentityFile {root}/user\n"
+            f"Host matcsg-loopback\n  HostName matcsg-loopback\n  IdentityFile {root}/user\n"
             f"  IdentitiesOnly yes\n  UserKnownHostsFile {root}/known_hosts\n"
             f"  ProxyCommand {sshd} -i -e -f {root}/server.conf\n"
         )
@@ -226,7 +228,7 @@ def test_key_authentication_and_detached_recovery(monkeypatch, discover):
         launcher.write_text(f'#!/bin/sh\nexec {shlex.quote(ssh)} -F {shlex.quote(str(root / "client.conf"))} "$@"\n')
         launcher.chmod(0o700)
         monkeypatch.setenv("PATH", str(root) + ":" + os.environ["PATH"])
-        config: dict[str, str | int] = {"kind": "ssh", "host": "cryox-loopback"}
+        config: dict[str, str | int] = {"kind": "ssh", "host": "matcsg-loopback"}
         if discover:
             config["port"] = 2222
             _verify_first_contact(connections, config, root, keygen)

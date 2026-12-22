@@ -17,10 +17,10 @@ Expect one evaluated comparison, one match and one successful group **at each st
 In the same shell as lessons 02–03, use the PyXtal generation run or the NaCl replay run below. Each match report needs its own fresh directory because sidecar summaries share filenames.
 
 ```bash
-cryox status "$WORK/runs/pyxtal" --json
-cryox match --run "$WORK/runs/pyxtal" --csv "$WORK/inputs/references.csv" \
+matcsg status "$WORK/runs/pyxtal" --json
+matcsg match --run "$WORK/runs/pyxtal" --csv "$WORK/inputs/references.csv" \
   --stage generation --output "$WORK/analysis/initial/matches.csv"
-cryox match --run "$WORK/runs/replay" --csv "$WORK/inputs/references.csv" \
+matcsg match --run "$WORK/runs/replay" --csv "$WORK/inputs/references.csv" \
   --stage both --output "$WORK/analysis/both/matches.csv"
 python "$EX/04-analyze/summarize.py" "$WORK/analysis/both/formula_summary.csv"
 ```
@@ -30,7 +30,7 @@ python "$EX/04-analyze/summarize.py" "$WORK/analysis/both/formula_summary.csv"
 ### Rank relaxed candidates
 
 ```bash
-cryox select --run "$WORK/runs/replay" --formula NaCl --top-n 1 \
+matcsg select --run "$WORK/runs/replay" --formula NaCl --top-n 1 \
   --output "$WORK/analysis/selected.csv"
 cat "$WORK/analysis/selected.csv"
 ```

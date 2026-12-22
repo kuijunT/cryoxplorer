@@ -11,7 +11,7 @@ import pytest
 import yaml
 from pymatgen.core import Lattice, Structure
 
-from cryoxplorer.generation import pyxtal as adapter
+from matcsg.generation import pyxtal as adapter
 
 
 @pytest.fixture
@@ -63,7 +63,7 @@ def test_registration_remains_lazy():
         [
             sys.executable,
             "-c",
-            "import sys; from cryoxplorer.generation.registry import generator_kind; "
+            "import sys; from matcsg.generation.registry import generator_kind; "
             "assert generator_kind('pyxtal') == 'candidates'; "
             "assert 'pyxtal' not in sys.modules and 'torch' not in sys.modules",
         ],
@@ -146,7 +146,7 @@ def test_conditions_are_idempotent_and_keep_cell_counts(sampler):
 def test_count_rng_and_cell_order(sampler, tmp_path, count):
     from ase.io import read
 
-    from cryoxplorer.candidates import candidate_info
+    from matcsg.candidates import candidate_info
 
     config, _, calls, _ = sampler
     first = adapter.prepare("NaCl", None, tmp_path / "first", config, count)
@@ -217,7 +217,7 @@ def test_symmetry_detection_failure_is_distinct(sampler, tmp_path, monkeypatch):
 
 
 def test_resource_identity_tracks_table_and_version(sampler, tmp_path, monkeypatch):
-    from cryoxplorer.generation.registry import generator_assets
+    from matcsg.generation.registry import generator_assets
 
     config, _, _, source = sampler
     before = generator_assets("pyxtal", config)
@@ -232,9 +232,9 @@ def test_resource_identity_tracks_table_and_version(sampler, tmp_path, monkeypat
 def test_shared_workflow_freezes_resumes_and_preserves_counts(sampler, tmp_path, monkeypatch, fake_ap, relax, task):
     import threading
 
-    from cryoxplorer import ap, records, workflow
-    from cryoxplorer.generation.worker import write_prepared
-    from cryoxplorer.relaxation.config import RelaxationConfig
+    from matcsg import ap, records, workflow
+    from matcsg.generation.worker import write_prepared
+    from matcsg.relaxation.config import RelaxationConfig
 
     config, _, calls, _ = sampler
     filename = tmp_path / "generator.yaml"
@@ -283,7 +283,7 @@ def test_shared_workflow_freezes_resumes_and_preserves_counts(sampler, tmp_path,
     before = {p: p.read_bytes() for p in (root / key / "records").glob("a*.json")}
     assert run(root, key)["status"] == "DONE" and len(calls) == 2
     assert all(path.read_bytes() == content for path, content in before.items())
-    from cryoxplorer.generation.frozen import freeze_candidates
+    from matcsg.generation.frozen import freeze_candidates
 
     cell = next((root / key / ".prepared/candidates").glob("*.cell"))
     cell.write_text("corrupted frozen CELL")

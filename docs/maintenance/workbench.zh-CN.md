@@ -1,4 +1,4 @@
-# CryoXplorer 工作台开发与维护
+# MATCSG 工作台开发与维护
 
 [第一次使用](../workbench.zh-CN.md) · [验证记录](../validation/workbench.zh-CN.md) · [版本记录](../../CHANGELOG.md) · [Windows 桌面版](../../desktop/README.md)
 
@@ -9,12 +9,12 @@
 ```text
 点击“检查并预览”    frontend/src/views/NewExperiment.vue
   → 浏览器请求     frontend/src/api/index.ts
-  → 本机校验       client/src/cryox_client/api/models.py
-  → 选择环境       client/src/cryox_client/workbench.py
-  → 本机管道或 SSH client/src/cryox_client/connections/
-  → 收到 validate  src/cryoxplorer/agent/service.py
-  → 构造参数       src/cryoxplorer/agent/planning.py
-  → 预检           src/cryoxplorer/workflow/request.py 的 plan_run
+  → 本机校验       client/src/matcsg_client/api/models.py
+  → 选择环境       client/src/matcsg_client/workbench.py
+  → 本机管道或 SSH client/src/matcsg_client/connections/
+  → 收到 validate  src/matcsg/agent/service.py
+  → 构造参数       src/matcsg/agent/planning.py
+  → 预检           src/matcsg/workflow/request.py 的 plan_run
   ← 返回体系、目录、种子预览和确认摘要
 ```
 
@@ -22,18 +22,18 @@
 |---|---|---|
 | 页面、配色、布局 | `frontend/src/App.vue`、`styles/`、`views/` | 两种语言、窄屏、键盘、等待和错误状态 |
 | 模块和详情 | `frontend/src/modules.ts`、`views/ExperimentDetail.vue`、`stores/position.ts`、`stores/lists.ts` | 导航文字和折叠箭头独立，环境分栏和详情页签与模块一致，重连、重建索引后恢复所选候选 |
-| 本机回收站和计算端删除 | `views/RecycleBin.vue`、`cryox_client/workbench.py`、`cryox_client/cache/`、`agent/removal.py` | 整批移入或恢复，逐个删除，目录身份、依赖、作业、回执和断线重试 |
+| 本机回收站和计算端删除 | `views/RecycleBin.vue`、`matcsg_client/workbench.py`、`matcsg_client/cache/`、`agent/removal.py` | 整批移入或恢复，逐个删除，目录身份、依赖、作业、回执和断线重试 |
 | 新按钮、表格、图表、晶体 | `frontend/src/components/` | 单位、空值、切换实验时释放资源 |
 | 文案与状态 | `frontend/src/locales/`、`stores/workspace.ts` | 避免把完成翻译成收敛 |
-| 实验模板与连接 | `client/src/cryox_client/settings.py`、`connections/` | 只保存连接信息、环境目录和计算参数，写入失败保留旧文件 |
-| 存储位置和文件 | `agent/storage.py`、`agent/files.py`、`cryox_client/api/download.py`、`StoragePicker.vue`、`ExperimentFiles.vue`、`FileBrowser.vue` | 限定授权根和实验身份，旧目录兼容，重连、分页、分块传输和文件变更 |
+| 实验模板与连接 | `client/src/matcsg_client/settings.py`、`connections/` | 只保存连接信息、环境目录和计算参数，写入失败保留旧文件 |
+| 存储位置和文件 | `agent/storage.py`、`agent/files.py`、`matcsg_client/api/download.py`、`StoragePicker.vue`、`ExperimentFiles.vue`、`FileBrowser.vue` | 限定授权根和实验身份，旧目录兼容，重连、分页、分块传输和文件变更 |
 | 首屏与连接 | `views/Welcome.vue`、`components/SshWizard.vue`、`NodePanel.vue`、`ExecutionDefaults.vue` | 新用户选择环境，旧用户沿用设置，认证由原生 SSH 助手或启动终端处理 |
-| 资源记录和报告 | `agent/monitor.py`、`sampler.py`、`usage.py`、`accounting.py`、`cryox_client/usage.py`、`ResourceMonitor.vue` | 进程身份、并行时间与峰值、缺失区间、离线缓存、Slurm 记账 |
-| 排名、同步、ZIP | `client/src/cryox_client/cache/`、`export.py` | 同组成、同条件、快照、校验和、来源 |
-| 计算资源与安全 | `src/cryoxplorer/agent/resources.py`、`probe.py` | 可信路径、资源登记、登录节点与计算节点分开 |
+| 资源记录和报告 | `agent/monitor.py`、`sampler.py`、`usage.py`、`accounting.py`、`matcsg_client/usage.py`、`ResourceMonitor.vue` | 进程身份、并行时间与峰值、缺失区间、离线缓存、Slurm 记账 |
+| 排名、同步、ZIP | `client/src/matcsg_client/cache/`、`export.py` | 同组成、同条件、快照、校验和、来源 |
+| 计算资源与安全 | `src/matcsg/agent/resources.py`、`probe.py` | 可信路径、资源登记、登录节点与计算节点分开 |
 | 生命周期 | `agent/manager.py`、`execution.py`、`slurm/` | 重复提交、终端退出、停止对象、续跑、部分提交 |
 | 候选和分析 | `agent/artifacts.py`、`agent/stages.py` | 记录与文件一致，原始结果只读 |
-| 桌面应用 | `desktop/windows_entry.py`、`client/src/cryox_client/launcher.py` | WebView2、独立窗口、无控制台启动、关窗释放本机端口 |
+| 桌面应用 | `desktop/windows_entry.py`、`client/src/matcsg_client/launcher.py` | WebView2、独立窗口、无控制台启动、关窗释放本机端口 |
 | 打包与升级 | `scripts/build_workbench.sh`、`scripts/bundle_workbench.py`、`scripts/verify_workbench.py` | 两个平台的原生启动与旧数据兼容 |
 
 ### 调整视觉样式
@@ -55,18 +55,18 @@ deps="$(mktemp -d "$PWD/.local-build/client-XXXXXXXX")"
 python -m pip install --target "$deps" --require-hashes --only-binary=:all: --no-deps \
     -r client/locks/linux-cp312-x86_64.txt
 export PYTHONPATH="$PWD/client/src:$deps"
-python -m cryox_client.launcher --data-dir "$PWD/.local-build/tutorial"
+python -m matcsg_client.launcher --data-dir "$PWD/.local-build/tutorial"
 ```
 
-用浏览器打开演示环境即可。启动器会分配随机端口，`--no-browser` 可以改为只在终端显示私密链接。真实本地计算需要已安装的 `cryox`，也可在启动前设置 `CRYOX_PROGRAM` 指向绝对路径。客户端启动计算子进程时移除自身的 `PYTHONPATH`。不要用客户端依赖覆盖科研环境。开发结束后退出这个 shell 或撤销临时的 `PYTHONPATH`。
+用浏览器打开演示环境即可。启动器会分配随机端口，`--no-browser` 可以改为只在终端显示私密链接。真实本地计算需要已安装的 `matcsg`，也可在启动前设置 `MATCSG_PROGRAM` 指向绝对路径。客户端启动计算子进程时移除自身的 `PYTHONPATH`。不要用客户端依赖覆盖科研环境。开发结束后退出这个 shell 或撤销临时的 `PYTHONPATH`。
 
-修改 Vue 后，在另一终端执行 `npm --prefix frontend run dev`。它监视源码，写入 `client/src/cryox_client/static/`。刷新原工作台标签页查看更新。修改 Python 后重启本机客户端。修改 Agent 配置后在计算环境页重新检查。发布前必须执行完整的 `npm run build`，它增加类型检查和第三方许可证清单。
+修改 Vue 后，在另一终端执行 `npm --prefix frontend run dev`。它监视源码，写入 `client/src/matcsg_client/static/`。刷新原工作台标签页查看更新。修改 Python 后重启本机客户端。修改 Agent 配置后在计算环境页重新检查。发布前必须执行完整的 `npm run build`，它增加类型检查和第三方许可证清单。
 
 ## 通信与数据边界
 
 - 只有本机服务监听 `127.0.0.1`。前端与服务同源，静态资源全部本地提供。启动密钥只在当前标签页有效，读取 URL 片段后立即清掉地址栏中的片段。API 校验 Host、Origin、会话，请求写操作还需同源标记。启动终端和浏览器扩展属于本机信任范围。不要转发端口或把启动链接贴进问题单。
-- Windows 的浏览器和 Python 客户端无需 ASE、PyTorch 或 AIRSS。本机计算只在 Linux 开放。系统 OpenSSH 在显式测试首次连接时询问主机指纹，重连时要求已知密钥匹配。禁用转发和本地命令。Windows 桌面入口使用 [CREATE_NO_WINDOW](https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags)。静默连接只访问已保存的服务器，强制 `BatchMode=yes`、`StrictHostKeyChecking=yes`。手动认证通过 [SSH_ASKPASS](https://man.openbsd.org/ssh.1#SSH_ASKPASS_REQUIRE) 调用 `_runtime/CryoXplorer-Askpass.exe`，助手将响应直接写入 OpenSSH 继承的管道。每个连接只共享一个命名取消事件。原始错误输出仅用于识别固定状态。浏览器和 `CryoXplorer-SSH.cmd` 保留终端登录。私钥、密码、验证码不进浏览器、配置或诊断日志。
-- 连接向导仅解析本机 SSH 配置中明确列出的 Host 别名。探测程序是随客户端分发的 `agent/node.py` 副本，完整构建会生成 `remote_node.txt`，打包时校验两者一致。它由固定的 `python3 -I -S -B -u` 命令执行，只接收结构化的 `discover`、`node` 和 `activate`。选择环境后核对所有者和权限，限定入口为该环境的 `bin/cryox`，在原通道用 `execv` 启动 Agent。已在 PATH 中的旧连接仍可走固定的 `cryox agent`。不要向命令行拼接网页传入的目录或脚本。
+- Windows 的浏览器和 Python 客户端无需 ASE、PyTorch 或 AIRSS。本机计算只在 Linux 开放。系统 OpenSSH 在显式测试首次连接时询问主机指纹，重连时要求已知密钥匹配。禁用转发和本地命令。Windows 桌面入口使用 [CREATE_NO_WINDOW](https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags)。静默连接只访问已保存的服务器，强制 `BatchMode=yes`、`StrictHostKeyChecking=yes`。手动认证通过 [SSH_ASKPASS](https://man.openbsd.org/ssh.1#SSH_ASKPASS_REQUIRE) 调用 `_runtime/MATCSG-Askpass.exe`，助手将响应直接写入 OpenSSH 继承的管道。每个连接只共享一个命名取消事件。原始错误输出仅用于识别固定状态。浏览器和 `MATCSG-SSH.cmd` 保留终端登录。私钥、密码、验证码不进浏览器、配置或诊断日志。
+- 连接向导仅解析本机 SSH 配置中明确列出的 Host 别名。探测程序是随客户端分发的 `agent/node.py` 副本，完整构建会生成 `remote_node.txt`，打包时校验两者一致。它由固定的 `python3 -I -S -B -u` 命令执行，只接收结构化的 `discover`、`node` 和 `activate`。选择环境后核对所有者和权限，限定入口为该环境的 `bin/matcsg`，在原通道用 `execv` 启动 Agent。已在 PATH 中的旧连接仍可走固定的 `matcsg agent`。不要向命令行拼接网页传入的目录或脚本。
 - `agent.json` 只由计算端本人维护，路径见[示例](../agent.example.json)。不要将未经审查的历史文件、模型、解释器和 YAML 注册为受信任资源。校验和能发现登记后内容变化，不能证明一个未知来源的模型可信。工作区和历史根须指向真实目录，避免目录树由其他账户写入。
 - 正式计算和记录读取都在研究者本人的权限下执行。`slurm_only` 在集群上禁止直接计算。`validate` 不创建运行目录。`probe` 会申请短作业，网页要求另行确认。环境检查能报告工具、模型可见性和版本，无法预判所有元素或驱动组合的兼容性。
 
@@ -117,12 +117,12 @@ Linux Agent 只读写标准流。每条消息是一行 UTF-8 JSON。请求上限
 
 ```bash
 source ~/.Structure-search/bin/activate
-printf '%s\n' '{"version":1,"request_id":"example","op":"check","data":{}}' | cryox agent
+printf '%s\n' '{"version":1,"request_id":"example","op":"check","data":{}}' | matcsg agent
 ```
 
 `check`、`formulas`、`probe`、`list`、`validate`、`create`、`import`、`status`、`stop`、`resume`、`records`、`logs`、`structure`、`trajectory`、`compare`、`stage` 和 `export` 是固定操作。外层请求号关联一问一答。内层实验 ID 独立用于创建幂等，提交还要带预检返回的 `preview`。停止和续跑需新的操作 ID。连接中断后不自动重发写入操作。先恢复原实验，核对运行和调度记录。版本不匹配时保留离线缓存，升级后再恢复连接。
 
-`.cryoxplorer/<实验 ID>/` 保存登记、请求标记、进程身份、事件和再弛豫来源。直接执行使用独立会话和运行锁，检测到 systemd 用户驻留时可使用用户作用域。停止时核对 Linux 用户、启动实例、进程启动时刻、机器启动标识和命令行，由该实例处理停止请求。Slurm 只取消提交记录、实时用户、作业名和工作脚本都匹配的数组。计划内断开连接后应检查远端是否回收用户会话。站点不支持长期驻留时使用 Slurm。
+`.matcsg/<实验 ID>/` 保存登记、请求标记、进程身份、事件和再弛豫来源。直接执行使用独立会话和运行锁，检测到 systemd 用户驻留时可使用用户作用域。停止时核对 Linux 用户、启动实例、进程启动时刻、机器启动标识和命令行，由该实例处理停止请求。Slurm 只取消提交记录、实时用户、作业名和工作脚本都匹配的数组。计划内断开连接后应检查远端是否回收用户会话。站点不支持长期驻留时使用 Slurm。
 
 ### 工作台目录和永久删除
 
@@ -143,7 +143,7 @@ Agent 的 `check.features` 包含 `auto_optimize` 时，客户端才发送 `sett
 | `POST /calibrations/{id}/cancel` | `calibration_cancel` | 传 `environment`，只取消该试算。停止正式实验仍走原有接口 |
 | `GET /experiments/{id}/first-ready` | `first_ready` | 检查首条记录标记，不读结构、不访问调度器。客户端随后调用正常同步流程 |
 
-试算在计算端工作区的 `.cryoxplorer/calibrations/<试算 ID>/` 中独立运行。检查 `state.json`、`results.json`、`trial.log` 和 `accounting.json`。只有 `DONE` 和 `BUDGET` 可附加到正式实验。工作区、输入、版本或条件改变后，按需重新试算。丢失启动响应时先按原 ID 查询，不创建第二次试算。
+试算在计算端工作区的 `.matcsg/calibrations/<试算 ID>/` 中独立运行。检查 `state.json`、`results.json`、`trial.log` 和 `accounting.json`。只有 `DONE` 和 `BUDGET` 可附加到正式实验。工作区、输入、版本或条件改变后，按需重新试算。丢失启动响应时先按原 ID 查询，不创建第二次试算。
 
 自动搜索使用运行格式 5 和执行计划版本 1。旧的 3、4 格式沿用原读取流程。分片边界保存在 `run.json`，锁、工作目录和 `<体系>/parts/<分片>/progress.json` 各自独立，`performance.jsonl` 记录实际批次和缓存决定。共享文件系统需要文件锁和同目录硬链接。恢复时以带有校验和的候选终态为准。检查 `.first.json` 时需同时确认其对应的候选、收敛状态、提交时间与文件哈希。工作台只能在本地索引事务完成后提供结构入口。
 
@@ -176,7 +176,7 @@ Agent 的 `check.features` 包含 `auto_optimize` 时，客户端才发送 `sett
 ### 实验位置与文件访问
 
 1. 按 `check.features` 中的 `storage` 和 `experiment_files` 分别启用功能。旧计算端省略新字段。选择自定义路径后若能力不匹配，须中止并提示升级。表单把 `storage` 放在 `settings` 外，预检和提交传入相同的父目录。Slurm 的 `probe` 只有显式传入该字段才检查临时标记，空字符串表示默认工作区。
-2. 默认工作区内的 `.cryoxplorer/storage.json` 登记个人存储根及设备、目录身份。NFS 的设备号可能随登录节点改变，计算端结合 `/proc/self/mountinfo` 中的导出源和目录 inode 核对身份。不同节点请使用一致的导出源名称和绝对路径。`.cryoxplorer/<实验 ID>/location.json` 定位新实验，实际的 `entry.json` 和资源记录放在独立实验目录的 `.cryoxplorer/<实验 ID>/` 下。旧登记和只读导入沿用原来的 `entry.json`。备份时保留默认工作区索引和各盘数据。若设备或目录身份变化，先核实原挂载，避免在空挂载点新建同名目录或改写登记。
+2. 默认工作区内的 `.matcsg/storage.json` 登记个人存储根及设备、目录身份。NFS 的设备号可能随登录节点改变，计算端结合 `/proc/self/mountinfo` 中的导出源和目录 inode 核对身份。不同节点请使用一致的导出源名称和绝对路径。`.matcsg/<实验 ID>/location.json` 定位新实验，实际的 `entry.json` 和资源记录放在独立实验目录的 `.matcsg/<实验 ID>/` 下。旧登记和只读导入沿用原来的 `entry.json`。备份时保留默认工作区索引和各盘数据。若设备或目录身份变化，先核实原挂载，避免在空挂载点新建同名目录或改写登记。
 3. Agent 将文件请求中的 `section` 映射到登记的运行、结构或管理目录。只传相对路径和上一页末尾的文件名。读取时逐级禁止跟随符号链接，排除硬链接和特殊文件。下载按 1 MiB 分块，后续块须匹配首块的文件身份、时间和大小。传输中修改文件会中止下载，请等写入完成再试。结构预览只解析已读取的副本，筛选和导出仍采用候选校验流程。
 4. 清空客户端缓存后，重新连接原环境并恢复登记。若提示跳过部分实验，根据实验 ID 核对索引、挂载、读写权限和运行记录。避免将旧版计算端指向新目录进行写操作。
 
@@ -185,7 +185,7 @@ Agent 的 `check.features` 包含 `auto_optimize` 时，客户端才发送 `sett
 协议 1 的 `check` 返回 `features`，只有支持 `node_resources` 或 `usage` 的 Agent 才能接收对应的 `node` 或 `usage` 请求。保留未声明能力的协议 1 客户端和旧计算端。CPU 以逻辑核为单位，内存以字节存储，时刻使用 UTC Unix 秒。所有图表使用同一口径。
 
 1. `workflow/loop.py` 获得体系锁后，`agent/monitor.py` 核实控制目录、运行身份和主管进程或 Slurm 数组编号。独立的 `sampler.py` 只跟踪同账号、启动时间匹配的进程树，排除采集进程。通过 `/proc` 和 NVIDIA 进程数据采样。任务结束时，在回收采集器之前读取 CPU 计时。不存在有效登记的 CLI 任务保持原行为。
-2. 每次启动写入 `.cryoxplorer/<实验 ID>/resources/<体系序号>/<实例 ID>/`。`summary.json` 为当前实例摘要，`timeline.jsonl` 保存近期记录。超过 30 分钟的数据写入 `minutes.jsonl`，按分钟保留时间权重、覆盖、峰值与对齐并行峰值所需的时间片。采集失败时保留科学计算，不能用节点级负载填补样本。
+2. 每次启动写入 `.matcsg/<实验 ID>/resources/<体系序号>/<实例 ID>/`。`summary.json` 为当前实例摘要，`timeline.jsonl` 保存近期记录。超过 30 分钟的数据写入 `minutes.jsonl`，按分钟保留时间权重、覆盖、峰值与对齐并行峰值所需的时间片。采集失败时保留科学计算，不能用节点级负载填补样本。
 3. `agent/usage.py` 核对身份、序号和路径，每页最多 2,000 点、256 个实例。同步时重建 `resources/summary.json`。`accounting.py` 以已提交作业、用户名、作业名和数组索引筛选 `sacct`。`JobID` 保留数组下标。计费只使用作业行，`.batch` 的 MaxRSS 单独展示。调度查询缓存至少 10 秒。
 4. SQLite 的 `resource_sync`、`resource_instance` 和 `resource_sample` 在同一事务中保存同步时间、实例游标和曲线。`resource_minute` 缓存各体系按时间对齐后的实验汇总。新样本只让受影响的分钟失效，下一次读取时重算。重连会接着读，清除索引后可以重新同步。界面只在查看活动页时刷新曲线，单次最多 600 点。CSV 由本机生成。排查时先核对实验 ID、实例 ID 和采样时间，再比较 Slurm 分配与实际观测。旧记录无进程树时应明确标记已有的 AP 计时来源。
 
@@ -201,7 +201,7 @@ Agent 的 `check.features` 包含 `auto_optimize` 时，客户端才发送 `sett
 
 | 现象 | 先检查 | 处理 |
 |---|---|---|
-| 远端命令找不到 | 在真实终端执行 `ssh 别名 'cryox agent --check'` | 检查非交互 shell 的 PATH、主机指纹和密钥，移除标准输出上的欢迎语 |
+| 远端命令找不到 | 在真实终端执行 `ssh 别名 'matcsg agent --check'` | 检查非交互 shell 的 PATH、主机指纹和密钥，移除标准输出上的欢迎语 |
 | 提交后连接失效 | 控制目录和操作记录、Slurm 队列 | 先恢复登记，查原有 ID，避免重复创建 |
 | 没有低焓候选 | 每体系提交状态和 `worker.log`、`generation.log`、`ap.log` | 切到全部候选，区分未收敛、生成失败、超时和仍在索引 |
 | 图表和文件不一致 | 原始校验和、可用磁盘、最近同步时间 | 核对原文件后重建本地索引。缓存损坏时保留 `damaged-*.sqlite3` 并恢复计算端登记 |
@@ -209,7 +209,7 @@ Agent 的 `check.features` 包含 `auto_optimize` 时，客户端才发送 `sett
 | 计算节点无法加载模型 | 节点检查、权重路径、环境版本和驱动 | 在相同资源条件下跑一个小样，避免在登录节点加载大模型 |
 | Symmetrix CUDA 没有优化记录 | 查看计算节点的 `libcudart.so` 和 `symmetrix-xl`，对照 AP 日志 | 在启动 Agent 的环境中加载与后端和驱动匹配的站点工具包，重连后再试一条。库名检查只在独立子进程内加载动态库，不验证驱动、硬件或模型 |
 | 零外压显示收敛，晶胞保持不变 | 检查 `ap.log` 的 `--pressure`、启动器和[实际加载的 AIRSSpy](../installation.zh-CN.md#airsspy-与零压弛豫) | [核对过的 0.1.4 构建](../validation/workbench.zh-CN.md#零外压与晶胞自由度)在 Symmetrix 和 ASE/MACE 路径只对正外压开启变胞。严格零外压变胞需单独验证实现，不要把默认的 0.001 GPa 报作零压。 |
-| 外部适配器不匹配 | 对照 YAML 中独立解释器与本次生成器 wheel | 在另一个已准备的生成器环境安装同批次 `cryoxplorer_generators` wheel。切换 YAML 后再预检。保留旧任务仍在使用的环境 |
+| 外部适配器不匹配 | 对照 YAML 中独立解释器与本次生成器 wheel | 在另一个已准备的生成器环境安装同批次 `matcsg_generators` wheel。切换 YAML 后再预检。保留旧任务仍在使用的环境 |
 
 计算日志跟随原运行保留。实验操作使用 `events.jsonl`，客户端诊断在用户目录 `logs/`，每个文件约 2 MB 共 5 份，启动和跨日写入时清理 30 天前记录。诊断只记录固定标识、时间、操作、级别和异常类型，用户预览后手动导出最近 300 条。不要在诊断里插入请求体、密钥、密码、命令、路径或原始异常。科研参数、原始日志和来源文件可能含研究内容，分享前另行核对。
 
@@ -223,11 +223,11 @@ Agent 的 `check.features` 包含 `auto_optimize` 时，客户端才发送 `sett
 
 ```bash
 source ~/.Structure-search/bin/activate
-python scripts/prepare_torchsim_ap.py "$HOME/cryox-ap-torchsim-trial"
-export PATH="$HOME/cryox-ap-torchsim-trial:$PATH"
+python scripts/prepare_torchsim_ap.py "$HOME/matcsg-ap-torchsim-trial"
+export PATH="$HOME/matcsg-ap-torchsim-trial:$PATH"
 command -v ap
 ap run relax --help
-cryox agent --check
+matcsg agent --check
 ```
 
 只在上述终端内启动客户端，或者在指定的计算端环境里设置同样的 PATH，再连接新的 Agent。原始 `run.json` 记录 AP 的绝对路径及启动器哈希，私有启动器会校验修改后的模块摘要。使用小规模的新实验验证，用 `ap.log`、RES、extxyz 和原始提交记录核对状态。对比测试分别用了逐个弛豫和每次两个结构的弛豫，见[验证记录](../validation/workbench.zh-CN.md)。退出临时终端就可恢复原 PATH。使用其他版本时应在相应的 AP 维护分支核对其优化器和输出格式，不要移除哈希检查或手动修改存档。
@@ -265,9 +265,9 @@ source ~/.Structure-search/bin/activate
 ruff check src tests/unit tests/integration client/src client/tests desktop scripts/*workbench*.py scripts/client_entry.py scripts/prepare_torchsim_ap.py
 ruff format --check src tests/unit tests/integration client/src client/tests desktop scripts/*workbench*.py scripts/client_entry.py scripts/prepare_torchsim_ap.py
 pyright src client/src desktop scripts/*workbench*.py scripts/client_entry.py scripts/prepare_torchsim_ap.py
-bandit -r src/cryoxplorer/agent client/src desktop scripts/*workbench*.py scripts/client_entry.py scripts/prepare_torchsim_ap.py
-python -m pytest tests/unit tests/integration -q --cov=cryoxplorer
-python -m pytest client/tests -q --cov=cryox_client
+bandit -r src/matcsg/agent client/src desktop scripts/*workbench*.py scripts/client_entry.py scripts/prepare_torchsim_ap.py
+python -m pytest tests/unit tests/integration -q --cov=matcsg
+python -m pytest client/tests -q --cov=matcsg_client
 python scripts/benchmark_workbench.py --parent /tmp
 # 需要同时能导入客户端和计算端。模拟 100 个体系每 5 秒采样一次，单独报告首次合并和缓存查询用时。
 python scripts/benchmark_workbench.py --parent /tmp --resource-hours 24
@@ -282,11 +282,11 @@ npm --prefix frontend test
 
 可选验证需分别满足条件。
 
-- `CRYOX_PRIVATE_SSH=1 python -m pytest tests/integration/test_agent_ssh.py -q` 需要本机 ssh、sshd、ssh-keygen 和客户端包。使用临时密钥和管道，不访问已有计算账户。
-- `CRYOX_REAL_GUI=1` 和 `CRYOX_AGENT_CONFIG` 同时设置时，`frontend/tests/real.spec.ts` 才会启动一个 Si 计算。请在独占测试工作区、已准备 AP、buildcell、MACE 的计算节点运行，避免在登录节点运行。测试可以额外指定 `CRYOX_WORKBENCH_EXECUTABLE` 来核验 Linux 解压包。已分配兼容 GPU 并准备好 CUDA 运行库时，加设 `CRYOX_REAL_CUDA=1` 验证 Symmetrix GPU 计算。
-- 已安装本地计算端的 Linux 上，运行 `CRYOX_STORAGE_GUI=1 npm --prefix frontend run e2e -- storage.spec.ts`。该用例使用临时目录和测试计算程序，验证授权、提交、复制路径、文件预览、下载、三维查看和恢复登记。
-- `history.spec.ts` 的节点提示用例模拟 Slurm 探测响应。设置 `CRYOX_GPU_PROFILE` 为已登记的 CUDA 生成任务别名，可验证真实配置和适配器预检。两个用例都不申请计算资源。
-- `CRYOX_TRAJECTORY_RUN` 和 `CRYOX_AGENT_CONFIG` 同时设置时，`history.spec.ts` 读取已授权历史根内带未收敛轨迹的 Si 运行，检查只读登记和图表。可设置 `CRYOX_INVALID_RUN`，传入由于 RES 缺少收敛标记而失败的运行目录，验证排名排除和失败原因。设置 `CRYOX_MIXED_RUN` 可检查含一个已收敛和一个未收敛 Si 候选的历史运行。该用例导出结构并冻结下一阶段输入，不提交新作业。`CRYOX_UI_SCALE=1` 启用 100 个体系共 10 万条模拟记录的浏览器测试。不要向测试传入私钥或认证信息。
+- `MATCSG_PRIVATE_SSH=1 python -m pytest tests/integration/test_agent_ssh.py -q` 需要本机 ssh、sshd、ssh-keygen 和客户端包。使用临时密钥和管道，不访问已有计算账户。
+- `MATCSG_REAL_GUI=1` 和 `MATCSG_AGENT_CONFIG` 同时设置时，`frontend/tests/real.spec.ts` 才会启动一个 Si 计算。请在独占测试工作区、已准备 AP、buildcell、MACE 的计算节点运行，避免在登录节点运行。测试可以额外指定 `MATCSG_WORKBENCH_EXECUTABLE` 来核验 Linux 解压包。已分配兼容 GPU 并准备好 CUDA 运行库时，加设 `MATCSG_REAL_CUDA=1` 验证 Symmetrix GPU 计算。
+- 已安装本地计算端的 Linux 上，运行 `MATCSG_STORAGE_GUI=1 npm --prefix frontend run e2e -- storage.spec.ts`。该用例使用临时目录和测试计算程序，验证授权、提交、复制路径、文件预览、下载、三维查看和恢复登记。
+- `history.spec.ts` 的节点提示用例模拟 Slurm 探测响应。设置 `MATCSG_GPU_PROFILE` 为已登记的 CUDA 生成任务别名，可验证真实配置和适配器预检。两个用例都不申请计算资源。
+- `MATCSG_TRAJECTORY_RUN` 和 `MATCSG_AGENT_CONFIG` 同时设置时，`history.spec.ts` 读取已授权历史根内带未收敛轨迹的 Si 运行，检查只读登记和图表。可设置 `MATCSG_INVALID_RUN`，传入由于 RES 缺少收敛标记而失败的运行目录，验证排名排除和失败原因。设置 `MATCSG_MIXED_RUN` 可检查含一个已收敛和一个未收敛 Si 候选的历史运行。该用例导出结构并冻结下一阶段输入，不提交新作业。`MATCSG_UI_SCALE=1` 启用 100 个体系共 10 万条模拟记录的浏览器测试。不要向测试传入私钥或认证信息。
 - `.github/workflows/ci.yml` 分别运行静态检查、核心回归、客户端测试和打包后浏览器测试。Windows 任务直接使用解压包中的解释器启动 API 和浏览器测试，还在含中文与空格的路径解压桌面包，调用 EXE 的 `--self-test` 验证真实窗口。真实 GPU、集群排队及交互认证仍需对应站点验证。
 
 ### 构建离线包
@@ -304,20 +304,21 @@ curl -fL https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zi
     -o .local-build/win/runtime.zip
 python desktop/fetch.py .local-build/win/desktop
 bash scripts/build_workbench.sh .local-build/win/runtime.zip .local-build/win/wheels .local-build/win/desktop
-(cd dist && sha256sum --check SHA256SUMS)
+read -r -p "粘贴构建末尾 Release directory 显示的目录路径 " release
+(cd "$release" && sha256sum --check SHA256SUMS)
 ```
 
 第三个参数是已下载并核对过的桌面依赖目录。省略第三个参数会跳过 Windows 桌面包的构建。仅构建 Linux 包与三个 wheel 时使用 `bash scripts/build_workbench.sh`。Windows 采用 [CPython 3.14.11 官方归档](https://www.python.org/downloads/release/python-31411/) 的 [嵌入式运行时](https://docs.python.org/3/using/windows.html#the-embeddable-package)，脚本校验归档哈希、锁定轮子哈希和关键文件。更换解释器版本时一起修改运行时摘要、ABI、`._pth`、锁文件和 CI。Windows 原生执行通过前，标记为待实机复核的发行包。
 
-每次构建成功后会输出独立的发行目录路径。将 `release` 设为本次目录，校验其中的 `SHA256SUMS`。Linux 验证可以把前后两次构建分别解压。以下命令的 `previous` 是旧解压目录。若省略 `--previous` 则仅测试同一版本重启。Windows PowerShell 中使用相同脚本并传入解压后的顶层目录。桌面包传含 `CryoXplorer.exe` 的目录，浏览器包传含 `python.exe` 的目录。
+每次构建成功后会输出独立的发行目录路径。将 `release` 设为本次目录，校验其中的 `SHA256SUMS`。Linux 验证可以把前后两次构建分别解压。以下命令的 `previous` 是旧解压目录。若省略 `--previous` 则仅测试同一版本重启。Windows PowerShell 中使用相同脚本并传入解压后的顶层目录。桌面包传含 `MATCSG.exe` 的目录，浏览器包传含 `python.exe` 的目录。
 
 ```bash
 source ~/.Structure-search/bin/activate
 mkdir -p .local-build/installed
-tar -xzf "$release"/CryoXplorer-1.0.0-linux-x86_64.tar.gz -C .local-build/installed
-current="$PWD/.local-build/installed/CryoXplorer-1.0.0-linux-x86_64"
+tar -xzf "$release"/MATCSG-1.0.0-linux-x86_64.tar.gz -C .local-build/installed
+current="$PWD/.local-build/installed/MATCSG-1.0.0-linux-x86_64"
 python scripts/verify_workbench.py "$current" --previous "$previous"
-CRYOX_WORKBENCH_EXECUTABLE="$current/CryoXplorer" npm --prefix frontend run e2e
+MATCSG_WORKBENCH_EXECUTABLE="$current/MATCSG" npm --prefix frontend run e2e
 ```
 
 所有组件共用根 `pyproject.toml` 的 `project.version`。修复、兼容新功能和不兼容变更分别递增补丁号、次版本号和主版本号。修改后依次执行 `python scripts/sync_version.py --write` 和 `python scripts/sync_version.py --check`。每次发布只维护当前使用说明与变更记录，旧版通过 Git 标签 `vX.Y.Z` 检出。变更不兼容的协议时同步处理 Agent 与 Client 的 `PROTOCOL`、本机 API 路由、旧版本拒绝写入测试和升级说明。缓存格式变化时要有迁移或可恢复重建路径。审阅 Git 差异、记录测试环境和失败，更新 `CHANGELOG.md`，通过试用后再合并发布。按 `SHA256SUMS` 分发本轮归档和三个 wheel，另附校验文件。不要上传任何实验目录、用户配置、调试日志或受限制模型。

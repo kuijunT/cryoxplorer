@@ -15,11 +15,11 @@ import time
 from pathlib import Path
 from unittest.mock import patch
 
-from cryox_client.cache import Index
+from matcsg_client.cache import Index
 
-from cryoxplorer.agent import artifacts
-from cryoxplorer.optimization.planning import split_attempts
-from cryoxplorer.store import commit_path
+from matcsg.agent import artifacts
+from matcsg.optimization.planning import split_attempts
+from matcsg.store import commit_path
 
 
 def simulate(root: Path, count: int = 100_000, parts: int = 32) -> dict:

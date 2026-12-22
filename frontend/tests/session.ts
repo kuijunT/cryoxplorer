@@ -9,10 +9,10 @@ import { expect, test as base } from '@playwright/test'
 export const test = base.extend<{ launch: string; serverEnv: NodeJS.ProcessEnv }>({
   serverEnv: {},
   launch: async ({ serverEnv }, use) => {
-    const root = await mkdtemp(join(tmpdir(), 'cryox-test-'))
-    const app = process.env.CRYOX_WORKBENCH_EXECUTABLE
-    const args = app ? [] : ['-m', 'cryox_client.launcher']
-    const server = spawn(app || process.env.CRYOX_WORKBENCH_PYTHON || 'python', [...args, '--no-browser', '--data-dir', root], {
+    const root = await mkdtemp(join(tmpdir(), 'matcsg-test-'))
+    const app = process.env.MATCSG_WORKBENCH_EXECUTABLE
+    const args = app ? [] : ['-m', 'matcsg_client.launcher']
+    const server = spawn(app || process.env.MATCSG_WORKBENCH_PYTHON || 'python', [...args, '--no-browser', '--data-dir', root], {
       stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, ...serverEnv },
     })
     try {

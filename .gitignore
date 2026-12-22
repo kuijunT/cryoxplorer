@@ -23,8 +23,8 @@ node_modules/
 dist/
 /build/
 client/build/
-client/src/cryox_client/static/
-client/src/cryox_client/remote_node.txt
+client/src/matcsg_client/static/
+client/src/matcsg_client/remote_node.txt
 frontend/test-results/
 frontend/playwright-report/
 *.tsbuildinfo

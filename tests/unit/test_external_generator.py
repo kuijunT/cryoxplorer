@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from cryoxplorer import ap, records, workflow
-from cryoxplorer.generation.registry import GENERATORS, GeneratorSpec
+from matcsg import ap, records, workflow
+from matcsg.generation.registry import GENERATORS, GeneratorSpec
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def external_setup(tmp_path, monkeypatch, task_setup):
                 "-I",
                 "-c",
                 "import sys,site,json,importlib.util; print(json.dumps({'prefix':sys.prefix,'site':site.getsitepackages()[0],"
-                "'core':importlib.util.find_spec('cryoxplorer') is not None}))",
+                "'core':importlib.util.find_spec('matcsg') is not None}))",
             ],
             text=True,
         )
@@ -127,7 +127,7 @@ def test_outer_cancel_saves_stopped_and_reaps_external_tree(external_setup, monk
     monkeypatch.setenv("P3_MODE", "tree")
     root = create(runtime={"python": str(python)})
     process = subprocess.Popen(
-        [sys.executable, "-B", "-m", "cryoxplorer", "resume", str(root), "--no-progress"],
+        [sys.executable, "-B", "-m", "matcsg", "resume", str(root), "--no-progress"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -183,7 +183,7 @@ def test_python_missing_or_unsupported_is_rejected(task_setup, tmp_path):
 def test_stage_resources_are_passed_in_sequential_fake_execution(
     external_setup, fake_ap, tmp_path, monkeypatch, generation_device, relax_device
 ):
-    from cryoxplorer.relaxation.config import RelaxationConfig
+    from matcsg.relaxation.config import RelaxationConfig
 
     create, python, calls, _, _, _, _ = external_setup
     probe = tmp_path / "nvidia-smi"
@@ -279,7 +279,7 @@ def test_external_manifest_paths_are_verified(external_setup, monkeypatch):
 
 
 def test_local_slot_bounds_external_generation_cpu_affinity(external_setup):
-    from cryoxplorer.execution import execute_local
+    from matcsg.execution import execute_local
 
     create, python, calls, _, _, _, _ = external_setup
     allowed = os.sched_getaffinity(0)
@@ -298,7 +298,7 @@ def test_core_finalizer_is_cancellable_under_the_same_supervisor(external_setup,
     with hook.open("a") as stream:
         stream.write(
             "\nimport os\nif os.environ.get('P3_HOLD_FINALIZER'):\n"
-            "    import cryoxplorer.generation.runtime as rt, time\n"
+            "    import matcsg.generation.runtime as rt, time\n"
             "    from pathlib import Path\n"
             "    original_finish = rt.finish_external\n"
             "    def held(*args, **kwargs):\n"
@@ -311,7 +311,7 @@ def test_core_finalizer_is_cancellable_under_the_same_supervisor(external_setup,
     monkeypatch.setenv("P3_FINALIZER_READY", str(marker))
     root = create(runtime={"python": str(python)})
     process = subprocess.Popen(
-        [sys.executable, "-B", "-m", "cryoxplorer", "resume", str(root), "--no-progress"],
+        [sys.executable, "-B", "-m", "matcsg", "resume", str(root), "--no-progress"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,

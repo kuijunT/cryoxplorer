@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from cryoxplorer import ap
-from cryoxplorer.workflow import run_formula
+from matcsg import ap
+from matcsg.workflow import run_formula
 
 
 def test_default_jit_is_private_local_and_model_cache_stays_with_run(tmp_path):
@@ -51,7 +51,7 @@ def test_unsupported_filesystem_fails_before_starting_ap(make_run, fake_ap, tmp_
 def test_ap_log_records_requested_cpu_and_keeps_finalize_warning_nonfatal(make_run, fake_ap, monkeypatch):
     import json
 
-    from cryoxplorer.records import formula_paths
+    from matcsg.records import formula_paths
 
     monkeypatch.setenv("SYMMETRIX_BACKEND", "cuda13-sm89")
     executable = fake_ap[0]

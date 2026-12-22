@@ -111,7 +111,7 @@ function confirmStep() {
       <p class="notice" :class="{warn:confirmed.size!==pages.length}">
         {{t('你已确认 ','You confirmed ')}}{{confirmed.size}} / {{pages.length}}{{t(' 步。助手无法读取终端输出。请逐项核对通过标记后再配置。',' steps. The assistant cannot read your terminal. Check each success marker before configuring.')}}
       </p>
-      <p v-if="!connected">{{t('请先连接计算端，选择含 bin/cryox 的主环境目录。当前设置为 ','Connect to Core using the directory containing bin/cryox. Current path ')}}<code>{{core}}</code></p>
+      <p v-if="!connected">{{t('请先连接计算端，选择含 bin/matcsg 的主环境目录。当前设置为 ','Connect to Core using the directory containing bin/matcsg. Current path ')}}<code>{{core}}</code></p>
       <div v-if="purpose!=='install' && (returnToForm || alreadySaved)" class="row wrap">
         <button class="button" @click="visit(pages.length-1)">{{t('上一步','Previous')}}</button>
         <button v-if="returnToForm" class="button primary" @click="emit('configure',generators[0])">{{t('返回配置并重新检查','Return and check again')}}</button>

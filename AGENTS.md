@@ -6,7 +6,7 @@ If a check is blocked, continue with independent checks and report what remains 
 
 ### Project environment
 
-Activate the project environment in each fresh shell before running Python, CryoXplorer, tests, or review tools.
+Activate the project environment in each fresh shell before running Python, MATCSG, tests, or review tools.
 
 ```bash
 source /home/taokuijun/.Structure-search/bin/activate

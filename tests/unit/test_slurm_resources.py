@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from cryoxplorer.agent.service import Agent
-from cryoxplorer.agent.slurm_resources import discover_slurm
+from matcsg.agent.service import Agent
+from matcsg.agent.slurm_resources import discover_slurm
 
 
 @pytest.fixture
@@ -45,7 +45,7 @@ PartitionName=closed Default=NO State=DOWN TotalNodes=2 DenyAccounts=lab""",
             raise result
         return SimpleNamespace(returncode=int(result is None), stdout=result, stderr="private error")
 
-    monkeypatch.setattr("cryoxplorer.agent.slurm_resources.pwd.getpwuid", lambda _: SimpleNamespace(pw_name="tester"))
+    monkeypatch.setattr("matcsg.agent.slurm_resources.pwd.getpwuid", lambda _: SimpleNamespace(pw_name="tester"))
     monkeypatch.setattr(subprocess, "run", run)
     return sample
 
@@ -95,7 +95,7 @@ def test_scontrol_without_sinfo_and_unavailable_cluster(replies):
 
 
 def test_readonly_dispatch_disallows_custom_queries(replies, tmp_path):
-    from cryoxplorer.agent.resources import Resources
+    from matcsg.agent.resources import Resources
 
     agent = Agent(Resources(tmp_path))
     response = agent.handle("slurm_resources", {})
@@ -120,7 +120,7 @@ def test_identity_unavailable_keeps_partitions_and_no_gpu_guess(replies, monkeyp
     def missing_user(uid):
         raise KeyError(uid)
 
-    monkeypatch.setattr("cryoxplorer.agent.slurm_resources.pwd.getpwuid", missing_user)
+    monkeypatch.setattr("matcsg.agent.slurm_resources.pwd.getpwuid", missing_user)
     replies["sinfo"] = "gpu|up|2|gpu:bad:count\ncpu*|up|4|(null)"
     replies["scontrol"] = None
     info = discover_slurm()
@@ -145,7 +145,7 @@ def test_reconcile_stale_totals_hidden_partitions_and_malformed_metadata(replies
 
 
 def test_unsupported_login_name_skips_account_commands(replies, monkeypatch):
-    monkeypatch.setattr("cryoxplorer.agent.slurm_resources.pwd.getpwuid", lambda _: SimpleNamespace(pw_name="-bad"))
+    monkeypatch.setattr("matcsg.agent.slurm_resources.pwd.getpwuid", lambda _: SimpleNamespace(pw_name="-bad"))
     info = discover_slurm()
     assert info["accounts"] == []
     assert info["warnings"] == ["accounts", "default_account"]

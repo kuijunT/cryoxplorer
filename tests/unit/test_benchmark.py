@@ -6,8 +6,8 @@ import pytest
 from pymatgen.core import Lattice, Structure
 from pymatgen.io.cif import CifWriter
 
-import cryoxplorer.datasets.benchmark as benchmark_module
-from cryoxplorer.datasets.benchmark import (
+import matcsg.datasets.benchmark as benchmark_module
+from matcsg.datasets.benchmark import (
     build_balanced_levels,
     export_benchmark,
     read_from_csv,

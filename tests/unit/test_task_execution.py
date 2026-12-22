@@ -6,9 +6,9 @@ import time
 
 import yaml
 
-from cryoxplorer import cli, records, workflow
-from cryoxplorer.relaxation.config import RelaxationConfig
-from cryoxplorer.slurm.execution import SlurmOptions, submit
+from matcsg import cli, records, workflow
+from matcsg.relaxation.config import RelaxationConfig
+from matcsg.slurm.execution import SlurmOptions, submit
 
 
 def test_task_cli_local_resume_status_and_slurm_dry_run(task_setup, tmp_path, fake_ap, capsys):
@@ -132,7 +132,7 @@ def test_task_sigterm_preserves_commit_and_replays_pending(task_setup, fake_ap, 
     monkeypatch.setenv("FAKE_MODE", "interrupt")
     monkeypatch.setenv("FAKE_MARKER", str(marker))
     process = subprocess.Popen(
-        [sys.executable, "-B", "-m", "cryoxplorer.worker", str(root), "--index", "0"],
+        [sys.executable, "-B", "-m", "matcsg.worker", str(root), "--index", "0"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,

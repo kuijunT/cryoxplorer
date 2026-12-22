@@ -8,12 +8,12 @@ import sys
 import pytest
 from rich.console import Console
 
-from cryoxplorer import cli
-from cryoxplorer.progress import ProgressDisplay, progress_totals, watch_status
-from cryoxplorer.records import write_json
-from cryoxplorer.slurm import scheduler
-from cryoxplorer.slurm.status import status
-from cryoxplorer.store import checkpoints as checkpoint_store
+from matcsg import cli
+from matcsg.progress import ProgressDisplay, progress_totals, watch_status
+from matcsg.records import write_json
+from matcsg.slurm import scheduler
+from matcsg.slurm.status import status
+from matcsg.store import checkpoints as checkpoint_store
 
 
 def spec(mode="generate", target=None):
@@ -95,7 +95,7 @@ def test_watch_interrupt_only_exits_observer_and_never_changes_run(make_run, mon
     def interrupt(_):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr("cryoxplorer.progress.time.sleep", interrupt)
+    monkeypatch.setattr("matcsg.progress.time.sleep", interrupt)
     assert watch_status(root, no_progress=True) == 130
     after = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
     assert after == before
@@ -119,9 +119,9 @@ def test_scheduler_polling_is_cached_but_formula_snapshots_stay_live(make_run, m
     root = make_run(target=1)
     calls = []
     timestamp = [0]
-    monkeypatch.setattr("cryoxplorer.slurm.status.time.monotonic", lambda: timestamp[0])
+    monkeypatch.setattr("matcsg.slurm.status.time.monotonic", lambda: timestamp[0])
     monkeypatch.setattr(
-        "cryoxplorer.slurm.status.query_jobs",
+        "matcsg.slurm.status.query_jobs",
         lambda *args: calls.append(args) or scheduler.SchedulerQuery({"100_0": "PENDING"}),
     )
     write_json(root / "submissions/job.json", {"job_id": "100", "sequence": 0, "indices": [0], "offset": 0})
@@ -154,7 +154,7 @@ def test_status_probes_worker_lock_with_read_lock_for_nfs(make_run, monkeypatch)
 def test_sigint_to_watch_does_not_launch_or_signal_any_worker(make_run, fake_ap):
     root = make_run(target=1)
     process = subprocess.Popen(
-        [sys.executable, "-m", "cryoxplorer", "status", str(root), "--watch"],
+        [sys.executable, "-m", "matcsg", "status", str(root), "--watch"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -352,7 +352,7 @@ def test_legacy_cache_without_activity_or_known_pool_is_not_guessed():
 
 
 def test_slurm_display_terminal_hint_does_not_change_submission_guard(make_run, monkeypatch):
-    from cryoxplorer.slurm.execution import submit
+    from matcsg.slurm.execution import submit
 
     root = make_run(target=None, max_attempts=1)
     write_json(root / "submissions/job.json", {"job_id": "100", "sequence": 0, "indices": [0], "offset": 0})
@@ -360,9 +360,7 @@ def test_slurm_display_terminal_hint_does_not_change_submission_guard(make_run, 
         root / "Si/progress.json",
         {"status": "STOPPED", "reason": "time_budget", "attempted": 0, "activity": activity("preparing_candidates")},
     )
-    monkeypatch.setattr(
-        "cryoxplorer.slurm.status.query_jobs", lambda *args: scheduler.SchedulerQuery({"100_0": "RUNNING"})
-    )
+    monkeypatch.setattr("matcsg.slurm.status.query_jobs", lambda *args: scheduler.SchedulerQuery({"100_0": "RUNNING"}))
     state = status(root)
     task = state["tasks"][0]
     assert task["status"] == "RUNNING" and task["display_status"] == "STOPPED"
@@ -374,7 +372,7 @@ def test_slurm_display_terminal_hint_does_not_change_submission_guard(make_run, 
 
 
 def test_activity_cache_never_publishes_results_or_changes_returned_counters(tmp_path, monkeypatch):
-    from cryoxplorer import records
+    from matcsg import records
 
     def forbidden(*args, **kwargs):
         raise AssertionError("UI activity update cannot read a run or publish scientific artifacts")
@@ -392,12 +390,12 @@ def test_activity_cache_never_publishes_results_or_changes_returned_counters(tmp
 
 def test_display_import_and_render_do_not_load_models_or_launch_science():
     code = """import sys
-from cryoxplorer.progress import ProgressDisplay
+from matcsg.progress import ProgressDisplay
 spec = {'mode': 'generate', 'formulas': ['SrTiO3'], 'generator': 'tcsp', 'num_structures': 1000,
         'generator_config': {'topn': 10}}
 with ProgressDisplay(spec, enabled=False) as display:
     display.update([{'formula': 'SrTiO3', 'status': 'RUNNING', 'activity': {'name': 'preparing_candidates'}}])
-assert not any(name in sys.modules for name in ('torch', 'transformers', 'chgnet', 'cryoxplorer.generation.tcsp'))
+assert not any(name in sys.modules for name in ('torch', 'transformers', 'chgnet', 'matcsg.generation.tcsp'))
 """
     subprocess.run([sys.executable, "-B", "-c", code], check=True)
 

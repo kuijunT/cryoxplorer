@@ -22,11 +22,11 @@ import weakref
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from cryoxplorer.ap import prepare_symmetrix_cache
-from cryoxplorer.optimization.cache import private_dir, versions
-from cryoxplorer.optimization.planning import split_attempts
-from cryoxplorer.relaxation.config import get_relaxation_config
-from cryoxplorer.store import atomic_bytes, digest, parse_res, write_json
+from matcsg.ap import prepare_symmetrix_cache
+from matcsg.optimization.cache import private_dir, versions
+from matcsg.optimization.planning import split_attempts
+from matcsg.relaxation.config import get_relaxation_config
+from matcsg.store import atomic_bytes, digest, parse_res, write_json
 from scripts.benchmark_compute_stages import MODEL_SHA, SIZES
 from scripts.compute_trace import APTrace
 
@@ -157,7 +157,7 @@ class VariantTrace(APTrace):
 
 def _ap(variant: str, scratch: Path):
     """This code is reachable only in the short-lived experiment child."""
-    local = os.getenv("CRYOX_VARIANT_LOCAL") == "1" and len(os.sched_getaffinity(0)) <= 4
+    local = os.getenv("MATCSG_VARIANT_LOCAL") == "1" and len(os.sched_getaffinity(0)) <= 4
     if variant not in VARIANTS + LIFECYCLE + SHUTDOWN_TEST or not (os.getenv("SLURM_JOB_ID") or local):
         raise RuntimeError("Only run the experiment within the benchmark allocation")
     if getattr(sys.modules.get("symmetrix.backend_loader"), "_native_module", None) is not None:
@@ -228,7 +228,7 @@ def _run(path, model, library, variant, device, deadline, *, cpus=()):
     config = get_relaxation_config("symmetrix", model=model, device=device, omp_num_threads=len(cpus) or 1)
     env = config.environment()
     if not os.getenv("SLURM_JOB_ID"):
-        env["CRYOX_VARIANT_LOCAL"] = "1"
+        env["MATCSG_VARIANT_LOCAL"] = "1"
     env["AIRSSPY_SYMMETRIX_CACHE"] = str(path.parent / "models")
     prepare_symmetrix_cache(env, path)
     with tempfile.TemporaryDirectory() as local:

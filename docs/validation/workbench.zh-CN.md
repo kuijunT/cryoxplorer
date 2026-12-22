@@ -1,5 +1,7 @@
 # 工作台试用版验证记录
 
+> 历史科研与验证记录。下列版本、路径和实测结果来自 CryoXplorer，不代表 MATCSG 的验收结果。
+
 [中文教程](../workbench.zh-CN.md) · [English](../workbench.md) · [开发与维护](../maintenance/workbench.zh-CN.md) · [版本记录](../../CHANGELOG.md)
 
 各节记录当时实际验证的版本和平台。新版功能请查阅[更新记录](../../CHANGELOG.md)，旧版测试结论仅适用于对应构建。

@@ -4,13 +4,13 @@ from uuid import uuid4
 
 import pytest
 
-from cryoxplorer.agent.resources import Resources
-from cryoxplorer.agent.service import Agent
+from matcsg.agent.resources import Resources
+from matcsg.agent.service import Agent
 
 
 def test_optional_tools_never_block_pyxtal(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        "cryoxplorer.agent.resources.shutil.which", lambda name: "/bin/taskset" if name == "taskset" else None
+        "matcsg.agent.resources.shutil.which", lambda name: "/bin/taskset" if name == "taskset" else None
     )
     agent = Agent(Resources(tmp_path / "workspace"))
     result = agent.handle("diagnostics", {"target": {"generator": "pyxtal", "operation": "generate"}})
@@ -69,7 +69,7 @@ def test_method_catalog_scopes_controls_by_mode(tmp_path):
 
 
 def test_register_model_optimistic_lock_and_backend(tmp_path, monkeypatch):
-    from cryoxplorer.agent.planning import request
+    from matcsg.agent.planning import request
 
     monkeypatch.setenv("HOME", str(tmp_path))
     site = Resources(tmp_path / "workspace")
@@ -112,9 +112,9 @@ def test_register_model_optimistic_lock_and_backend(tmp_path, monkeypatch):
 
 
 def test_tcsp_register_and_detect_partial_dataset(tmp_path):
-    from cryoxplorer.agent.planning import request
-    from cryoxplorer.generation.tcsp.config import TCSP_PATHS
-    from cryoxplorer.workflow.request import plan_run
+    from matcsg.agent.planning import request
+    from matcsg.generation.tcsp.config import TCSP_PATHS
+    from matcsg.workflow.request import plan_run
 
     agent = Agent(Resources(tmp_path / "space"))
     root = tmp_path / "dataset"
@@ -156,9 +156,9 @@ def test_gui_and_cli_task_snapshots_match_and_expire(tmp_path, structured):
 
     import yaml
 
-    from cryoxplorer.agent.planning import request
-    from cryoxplorer.tasks import load_task_config
-    from cryoxplorer.workflow.request import create_run, plan_run
+    from matcsg.agent.planning import request
+    from matcsg.tasks import load_task_config
+    from matcsg.workflow.request import create_run, plan_run
 
     pytest.importorskip("pyxtal")
     task = {"task_id": "na1", "generation_mode": "formula", "conditions": {"formula": "NaCl"}}
@@ -202,7 +202,7 @@ def test_replay_uses_only_requested_backend(tmp_path, backend):
 
 
 def test_gpu_availability_is_node_scoped_and_interpreters_are_not_started(tmp_path, monkeypatch):
-    from cryoxplorer.agent.node import python_environments
+    from matcsg.agent.node import python_environments
 
     monkeypatch.setenv("HOME", str(tmp_path))
     root = tmp_path / ".conda/envs/generator/bin"
@@ -221,16 +221,14 @@ def test_gpu_availability_is_node_scoped_and_interpreters_are_not_started(tmp_pa
 
 
 def test_task_only_limits_file_and_package_probes(tmp_path, monkeypatch):
-    from cryoxplorer.agent import diagnostics
+    from matcsg.agent import diagnostics
 
     def packages(name):
         assert name in {*diagnostics.BASE, "pyxtal"}
         return "1.1.5" if name == "pyxtal" else "7.0"
 
     monkeypatch.setattr(diagnostics, "_package", packages)
-    monkeypatch.setattr(
-        "cryoxplorer.agent.resources._cuda_runtime_visible", lambda: pytest.fail("No CUDA probe needed")
-    )
+    monkeypatch.setattr("matcsg.agent.resources._cuda_runtime_visible", lambda: pytest.fail("No CUDA probe needed"))
     monkeypatch.setattr(diagnostics, "_profile_checks", lambda *args: pytest.fail("No external profile needed"))
     resource = Resources(
         tmp_path / "project", profiles={"broken": {"generator": "mattergen", "path": tmp_path / "missing.yaml"}}
@@ -249,8 +247,8 @@ def test_task_only_limits_file_and_package_probes(tmp_path, monkeypatch):
     ],
 )
 def test_external_resource_registration_and_missing_weights(tmp_path, kind, mode, monkeypatch):
-    from cryoxplorer.agent import diagnostics
-    from cryoxplorer.agent.generators import structured
+    from matcsg.agent import diagnostics
+    from matcsg.agent.generators import structured
 
     env = tmp_path / "venv"
     (env / "bin").mkdir(parents=True)
@@ -312,7 +310,7 @@ def test_external_resource_registration_and_missing_weights(tmp_path, kind, mode
 
 
 def test_expired_dependency_check_rejects_submit_before_launch(tmp_path, monkeypatch):
-    from cryoxplorer.agent import diagnostics
+    from matcsg.agent import diagnostics
 
     pytest.importorskip("pyxtal")
     agent = Agent(Resources(tmp_path / "workspace"))
@@ -330,7 +328,7 @@ def test_expired_dependency_check_rejects_submit_before_launch(tmp_path, monkeyp
 
 
 def test_registered_space_group_can_be_overridden_and_cleared(tmp_path):
-    from cryoxplorer.agent.generators import structured
+    from matcsg.agent.generators import structured
 
     registered = {"resource_root": str(tmp_path), "target_space_group": 221}
     resources = Resources(tmp_path / "work", profiles={"db": {"generator": "tcsp", "config": registered}})
@@ -362,7 +360,7 @@ def test_registered_space_group_can_be_overridden_and_cleared(tmp_path):
     ],
 )
 def test_structured_scientific_controls_fail_before_resource_resolution(tmp_path, name, mode, key, value):
-    from cryoxplorer.agent.generators import structured
+    from matcsg.agent.generators import structured
 
     form = {"name": name, "mode": mode, "parameters": {key: value}}
     with pytest.raises(ValueError, match=key + "|Guidance"):
@@ -370,7 +368,7 @@ def test_structured_scientific_controls_fail_before_resource_resolution(tmp_path
 
 
 def test_historical_method_uses_frozen_single_mode_only():
-    from cryoxplorer.agent.service import _generation_method
+    from matcsg.agent.service import _generation_method
 
     frozen = {"generator": "mattergen", "tasks": {"a": {"generation_mode": "chemical_system"}}}
     assert _generation_method(frozen) == {"generation_mode": "chemical_system"}
@@ -383,7 +381,7 @@ def test_historical_method_uses_frozen_single_mode_only():
 
 def test_hall_lookup_and_registered_alternatives(tmp_path):
     pytest.importorskip("pyxtal")
-    from cryoxplorer.agent.generators import structured
+    from matcsg.agent.generators import structured
 
     site = {"generator": "pyxtal", "config": {"factor": 1.3, "seed": 37, "space_group": 225, "hall_number": 523}}
     resources = Resources(tmp_path / "runs", profiles={"saved": site})

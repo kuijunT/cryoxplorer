@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cryoxplorer"
+name = "matcsg"
 version = "1.0.0"
 description = "Crystal structure generation, relaxation, screening, and matching toolkit"
 readme = "README.md"
@@ -19,7 +19,7 @@ tcsp = [
 ]
 
 [project.scripts]
-cryox = "cryoxplorer.cli:main"
+matcsg = "matcsg.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -52,12 +52,12 @@ include = ["src"]
 pythonVersion = "3.12"
 
 [tool.setuptools.package-data]
-"cryoxplorer.config" = ["*.yaml", "*.cell"]
-"cryoxplorer.generation.tcsp" = ["LICENSE-TCSP.txt"]
+"matcsg.config" = ["*.yaml", "*.cell"]
+"matcsg.generation.tcsp" = ["LICENSE-TCSP.txt"]
 
 [tool.setuptools.data-files]
-"share/cryoxplorer/generators" = [
-    "external/generators/cryox_cells.py",
-    "external/generators/cryox_crystalflow.py",
-    "external/generators/cryox_mattergen.py",
+"share/matcsg/generators" = [
+    "external/generators/matcsg_cells.py",
+    "external/generators/matcsg_crystalflow.py",
+    "external/generators/matcsg_mattergen.py",
 ]

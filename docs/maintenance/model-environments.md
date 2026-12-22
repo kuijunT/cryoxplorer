@@ -17,7 +17,7 @@ For MatterGen, verify `<model>/checkpoints/last.ckpt` inside the model root agai
 For CrystalFlow, the [release archive](https://github.com/ixsluo/CrystalFlow/releases/tag/v1.0.0-alpha.1)
 `ckpt-v1.0.0.zip` had SHA-256 `e0fa32e383d46f8d051859d90e3a11313970cabca2b0688ac9d4ed6e0156d728`.
 Keep the selected model directory with `hparams.yaml`, `lattice_scaler.pt`, `prop_scalers.pt` and `prop_scaler.pt`.
-Check each archive member after extraction. Core verifies the weights and the companion configuration and scaler digests in [the pinned manifest](../../src/cryoxplorer/generation/models.py). See [generation controls](../generation-controls.md) for task examples and supported condition tuples.
+Check each archive member after extraction. Core verifies the weights and the companion configuration and scaler digests in [the pinned manifest](../../src/matcsg/generation/models.py). See [generation controls](../generation-controls.md) for task examples and supported condition tuples.
 
 | Model | File | SHA-256 |
 |---|---|---|

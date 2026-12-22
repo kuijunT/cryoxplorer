@@ -2,7 +2,7 @@
 
 **English** · [简体中文](cli-parameters.zh-CN.md) · [Offline bilingual reference (HTML)](cli-parameters.html)
 
-Workbench `0.1.12` · Core `0.2.0+workbench.10` · Adapters `0.1.0+workbench.3`
+CryoXplorer 1.0.0
 
 <a id="contents"></a>
 

@@ -4,7 +4,7 @@
 
 ## Start with the workbench
 
-[Open a trial archive](workbench.md#open-the-offline-client) or [launch from source](installation.md#run-the-workbench-from-source). Choose **EN → Explore demo mode** to [try a search](workbench.md#try-a-search) with simulated data. You can compare structures and inspect resource curves without an SSH account, a model or a compute allocation.
+[Open a release archive](workbench.md#open-the-offline-client) or [launch from source](installation.md#run-the-workbench-from-source). Choose **EN → Explore demo mode** to [try a search](workbench.md#try-a-search) with simulated data. You can compare structures and inspect resource curves without an SSH account, a model or a compute allocation.
 
 [Workbench guide](workbench.md) · [Windows desktop quick start](../desktop/README.md#windows-quick-start) · [Workspace preview](images/workbench-en.png) · [Resource monitor](images/workbench-resources-en.png)
 

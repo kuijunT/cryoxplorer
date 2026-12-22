@@ -4,9 +4,9 @@
 
 CryoXplorer is a scientific workbench for high-throughput crystal structure search, relaxation, screening, and visualization, supporting local computing, remote servers, and Slurm clusters.
 
-**Workbench 0.1.12 · Trial**　The Windows x64 desktop package includes a browser launcher and the Linux compute agent.
+**CryoXplorer 1.0.0**　The Windows x64 desktop package includes a browser launcher and the Linux compute agent.
 
-This release ships as `CryoXplorer-0.1.12-Windows-x64.zip`. Connect to the matching agent and [configure each generator once](docs/workbench.md#share-one-profile-across-models). Choose a Python environment and project folder to [detect weights and the inventory](docs/generator-installation.md).
+This release ships as `CryoXplorer-1.0.0-windows-desktop-x86_64.zip`. Connect to the matching agent and [configure each generator once](docs/workbench.md#share-one-profile-across-models). Choose a Python environment and project folder to [detect weights and the inventory](docs/generator-installation.md).
 
 [Try the demo](#try-the-demo) · [Installation](docs/installation.md) · [User guide](docs/README.md) · [Command line](#command-line) · [Release notes](CHANGELOG.md)
 
@@ -14,21 +14,21 @@ This release ships as `CryoXplorer-0.1.12-Windows-x64.zip`. Connect to the match
 
 ## Try the demo
 
-Ask the maintainer for a trial archive and `SHA256SUMS`, or [run the browser workbench from source](docs/installation.md#run-the-workbench-from-source). [Check the archive](docs/workbench.md#open-the-offline-client) and extract the entire folder.
+Ask the maintainer for a release archive and `SHA256SUMS`, or [run the browser workbench from source](docs/installation.md#run-the-workbench-from-source). [Check the archive](docs/workbench.md#open-the-offline-client) and extract the entire folder.
 
 | Your computer | Archive suffix (including other builds) | Launch |
 | --- | --- | --- |
-| Windows x64 · desktop (recommended) | `Windows-x64.zip` / `windows-desktop-x86_64.zip` | Double-click `CryoXplorer.exe`. Keep `_runtime` beside it. |
+| Windows x64 · desktop (recommended) | `windows-desktop-x86_64.zip` | Double-click `CryoXplorer.exe`. Keep `_runtime` beside it. |
 | Windows x64 · browser | `windows-x86_64.zip` | Double-click `CryoXplorer.cmd` and keep the terminal open. |
 | Linux x86-64 · browser | `linux-x86_64.tar.gz` | Run `./CryoXplorer` from the extracted folder. |
 
-The [Windows desktop trial](desktop/README.md#windows-quick-start) requires WebView2 and .NET Framework. Windows builds are unsigned and await native Windows verification.
+The [Windows desktop application](desktop/README.md#windows-quick-start) requires WebView2 and .NET Framework. Windows builds are unsigned and await native Windows verification.
 
 1. On first launch, select **EN** in the upper right, then **Explore demo mode**. The demo uses synthetic data and needs no server, models or cluster allocation.
 2. In **All experiments**, click an experiment name. Open **Analysis**, select a composition and set **Top N** to 3. Select a candidate and choose **View** to compare the initial and relaxed structures in 3D.
 3. Open **Resources** in that experiment to inspect the simulated usage curves, or [create a batch search](docs/workbench.md#try-a-search).
 
-[Experiment details](docs/workbench.md#manage-experiments-and-open-a-run) remember your last tab and candidate. Restore one or more experiments from the [recycle bin](docs/workbench.md#recycle-restore-or-permanently-delete). [Grouped output folders](docs/workbench.md#compare-server-folders-and-zip-layouts) for new independent tasks and permanent deletion require Core `0.2.0+workbench.5`.
+[Experiment details](docs/workbench.md#manage-experiments-and-open-a-run) remember your last tab and candidate. Restore one or more experiments from the [recycle bin](docs/workbench.md#recycle-restore-or-permanently-delete). [Grouped output folders](docs/workbench.md#compare-server-folders-and-zip-layouts) are available for new independent tasks.
 
 ## From a formula to a shortlist
 
@@ -58,13 +58,13 @@ In the current source build, AIRSS + Symmetrix searches can [allocate resources 
 | CrystalFlow | Four checkpoints for fixed cell counts, pressure, unconditional or formation energy sampling |
 | Relaxation | Symmetrix, ASE/MACE or torch_sim with a compatible local model |
 
-In **New experiment**, open **Generation method** to choose from [nine generation methods](docs/workbench.md#choose-a-structure-generation-method). Pin common controls or compare a template before applying it. Use Core `0.2.0+workbench.7` for [Slurm resource lists](docs/workbench.md#choose-slurm-resources) and [configure generators and relaxation models](docs/workbench.md#register-resources-on-the-computing-host) for the methods you need. MatterGen and CrystalFlow use [separate GPU environments](docs/installation.md#mattergen-and-crystalflow). Scientific tools, datasets and model weights are supplied separately.
+In **New experiment**, open **Generation method** to choose from [nine generation methods](docs/workbench.md#choose-a-structure-generation-method). Pin common controls or compare a template before applying it. Review [Slurm resource lists](docs/workbench.md#choose-slurm-resources) and [configure generators and relaxation models](docs/workbench.md#register-resources-on-the-computing-host) for the methods you need. MatterGen and CrystalFlow use [separate GPU environments](docs/installation.md#mattergen-and-crystalflow). Scientific tools, datasets and model weights are supplied separately.
 
 See [controls and examples](docs/generation-controls.md) and [real generation results (中文)](docs/validation/generator.zh-CN.md). Independently evaluate any target property.
 
 ## Run a real experiment
 
-[Prepare the Linux host](docs/workbench.md#prepare-linux-for-real-calculations) and verify `cryox agent --check` there. Use Core `0.2.0+workbench.3` for [experiment folders, file previews and downloads](docs/workbench.md#find-an-experiment-and-its-files). Resource recording is available from `0.2.0+workbench.2`. The client and Agent use protocol 1.
+[Prepare the Linux host](docs/workbench.md#prepare-linux-for-real-calculations) and verify `cryox agent --check` there. See [experiment folders, file previews and downloads](docs/workbench.md#find-an-experiment-and-its-files). The client and Agent use protocol 1.
 
 - **Remote Linux or Slurm** — Choose **Connect to a server**, select an SSH alias or enter the host, user and port. Verify the fingerprint in the native SSH dialog on Windows desktop or in the terminal for browser mode. [Select the computing environment](docs/workbench.md#connect) and direct or Slurm execution. Check compute-node resources before a GPU run.
 - **Local Linux** — Choose **Compute locally** with `cryox` available in the launcher's environment.

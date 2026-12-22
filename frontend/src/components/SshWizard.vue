@@ -50,7 +50,7 @@ let committed = false
 let closed = false
 const destination = computed(() => (user.value ? user.value + '@' : '') + address.value)
 const path = computed(() => choice.value === '?' ? manual.value : choice.value)
-const legacy = computed(() => step.value === 3 && !caps.value?.features?.includes('node_resources'))
+const missingNodeResources = computed(() => step.value === 3 && !caps.value?.features?.includes('node_resources'))
 onMounted(async () => {
   try { aliases.value = await api<string[]>('/ssh/aliases') }
   catch { aliases.value = [] }
@@ -203,7 +203,7 @@ function back() {
       <button v-if="busy && attempt" type="button" class="link space" @click="cancel">{{t('取消连接','Cancel connection')}}</button>
       <p class="notice error space" role="alert" v-if="problem">{{problem}}</p>
     </div>
-    <p v-if="legacy" class="notice warn">{{t('已连接旧版 Agent。查看节点资源和监控新实验需要升级 Linux 计算端至 0.2.0+workbench.2。','Connected to an older agent. Upgrade the Linux core to 0.2.0+workbench.2 for node resources and new recordings.')}}</p>
+    <p v-if="missingNodeResources" class="notice warn">{{t('已连接缺少资源监控功能的 Agent。查看节点资源和监控新实验需要升级 Linux 计算端。','Connected to an agent without resource monitoring. Upgrade the Linux core for node resources and new recordings.')}}</p>
     <NodePanel v-else-if="profile&&step>1" :key="profile.id+step" :id="profile.id" :initial="step===2?node:undefined" :active="!busy"/>
   </div>
 </template>

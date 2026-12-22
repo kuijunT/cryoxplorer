@@ -234,7 +234,7 @@ cryox agent --check
 
 ## 依赖和版本评审
 
-2026-12-16 的试用版在 `frontend/package-lock.json` 固定浏览器与构建依赖，在 `client/locks/` 维护三份 Python 包和 SHA-256 清单。Linux 清单包含构建工具。两个 Windows 包共用 `windows-cp314-amd64.txt`，桌面版增加 `windows-desktop-cp314-amd64.txt`。只对对应系统和 Python ABI 使用对应清单。客户端的测试依赖不进入离线包。
+当前构建在 `frontend/package-lock.json` 固定浏览器与构建依赖，在 `client/locks/` 维护三份 Python 包和 SHA-256 清单。Linux 清单包含构建工具。两个 Windows 包共用 `windows-cp314-amd64.txt`，桌面版增加 `windows-desktop-cp314-amd64.txt`。只对对应系统和 Python ABI 使用对应清单。客户端的测试依赖不进入离线包。
 
 | 项目 | 固定版本与许可 | 维护和兼容性核对 |
 |---|---|---|
@@ -307,20 +307,20 @@ bash scripts/build_workbench.sh .local-build/win/runtime.zip .local-build/win/wh
 (cd dist && sha256sum --check SHA256SUMS)
 ```
 
-第三个参数是已下载并核对过的桌面依赖目录。省略第三个参数会跳过 Windows 桌面包的构建。仅构建 Linux 包与三个 wheel 时使用 `bash scripts/build_workbench.sh`。Windows 采用 [CPython 3.14.11 官方归档](https://www.python.org/downloads/release/python-31411/) 的 [嵌入式运行时](https://docs.python.org/3/using/windows.html#the-embeddable-package)，脚本校验归档哈希、锁定轮子哈希和关键文件。更换解释器版本时一起修改运行时摘要、ABI、`._pth`、锁文件和 CI。Windows 原生执行通过前，标记为待实机复核的试用包。
+第三个参数是已下载并核对过的桌面依赖目录。省略第三个参数会跳过 Windows 桌面包的构建。仅构建 Linux 包与三个 wheel 时使用 `bash scripts/build_workbench.sh`。Windows 采用 [CPython 3.14.11 官方归档](https://www.python.org/downloads/release/python-31411/) 的 [嵌入式运行时](https://docs.python.org/3/using/windows.html#the-embeddable-package)，脚本校验归档哈希、锁定轮子哈希和关键文件。更换解释器版本时一起修改运行时摘要、ABI、`._pth`、锁文件和 CI。Windows 原生执行通过前，标记为待实机复核的发行包。
 
-Linux 验证可以把前后两次构建分别解压。以下命令的 `previous` 是旧解压目录。若省略 `--previous` 则仅测试同一版本重启。Windows PowerShell 中使用相同脚本并传入解压后的顶层目录。桌面包传含 `CryoXplorer.exe` 的目录，浏览器包传含 `python.exe` 的目录。
+每次构建成功后会输出独立的发行目录路径。将 `release` 设为本次目录，校验其中的 `SHA256SUMS`。Linux 验证可以把前后两次构建分别解压。以下命令的 `previous` 是旧解压目录。若省略 `--previous` 则仅测试同一版本重启。Windows PowerShell 中使用相同脚本并传入解压后的顶层目录。桌面包传含 `CryoXplorer.exe` 的目录，浏览器包传含 `python.exe` 的目录。
 
 ```bash
 source ~/.Structure-search/bin/activate
 mkdir -p .local-build/installed
-tar -xzf dist/CryoXplorer-0.1.5-linux-x86_64.tar.gz -C .local-build/installed
-current="$PWD/.local-build/installed/CryoXplorer-0.1.5-linux-x86_64"
+tar -xzf "$release"/CryoXplorer-1.0.0-linux-x86_64.tar.gz -C .local-build/installed
+current="$PWD/.local-build/installed/CryoXplorer-1.0.0-linux-x86_64"
 python scripts/verify_workbench.py "$current" --previous "$previous"
 CRYOX_WORKBENCH_EXECUTABLE="$current/CryoXplorer" npm --prefix frontend run e2e
 ```
 
-版本由根 `pyproject.toml`、`client/pyproject.toml` 和 `external/generators/pyproject.toml` 分别提供。更新客户端时同步 `frontend/package.json` 及锁文件。变更不兼容的协议时同步处理 Agent 与 Client 的 `PROTOCOL`、本机 API 路由、旧版本拒绝写入测试和升级说明。缓存格式变化时要有迁移或可恢复重建路径。审阅 Git 差异、记录测试环境和失败，更新 `CHANGELOG.md`，通过试用后再合并发布。按 `SHA256SUMS` 分发本轮归档和三个 wheel，另附校验文件。不要上传任何实验目录、用户配置、调试日志或受限制模型。
+所有组件共用根 `pyproject.toml` 的 `project.version`。修复、兼容新功能和不兼容变更分别递增补丁号、次版本号和主版本号。修改后依次执行 `python scripts/sync_version.py --write` 和 `python scripts/sync_version.py --check`。每次发布只维护当前使用说明与变更记录，旧版通过 Git 标签 `vX.Y.Z` 检出。变更不兼容的协议时同步处理 Agent 与 Client 的 `PROTOCOL`、本机 API 路由、旧版本拒绝写入测试和升级说明。缓存格式变化时要有迁移或可恢复重建路径。审阅 Git 差异、记录测试环境和失败，更新 `CHANGELOG.md`，通过试用后再合并发布。按 `SHA256SUMS` 分发本轮归档和三个 wheel，另附校验文件。不要上传任何实验目录、用户配置、调试日志或受限制模型。
 
 ## 从零上手的小练习
 

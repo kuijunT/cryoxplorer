@@ -4,6 +4,8 @@ from typing import Annotated, Literal, NotRequired, TypedDict
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from cryox_client import __version__
+
 
 class Request(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
@@ -350,7 +352,7 @@ class InstallPlan(Request):
     sources: Directory = "~/packages"
     weights: Directory = "~/models"
     model_roots: dict[Literal["mattergen", "crystalflow"], Directory] = Field(default_factory=dict)
-    adapter: Directory = "~/cryox/cryoxplorer_generators-0.1.0+workbench.3-py3-none-any.whl"
+    adapter: Directory = f"~/cryox/cryoxplorer_generators-{__version__}-py3-none-any.whl"
     mattergen: Directory = "~/cryox-envs/mattergen"
     crystalflow: Directory = "~/cryox-envs/crystalflow"
 

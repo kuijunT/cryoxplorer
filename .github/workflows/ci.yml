@@ -17,13 +17,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check release versions
+        run: python scripts/sync_version.py --check
       - name: Check Python changes
         run: |
           python -m venv .venv
           source .venv/bin/activate
           python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6"
           python -m pip install ruff pyright bandit -e ".[pyxtal,tcsp]" -e "./client[bundle]"
-          tools=(scripts/{benchmark_workbench,benchmark_automatic,benchmark_automatic_index,benchmark_airsspy_variants,verify_automatic_report,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py)
+          tools=(scripts/{sync_version,benchmark_workbench,benchmark_automatic,benchmark_automatic_index,benchmark_airsspy_variants,verify_automatic_report,bundle_workbench,client_entry,prepare_torchsim_ap,verify_workbench}.py)
           files=(src tests client/src client/tests desktop "${tools[@]}")
           ruff check "${files[@]}"
           ruff format --check "${files[@]}"
@@ -104,7 +106,7 @@ jobs:
           python -m venv .venv
           source .venv/bin/activate
           bash scripts/build_workbench.sh
-          tar -xzf dist/CryoXplorer-*-linux-x86_64.tar.gz -C "$RUNNER_TEMP"
+          tar -xzf dist/*/CryoXplorer-*-linux-x86_64.tar.gz -C "$RUNNER_TEMP"
           export CRYOX_WORKBENCH_EXECUTABLE="$(find "$RUNNER_TEMP"/CryoXplorer-*-linux-x86_64 -name CryoXplorer -type f -print -quit)"
           "$CRYOX_WORKBENCH_EXECUTABLE" --version
           python scripts/verify_workbench.py "$(dirname "$CRYOX_WORKBENCH_EXECUTABLE")"

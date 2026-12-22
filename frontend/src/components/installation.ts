@@ -1,3 +1,5 @@
+import release from '../../package.json' with { type: 'json' }
+
 /** Linux directories shared by the command builder and the generator setup dialog. */
 export const installationDefaults = {
   sources: '~/packages', weights: '~/models',
@@ -13,8 +15,8 @@ export type InstallContext = {
 export type InstallStep = { phase: string; feature: string; command: string; marker: string }
 
 export const packageDefaults = {
-  core: '~/cryox-envs/workbench', package: '~/cryox/cryoxplorer-0.2.0+workbench.10-py3-none-any.whl',
-  wheelhouse: '~/cryox/wheels', adapter: '~/cryox/cryoxplorer_generators-0.1.0+workbench.3-py3-none-any.whl',
+  core: '~/cryox-envs/workbench', package: `~/cryox/cryoxplorer-${release.version}-py3-none-any.whl`,
+  wheelhouse: '~/cryox/wheels', adapter: `~/cryox/cryoxplorer_generators-${release.version}-py3-none-any.whl`,
 }
 
 // Mirror TCSP_PATHS on the computing host. These are examples, never submitted defaults.

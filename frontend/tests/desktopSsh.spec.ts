@@ -1,3 +1,4 @@
+import release from '../package.json' with { type: 'json' }
 import type { Page } from '@playwright/test'
 import { test, expect } from './session'
 
@@ -15,7 +16,7 @@ async function desktop(page: Page) {
   }
   await page.clock.install()
   await page.route('**/api/v1/environments', route => route.fulfill({
-    json: { desktop_ssh: true, environments: [host], settings, templates: {}, version: '0.1.6', protocol: 1 },
+    json: { desktop_ssh: true, environments: [host], settings, templates: {}, version: release.version, protocol: 1 },
   }))
   await page.route('**/environments/lab/check', route => {
     const request = route.request().postDataJSON()

@@ -7,6 +7,7 @@ if [[ $# -ne 0 && $# -ne 2 && $# -ne 3 ]]; then
     printf 'Usage: bash scripts/build_workbench.sh [WINDOWS_EMBED_ZIP WINDOWS_WHEELHOUSE [DESKTOP_PACKAGES]]\n' >&2
     exit 2
 fi
+python scripts/sync_version.py --check
 mkdir -p .local-build dist
 stage="$(mktemp -d "$PWD/.local-build/packaging-XXXXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT
@@ -34,16 +35,20 @@ for file in cryox_cells.py cryox_mattergen.py cryox_crystalflow.py; do
 done
 # Resolve by name so pip does not embed the builder's local wheel path in direct_url.json.
 python -m pip install --no-index --no-deps --no-compile --find-links "$stage/wheels" --target "$stage/runtime" cryox-client
-cp "$stage"/wheels/*.whl dist/
+release="$stage/wheels"
 export PYINSTALLER_CONFIG_DIR="$stage/cache"
 export PYTHONPATH="$stage/runtime:$stage/build-deps"
-"$stage/env/bin/python" scripts/bundle_workbench.py linux
+"$stage/env/bin/python" scripts/bundle_workbench.py linux --dist "$release"
 if [[ $# -ge 2 ]]; then
-    "$stage/env/bin/python" scripts/bundle_workbench.py windows --runtime "$1" --wheelhouse "$2"
+    "$stage/env/bin/python" scripts/bundle_workbench.py windows --dist "$release" --runtime "$1" --wheelhouse "$2"
 fi
 if [[ $# -eq 3 ]]; then
-    "$stage/env/bin/python" scripts/bundle_workbench.py windows-desktop \
+    "$stage/env/bin/python" scripts/bundle_workbench.py windows-desktop --dist "$release" \
         --runtime "$1" --wheelhouse "$2" --desktop-packages "$3"
-    "$stage/env/bin/python" scripts/bundle_workbench.py complete
+    "$stage/env/bin/python" scripts/bundle_workbench.py complete --dist "$release"
 fi
-(cd dist && sha256sum --check SHA256SUMS)
+(cd "$release" && sha256sum --check SHA256SUMS)
+version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+output="$(mktemp -d "$PWD/dist/CryoXplorer-$version-XXXXXXXX")"
+mv "$release"/* "$output/"
+printf 'Release directory: %s\n' "$output"

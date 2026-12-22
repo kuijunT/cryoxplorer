@@ -4,7 +4,7 @@
 
 ## 第一次双击启动
 
-1. 在 Windows 10 或 11 的 x64 电脑上取得 `CryoXplorer-0.1.12-Windows-x64.zip`。其他构建方式生成的桌面包以 `-windows-desktop-x86_64.zip` 结尾，整合包以 `-complete-x86_64.zip` 结尾。用 PowerShell 的 `Get-FileHash` 对照可信来源的 `SHA256SUMS`。试用包尚未签名，遇到单位的应用限制请联系管理员。
+1. 在 Windows 10 或 11 的 x64 电脑上取得 `CryoXplorer-1.0.0-windows-desktop-x86_64.zip`。整合包以 `-complete-x86_64.zip` 结尾。用 PowerShell 的 `Get-FileHash` 对照可信来源的 `SHA256SUMS`。发行包尚未签名，遇到单位的应用限制请联系管理员。
 2. 右键 ZIP，选择**全部解压**。打开完整解压的文件夹，双击 **CryoXplorer.exe**。需要桌面图标时，右键给它创建快捷方式。移动软件时请移动整个文件夹，保持 `_runtime` 和 EXE 并排。
 3. 首次启动选**连接远程服务器**，填写地址或选择已有 SSH 别名。测试连接后查看节点资源，选择 Linux 计算端和运行方式。想先熟悉操作可点**体验演示环境**。演示数据仅供学习。在**全部实验**中打开一个实验，点**资源监控**查看曲线和用量报告。
 4. 关闭窗口即可退出。升级前先关闭旧版，备份 `%LOCALAPPDATA%\CryoXplorer`，将新版解压到新目录。桌面版和浏览器版共用本机设置、模板和实验缓存。请只运行其中一个客户端。
@@ -22,7 +22,7 @@
 | 遇到的情况 | 操作 |
 |---|---|
 | 双击后无法打开窗口 | 检查是否完整解压，确认 WebView2 和 .NET Framework 可用。先用 `CryoXplorer-Browser.cmd` 启动浏览器版也能访问相同的数据 |
-| 连接远程 Linux | 启用支持 `SSH_ASKPASS_REQUIRE` 的系统 OpenSSH，在 SSH 弹窗核对主机指纹。自动发现需要远端系统 Python 3.8+，监控新实验需要 Linux 计算端 `0.2.0+workbench.2` 或更新版本，自选目录和文件管理从 `0.2.0+workbench.3` 起可用，完整的[结构生成参数](../docs/workbench.zh-CN.md#选择结构生成方法)需要 `0.2.0+workbench.8`，共享生成器配置需要 `0.2.0+workbench.9`，[项目目录识别](../docs/generator-installation.zh-CN.md)需要 `0.2.0+workbench.10`，自动读取 Slurm 分区、账户和 GPU 需要 `0.2.0+workbench.7` |
+| 连接远程 Linux | 启用支持 `SSH_ASKPASS_REQUIRE` 的系统 OpenSSH，在 SSH 弹窗核对主机指纹。自动发现需要远端系统 Python 3.8+。请安装同一发行版的 Linux 计算端和[生成器适配器](../docs/generator-installation.zh-CN.md)。 |
 | 没有密码或动态验证码输入提示 | 关闭客户端，双击 `CryoXplorer-SSH.cmd`，保留它打开的终端，重新连接。只在 SSH 终端中输入凭据 |
 | 在 Windows 上准备使用集群 | 连接远程 Linux 后选择 Slurm，检查计算节点环境。关闭桌面窗口不会取消已经提交的 Slurm 作业 |
 

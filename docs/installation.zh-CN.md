@@ -4,7 +4,7 @@
 
 | 使用目标 | 在哪里安装 |
 | --- | --- |
-| 体验演示或管理远程任务 | 向维护者获取适合个人电脑的工作台 0.1.12 试用包和 `SHA256SUMS`，[核对、解压并启动](workbench.zh-CN.md#第一次打开)。压缩包已包含客户端运行环境和网页资源。 |
+| 体验演示或管理远程任务 | 向维护者获取适合个人电脑的CryoXplorer 1.0.0 发行包和 `SHA256SUMS`，[核对、解压并启动](workbench.zh-CN.md#第一次打开)。压缩包已包含客户端运行环境和网页资源。 |
 | 从源码运行浏览器版 | 在个人电脑上[构建前端并安装 Python 客户端](#从源码启动工作台)。 |
 | 用图形界面或命令行进行真实计算 | 在 Linux 计算机器上[安装计算端 wheel 或准备离线环境](workbench.zh-CN.md#准备真实-linux-计算环境)，也可[从源码安装计算端](#安装-linux-计算端)。按所选方法另备工具、数据和权重。 |
 
@@ -60,7 +60,7 @@ command -v taskset
 | [上游 develop 的 0.1.4，提交 a5bacd9](https://github.com/zhubonan/airsspy/blob/a5bacd9a3c7089a8fb44b8d2fa96dc70bbb13a90/src/airsspy/jf/ml_runners.py#L512-L521) | Symmetrix 和 ASE/MACE 共用 ASE 弛豫逻辑，只有正外压才启用晶胞优化。 |
 | 本机带补丁的 0.1.4 | 同样的压力行为。与上游同版本号、不同源码。已有可用环境应保留，尤其是运行中或排队中的作业。 |
 
-**版本对照**　工作台 0.1.12 配套 Linux 计算端 `0.2.0+workbench.10`，可选外部生成器适配器 `0.1.0+workbench.3`。以下是本次 Linux CPU 对照环境，不能当作全新安装的依赖锁。
+**版本对照**　工作台、Linux 计算端和生成器适配器应来自同一发行版。以下是历史 Linux CPU 对照环境，不能当作全新安装的依赖锁。
 
 | 用途 | 实测版本 |
 |---|---|
@@ -117,6 +117,6 @@ uv pip install --python "$EXT_PYTHON" --no-deps ./external/generators
 
 ## 试用范围
 
-本指南适用于私有试用包和源码，未假设已有公开的 PyPI 版本。项目尚无完整的全新环境依赖锁文件和仓库根许可证。[TCSP 声明](../src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt)仅覆盖相应的改编代码。部署前请查看[试用版验证记录](validation/workbench.zh-CN.md)。
+本指南适用于私有发行包和源码，未假设已有公开的 PyPI 版本。项目尚无完整的全新环境依赖锁文件和仓库根许可证。[TCSP 声明](../src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt)仅覆盖相应的改编代码。部署前请查看[试用版验证记录](validation/workbench.zh-CN.md)。
 
 返回[项目首页](../README.zh-CN.md)或继续阅读[命令行指南](usage.zh-CN.md)。

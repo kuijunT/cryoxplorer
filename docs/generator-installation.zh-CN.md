@@ -2,7 +2,7 @@
 
 [English](generator-installation.md) · [返回工作台指南](workbench.zh-CN.md)
 
-工作台 0.1.12 搭配 Linux 计算端 `0.2.0+workbench.10`。生成器连接组件沿用 `0.1.0+workbench.3`。已保存的配置和模型可以原地使用。
+使用同一发行版的工作台、Linux 计算端和生成器适配器。已有模型权重可以保留在原处。
 
 先连接准备运行实验的服务器，打开「计算环境 → 结构搜索 → 分类总览」，展开生成器。
 
@@ -39,7 +39,7 @@
 
 ## 首次安装
 
-在 Windows 解压客户端，打开 `Linux-Core`。把 `cryoxplorer_generators-0.1.0+workbench.3-py3-none-any.whl` 和 `SHA256SUMS` 上传到服务器的 `~/cryox` 文件夹。还没配置主环境时，先按[工作台使用指南](workbench.zh-CN.md#准备真实-linux-计算环境)连接计算端。保留运行中任务的环境。
+在 Windows 解压客户端，打开 `Linux-Core`。把 `cryoxplorer_generators-1.0.0-py3-none-any.whl` 和 `SHA256SUMS` 上传到服务器的 `~/cryox` 文件夹。还没配置主环境时，先按[工作台使用指南](workbench.zh-CN.md#准备真实-linux-计算环境)连接计算端。保留运行中任务的环境。
 
 1. 打开 Linux 终端。远程服务器可从 Windows PowerShell 用 `ssh 用户名@服务器地址` 登录，将两项换成管理员提供的信息。后续所有命令都在允许安装软件的 Linux 主机上用 Bash 执行。
 2. 在[安装助手](images/workbench-project-install-zh.png)选「全新安装」，核对项目目录、独立环境目录和连接组件安装包。新建请选尚不存在的目录。勾选「在已有环境中安装」会向该环境写入依赖，只选择专用、空闲的环境。

@@ -522,6 +522,7 @@ def _complete(folder: Path, dist: Path, samples: Path | None) -> None:
 
 def main():
     """Build into a temporary directory, then publish a complete archive and checksum list."""
+    subprocess.run([sys.executable, str(Path(__file__).with_name("sync_version.py")), "--check"], check=True)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", choices=["linux", "windows", "windows-desktop", "complete"])
     parser.add_argument(

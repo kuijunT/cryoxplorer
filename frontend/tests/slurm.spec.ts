@@ -1,3 +1,4 @@
+import release from '../package.json' with { type: 'json' }
 import type { Page } from '@playwright/test'
 import { expect, test } from './session'
 import { chooseMethod, openDrawer } from './editor'
@@ -18,7 +19,7 @@ async function simulate(page:Page, withModel = false) {
   const events = { reads:0, checks:0, calls:[] as any[], submissions:0, fail:false }
   const caps = {
     features:['node_resources','slurm_resources','generator_forms','diagnostics','cpu_budget','composition_layout','auto_optimize'],
-    workspace:'~/workspace', directory:'~/cryox-envs/workbench', core:'0.2.0+workbench.7',python:'3.12',seed:'#NFORM=1\n',cpus:8,
+    workspace:'~/workspace', directory:'~/cryox-envs/workbench', core:release.version,python:'3.12',seed:'#NFORM=1\n',cpus:8,
     models:withModel?{Fixture:true}:{},tools:{srun:true,sbatch:true,squeue:true},packages:{},profiles:[],slurm_only:true,relaxation:{},backends:['symmetrix'],
   }
   const adapter = {group:'generators',component:'mattergen',key:'adapter',profile:'MatterGen-01',action:'diagnose',required:true,state:'unknown'}

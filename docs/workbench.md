@@ -209,7 +209,7 @@ The client contains the browser assets. Remote connections use system OpenSSH. W
 In a prepared, version-specific Python 3.12+ environment with the Core dependencies already installed, install the trial wheel and check the tools. Preserve environments used by running and queued jobs.
 
 ```bash
-python -m pip install --no-index --no-deps ./cryoxplorer-0.2.0+workbench.10-py3-none-any.whl
+python -m pip install --no-index --no-deps ./cryoxplorer-1.0.0-py3-none-any.whl
 python -m pip check
 cryox --version
 cryox agent --check
@@ -222,11 +222,11 @@ For a fresh offline environment, first prepare compatible wheels on a connected 
 
 ```bash
 # Connected host
-python -m pip download --only-binary=:all: -d wheelhouse ./cryoxplorer-0.2.0+workbench.10-py3-none-any.whl
+python -m pip download --only-binary=:all: -d wheelhouse ./cryoxplorer-1.0.0-py3-none-any.whl
 # Offline host
 python -m venv "$HOME/cryox-envs/workbench-3"
 source "$HOME/cryox-envs/workbench-3/bin/activate"
-python -m pip install --no-index --find-links=wheelhouse 'cryoxplorer==0.2.0+workbench.10'
+python -m pip install --no-index --find-links=wheelhouse 'cryoxplorer==1.0.0'
 cryox agent --check
 ```
 
@@ -254,7 +254,7 @@ Copy [agent.example.json](agent.example.json) to `~/.config/cryoxplorer/agent.js
 AIRSS users can skip this step. Use one dedicated environment per generator. Preserve earlier environments for jobs already submitted. Install the small adapter wheel in each new **generator environment**. Model weights, upstream code, CUDA and the complete scientific dependencies are supplied separately.
 
 ```bash
-python -m pip install --no-index --no-deps ./cryoxplorer_generators-0.1.0+workbench.3-py3-none-any.whl
+python -m pip install --no-index --no-deps ./cryoxplorer_generators-1.0.0-py3-none-any.whl
 python -m pip check
 ```
 
@@ -293,7 +293,7 @@ Choose an experiment in **All experiments** and open its resource tab. Select **
 - **Active time** merges overlapping work across attempts, including resumes. Two systems running together for ten minutes use ten minutes of active time and twenty minutes of summed task time. Queue time merges waits and can overlap other systems' active time. Core-hours use actual CPU seconds divided by 3,600. Slurm accounting can include startup and monitoring overhead. Throughput is attempts per active hour.
 - **CPU lower bounds.** A final CPU counter can fall below earlier samples, for example after a timeout. Affected systems and the experiment total show `≥` for observed core-hours and `—` for efficiency. The CSV flags `cpu_incomplete`, reports the lower bound in `cpu_core_hours_lower_bound`, and leaves actual core-hours and efficiency blank. Slurm accounting stays separate.
 - **Export report CSV** includes overall and per-system results with their sources once the history has synced. The display uses local time. CSV fields use UTC, seconds, bytes, core-hours and GPU-hours. `simulated=True` marks demo data. `source=ap` indicates older calculation-stage timings. Missing values are empty. If Slurm accounting is still pending for some jobs, the total allocation and efficiency stay blank. Use the refresh button in the resource tab to check again.
-- **Offline** views show the last sync time. Surviving jobs keep recording. Reconnect and open the resource tab to catch up. The most recent 30 minutes retain five-second resolution. Earlier measurements are summarized by minute. Protocol 1 remains compatible. Monitoring new jobs requires core `0.2.0+workbench.2`. Earlier runs retain only their recorded data.
+- **Offline** views show the last sync time. Surviving jobs keep recording. Reconnect and open the resource tab to catch up. The most recent 30 minutes retain five-second resolution. Earlier measurements are summarized by minute. Earlier runs retain only their recorded data.
 
 ## Find an experiment and its files
 
@@ -315,7 +315,7 @@ The read-only browser shows 100 items per page and previews the first 128 KiB of
 
 After reinstalling or clearing the cache, reconnect and choose **Environments → Shared settings → Restore experiment registrations** to recover workbench experiments, including those on custom storage. Use **Register a run** for read-only imports of command-line runs. Both the run and output directories must be in the default workspace or registered history roots.
 
-Custom storage and file browsing require Workbench `0.1.4` and Linux core `0.2.0+workbench.3` or compatible feature support. Existing experiments keep their paths. Resume retains the original folder. Copying an experiment or loading a template lets you select a fresh destination. Keep both the default workspace's `.cryoxplorer/` index and the experiment folders in place. Retain the newer agent for these directories if rolling back.
+Existing experiments keep their paths. Resume retains the original folder. Copying an experiment or loading a template lets you select a fresh destination. Keep both the default workspace's `.cryoxplorer/` index and the experiment folders in place. Retain the newer agent for these directories if rolling back.
 
 ## Run and recover an experiment
 
@@ -363,7 +363,7 @@ Choose a selection or per-group low-enthalpy results for ZIP export. Each archiv
 
 ### Compare server folders and ZIP layouts
 
-Workbench 0.1.12 with Core `0.2.0+workbench.10` reads Slurm resources, provides extended AIRSS controls and retains composition folders, replaying a selection and permanent deletion. The agent advertises each feature when it connects. Older agents can open their existing experiments. Upgrade and reconnect before creating a new independent task. Preflight and submission bind the layout to `runs/<experiment-id>/run.json`. Resume reads the original manifest. Existing data stays in place without rewriting or recomputing results.
+CryoXplorer 1.0.0 reads Slurm resources, provides extended AIRSS controls and retains composition folders, replaying a selection and permanent deletion. The agent advertises each feature when it connects. Preflight and submission bind the layout to `runs/<experiment-id>/run.json`. Resume reads the original manifest. Existing data stays in place without rewriting or recomputing results.
 
 | Input and schema | Under `outputs/<experiment-id>/` on the host | Example grouped ZIP entry |
 |---|---|---|

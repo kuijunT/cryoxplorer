@@ -208,10 +208,10 @@
 
 只有计算机器需要科学环境。Windows 客户端通过 SSH 使用 Linux。Linux 客户端也可使用本机安装的计算端。浏览器资源随客户端分发，SSH 需要系统 OpenSSH。客户端没有内置模型权重、AP、AIRSS、Slurm 或 CUDA。
 
-**已有科研环境**可以在独立的新版本目录中安装本次提供的 `cryoxplorer-0.2.0+workbench.10-py3-none-any.whl`。使用该目录的 Python 3.12 或更高版本，先确认已有依赖和计算程序。保留排队中和运行中任务使用的旧目录。
+**已有科研环境**可以在独立的新版本目录中安装本次提供的 `cryoxplorer-1.0.0-py3-none-any.whl`。使用该目录的 Python 3.12 或更高版本，先确认已有依赖和计算程序。保留排队中和运行中任务使用的旧目录。
 
 ```bash
-python -m pip install --no-index --no-deps ./cryoxplorer-0.2.0+workbench.10-py3-none-any.whl
+python -m pip install --no-index --no-deps ./cryoxplorer-1.0.0-py3-none-any.whl
 python -m pip check
 cryox --version
 cryox agent --check
@@ -224,11 +224,11 @@ ap run relax --help
 
 ```bash
 # 联网机器
-python -m pip download --only-binary=:all: -d wheelhouse ./cryoxplorer-0.2.0+workbench.10-py3-none-any.whl
+python -m pip download --only-binary=:all: -d wheelhouse ./cryoxplorer-1.0.0-py3-none-any.whl
 # 离线机器
 python -m venv "$HOME/cryox-envs/workbench-3"
 source "$HOME/cryox-envs/workbench-3/bin/activate"
-python -m pip install --no-index --find-links=wheelhouse 'cryoxplorer==0.2.0+workbench.10'
+python -m pip install --no-index --find-links=wheelhouse 'cryoxplorer==1.0.0'
 cryox agent --check
 ```
 
@@ -258,7 +258,7 @@ cryox agent --check
 在每个新建的**生成器环境**里安装对应发行包中的轻量适配器。它只提供 CryoXplorer 与模型之间的接口。模型、权重、CUDA 和上游依赖需要单独准备。
 
 ```bash
-python -m pip install --no-index --no-deps ./cryoxplorer_generators-0.1.0+workbench.3-py3-none-any.whl
+python -m pip install --no-index --no-deps ./cryoxplorer_generators-1.0.0-py3-none-any.whl
 python -m pip check
 ```
 
@@ -301,7 +301,7 @@ python -m pip check
 - **运行报告** 自动保留正常结束、失败、停止和各次续跑的记录。两个体系同时各运行 10 分钟，实际用时为 10 分钟，体系累计用时为 20 分钟。排队按等待区间合并，可与其他体系的运行重叠。CPU 核时按实际 CPU 秒数除以 3,600 计算。调度器记账可能包含额外的启动和监控开销。吞吐量使用尝试数除以实际运行小时数。
 - **CPU 核时下限**。超时等情况下，进程结束时的 CPU 计数可能低于先前采样。受影响的体系和实验总计用 `≥` 标出观测下限，CPU 效率显示为 `—`。CSV 标记 `cpu_incomplete`，将下限单列为 `cpu_core_hours_lower_bound`，实耗核时和效率留空。Slurm 记账仍独立显示。
 - **导出报告 CSV** 同时包含实验总计、各体系和统计来源。历史曲线同步完成后可以导出。界面显示本地时间，CSV 使用 UTC、秒、字节、核时和卡时。`simulated=True` 表示模拟数据。`source=ap` 表示旧记录只有计算阶段计时。空字段表示数据不可用。如果部分作业的 Slurm 记账尚未到达，总分配和效率会留空。稍后点击资源页的刷新按钮即可重新核对。
-- **断线** 后可以查看已同步的缓存和时间。计算端继续为存活的任务采集，重新连接后再打开监控页补齐记录。最近 30 分钟保留约 5 秒精度，更早数据按分钟汇总。升级计算端不会补造旧运行的曲线。旧版协议 1 仍可使用已有功能，监控新运行需要 `0.2.0+workbench.2`。
+- **断线** 后可以查看已同步的缓存和时间。计算端继续为存活的任务采集，重新连接后再打开监控页补齐记录。最近 30 分钟保留约 5 秒精度，更早数据按分钟汇总。升级计算端不会补造旧运行的曲线。
 
 ## 在哪里找实验和文件
 
@@ -323,7 +323,7 @@ python -m pip check
 
 重装或清理缓存后，连接原环境，在**计算环境 → 公共配置**中点**恢复计算端实验登记**，可找回工作台创建的实验，包括自选数据盘上的实验。**全部实验 → 登记已有运行**用于只读导入命令行运行，其记录和输出都须位于默认工作区或已登记的历史目录中。
 
-自选目录和文件浏览需要工作台 `0.1.4` 和 Linux 计算端 `0.2.0+workbench.3` 或支持相同能力的版本。旧实验留在原处，按实际登记显示目录。续跑沿用原位置，复制或套用模板时重新选择位置。请保留默认工作区的 `.cryoxplorer/` 位置索引和各实验文件夹，避免手动移动或更名。回滚时请保留新版计算端以访问新目录。
+旧实验留在原处，按实际登记显示目录。续跑沿用原位置，复制或套用模板时重新选择位置。请保留默认工作区的 `.cryoxplorer/` 位置索引和各实验文件夹，避免手动移动或更名。回滚时请保留新版计算端以访问新目录。
 
 ## 提交、观察和恢复
 
@@ -374,7 +374,7 @@ AIRSS 直接搜索逐个弛豫。要让 torch_sim 同时弛豫多个结构，可
 
 ### 新旧目录和 ZIP 对照
 
-工作台 0.1.12 配合计算端 `0.2.0+workbench.10` 可自动读取 Slurm 资源，提供扩展的 AIRSS 生成参数，并保留按组成分目录、重放所选候选和永久删除的功能。功能以连接时的能力声明为准。旧计算端仍可打开原实验，建立新独立任务前请升级后重连。预检与提交将目录协议固定在 `runs/<实验ID>/run.json`。续跑读取原清单，旧实验无需搬迁、改写或重算。
+CryoXplorer 1.0.0 可自动读取 Slurm 资源，提供扩展的 AIRSS 生成参数，并保留按组成分目录、重放所选候选和永久删除的功能。功能以连接时的能力声明为准。预检与提交将目录协议固定在 `runs/<实验ID>/run.json`。续跑读取原清单，旧实验无需搬迁、改写或重算。
 
 | 输入和清单版本 | 服务器上 `outputs/<实验ID>/` 下的示例 | 工作台分组 ZIP 中的示例 |
 |---|---|---|

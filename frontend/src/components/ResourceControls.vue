@@ -60,7 +60,7 @@ function restore() {
     <label v-if="!slurm">{{t('本次 CPU 上限（可选）','CPU limit for this run (optional)')}}
       <input v-model.number="fields.cap" name="cpu_budget" type="number" min="1" data-test="cpu-cap" :placeholder="t('未指定','Unspecified')">
       <small>{{t('逻辑 CPU。留空时推荐从单任务开始。上限不写入模板。','Logical CPUs. Start with one task on an unspecified budget. This limit stays out of templates.')}}</small>
-      <small v-if="!supportsCap">{{t('旧计算端仅支持在本页面核对自定上限。','With this older agent, only this page checks the custom limit.')}}</small>
+      <small v-if="!supportsCap">{{t('该计算端未提供自定上限检查，仅在本页面核对。','Only this page checks the custom limit for this agent.')}}</small>
     </label>
     <div v-if="showAdvice && !slurm" class="advice">
       <div v-if="simple" class="row wrap">

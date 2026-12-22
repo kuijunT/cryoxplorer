@@ -16,7 +16,7 @@
 
 ### 对应的 CLI 操作
 
-使用工作台 0.1.12、计算端 `0.2.0+workbench.10` 和两个独立模型环境中的适配器 `0.1.0+workbench.3`。遇到旧 Agent 的能力提示，先升级计算端并重新连接。安装助手提供在线和离线命令。模型权重需另行准备。
+工作台、Linux 计算端和两个模型环境的适配器应来自同一发行版。安装助手提供在线和离线命令。模型权重需另行准备。
 
 从仓库根目录或解压后的工作台目录运行。先按计算端实际目录修改[模型 YAML](../examples/generators/mattergen/dft_band_gap.yaml) 中的 `source_root`、`model_dir`、`environment_file` 和 `runtime.python`。工作台选择[独立环境和项目目录](generator-installation.zh-CN.md)。CLI 的 `model_dir` 指向单个模型文件夹，例如 `~/packages/mattergen/checkpoints/dft_band_gap`。独立环境默认位于 `~/cryox-envs`。任务文件中的 `generator_config` 相对于任务文件所在目录。每次新运行使用新目录，在已分配的 GPU 资源内运行深度模型。
 

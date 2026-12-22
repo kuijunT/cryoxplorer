@@ -4,7 +4,7 @@
 
 | Goal | Install on |
 | --- | --- |
-| Explore the demo or manage remote jobs | Your computer. Ask the maintainer for a Workbench 0.1.12 archive and `SHA256SUMS`. [Verify, extract and launch](workbench.md#open-the-offline-client). The archives include the client runtime and web assets. |
+| Explore the demo or manage remote jobs | Your computer. Ask the maintainer for a CryoXplorer 1.0.0 archive and `SHA256SUMS`. [Verify, extract and launch](workbench.md#open-the-offline-client). The archives include the client runtime and web assets. |
 | Run the browser client from a checkout | Your computer. [Build the frontend and install the Python client](#run-the-workbench-from-source). |
 | Run real calculations from the GUI or CLI | A Linux host. Use the [Core wheel and offline instructions](workbench.md#prepare-linux-for-real-calculations) or [install Core from source](#1-python-environment-and-project). Add the tools, data and weights for your method. |
 
@@ -202,7 +202,7 @@ uv pip install --python "$CF_PYTHON" --no-deps ./external/generators
 
 The adapter installs no third-party dependencies. Each inventory records the dependencies used for inference.
 Core checks the installed adapter against `external/generators` in a checkout or `share/cryoxplorer/generators`
-in a Core wheel installation. For the trial wheels, follow the [adapter and profile instructions](workbench.md#optional-mattergen-and-crystalflow-integration).
+in a Core wheel installation. For the release wheels, follow the [adapter and profile instructions](workbench.md#optional-mattergen-and-crystalflow-integration).
 Recheck the installation after changing the adapter or its dependencies. Compute nodes need access to the
 upstream sources, weights and inventories, and a compatible GPU allocation.
 
@@ -226,7 +226,7 @@ For an exact zero-pressure target, use a method with independent control of cell
 | [Upstream develop at a5bacd9, version 0.1.4](https://github.com/zhubonan/airsspy/blob/a5bacd9a3c7089a8fb44b8d2fa96dc70bbb13a90/src/airsspy/jf/ml_runners.py#L512-L521) | Symmetrix and ASE/MACE share the ASE runner. It enables the cell filter only at positive pressure. |
 | Locally patched 0.1.4 | Same pressure behavior, different source. Keep the working environment available for queued and running jobs. |
 
-Workbench 0.1.12 pairs with Linux Core `0.2.0+workbench.10` and the optional external generator adapter `0.1.0+workbench.3`.
+Use one release for the workbench, Linux core and optional generator adapters. The CPU measurements below describe a historical reference environment.
 The versions below describe the Linux CPU comparison. They do not specify a complete installation lock.
 
 | Component | Observed versions |
@@ -337,7 +337,7 @@ A short optimization may end as `NONCONVERGED`; this differs from `environment_e
 
 ### Validation status of these instructions
 
-See [0.1.10 generator validation (中文)](validation/generator.zh-CN.md) and the [workbench validation history (中文)](validation/workbench.zh-CN.md) for coverage and limitations.
+See [historical generator validation (中文)](validation/generator.zh-CN.md) and the [workbench validation history (中文)](validation/workbench.zh-CN.md) for coverage and limitations.
 The [2026-12-20 CPU comparison](validation/workbench.zh-CN.md#零外压与晶胞自由度) records separate checks for the compute environment and the additional client dependencies.
 
 On 2026-11-11, documentation checks exercised the then-current CLI's help/version commands, parsed the documented
@@ -380,9 +380,9 @@ Python for a finite-candidate Adapter that declares external support; it never i
 environment or downloads weights. The target need not contain CryoXplorer. See [runtime configuration and
 Adapter requirements](design/generator-runtime.md). MatterGen and CrystalFlow use this bridge for GPU sampling. AIRSS, TCSP and PyXtal use Core for generation.
 
-## Trial distribution
+## Distribution
 
-These instructions cover the private trial and source checkout. They assume no public PyPI release.
+These instructions cover the private release and source checkout. They assume no public PyPI release.
 The project has no complete clean-machine environment lock or declared root license.
 The [TCSP notice](../src/cryoxplorer/generation/tcsp/LICENSE-TCSP.txt) covers the adapted TCSP code only.
 Check the [validation record (中文)](validation/workbench.zh-CN.md) for tested configurations before deploying to a new host.

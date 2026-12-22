@@ -4,9 +4,9 @@
 
 CryoXplorer 是一款面向材料科研人员的高通量晶体结构搜索、弛豫、筛选与可视化分析软件，支持本机计算、远程服务器和 Slurm 集群。
 
-**工作台 0.1.12 · 试用版**　Windows x64 桌面包内含浏览器启动器和 Linux 计算端。
+**CryoXplorer 1.0.0**　Windows x64 桌面包内含浏览器启动器和 Linux 计算端。
 
-本次交付的 `CryoXplorer-0.1.12-Windows-x64.zip` 支持[每个生成器只配置一次](docs/workbench.zh-CN.md#一次配置同一生成器的多个模型)。连接配套计算端后，选择 Python 环境和项目目录即可[自动识别模型与清单](docs/generator-installation.zh-CN.md)。
+本次交付的 `CryoXplorer-1.0.0-windows-desktop-x86_64.zip` 支持[每个生成器只配置一次](docs/workbench.zh-CN.md#一次配置同一生成器的多个模型)。连接配套计算端后，选择 Python 环境和项目目录即可[自动识别模型与清单](docs/generator-installation.zh-CN.md)。
 
 [快速体验](#快速体验) · [安装指南](docs/installation.zh-CN.md) · [用户教程](docs/README.zh-CN.md) · [命令行](#命令行) · [更新记录](CHANGELOG.md)
 
@@ -14,21 +14,21 @@ CryoXplorer 是一款面向材料科研人员的高通量晶体结构搜索、�
 
 ## 快速体验
 
-向维护者获取试用包与 `SHA256SUMS`，也可以[从源码启动浏览器版](docs/installation.zh-CN.md#从源码启动工作台)。拿到安装包后，请先[核对校验值](docs/workbench.zh-CN.md#第一次打开)，再完整解压。
+向维护者获取发行包与 `SHA256SUMS`，也可以[从源码启动浏览器版](docs/installation.zh-CN.md#从源码启动工作台)。拿到安装包后，请先[核对校验值](docs/workbench.zh-CN.md#第一次打开)，再完整解压。
 
 | 使用环境 | 安装包文件名结尾（含其他构建方式） | 启动方式 |
 | --- | --- | --- |
-| Windows x64 桌面版（推荐） | `Windows-x64.zip` / `windows-desktop-x86_64.zip` | 双击 `CryoXplorer.exe`，保留旁边的 `_runtime` 文件夹 |
+| Windows x64 桌面版（推荐） | `windows-desktop-x86_64.zip` | 双击 `CryoXplorer.exe`，保留旁边的 `_runtime` 文件夹 |
 | Windows x64 浏览器版 | `windows-x86_64.zip` | 双击 `CryoXplorer.cmd`，保持终端打开 |
 | Linux x86-64 浏览器版 | `linux-x86_64.tar.gz` | 在解压目录运行 `./CryoXplorer` |
 
-[Windows 桌面版](desktop/README.md)需要 WebView2 和 .NET Framework。Windows 试用包尚未签名，原生窗口仍待实机验证。
+[Windows 桌面版](desktop/README.md)需要 WebView2 和 .NET Framework。Windows 发行包尚未签名，原生窗口仍待实机验证。
 
 1. 首次启动，点击**体验演示环境**。演示使用模拟数据，无需连接服务器、准备模型或申请计算资源。
 2. 在**全部实验**点实验名，打开**结果分析**，选中一个体系，把 **Top N** 设为 3。选中一条候选，点击**查看**，并排对比初始结构和弛豫后的三维结构。
 3. 在同一实验打开**资源监控**查看模拟用量曲线，或跟着教程[创建一次批量搜索](docs/workbench.zh-CN.md#先用一分钟体验操作)。
 
-[实验详情](docs/workbench.zh-CN.md#实验管理和详情)会记住上次打开的页签和候选。可以在[回收站](docs/workbench.zh-CN.md#回收站与永久删除)批量恢复实验。新建独立任务的[分组目录](docs/workbench.zh-CN.md#新旧目录和-zip-对照)和永久删除计算文件需要计算端 `0.2.0+workbench.5`。
+[实验详情](docs/workbench.zh-CN.md#实验管理和详情)会记住上次打开的页签和候选。可以在[回收站](docs/workbench.zh-CN.md#回收站与永久删除)批量恢复实验。新建独立任务的[分组目录](docs/workbench.zh-CN.md#新旧目录和-zip-对照)按实际组成整理结果。
 
 ## 从化学式到候选结构
 
@@ -58,13 +58,13 @@ CryoXplorer 是一款面向材料科研人员的高通量晶体结构搜索、�
 | CrystalFlow | 4 个模型，支持固定晶胞组成、指定压力、无条件和指定形成能生成 |
 | 弛豫 | Symmetrix、ASE/MACE、torch_sim，需提供兼容的本地模型 |
 
-在**新建实验**的**生成方法**菜单中，可从[九种结构生成方法](docs/workbench.zh-CN.md#选择结构生成方法)中选择，固定常用参数或预览模板差异。[Slurm 资源自动识别](docs/workbench.zh-CN.md#选择-slurm-资源)需要计算端 `0.2.0+workbench.7`，请按需[配置生成器和弛豫模型](docs/workbench.zh-CN.md#指定工作区和模型)。MatterGen 与 CrystalFlow 各自使用[独立 GPU 环境](docs/installation.zh-CN.md#外部模型环境)。科学计算工具、数据集和模型权重需另行准备。
+在**新建实验**的**生成方法**菜单中，可从[九种结构生成方法](docs/workbench.zh-CN.md#选择结构生成方法)中选择，固定常用参数或预览模板差异。[Slurm 资源自动识别](docs/workbench.zh-CN.md#选择-slurm-资源)可列出可用分区。请按需[配置生成器和弛豫模型](docs/workbench.zh-CN.md#指定工作区和模型)。MatterGen 与 CrystalFlow 各自使用[独立 GPU 环境](docs/installation.zh-CN.md#外部模型环境)。科学计算工具、数据集和模型权重需另行准备。
 
 参见[完整参数与批量示例](docs/generation-controls.zh-CN.md)和[真实结构生成记录](docs/validation/generator.zh-CN.md)。性质引导值需另行计算验证。
 
 ## 运行真实实验
 
-先[准备 Linux 计算端](docs/workbench.zh-CN.md#准备真实-linux-计算环境)，在计算机器上运行 `cryox agent --check`。[自选实验目录、预览与下载文件](docs/workbench.zh-CN.md#在哪里找实验和文件)需要计算端 `0.2.0+workbench.3`。从 `0.2.0+workbench.2` 起可记录新实验资源用量。客户端与 Agent 使用协议 1。
+先[准备 Linux 计算端](docs/workbench.zh-CN.md#准备真实-linux-计算环境)，在计算机器上运行 `cryox agent --check`。[自选实验目录、预览与下载文件](docs/workbench.zh-CN.md#在哪里找实验和文件)请参阅工作台指南。客户端与 Agent 使用协议 1。
 
 - **远程 Linux 或 Slurm**　选择**连接远程服务器**，选择 SSH 别名或填写地址、用户名和端口。Windows 桌面版在 SSH 弹窗核对主机指纹，浏览器版在系统终端核对。[选择环境](docs/workbench.zh-CN.md#连接机器)和执行方式。提交 GPU 作业前检查计算节点。
 - **本机 Linux**　确认启动工作台的终端能找到 `cryox`，选择**使用本机计算**。

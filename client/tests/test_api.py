@@ -9,6 +9,7 @@ from uuid import uuid4
 from zipfile import ZipFile
 
 import pytest
+from cryox_client import __version__
 from cryox_client.api import create_app
 from fastapi.testclient import TestClient
 
@@ -996,7 +997,7 @@ def test_mattergen_installation_only_downloads_selected_official_models(web):
             assert (sha in command) == (name in models)
             assert (f"weights[{name}]=" in command) == (name in models)
         assert 'git -C "$project" lfs pull --include="$rel" --exclude=""' in command
-        assert "cryoxplorer_generators-0.1.0+workbench.3" in steps["mattergen"]
+        assert f"cryoxplorer_generators-{__version__}" in steps["mattergen"]
 
 
 def test_crystalflow_archive_uses_private_files_without_clobbering(web, tmp_path, monkeypatch):

@@ -2,7 +2,7 @@
 
 [简体中文](generator-installation.zh-CN.md) · [Workbench guide](workbench.md)
 
-Use Workbench 0.1.12 with Linux Core `0.2.0+workbench.10`. The connector stays at `0.1.0+workbench.3`. You can keep your existing models and profiles in place.
+Install the workbench, Linux core and adapters from the same release. Existing model weights can stay in place.
 
 Connect to the host where you will run experiments. Under **Environments → Structure search**, open the generator in the overview.
 
@@ -39,7 +39,7 @@ Expand **Advanced settings** to inspect the chosen folder for each model. Workbe
 
 ## First installation
 
-Extract the Windows client and open `Linux-Core`. Upload `cryoxplorer_generators-0.1.0+workbench.3-py3-none-any.whl` and `SHA256SUMS` to `~/cryox` on the server. If you still need the main environment, see [Prepare Linux for real calculations](workbench.md#prepare-linux-for-real-calculations). Leave environments used by running jobs alone.
+Extract the Windows client and open `Linux-Core`. Upload `cryoxplorer_generators-1.0.0-py3-none-any.whl` and `SHA256SUMS` to `~/cryox` on the server. If you still need the main environment, see [Prepare Linux for real calculations](workbench.md#prepare-linux-for-real-calculations). Leave environments used by running jobs alone.
 
 1. Open Bash on a Linux machine where you may install software. For a remote host, open PowerShell and enter `ssh user@host` with the login and host supplied by your site. Run the remaining steps on the Linux host.
 2. In the installation assistant, start a fresh installation. Check the project path, dedicated Python environment and connector package. Choose a path that does not exist for a new environment. Reusing an environment installs dependencies in it. Choose an idle, dedicated one.

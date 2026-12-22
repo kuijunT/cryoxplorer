@@ -1,3 +1,4 @@
+import release from '../package.json' with { type: 'json' }
 import { readFile } from 'node:fs/promises'
 import { test, expect } from './session'
 
@@ -78,7 +79,7 @@ test('monitor pauses display, switches systems, exports the report and opens log
 test('SSH discovery shows the login node before activation and saves cluster defaults', async ({ page, launch }) => {
   const node = {host:'login-01',python:'3.12',timestamp:Date.now()/1000,os:'Linux',cpu:'CPU sample',cores:16,
     busy:23,memory:64*2**30,available:43*2**30,disk_free:301*2**30,disk_path:'/home',gpus:[],slurm:true}
-  const caps = { core:'0.2.0+workbench.2',features:['node_resources','usage'],workspace:'~/workspace',seed:'#NFORM=1\n#SYMMOPS=1\n#SLACK=0.25\n',tools:{sbatch:true,squeue:true},
+  const caps = { core:release.version,features:['node_resources','usage'],workspace:'~/workspace',seed:'#NFORM=1\n#SYMMOPS=1\n#SLACK=0.25\n',tools:{sbatch:true,squeue:true},
     packages:{symmetrix:'1.0'},models:{MACE:true},profiles:[],python:'3.12',slurm_only:true,cpus:16,relaxation:{},backends:['symmetrix'] }
   let activations = 0
   await page.route('**/ssh/aliases', route=>route.fulfill({json:['lab']}))

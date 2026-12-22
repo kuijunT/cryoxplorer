@@ -32,7 +32,7 @@ const metrics = computed<{key:keyof UsagePoint; name:string}[]>(() => [
 ])
 const hints = computed<Record<string,string>>(() => ({
   history:t('历史登记只能查看已有计时。未采集的用量无法追溯。','Only recorded timers are available for imported runs.'),
-  upgrade:t('请升级 Linux 计算端至 0.2.0+workbench.2 并重新连接，以监控新任务。','Upgrade the Linux core to 0.2.0+workbench.2 and reconnect to monitor new jobs.'),
+  upgrade:t('请升级 Linux 计算端 并重新连接，以监控新任务。','Upgrade the Linux core and reconnect to monitor new jobs.'),
   partial:t('部分体系缺少采样记录，合计可能不完整。','Some systems have no samples. Totals may be incomplete.'),
   interrupted:t('采样进程意外结束，报告保留已确认的区间。','Sampling was interrupted. Only recorded intervals are counted.'),
   cpu_incomplete:t('部分进程结束时的 CPU 计数低于已有采样。受影响的核时以 ≥ 标出观测下限，效率留空。','Some final CPU counters fell below earlier samples. Affected core-hours show a lower bound (≥) and efficiency is unavailable.'),

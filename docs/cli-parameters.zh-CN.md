@@ -2,7 +2,7 @@
 
 [English](cli-parameters.md) · **简体中文** · [离线双语版（HTML）](cli-parameters.html)
 
-工作台 `0.1.12` · 计算端 `0.2.0+workbench.10` · 外部适配器 `0.1.0+workbench.3`
+CryoXplorer 1.0.0
 
 <a id="contents"></a>
 

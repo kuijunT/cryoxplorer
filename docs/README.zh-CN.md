@@ -4,7 +4,7 @@
 
 ## 先体验工作台
 
-[打开试用包](workbench.zh-CN.md#第一次打开)或[从源码启动](installation.zh-CN.md#从源码启动工作台)。选择**体验演示环境**，跟着教程[试一次搜索](workbench.zh-CN.md#先用一分钟体验操作)。演示使用模拟数据，无需 SSH 账号、模型或计算配额，即可对比结构、查看资源曲线。
+[打开发行包](workbench.zh-CN.md#第一次打开)或[从源码启动](installation.zh-CN.md#从源码启动工作台)。选择**体验演示环境**，跟着教程[试一次搜索](workbench.zh-CN.md#先用一分钟体验操作)。演示使用模拟数据，无需 SSH 账号、模型或计算配额，即可对比结构、查看资源曲线。
 
 [图形工作台教程](workbench.zh-CN.md) · [Windows 桌面版](../desktop/README.md) · [浅色预览](images/workbench-zh.png) · [深色预览](images/workbench-dark-zh.png) · [资源监控](images/workbench-resources-zh.png)
 
@@ -35,6 +35,6 @@
 
 [模型环境与复现条件](maintenance/model-environments.md) · [Slurm 专项验收](validation/workbench-slurm.zh-CN.md)
 
-[架构与测试](maintenance/workbench.zh-CN.md) · [离线打包](maintenance/workbench.zh-CN.md#构建离线包) · [试用版验证记录](validation/workbench.zh-CN.md) · [更新记录](../CHANGELOG.md)
+[架构与测试](maintenance/workbench.zh-CN.md) · [离线打包](maintenance/workbench.zh-CN.md#构建离线包) · [历史验证记录](validation/workbench.zh-CN.md) · [更新记录](../CHANGELOG.md)
 
 [设计与接口](design/README.md) · [架构演进](design/architecture-evolution.md) · [故障排查记录](maintenance/troubleshooting-fixes.md)

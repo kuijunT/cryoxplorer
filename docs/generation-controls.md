@@ -16,7 +16,7 @@ Add rows individually, paste `1.0`, `2.0` and `3.0` on separate lines, or import
 
 ### Run the same experiment from the CLI
 
-Use Workbench 0.1.12 with Core `0.2.0+workbench.10` on the computing host and adapter `0.1.0+workbench.3` in both external environments. Upgrade and reconnect if the agent lacks the new capabilities. The installation assistant provides online and offline instructions. Obtain the weights separately.
+Use the same release for the client, Linux core and adapters in both model environments. The installer provides online and offline commands. Prepare model weights separately.
 
 Start at the source or extracted Workbench root. Edit `source_root`, `model_dir`, `environment_file` and `runtime.python` in the [model YAML](../examples/generators/mattergen/dft_band_gap.yaml) to match the computing host. In the workbench, select the [dedicated environment and project folder](generator-installation.md). The CLI field `model_dir` includes the checkpoint folder, e.g. `~/packages/mattergen/checkpoints/dft_band_gap`. The example Python environments are under `~/cryox-envs`. The task file resolves `generator_config` relative to its own directory. Use new paths for each new run and run the deep models within a GPU allocation.
 

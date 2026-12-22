@@ -140,7 +140,7 @@ async function remove(id: string) {
         <summary>{{t('节点资源监控','Node resources')}}</summary>
         <NodePanel :id="host.id" :active="connected"/>
       </details>
-      <p v-else-if="connected" class="notice warn">{{t('请升级 Linux 计算端至 0.2.0+workbench.2 以查看节点资源。','Upgrade the Linux core to 0.2.0+workbench.2 to see node resources.')}}</p>
+      <p v-else-if="connected" class="notice warn">{{t('请升级 Linux 计算端以查看节点资源。','Upgrade the Linux core to see node resources.')}}</p>
       <details v-if="!demo && connected && host && capabilities" class="card padded space">
         <summary>{{t('默认执行方式与 Slurm 配额','Execution and Slurm defaults')}}</summary>
         <ExecutionDefaults :key="host.id" :profile="host" :capabilities="capabilities" @saved="saved"/>

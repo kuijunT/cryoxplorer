@@ -141,7 +141,7 @@ class Workbench:
             return demo.node()
         capabilities = self.capabilities.get(environment)
         if capabilities is not None and "node_resources" not in capabilities.get("features", []):
-            raise ValueError("Upgrade the Linux core to 0.2.0+workbench.2 for node resources")
+            raise ValueError("This agent does not provide node resources")
         return self.call(environment, "node", {})
 
     def require_feature(self, environment, feature):
